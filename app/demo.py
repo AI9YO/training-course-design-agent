@@ -178,7 +178,7 @@ def _moderator(step: str, system: str, user: str) -> dict:
 
 
 def _detail_goals(step: str, system: str, user: str) -> dict:
-    names = re.findall(r'"name": "([^"]+)"', user)
+    names = re.findall(r'"name": "([^"]+)"', user)[1:]   # 첫 "name"은 과정명
     kcs = [{"id": f"KC{i + 1:02d}", "name": f"{n[:12]} 핵심 개념", "goal_ids": [1 + i % 3]} for i, n in enumerate(names)]
     return {"goals": ["C#으로 게임 로직을 구현할 수 있다", "Unity로 플레이 가능한 게임을 만들 수 있다",
                       "팀 프로젝트에서 AI 도구와 Git으로 협업할 수 있다"],
