@@ -40,7 +40,12 @@ async def basic_auth(request: Request, call_next):
                 ok = False
         if not ok:
             return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="curriculum-agent", charset="UTF-8"'})
-    return await call_next(request)
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/static/") or path in ("/", "/demo"):
+        # 업데이트 뒤 예전 화면 코드가 남지 않게: 캐시는 하되 매번 변경 여부를 확인(ETag)
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 app.include_router(projects_router)

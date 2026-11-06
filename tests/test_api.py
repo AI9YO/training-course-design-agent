@@ -92,3 +92,8 @@ def test_basic_auth_when_configured(tmp_path, monkeypatch):
     monkeypatch.delenv("UCA_BASIC_AUTH")
     importlib.reload(app.config)
     importlib.reload(app.main)
+
+
+def test_static_revalidates(client):
+    assert client.get("/static/js/app.js").headers["cache-control"] == "no-cache"
+    assert client.get("/").headers["cache-control"] == "no-cache"
