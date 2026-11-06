@@ -92,6 +92,16 @@ def test_full_design_loop_demo(client):
     v1b = client.get(f"/api/projects/{pid}/versions/1").json()
     assert {i["id"]: i["status"] for i in v1b["instructions"]}["i1"] == "applied"
 
+    # c5b 상세화 → 편성 이탈 → 상세를 편성에 맞춤
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/2/detail").json())
+    assert j["status"] == "done" and j["result"]["deviation"] is True, j
+    dn = j["result"]["version"]
+    vd_ = client.get(f"/api/projects/{pid}/versions/{dn}").json()
+    assert vd_["depth"] == "detailed" and vd_["verdict"] == v2["verdict"]          # 편성 그대로 → 검증 재사용
+    assert vd_["detail"]["gate"]["hour_mismatch"][0]["subject"].startswith("C#")
+    r = client.post(f"/api/projects/{pid}/versions/{dn}/detail/resolve", json={"choice": "fit_detail"}).json()
+    assert r["gate"]["deviation"] is False
+
     # ⑥ 승인 + 내보내기
     ok = client.post(f"/api/projects/{pid}/versions/2/approve", json={"note": "시연 승인"}, headers=H)
     assert ok.status_code == 200 and ok.json()["approved"]["by"] == "김운영"

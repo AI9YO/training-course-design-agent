@@ -93,3 +93,20 @@ def test_thread_validity_and_consensus():
     th["round"] = 3
     assert consensus(th, ["a", "b"])["no"] == p["no"]
     assert close(th, consensus(th, ["a", "b"]))["status"] == "agreed"
+
+
+
+def test_detail_gate_and_fixes():
+    from app.core.detail_gate import fit_units, gate, schedule_from_units
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+
+    cur = Curriculum(courses=[Course(name="c", subjects=[Subject(name="A", hours=HourSplit(theory=20, practice=20, onsite=40))])])
+    d = {"goals": ["g1", "g2"], "kcs": [{"id": "KC01", "name": "k", "goal_ids": [1]}, {"id": "KC02", "name": "k2", "goal_ids": [1]}],
+         "units": {"A": {"units": [{"title": "u", "hours": 30, "kind": "이론", "activities": [], "kc_ids": ["KC01", "KC9"]}],
+                         "deviation": "10시간 부족"}}}
+    g = gate(cur, d)
+    assert g["deviation"] and g["uncovered_kcs"] == ["KC02"] and g["goals_without_kc"] == [2] and g["unknown_kcs"]
+    fitted = fit_units(cur, d)
+    assert sum(u["hours"] for u in fitted["units"]["A"]["units"]) == 40
+    sched = schedule_from_units(cur, d)
+    assert sched.courses[0].subjects[0].hours.theory == 30 and sched.courses[0].subjects[0].hours.total == 30

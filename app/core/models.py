@@ -242,6 +242,7 @@ class Version(BaseModel):
     verdict: DesignVerdict | None = None
     findings: list[Finding] = Field(default_factory=list)
     debates: list[dict] = Field(default_factory=list)      # §4.3 발제 조건에 걸린 쟁점 (Phase 1: 감지만)
+    detail: dict | None = None                               # c5b 상세 설계(목표·KC·단원·관문)
     locks: list[str] = Field(default_factory=list)          # c8b 잠근 교과 이름
     diff: dict | None = None                                 # 부모 버전 대비 바뀐 교과
     intent_check: dict | None = None                       # [I] 블라인드 검증 뒤 의도 대조 (검증 결과는 바꾸지 않음)

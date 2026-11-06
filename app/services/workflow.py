@@ -13,6 +13,7 @@ import re
 import threading
 import traceback
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from app.agents.debate_agents import dump, moderate, speak
@@ -24,6 +25,7 @@ from app.agents.design import (
     review,
     suggest_personas,
 )
+from app.agents.detail import detail_all
 from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
 from app.agents.writers import write_blocks
@@ -42,6 +44,8 @@ from app.core.debate import (
     new_thread,
     record_agreements,
 )
+from app.core.detail_gate import fit_units, schedule_from_units
+from app.core.detail_gate import gate as detail_gate
 from app.core.diff import diff_versions, enforce_locks
 from app.core.models import (
     AutoFix,
@@ -468,6 +472,60 @@ class Workflow:
             return {"subject": subj.name, "quiz": len(mat["quiz"]), "check_mismatch": bad if cross else None}
 
         return self.start_job(pid, "materials", fn)
+
+    # ── c5b 상세화 ──
+    def start_detail(self, pid: str, no: int) -> dict:
+        """편성은 고정하고 목표·KC·단원·자료 목록을 붙인 새 버전(depth=detailed)을 만든다.
+        편성이 같으므로 검증 결과는 부모 버전 것을 그대로 쓴다(추가 평가 없음)."""
+        project = self._project(pid)
+        base = self.store.version(pid, no)
+        if base is None:
+            raise KeyError(f"없는 버전: v{no}")
+        if base.status != "validated":
+            raise FlowError("검증이 끝난 버전만 상세화할 수 있어요.")
+
+        def fn(progress, jid):
+            c = Conditions.model_validate(project["data"]["conditions"])
+            detail = detail_all(self._provider(project), base.curriculum, c, pid, jid, progress)
+            detail["gate"] = detail_gate(base.curriculum, detail)
+            v = base.model_copy(deep=True)
+            v.no, v.parent, v.depth, v.detail, v.approved = self.store.next_version_no(pid), base.no, "detailed", detail, None
+            v.change_summary = f"v{base.no} 상세화 (편성 그대로)"
+            v.created_at = datetime.now()
+            self.store.save_version(v)
+            return {"version": v.no, "gate_ok": detail["gate"]["ok"], "deviation": detail["gate"]["deviation"]}
+
+        return self.start_job(pid, "detail", fn)
+
+    def resolve_deviation(self, pid: str, no: int, choice: str, by: str) -> dict:
+        """편성 이탈 해결: fit_detail = 상세를 편성에 맞춤(코드) / update_schedule = 편성표에 반영해 새 버전 재검증."""
+        v = self.store.version(pid, no)
+        if v is None or not v.detail:
+            raise KeyError(f"상세 설계가 없는 버전: v{no}")
+        if choice == "fit_detail":
+            v.detail = fit_units(v.curriculum, v.detail)
+            v.detail["gate"] = detail_gate(v.curriculum, v.detail)
+            self.store.save_version(v)
+            self.store.record_gate(pid, GateRecord(gate="deviation_fit_detail", by=by, note=f"v{no}"))
+            return {"version": no, "gate": v.detail["gate"]}
+        if choice != "update_schedule":
+            raise FlowError("choice는 fit_detail 또는 update_schedule이에요.")
+        cur = schedule_from_units(v.curriculum, v.detail)
+        detail = v.detail
+        self.store.record_gate(pid, GateRecord(gate="deviation_update_schedule", by=by, note=f"v{no}"))
+
+        def fn(progress, jid):
+            p_ = self._project(pid)
+            nv = Version(project_id=pid, no=self.store.next_version_no(pid), origin="revised", parent=no,
+                         depth="detailed", curriculum=cur, change_summary=f"v{no} 상세 설계의 단원 시간을 편성표에 반영",
+                         diff=diff_versions(v.curriculum, cur))
+            nv.detail = {**detail, "gate": detail_gate(cur, detail)}
+            progress("바뀐 편성표 규정·편성 검사 중 (코드)")
+            nv = self._validate(self._provider(p_), p_, nv, jid, progress, with_learners=False)
+            nv = self._finish(self._provider(p_), p_, nv, jid, progress)
+            return {"version": nv.no, "passed": nv.verdict.passed if nv.verdict else None}
+
+        return self.start_job(pid, "revise", fn)
 
     # ── ⑤ 에이전트 토론 (§4.3 d3) ──
     def start_debate(self, pid: str, no: int, debate_id: str) -> dict:

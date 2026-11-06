@@ -177,10 +177,32 @@ def _moderator(step: str, system: str, user: str) -> dict:
     return {"flags": [], "mediation_needed": False, "mediation_issue": ""}
 
 
+def _detail_goals(step: str, system: str, user: str) -> dict:
+    names = re.findall(r'"name": "([^"]+)"', user)
+    kcs = [{"id": f"KC{i + 1:02d}", "name": f"{n[:12]} 핵심 개념", "goal_ids": [1 + i % 3]} for i, n in enumerate(names)]
+    return {"goals": ["C#으로 게임 로직을 구현할 수 있다", "Unity로 플레이 가능한 게임을 만들 수 있다",
+                      "팀 프로젝트에서 AI 도구와 Git으로 협업할 수 있다"],
+            "kcs": kcs, "subject_kcs": [{"subject": n, "kc_ids": [f"KC{i + 1:02d}"]} for i, n in enumerate(names)]}
+
+
+def _detail_units(step: str, system: str, user: str) -> dict:
+    total = int(float(re.search(r"\[교과 시간\] ([\d.]+)", user).group(1)))
+    kc = re.findall(r'"id": "(KC\d+)"', user)
+    off = 4 if "C# 프로그래밍" in user else 0   # 시연: 한 교과는 단원 합이 4시간 모자라 '편성 이탈'
+    first = total // 2
+    return {"units": [
+        {"title": "개념과 예제", "hours": first, "kind": "이론", "activities": ["개념 설명", "예제 따라 하기"], "kc_ids": kc,
+         "materials": ["교안", "예제 코드"], "assessment": "확인 퀴즈"},
+        {"title": "실습 과제", "hours": total - first - off, "kind": "실습", "activities": ["개인 실습", "코드 리뷰"],
+         "kc_ids": kc, "materials": ["실습 파일"], "assessment": "실습 결과물 점검"}],
+        "deviation": "실습 4시간 부족 — 개발 환경 설정 단원 필요" if off else ""}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
         "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
+        "detail_goals": _detail_goals, "detail_units": _detail_units,
     }, ledger=ledger)

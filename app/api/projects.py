@@ -375,6 +375,22 @@ def open_debate(pid: str, no: int, debate_id: str) -> dict:
     return _wrap(deps.workflow.start_debate, pid, no, debate_id)
 
 
+@router.post("/projects/{pid}/versions/{no}/detail", status_code=202)
+def make_detail(pid: str, no: int) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_detail, pid, no)
+
+
+class DeviationBody(BaseModel):
+    choice: Literal["fit_detail", "update_schedule"]
+
+
+@router.post("/projects/{pid}/versions/{no}/detail/resolve")
+def resolve_deviation(pid: str, no: int, body: DeviationBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.resolve_deviation, pid, no, body.choice, _by(x_operator))
+
+
 # ── 작업 · 자료실 ──
 @router.get("/jobs/{jid}")
 def get_job(jid: str) -> dict:
