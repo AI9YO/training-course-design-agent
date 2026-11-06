@@ -38,10 +38,11 @@ def test_original_f1_output_round_trips():
 
 
 def test_all_agent_schemas_have_ascii_keys():
+    from app.agents.debate_agents import ModeratorOut, Turn
     from app.agents.design import GenSchedule, InstructionsOut, IntentOut, PersonaEval, Review, SuggestOut
     from app.agents.materials import Material, QuizAnswers
     from app.agents.writers import WriterOut
 
-    for m in (GenSchedule, PersonaEval, Review, InstructionsOut, IntentOut, SuggestOut, WriterOut, Material, QuizAnswers):
+    for m in (GenSchedule, PersonaEval, Review, InstructionsOut, IntentOut, SuggestOut, WriterOut, Material, QuizAnswers, Turn, ModeratorOut):
         bad = [k for k in _keys(m.model_json_schema()) if not KEY.match(k)]
         assert bad == [], (m.__name__, bad)
