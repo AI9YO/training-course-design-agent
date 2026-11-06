@@ -72,3 +72,24 @@ def test_crosscheck_flags_claim_against_failed_rule():
         Subject(name="이론", hours=HourSplit(theory=90, onsite=90))])])
     fs = crosscheck(cur, check([rule], cur), [rule])
     assert len(fs) == 1 and fs[0].source == "crosscheck" and "근거-결과 불일치" in fs[0].tags
+
+
+def test_thread_validity_and_consensus():
+    from app.core.debate import add_comment, close, consensus, new_thread
+
+    pool = ["C# 기초: 3~5주차, 이론 40 · 실습 80 · 프로젝트 0시간", "C# 기초 진도가 빠르다"]
+    th = new_thread({"id": "d", "subject": "C# 기초", "trigger": "direction"},
+                    [{"id": "a", "name": "A", "side": "up"}, {"id": "b", "name": "B", "side": "down"}])
+    add_comment(th, "A", "a", "up", {"kind": "claim", "text": "늘려야", "evidence": []}, pool)
+    bad = add_comment(th, "B", "b", "down", {"kind": "objection", "text": "아니다", "evidence": []}, pool)
+    fake = add_comment(th, "B", "b", "down", {"kind": "rebuttal", "text": "x", "evidence": ["지어낸 문장"]}, pool)
+    assert not bad["valid"] and not fake["valid"] and "근거 자료에 없는" in fake["blinded"]
+    th["round"] = 2
+    p = add_comment(th, "A", "a", "up", {"kind": "proposal", "text": "절충", "proposal": "4시간 전환", "evidence": [pool[0]]}, pool)
+    add_comment(th, "A", "a", "up", {"kind": "consent", "text": "자기 동의"}, pool)
+    assert consensus(th, ["a", "b"]) is None                       # 제안자 자기 동의는 세지 않음
+    add_comment(th, "B", "b", "down", {"kind": "consent", "refs": [p["no"]], "text": "좋다"}, pool)
+    assert consensus(th, ["a", "b"]) is None                       # 같은 라운드 — 최소 한 라운드 유지 전
+    th["round"] = 3
+    assert consensus(th, ["a", "b"])["no"] == p["no"]
+    assert close(th, consensus(th, ["a", "b"]))["status"] == "agreed"

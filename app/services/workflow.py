@@ -9,11 +9,13 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 import traceback
 from collections.abc import Callable
 from pathlib import Path
 
+from app.agents.debate_agents import dump, moderate, speak
 from app.agents.design import (
     evaluate_roster,
     generate_schedule,
@@ -26,11 +28,18 @@ from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
 from app.agents.writers import write_blocks
 from app.core.debate import (
+    MAX_ROUNDS,
+    MIN_ROUNDS,
     Agreement,
+    add_comment,
     apply_evidence_standard,
+    apply_flags,
     check_reopen,
+    close,
+    consensus,
     detect_direction_conflicts,
     merge_duplicates,
+    new_thread,
     record_agreements,
 )
 from app.core.models import (
@@ -424,6 +433,65 @@ class Workflow:
             return {"subject": subj.name, "quiz": len(mat["quiz"]), "check_mismatch": bad if cross else None}
 
         return self.start_job(pid, "materials", fn)
+
+    # ── ⑤ 에이전트 토론 (§4.3 d3) ──
+    def start_debate(self, pid: str, no: int, debate_id: str) -> dict:
+        project = self._project(pid)
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        debate = next((d for d in v.debates if d["id"] == debate_id), None)
+        if debate is None or debate.get("trigger") != "direction":
+            raise KeyError(f"토론할 수 있는 쟁점이 아니에요: {debate_id}")
+        by_id = {f.id: f for f in v.findings}
+        roster = {p["name"]: p for p in project["data"].get("roster", [])}
+        participants, pool = [], []
+        for side, ids in (("늘리기·앞당기기", debate["up"]), ("줄이기·미루기", debate["down"])):
+            for fid in ids:
+                f = by_id[fid]
+                pool += [f.problem, f.suggestion]
+                names = re.findall(r"\(([^()]+)\)\s*$", f.problem)
+                for n in (names[0].split(", ") if names else [f"{side} 검증원"]):
+                    if n not in [x["name"] for x in participants]:
+                        prof = roster.get(n, {}).get("profile", "검증 지적을 낸 쪽")
+                        participants.append({"id": roster.get(n, {}).get("id", n), "name": n, "profile": prof, "side": side})
+        subj = next((s for c_ in v.curriculum.courses for s in c_.subjects if s.name == debate["subject"]), None)
+        if subj:
+            pool.append(f"{subj.name}: {subj.week_start}~{subj.week_end}주차, 이론 {subj.hours.theory:g} · 실습 "
+                        f"{subj.hours.practice:g} · 프로젝트 {subj.hours.project:g}시간")
+        sides = {p_["side"] for p_ in participants}
+        if len(sides) < 2:
+            raise FlowError("양쪽 참여자를 찾지 못해 토론을 열 수 없어요.")
+
+        def fn(progress, jid):
+            prov = self._provider(project)
+            th = new_thread(debate, participants)
+            agreed, mediation = None, ""
+            for rnd in range(1, MAX_ROUNDS + 1):
+                th["round"] = rnd
+                for who in th["participants"]:
+                    progress(f"토론 {rnd}라운드 · {who['name']} 발언")
+                    t = speak(prov, who, debate, pool, th["comments"], rnd, self._ctx(pid, jid, f"debate:{who['id']}"))
+                    add_comment(th, who["name"], who["id"], who["side"], dump(t), pool)
+                progress(f"토론 {rnd}라운드 · 사회자 정리")
+                m = moderate(prov, debate, pool, th["comments"], self._ctx(pid, jid, "moderator"))
+                apply_flags(th, [f.model_dump() for f in m.flags])
+                th["round"] = rnd + 1
+                if rnd >= MIN_ROUNDS and (agreed := consensus(th, [x["id"] for x in th["participants"]])):
+                    break
+                if m.mediation_needed and rnd >= MIN_ROUNDS:
+                    mediation = m.mediation_issue
+                    break
+            th["round"] = min(th["round"], MAX_ROUNDS)
+            close(th, agreed, mediation)
+            cur = self.store.version(pid, no)
+            for d in cur.debates:
+                if d["id"] == debate_id:
+                    d["thread"] = th
+            self.store.save_version(cur)
+            return {"status": th["status"], "comments": len(th["comments"])}
+
+        return self.start_job(pid, "debate", fn)
 
     # ── ⑥ 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:

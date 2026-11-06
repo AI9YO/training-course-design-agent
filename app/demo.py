@@ -71,7 +71,10 @@ def _persona(step: str, system: str, user: str) -> dict:
                                                  ("career", 0.3), ("motivation", 0.1)])},
         "issues": [{"severity": "개선권장", "problem": f"{weak}의 진도가 비전공자에게 빠르다",
                     "suggestion": f"{weak} 실습을 8시간 늘리고 AI 코딩 보조 이론에서 8시간을 가져온다", "subject": weak}]
-        if pid in ("nonmajor", "beginner") else [],
+        if pid in ("nonmajor", "beginner") else
+        [{"severity": "사소함", "problem": f"{weak}가 전공자에게는 길어 지루하다",
+          "suggestion": f"{weak} 이론을 8시간 줄이고 Unity 엔진 실습에 배정한다", "subject": weak}]
+        if pid == "csmajor" and "[수정 요청]" not in user else [],
     }
 
 
@@ -156,10 +159,28 @@ def _quiz_check(step: str, system: str, user: str) -> dict:
                          "note": "보기 A와 D가 모두 맞아 보임" if i == 3 else ""} for i in range(5)]}
 
 
+def _debate(step: str, system: str, user: str) -> dict:
+    rnd = int(re.search(r"\(라운드 (\d+)\)", user).group(1))
+    side = re.search(r"\[내 입장\] (\S+)", user).group(1)
+    has_prop = "합의안:" in user
+    quote = re.search(r"^- (.+)$", user, re.MULTILINE).group(1)
+    if rnd == 1:
+        return {"kind": "claim", "text": f"{side} 쪽이 학습자에게 맞다고 봐요.", "evidence": [quote]}
+    if not has_prop:
+        return {"kind": "proposal", "refs": [1, 2], "text": "이론은 4시간만 줄이고 그만큼 비전공자 보충 실습으로 돌리면 양쪽 다 해결돼요.",
+                "proposal": "C# 교과 이론 4시간을 비전공자 보충 실습으로 전환(총 시간 유지)", "evidence": [quote]}
+    n = int(re.findall(r"#(\d+) [^\n]*· proposal", user)[-1])
+    return {"kind": "consent", "refs": [n], "text": "그 합의안이면 제 문제도 해결돼요."}
+
+
+def _moderator(step: str, system: str, user: str) -> dict:
+    return {"flags": [], "mediation_needed": False, "mediation_issue": ""}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
-        "materials": _materials, "quiz_check": _quiz_check,
+        "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
     }, ledger=ledger)

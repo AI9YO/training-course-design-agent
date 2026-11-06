@@ -146,3 +146,79 @@ def check_reopen(agreements: list[Agreement], fs: list[Finding], subjects: list[
             f.tags.append(f"이전 합의 있음: v{a.version} {a.conclusion} — 새 근거 없음")
             f.rejected_reason = f"v{a.version} 합의 기록과 같은 쟁점, 새 근거 없음"
     return fs
+
+
+# ── d3 다중 라운드 토론: 진행·집계 (코드) ──
+
+MIN_ROUNDS, MAX_ROUNDS, MAX_PARTICIPANTS = 2, 3, 4   # Q15 결정값
+_NEEDS_EVIDENCE = ("rebuttal", "objection")
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[\s\"'“”‘’·.,()\[\]-]+", "", s)
+
+
+def add_comment(thread: dict, author: str, author_id: str, side: str, turn: dict, pool: list[str]) -> dict:
+    """댓글을 붙이고 유효성을 코드로 판정한다: 반론·이의는 근거 필수, 근거는 근거 자료에 실제로 있는 문장이어야 한다."""
+    pool_n = [_norm(p) for p in pool]
+    ev = [e for e in turn.get("evidence", []) if e.strip()]
+    found = [e for e in ev if any(_norm(e)[:30] and _norm(e)[:30] in p for p in pool_n)]
+    valid, why = True, ""
+    if turn["kind"] in _NEEDS_EVIDENCE and not found:
+        valid, why = False, "근거 없는 반론·이의(무효)" if not ev else "근거 자료에 없는 인용(무효)"
+    c = {"no": len(thread["comments"]) + 1, "round": thread["round"], "author": author, "author_id": author_id,
+         "side": side, "kind": turn["kind"], "refs": turn.get("refs", []), "text": turn["text"],
+         "evidence": found, "evidence_rank": 1 if found else None, "proposal": turn.get("proposal", ""),
+         "valid": valid, "blinded": why or None, "flags": []}
+    thread["comments"].append(c)
+    return c
+
+
+def apply_flags(thread: dict, flags: list[dict]) -> None:
+    by_no = {c["no"]: c for c in thread["comments"]}
+    for f in flags:
+        c = by_no.get(f["comment_no"])
+        if c is None:
+            continue
+        c["flags"].append(f"{f['kind']}: {f['note']}")
+        if f["kind"] == "no_evidence" and c["kind"] in _NEEDS_EVIDENCE:
+            c["valid"], c["blinded"] = False, "사회자: 근거 없음(무효)"
+
+
+def consensus(thread: dict, participant_ids: list[str]) -> dict | None:
+    """가장 최근의 유효한 합의안이 (1) 제안자를 뺀 참여자 전원(독립성 규칙: 사람 단위) 동의를 얻고
+    (2) 그 뒤 유효한 이의가 없으며 (3) 제시 후 한 라운드 이상 지났으면 합의."""
+    props = [c for c in thread["comments"] if c["kind"] == "proposal" and c["valid"] and c["proposal"]]
+    if not props:
+        return None
+    p = props[-1]
+    after = [c for c in thread["comments"] if c["no"] > p["no"] and c["valid"]]
+    if any(c["kind"] == "objection" for c in after):
+        return None
+    consents = {c["author_id"] for c in after if c["kind"] == "consent"}
+    others = set(participant_ids) - {p["author_id"]}
+    if others <= consents and thread["round"] > p["round"]:
+        return p
+    return None
+
+
+def new_thread(debate: dict, participants: list[dict]) -> dict:
+    return {"id": debate["id"], "subject": debate["subject"], "trigger": debate["trigger"], "status": "open",
+            "round": 1, "participants": participants[:MAX_PARTICIPANTS], "comments": [], "result": None}
+
+
+def close(thread: dict, agreed: dict | None, mediation: str = "") -> dict:
+    if agreed:
+        thread["status"] = "agreed"
+        thread["result"] = {"kind": "agreement", "proposal": agreed["proposal"], "by": agreed["author"], "no": agreed["no"]}
+    elif mediation:
+        thread["status"] = "mediation"
+        thread["result"] = {"kind": "mediation", "issue": mediation}
+    else:
+        thread["status"] = "no_consensus"
+        best = {}
+        for c in thread["comments"]:
+            if c["valid"] and c["kind"] in ("claim", "rebuttal", "proposal") and c["side"] not in best:
+                best[c["side"]] = {"no": c["no"], "text": c["proposal"] or c["text"], "evidence": c["evidence"]}
+        thread["result"] = {"kind": "unresolved", "sides": best}
+    return thread

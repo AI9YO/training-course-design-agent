@@ -354,6 +354,12 @@ def make_material(pid: str, no: int, body: MaterialBody) -> dict:
     return _wrap(deps.workflow.start_material, pid, no, body.subject_id, body.cross_check)
 
 
+@router.post("/projects/{pid}/versions/{no}/debates/{debate_id}", status_code=202)
+def open_debate(pid: str, no: int, debate_id: str) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_debate, pid, no, debate_id)
+
+
 # ── 작업 · 자료실 ──
 @router.get("/jobs/{jid}")
 def get_job(jid: str) -> dict:

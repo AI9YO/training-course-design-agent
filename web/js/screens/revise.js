@@ -41,13 +41,15 @@ export async function renderRevise(el, p, r) {
       </div>
     </section>
     ${(v.debates || []).filter((d) => d.trigger === 'direction').length ? `<section class="card"><h2>미합의 쟁점 ${v.debates.filter((d) => d.trigger === 'direction').length}건 <span class="b warn">방향 충돌</span></h2>
-      <p class="muted small">같은 교과에 서로 반대 방향의 제안이 있어요. 한쪽을 골라 지시에 넣으세요. (여러 라운드 에이전트 토론은 Phase 2)</p>
+      <p class="muted small">같은 교과에 서로 반대 방향의 제안이 있어요. 한쪽을 골라 지시에 넣거나, 에이전트 토론을 열어 합의안을 받아 보세요
+        (참여자 최대 4명 × 2~3라운드 + 사회자, 근거 없는 반론·이의는 무효 처리).</p>
       ${v.debates.filter((d) => d.trigger === 'direction').map((d) => {
         const pick = (ids) => ids.map((id) => v.findings.find((f) => f.id === id)).filter(Boolean);
         const side = (t, fs) => `<div class="axis"><b class="small">${t}</b><ul class="small plain">${fs.map((f) => `<li>${esc(f.suggestion)}
           <div class="muted">${esc(f.problem)} · ${esc((f.tags.find((x) => x.startsWith('근거 ')) || ''))}</div>
           ${locked ? '' : `<button class="btn link sm" data-add="${esc(f.suggestion)}">이 쪽으로</button>`}</li>`).join('')}</ul></div>`;
-        return `<h3 style="font-size:15px;margin-top:10px">${esc(d.subject)}</h3><div class="axes">${side('늘리기·앞당기기', pick(d.up))}${side('줄이기·미루기', pick(d.down))}</div>`;
+        return `<h3 style="font-size:15px;margin-top:10px">${esc(d.subject)}</h3><div class="axes">${side('늘리기·앞당기기', pick(d.up))}${side('줄이기·미루기', pick(d.down))}</div>
+          ${d.thread ? threadHtml(d.thread, locked) : `<button class="btn sm" data-debate="${esc(d.id)}" style="margin-top:8px" ${locked ? 'disabled' : ''}>에이전트 토론 열기</button>`}`;
       }).join('')}</section>` : ''}
     <section class="card">
       <h2>운영자 검증이 필요한 지적 ${ambiguous.length}건 <span class="b">AI 판단</span></h2>
@@ -60,6 +62,10 @@ export async function renderRevise(el, p, r) {
       </tbody></table></div>
     </section>`;
 
+  $$(el, '[data-debate]').forEach((b) => { b.onclick = () => busy(b, async () => {
+    await api(`/api/projects/${p.id}/versions/${no}/debates/${b.dataset.debate}`, {});
+    refresh();
+  }); });
   $$(el, '[data-add]').forEach((b) => { b.onclick = () => {
     const t = $(el, '#free');
     t.value = (t.value ? `${t.value}\n` : '') + b.dataset.add;
@@ -71,4 +77,25 @@ export async function renderRevise(el, p, r) {
     location.hash = `#/p/${p.id}/generate`;
     refresh();
   });
+}
+
+const KIND = { claim: '주장', rebuttal: '반론', proposal: '합의안', consent: '동의', objection: '이의', withdraw: '철회' };
+const STATUS_TXT = { agreed: ['pass', '합의'], no_consensus: ['warn', '미합의'], mediation: ['warn', '운영자 중재 필요'], open: ['info', '진행 중'] };
+
+function threadHtml(th, locked) {
+  const [cls, txt] = STATUS_TXT[th.status] || ['info', th.status];
+  const r = th.result || {};
+  const result = r.kind === 'agreement'
+    ? `<p class="small"><b>토론 합의안</b> (#${r.no}, ${esc(r.by)}) ${esc(r.proposal)}
+        ${locked ? '' : `<button class="btn link sm" data-add="${esc(r.proposal)}">지시에 넣기</button>`}</p>`
+    : r.kind === 'mediation' ? `<p class="small"><b>중재가 필요한 쟁점</b> ${esc(r.issue)}</p>`
+      : `<div class="small"><b>양측 최선 근거</b><ul>${Object.entries(r.sides || {}).map(([s, x]) => `<li>${esc(s)}: ${esc(x.text)}</li>`).join('')}</ul></div>`;
+  return `<details class="thread" open><summary>토론 ${badge(cls, txt)} · 댓글 ${th.comments.length}개 · ${th.participants.map((x) => esc(x.name)).join(', ')}</summary>
+    ${result}
+    <ol class="plain small">${th.comments.map((c) => `<li class="cmt ${c.valid ? '' : 'invalid'}"><b>#${c.no}</b> ${esc(c.author)} · ${KIND[c.kind] || c.kind}
+      ${c.refs.length ? `<span class="muted">→ ${c.refs.map((x) => `#${x}`).join(' ')}</span>` : ''} <span class="muted">${c.round}라운드</span>
+      ${c.valid ? '' : badge('fail', c.blinded || '무효')}
+      <div>${esc(c.text)}</div>${c.proposal ? `<div><b>합의안</b> ${esc(c.proposal)}</div>` : ''}
+      ${c.evidence.length ? `<div class="muted">근거: ${c.evidence.map(esc).join(' / ')}</div>` : ''}
+      ${c.flags.length ? `<div class="warn-text">사회자: ${c.flags.map(esc).join(' / ')}</div>` : ''}</li>`).join('')}</ol></details>`;
 }

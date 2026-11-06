@@ -75,6 +75,14 @@ def test_full_design_loop_demo(client):
     assert sg and all(x["status"] == "suggested" and x["origin"] == "condition" for x in sg)
     assert all("rationale" not in c["user"] for c in [])  # 자리: p3는 아래 별도 테스트
 
+    # ⑤ 에이전트 토론 (방향 충돌 → 합의)
+    dbt = next(d for d in v1["debates"] if d["trigger"] == "direction")
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/1/debates/{dbt['id']}").json())
+    assert j["status"] == "done", j
+    th = next(d for d in client.get(f"/api/projects/{pid}/versions/1").json()["debates"] if d["id"] == dbt["id"])["thread"]
+    assert th["status"] == "agreed" and "4시간" in th["result"]["proposal"]
+    assert [c["kind"] for c in th["comments"]][:3] == ["claim", "claim", "claim"]
+
     # ⑤ 수정: 지시 1개 + 자연어 지시
     j = wait(client, client.post(f"/api/projects/{pid}/versions/1/revise",
                                  json={"accepted": ["i1"], "free_text": "포트폴리오 주차에 모의 면접 포함"}, headers=H).json())
