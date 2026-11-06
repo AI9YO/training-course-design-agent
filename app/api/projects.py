@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, unquote
@@ -10,7 +11,7 @@ from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app import deps
+from app import config, deps
 from app.core.models import Conditions, PersonaSpec
 from app.core.rules.catalog import list_presets, load_preset
 from app.core.rules.merge import gate_blockers, groups
@@ -119,6 +120,9 @@ def delete_project(pid: str) -> Response:
     if deps.store.active_job(pid):
         raise HTTPException(409, "진행 중인 작업이 끝난 뒤 삭제할 수 있어요.")
     deps.store.delete_project(pid)
+    folder = config.WORKSPACE / pid
+    if folder.is_dir() and folder.parent == config.WORKSPACE:   # 과정 폴더만, 경로는 DB의 id로만 만든다
+        shutil.rmtree(folder)
     return Response(status_code=204)
 
 

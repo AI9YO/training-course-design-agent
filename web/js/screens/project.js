@@ -46,6 +46,18 @@ function renderRail(rail, p, step) {
       </button>`;
     }).join('');
   rail.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => { location.hash = `#/p/${p.id}/${b.dataset.step}`; });
+  const del = document.createElement('button');
+  del.className = 'btn link sm del';
+  del.textContent = '과정 삭제';
+  let armed = false;
+  del.onclick = async () => {
+    if (!armed) { armed = true; del.textContent = '한 번 더 누르면 영구 삭제'; del.classList.add('armed'); return; }
+    try {
+      await api(`/api/projects/${p.id}`, undefined, 'DELETE');
+      location.hash = '#/console';
+    } catch (e) { del.textContent = e.message; }
+  };
+  rail.append(del);
 }
 
 export async function renderProject(r, main, rail) {

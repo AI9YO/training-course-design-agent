@@ -79,3 +79,13 @@ def test_fill_form_via_api(client):
     assert info["needed"] == ["기관명"]
     pdf = client.post(f"/api/projects/{pid}/docs", files={"file": ("x.txt", "서식".encode())}, data={"kind": "form"}).json()
     assert client.post(f"/api/projects/{pid}/versions/1/forms/{pdf['id']}").status_code == 409
+
+
+
+def test_delete_project_removes_workspace(client, tmp_path):
+    p = client.post("/api/projects", json={"mode": "demo", "title": "삭제"}).json()
+    client.post(f"/api/projects/{p['id']}/docs", files={"file": ("a.txt", "본문".encode())})
+    folder = tmp_path / "ws" / p["id"]
+    assert folder.is_dir()
+    assert client.delete(f"/api/projects/{p['id']}").status_code == 204
+    assert not folder.exists() and client.get(f"/api/projects/{p['id']}").status_code == 404
