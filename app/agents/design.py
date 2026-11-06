@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from app.core.models import (
     CRITERIA,
+    ComplianceNote,
     Conditions,
     Course,
     Curriculum,
@@ -27,6 +28,7 @@ from app.core.models import (
     Subject,
 )
 from app.core.preflight import end_date, project_ratio_floor, total_weeks, weekly_hours
+from app.core.rules.crosscheck import judge_claims
 from app.core.views import learner_view, reviewer_view
 from app.llm.base import CallContext, Provider
 
@@ -41,6 +43,11 @@ def _prompt(name: str) -> str:
 
 
 # ── c5a 편성표 생성 ──
+
+class GenNote(BaseModel):
+    rule_id: str
+    claim: str
+
 
 class GenSubject(BaseModel):
     name: str = Field(description="교과명")
@@ -58,6 +65,8 @@ class GenSubject(BaseModel):
     assessment: str = Field(description="평가 방법")
     topics: list[str] = Field(description="핵심 학습 내용 2~4개")
     rationale: str = Field(description="이 순서·시간으로 둔 이유 한 문장")
+    compliance_notes: list[GenNote] = Field(default_factory=list,
+                                            description="이 교과로 지키는 규정. 규정 id와 근거 한 문장. 해당 없으면 빈 목록")
 
 
 class GenSchedule(BaseModel):
@@ -78,6 +87,7 @@ def to_curriculum(g: GenSchedule, c: Conditions) -> Curriculum:
                             remote_live=s.remote_live, remote_async=s.remote_async),
             instructor_type=s.instructor_type, prerequisites=s.prerequisites, objectives=s.objectives,
             assessment=s.assessment, topics=s.topics, rationale=s.rationale,
+            compliance_notes=[ComplianceNote(rule_id=n.rule_id, claim=n.claim) for n in s.compliance_notes],
         ))
     course = Course(name=c.course_name or g.title, job_code=c.job_code, start_date=c.start_date, end_date=end_date(c),
                     days_per_week=c.days_per_week, daily_hours=c.daily_hours, class_size=c.class_size,
@@ -232,8 +242,10 @@ def review(provider: Provider, cur: Curriculum, rules: list[Rule], criteria: lis
            ctx: CallContext) -> ReviewResult:
     judge_rules = [{"id": r.id, "item": r.item, "grade": r.grade, "note": r.description[:200]}
                    for r in rules if r.method in ("judge", "statement")]
+    claims = judge_claims(cur, rules)
     user = (f"[심사채점표]\n{json.dumps(criteria, ensure_ascii=False)}\n\n"
             f"[판단·기재형 규정]\n{json.dumps(judge_rules, ensure_ascii=False)}\n\n"
+            f"[생성기가 적은 판단형 규정 충족 근거 — 맞는지 판단할 것]\n{json.dumps(claims, ensure_ascii=False)}\n\n"
             f"[운영자 설정] 대상: {c.target}, 목적: {c.purpose}, 목표 직무: {c.target_job}\n\n"
             f"[편성표]\n{reviewer_view(cur)}")
     r = provider.ask(_prompt("reviewer"), user, Review, tier="default", ctx=ctx)

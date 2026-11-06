@@ -35,3 +35,11 @@ def test_original_f1_output_round_trips():
     via_schema = [rule_from_f1(_to_f1_rule(r)) for r in prof.rules]
     direct = [rule_from_f1(r) for r in ko["rules"]]
     assert [r.model_dump() for r in via_schema] == [r.model_dump() for r in direct]
+
+
+def test_all_agent_schemas_have_ascii_keys():
+    from app.agents.design import GenSchedule, InstructionsOut, IntentOut, PersonaEval, Review, SuggestOut
+
+    for m in (GenSchedule, PersonaEval, Review, InstructionsOut, IntentOut, SuggestOut):
+        bad = [k for k in _keys(m.model_json_schema()) if not KEY.match(k)]
+        assert bad == [], (m.__name__, bad)

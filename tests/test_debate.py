@@ -57,3 +57,18 @@ def test_reopen_requires_stronger_evidence():
     check_reopen(ag, [weak, strong], ["C# 기초"])
     assert weak.rejected_reason and strong.rejected_reason is None
     assert any("재론 가능" in t for t in strong.tags)
+
+
+def test_crosscheck_flags_claim_against_failed_rule():
+    from app.core.models import ComplianceNote, Condition, Course, Curriculum, HourSplit, Rule, Subject
+    from app.core.rules.crosscheck import crosscheck
+    from app.core.rules.engine import check
+
+    rule = Rule(id="R-PROJ", item="프로젝트 30%", grade="required", method="compute",
+                condition=Condition(metric="project_ratio", op=">=", value=0.3))
+    cur = Curriculum(courses=[Course(name="c", subjects=[
+        Subject(name="팀 프로젝트", hours=HourSplit(project=10, onsite=10),
+                compliance_notes=[ComplianceNote(rule_id="R-PROJ", claim="프로젝트 비율 충족")]),
+        Subject(name="이론", hours=HourSplit(theory=90, onsite=90))])])
+    fs = crosscheck(cur, check([rule], cur), [rule])
+    assert len(fs) == 1 and fs[0].source == "crosscheck" and "근거-결과 불일치" in fs[0].tags

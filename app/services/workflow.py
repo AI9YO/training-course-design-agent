@@ -44,6 +44,7 @@ from app.core.models import (
 )
 from app.core.preflight import preflight, project_ratio_floor
 from app.core.rules.catalog import load_preset
+from app.core.rules.crosscheck import crosscheck
 from app.core.rules.engine import check
 from app.core.rules.evidence import unmatched
 from app.core.rules.merge import gate_blockers, groups, merge
@@ -251,6 +252,7 @@ class Workflow:
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold)
         fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        fs += crosscheck(v.curriculum, v.checks, rules)
         subjects = [s.name for c_ in v.curriculum.courses for s in c_.subjects]
         fs = apply_evidence_standard(merge_duplicates(fs))
         agreements = [Agreement.model_validate(a) for a in project["data"].get("agreements", [])]
