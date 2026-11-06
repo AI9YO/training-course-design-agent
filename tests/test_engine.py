@@ -1,0 +1,54 @@
+"""규칙 엔진 회귀: 신예은 rule_check.py 원본 결과와 같아야 한다 (필수 6 · 조건부 3, A 불합격 · B 합격)."""
+
+from app.core.models import Condition, Course, Curriculum, HourSplit, Rule, Subject
+from app.core.rules.engine import check, compare, compute_metrics
+
+
+def test_regression_matches_original(notice_rules, regression_curriculum):
+    rep = check(notice_rules, regression_curriculum)
+    assert rep.required_violations == 6
+    assert rep.conditional_violations == 3
+    a, b = rep.courses
+    assert not a.passed and b.passed
+    assert {r.rule_id for r in a.results if r.status == "fail"} == {"F1-08", "F1-10", "F1-12", "F1-16", "F1-19", "F1-20"}
+    assert {r.rule_id for r in a.results if r.status == "warn"} == {"F1-13", "F1-15"}
+    assert [r.rule_id for r in b.results if r.status != "pass"] == ["F1-13"]
+    assert a.integrity_issues == [] and b.integrity_issues == []
+    assert len(rep.instructions) == 9
+
+
+def test_metrics_values(regression_curriculum):
+    m = compute_metrics(regression_curriculum.courses[0])
+    assert m["total_hours"] == 1040
+    assert round(m["project_ratio"], 2) == 0.25
+    assert m["duration_months"] == 6.14
+
+
+def test_integrity_issues_detected():
+    c = Course(name="x", start_date="2027-03-01", end_date="2027-03-07", days_per_week=5, daily_hours=8,
+               subjects=[Subject(name="s", hours=HourSplit(theory=50, onsite=40))])
+    rep = check([], Curriculum(courses=[c]))
+    issues = rep.courses[0].integrity_issues
+    assert len(issues) == 2 and not rep.passed
+
+
+def test_missing_value_is_unverified():
+    r = Rule(id="r", item="정원", grade="required", method="compute",
+             condition=Condition(metric="class_size", op="<=", value=30))
+    rep = check([r], Curriculum(courses=[Course(name="x")]))
+    assert rep.courses[0].results[0].status == "unverified"
+    assert rep.passed
+
+
+def test_unverified_preset_violation_is_warn_not_fail():
+    r = Rule(id="p", item="총 350", grade="required", method="compute", verified=False, origin="preset",
+             condition=Condition(metric="total_hours", op=">=", value=350))
+    c = Course(name="x", subjects=[Subject(name="s", hours=HourSplit(theory=10, onsite=10))])
+    rep = check([r], Curriculum(courses=[c]))
+    assert rep.courses[0].results[0].status == "warn" and rep.passed
+
+
+def test_compare_dates_and_sets():
+    assert compare("2027-03-08", "between", ["2027-03-01", "2027-03-31"]) is True
+    assert compare("2027-12-31", "<=", "2027-12-31") is True
+    assert compare("GM-05", "in", ["GM-01"]) is False

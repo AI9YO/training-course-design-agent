@@ -1,0 +1,28 @@
+/* 디자인 토큰 — 신예은 styles.css 토큰 체계를 뼈대로 (설계서 §6.1). 다크 모드 포함. */
+:root {
+  --bg: #F2F3F6; --card: #FFFFFF; --sunk: #F6F7F9; --line: #E2E5EA; --line2: #CDD2DA;
+  --ink: #161B26; --ink2: #4A5363; --muted: #8A93A3;
+  --accent: #2B55C8; --accent-soft: #E9EEFB; --on-accent: #fff; --mark: #FFE27A;
+  --ok: #1D8653; --ok-soft: #E2F3EA; --bad: #C8372D; --bad-soft: #FBE8E6; --warn: #A86400; --warn-soft: #FFF2D9;
+  --k1: #2B55C8; --k2: #0E9C9C; --k3: #E07A1F;
+  --sans: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --r: 12px; --shadow: 0 1px 2px rgba(20, 30, 50, .05), 0 4px 16px rgba(20, 30, 50, .05);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1117; --card: #161B24; --sunk: #1B212C; --line: #262D3A; --line2: #343D4D;
+    --ink: #E8EBF1; --ink2: #B3BBC8; --muted: #7D8797;
+    --accent: #7FA2FF; --accent-soft: #1C2742; --on-accent: #0E1117; --mark: #E8C547;
+    --ok: #5BCB91; --ok-soft: #132B20; --bad: #FF8A7E; --bad-soft: #3A1B18; --warn: #F0B45A; --warn-soft: #33270F;
+    --k1: #7FA2FF; --k2: #3CCBCB; --k3: #FFA25A; --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1117; --card: #161B24; --sunk: #1B212C; --line: #262D3A; --line2: #343D4D;
+  --ink: #E8EBF1; --ink2: #B3BBC8; --muted: #7D8797;
+  --accent: #7FA2FF; --accent-soft: #1C2742; --on-accent: #0E1117; --mark: #E8C547;
+  --ok: #5BCB91; --ok-soft: #132B20; --bad: #FF8A7E; --bad-soft: #3A1B18; --warn: #F0B45A; --warn-soft: #33270F;
+  --k1: #7FA2FF; --k2: #3CCBCB; --k3: #FFA25A; --shadow: none; color-scheme: dark;
+}

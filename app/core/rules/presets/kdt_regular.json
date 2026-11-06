@@ -1,0 +1,327 @@
+{
+  "id": "kdt_regular",
+  "name": "K-디지털 트레이닝 정식",
+  "as_of": "2026-10-23",
+  "verified": false,
+  "source_note": "joupark data/profiles 변환",
+  "rules": [
+    {
+      "id": "kdt_regular-01",
+      "item": "총 훈련시간 350시간 이상",
+      "grade": "conditional",
+      "method": "compute",
+      "condition": {
+        "metric": "total_hours",
+        "op": ">=",
+        "value": 350,
+        "unit": "시간"
+      },
+      "description": "출처 등급: 2차·공공 · 2026 공고(제2026-70호) 본문 미열람 — 확인 필요",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "2차·공공",
+          "quote": "대구인자위 KDT 안내(2025 공모 기준)",
+          "url": "https://www.dghrd.or.kr/homeSub/hpSubPage?tn=hp_introkdt&boardType=3"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-02",
+      "item": "프로젝트 비율 30% 이상",
+      "grade": "conditional",
+      "method": "compute",
+      "condition": {
+        "metric": "project_ratio",
+        "op": ">=",
+        "value": 0.3,
+        "unit": "비율(0~1)"
+      },
+      "description": "출처 등급: 2차 · 분모 = 전체 훈련시간, 협약기업 과제 단원의 프로젝트 시간만 산입. 팀 프로젝트 산정 세칙 · 2026 공고 원문 확인 필요",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "2차",
+          "quote": "일반 KDT 2022 공모(고용부 보도 전재) · 대구인자위 2025 · 운영사 제시 요건(2026-10-26)",
+          "url": "https://www.iljarihub.or.kr/wescmobile/bbs/B0000005/view.do?nttId=6659&menuNo=300004&pageIndex=554"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-03",
+      "item": "1일 훈련시간 8시간 이하",
+      "grade": "required",
+      "method": "compute",
+      "condition": {
+        "metric": "daily_hours",
+        "op": "<=",
+        "value": 8,
+        "unit": "시간"
+      },
+      "description": "출처 등급: 1차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "제19조②",
+          "quote": "국민내일배움카드 운영규정(고용노동부 고시 제2026-39호, 2026-05-11 시행)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-04",
+      "item": "훈련장려금 대상: 총 140시간 이상",
+      "grade": "recommended",
+      "method": "compute",
+      "condition": {
+        "metric": "total_hours",
+        "op": ">=",
+        "value": 140,
+        "unit": "시간"
+      },
+      "description": "출처 등급: 1차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "제49조",
+          "quote": "국민내일배움카드 운영규정(고용노동부 고시 제2026-39호, 2026-05-11 시행)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-05",
+      "item": "특별훈련수당 대상: 총 350시간 이상",
+      "grade": "recommended",
+      "method": "compute",
+      "condition": {
+        "metric": "total_hours",
+        "op": ">=",
+        "value": 350,
+        "unit": "시간"
+      },
+      "description": "출처 등급: 1차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "제49조의2③",
+          "quote": "국민내일배움카드 운영규정(고용노동부 고시 제2026-39호, 2026-05-11 시행)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-06",
+      "item": "특별훈련수당 대상: 1일 5시간 이상",
+      "grade": "recommended",
+      "method": "compute",
+      "condition": {
+        "metric": "daily_hours",
+        "op": ">=",
+        "value": 5,
+        "unit": "시간"
+      },
+      "description": "출처 등급: 1차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "제49조의2③",
+          "quote": "국민내일배움카드 운영규정(고용노동부 고시 제2026-39호, 2026-05-11 시행)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-07",
+      "item": "현직자 강사 비율 80% 이상(가점)",
+      "grade": "recommended",
+      "method": "compute",
+      "condition": {
+        "metric": "industry_instructor_ratio",
+        "op": ">=",
+        "value": 0.8,
+        "unit": "비율(0~1)"
+      },
+      "description": "출처 등급: 운영사 제시 · 2차(타 유형) · 일반 KDT 가산점 근거 · '기업 인증 강사' 정의 미확인. 확인된 KDT 교강사 요건: 직종 실무경력 1년 이상 또는 국가기술 · 전문자격",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "운영사 제시 · 2차(타 유형)",
+          "quote": "운영사 제시 '가산점' 요건. 공식 근거(정책브리핑 2022-10-14)는 디지털 선도기업 아카데미의 선정 필수 요건(현직자 · 기업 인증 교강사 80% 이상)",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148906977"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-08",
+      "item": "기업 협약",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "출처 등급: 2차 · 유형별 상이: 선도기업 아카데미 협약 불요, 지역주도형 3자 협약. 협약서 필수 항목은 공고 첨부 확인 필요",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "2차",
+          "quote": "일반 KDT 2022 공모(기관 · 기업 협약 필수) · 정책브리핑 2022-10-14 (협약 기반 훈련비 130% 우대)",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148906977"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-09",
+      "item": "NCS 기반 편성",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "출처 등급: 1차(구자료)",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "1차(구자료)",
+          "quote": "NCS 기반 훈련과정 편성 매뉴얼(2023)",
+          "url": "https://www.ncs.go.kr/vt/guide/ncsTrainGuide.pdf"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-10",
+      "item": "원격·혼합 훈련 요건",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "출처 등급: 1차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "제19조③·제38조① (원격 · 혼합의 원격 부분)",
+          "quote": "국민내일배움카드 운영규정(고용노동부 고시 제2026-39호, 2026-05-11 시행)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-11",
+      "item": "성과 지표",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "출처 등급: 1차 · 2차",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "1차 · 2차",
+          "quote": "국민내일배움카드 운영규정 제38 · 40조(1차) · 고용24 공시 산식 · 정책브리핑 2022-12-27(2차)",
+          "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-12",
+      "item": "훈련 방식 허용: 집체 · 혼합",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-13",
+      "item": "[미확인] 정원 · 교사 1인당 훈련생 수 · 시설 · 이론:실습 비율",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "",
+          "quote": "운영규정 별표 2 · KSQA 매뉴얼 (미열람)"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-14",
+      "item": "[미확인] 훈련비 단가",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "",
+          "quote": "구자료(2022) — 운영사가 단가를 입력"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    },
+    {
+      "id": "kdt_regular-15",
+      "item": "[미확인] NCS 편성시간 표준훈련시간 150% 상한",
+      "grade": "human_check",
+      "method": "human_check",
+      "description": "",
+      "on_violation": "",
+      "scope": "course",
+      "evidence": [
+        {
+          "location": "",
+          "quote": "NCS 매뉴얼(2023, 구자료) · 2024 완화 보도와 상충"
+        }
+      ],
+      "confidence": 0.5,
+      "verified": false,
+      "origin": "preset"
+    }
+  ]
+}

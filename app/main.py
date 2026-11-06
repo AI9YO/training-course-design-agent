@@ -1,0 +1,109 @@
+"""FastAPI 앱: API + 빌드 없는 ES 모듈 화면(web/)."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from typing import Any, Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from app import config
+from app.core.models import LABELS, Curriculum
+from app.core.rules.adapters import curriculum_from_f3
+from app.core.rules.catalog import list_presets, load_preset
+from app.core.rules.merge import groups
+from app.llm import ClaudeCLIProvider, Ledger, LLMError, MockProvider
+from app.llm.ledger import BudgetExceeded
+from app.services.rule_check import RuleCheckResult, notice_to_check
+
+app = FastAPI(title="통합 커리큘럼 에이전트")
+ledger = Ledger(config.DB_PATH, project_limit=config.PROJECT_BUDGET_USD, run_limit=config.RUN_BUDGET_USD)
+
+
+def provider(kind: str):
+    if kind == "claude_cli":
+        return ClaudeCLIProvider(ledger=ledger)
+    return MockProvider({"notice_rules": config.SAMPLES / "f1_notice_rules_mock.json"}, ledger=ledger)
+
+
+@app.get("/api/health")
+def health() -> dict:
+    return {"ok": True, "provider": config.PROVIDER, "claude_cli_installed": shutil.which("claude") is not None}
+
+
+@app.get("/api/labels")
+def labels() -> dict[str, str]:
+    return LABELS
+
+
+@app.get("/api/presets")
+def presets() -> list[dict]:
+    return [{"id": p.id, "name": p.name, "as_of": p.as_of, "verified": p.verified, "rules": len(p.rules)}
+            for p in map(load_preset, list_presets())]
+
+
+@app.get("/api/presets/{pid}")
+def preset(pid: str):
+    try:
+        return load_preset(pid)
+    except KeyError as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@app.get("/api/samples/demo")
+def demo_sample() -> dict:
+    return {
+        "notice_text": (config.SAMPLES / "notice_fictional.md").read_text(encoding="utf-8"),
+        "curriculum_f3": json.loads((config.SAMPLES / "curriculum_regression.json").read_text(encoding="utf-8")),
+    }
+
+
+class CheckRequest(BaseModel):
+    preset_id: str = "kdt_regular"
+    notice_text: str
+    curriculum: Curriculum | None = None
+    curriculum_f3: dict[str, Any] | None = None       # 신예은 F3 형식도 받는다
+    provider: Literal["mock", "claude_cli"] | None = None
+    project: str = "demo"
+
+
+class CheckResponse(RuleCheckResult):
+    groups: dict[str, list[str]]
+
+
+@app.post("/api/rules/check", response_model=CheckResponse)
+def rules_check(req: CheckRequest):
+    cur = req.curriculum or (curriculum_from_f3(req.curriculum_f3) if req.curriculum_f3 else None)
+    if cur is None:
+        raise HTTPException(422, "curriculum 또는 curriculum_f3가 필요합니다")
+    try:
+        res = notice_to_check(provider(req.provider or config.PROVIDER), req.notice_text, req.preset_id, cur,
+                              project=req.project)
+    except KeyError as e:
+        raise HTTPException(404, str(e)) from e
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e)) from e
+    except LLMError as e:
+        raise HTTPException(502, str(e)) from e
+    g = {k: [r.id for r in v] for k, v in groups(res.rules).items()}
+    return CheckResponse(**res.model_dump(), groups=g)
+
+
+@app.get("/api/ledger")
+def ledger_calls(project: str | None = None) -> dict:
+    calls = ledger.calls(project)
+    return {"calls": calls, "total_cost_usd": round(sum(c["cost_usd"] for c in calls), 4),
+            "note": "Claude Code 헤드리스 환산 비용 — 실제 청구액 아님"}
+
+
+WEB = config.ROOT / "web"
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(WEB / "index.html")

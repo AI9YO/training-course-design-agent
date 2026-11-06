@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>통합 커리큘럼 에이전트</title>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/components.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">통합 커리큘럼 에이전트</span>
+    <nav><a href="#/course" class="on">과정</a><a href="#/console">운영자 콘솔</a><a href="#/library">나의 자료실</a></nav>
+    <span class="ai" id="ai">AI: 확인 중…</span>
+  </header>
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="단계"></aside>
+    <main class="main" id="main"></main>
+    <aside class="panel card" id="panel" aria-label="근거 패널">
+      <h3>근거</h3><p class="muted small">규정이나 결과 행을 누르면 공고 원문 인용과 대조 결과가 여기에 나와요.</p>
+    </aside>
+  </div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
