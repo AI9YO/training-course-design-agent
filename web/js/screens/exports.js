@@ -30,13 +30,14 @@ export async function renderExports(el, p) {
       <h2>⑧ 제출 서류 · 내보내기</h2>
       <p class="muted small">편성표·검사 결과(엑셀·CSV)와 운영계획서 초안(DOCX)을 받아요.
         ${approved ? `승인된 버전은 v${approved}이에요.` : '아직 승인된 버전이 없어요. 제출용은 ⑥ 승인 뒤에 만드는 걸 권해요.'}</p>
-      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>버전</th><th>판정</th><th>편성표</th><th>운영계획서 초안</th></tr></thead><tbody>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>버전</th><th>판정</th><th>편성표</th><th>운영계획서·발표 초안</th></tr></thead><tbody>
       ${rows.map((v) => `<tr class="${v.no === sel ? 'sel' : ''}"><td class="mono">v${v.no}${v.no === approved ? ' ' + badge('pass', '승인') : ''}</td>
         <td>${v.passed === null ? badge('info', '검증 중') : badge(v.passed ? 'pass' : 'fail', v.passed ? '통과' : '미통과')}</td>
         <td><a class="btn sm" href="/api/projects/${p.id}/versions/${v.no}/export.xlsx" download>엑셀</a>
           <a class="btn sm" href="/api/projects/${p.id}/versions/${v.no}/export.csv" download>CSV</a></td>
         <td>${drafts[String(v.no)] ? `<button class="btn sm" data-view="${v.no}">보기</button>
-              <a class="btn sm" href="/api/projects/${p.id}/versions/${v.no}/documents.docx" download>DOCX</a>` : ''}
+              <a class="btn sm" href="/api/projects/${p.id}/versions/${v.no}/documents.docx" download>DOCX</a>
+              <a class="btn sm" href="/api/projects/${p.id}/versions/${v.no}/documents.pptx" download>PPT</a>` : ''}
           <button class="btn sm ${drafts[String(v.no)] ? 'link' : ''}" data-make="${v.no}" ${p.job ? 'disabled' : ''}>${drafts[String(v.no)] ? '다시 만들기' : '초안 만들기'}</button></td></tr>`).join('')}
       </tbody></table></div>
     </section>

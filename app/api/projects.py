@@ -21,6 +21,7 @@ from app.docio.export import to_csv, to_xlsx
 from app.docio.extract import ExtractError, extract
 from app.docio.import_schedule import ScheduleImportError as ImportError_
 from app.docio.import_schedule import parse_schedule
+from app.docio.pptx_writer import to_pptx
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
@@ -393,6 +394,19 @@ class DeviationBody(BaseModel):
 def resolve_deviation(pid: str, no: int, body: DeviationBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
     _need(pid)
     return _wrap(deps.workflow.resolve_deviation, pid, no, body.choice, _by(x_operator))
+
+
+@router.get("/projects/{pid}/versions/{no}/documents.pptx")
+def documents_pptx(pid: str, no: int) -> Response:
+    p = _need(pid)
+    d = p["data"].get("drafts", {}).get(str(no))
+    v = deps.store.version(pid, no)
+    if d is None or v is None:
+        raise HTTPException(404, "아직 서류 초안이 없어요 (발표 자료는 초안 블록으로 만들어요)")
+    name = quote(f"{p['title']}_v{no}_발표자료_초안.pptx")
+    return Response(to_pptx(v, p["title"], d),
+                    media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
 @router.post("/projects/{pid}/versions/{no}/forms/{did}", status_code=202)

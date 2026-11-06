@@ -123,6 +123,11 @@ def test_full_design_loop_demo(client):
     from docx import Document
     text = "\n".join(p_.text for p_ in Document(io.BytesIO(dx.content)).paragraphs)
     assert "제출 전 확인 목록" in text and "[확인 필요: 교사 이름·경력·자격]" in text
+    pp = client.get(f"/api/projects/{pid}/versions/2/documents.pptx")
+    from pptx import Presentation
+    deck = Presentation(io.BytesIO(pp.content))
+    titles = [sl.shapes.title.text for sl in deck.slides if sl.shapes.title is not None]
+    assert "주차별 편성 흐름" in titles and any(t.startswith("발표 전 확인 필요") for t in titles)
 
     # ⑦ 학습 자료 + 퀴즈 교차 검사(선택)
     sid = v2["curriculum"]["courses"][0]["subjects"][2]["id"]
