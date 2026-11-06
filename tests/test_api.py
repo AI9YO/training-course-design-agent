@@ -97,3 +97,9 @@ def test_basic_auth_when_configured(tmp_path, monkeypatch):
 def test_static_revalidates(client):
     assert client.get("/static/js/app.js").headers["cache-control"] == "no-cache"
     assert client.get("/").headers["cache-control"] == "no-cache"
+
+
+def test_oversized_request_rejected_early(client):
+    r = client.post("/api/projects/x/docs/text", content=b"{}",
+                    headers={"Content-Type": "application/json", "Content-Length": str(30 * 1024 * 1024)})
+    assert r.status_code == 413

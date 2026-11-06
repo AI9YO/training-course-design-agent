@@ -10,7 +10,7 @@ import subprocess
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -25,6 +25,7 @@ from app.llm.ledger import BudgetExceeded
 from app.services.rule_check import RuleCheckResult, notice_to_check
 
 app = FastAPI(title="통합 커리큘럼 에이전트")
+MAX_REQUEST_BYTES = 25 * 1024 * 1024   # 업로드 20MB + 여유. 큰 요청은 본문을 읽기 전에 거절
 
 
 @app.middleware("http")
@@ -40,6 +41,12 @@ async def basic_auth(request: Request, call_next):
                 ok = False
         if not ok:
             return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="curriculum-agent", charset="UTF-8"'})
+    try:
+        size = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        size = 0
+    if size > MAX_REQUEST_BYTES:
+        return JSONResponse({"detail": "요청이 너무 커요. 파일은 20MB 이하로 올려 주세요."}, status_code=413)
     response = await call_next(request)
     path = request.url.path
     if path.startswith(("/static/", "/player/")) or path in ("/", "/demo"):
