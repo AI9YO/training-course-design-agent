@@ -94,6 +94,18 @@ def test_full_design_loop_demo(client):
     wb = load_workbook(io.BytesIO(xl.content))
     assert wb.sheetnames == ["편성표", "규정 검사", "페르소나 평가", "판정", "지적"]
 
+    # ⑧ 제출 서류 초안 + 제출 전 확인 목록 + DOCX
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/2/documents").json())
+    assert j["status"] == "done", j
+    dr = client.get(f"/api/projects/{pid}/versions/2/documents").json()
+    assert set(dr["blocks"]) >= {"overview", "structure", "employment"}
+    assert "협약 기업 이름과 과제 내용" in dr["operator_needed"] and "기관 현황과 최근 실적" in dr["operator_needed"]
+    dx = client.get(f"/api/projects/{pid}/versions/2/documents.docx")
+    assert dx.status_code == 200 and dx.content[:2] == b"PK"
+    from docx import Document
+    text = "\n".join(p_.text for p_ in Document(io.BytesIO(dx.content)).paragraphs)
+    assert "제출 전 확인 목록" in text and "[확인 필요: 교사 이름·경력·자격]" in text
+
     # 콘솔·자료실
     lst = client.get("/api/projects?mode=demo").json()
     assert lst[0]["approved_version"] == 2 and client.get("/api/projects?mode=live").json() == []

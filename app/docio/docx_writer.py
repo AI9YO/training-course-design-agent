@@ -1,0 +1,114 @@
+"""c10b 운영계획서 초안 DOCX. 공통 서술 블록 + 코드가 만든 편성표 + 심사채점표 대응표 + 제출 전 확인 목록.
+
+기관 서식 원본(HWPX·DOCX)의 칸 구조를 그대로 채우는 c10a는 별도(서식 파일 필요). 이 문서는 서식에 옮겨 쓸 초안이다.
+"""
+
+from __future__ import annotations
+
+import io
+import re
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
+from docx.shared import Pt, RGBColor
+
+from app.agents.writers import BLOCKS, PLACEHOLDER
+from app.core.models import Version
+from app.docio.export import SCHEDULE_HEAD, schedule_rows
+
+FONT = "맑은 고딕"
+WARN = RGBColor(0xA8, 0x64, 0x00)
+
+
+def _font(doc: Document) -> None:
+    st = doc.styles["Normal"]
+    st.font.name, st.font.size = FONT, Pt(10.5)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
+
+
+def _runs(p, text: str) -> None:
+    """**굵게**와 [확인 필요: …](주황 강조)를 살려 문단에 넣는다."""
+    for part in re.split(r"(\*\*[^*]+\*\*|\[확인 필요:[^\]]+\])", text):
+        if not part:
+            continue
+        if part.startswith("**") and part.endswith("**"):
+            p.add_run(part[2:-2]).bold = True
+        elif PLACEHOLDER.fullmatch(part):
+            r = p.add_run(part)
+            r.bold, r.font.color.rgb = True, WARN
+        else:
+            p.add_run(part)
+
+
+def _markdown(doc: Document, md: str) -> None:
+    for line in md.splitlines():
+        s = line.rstrip()
+        if not s.strip():
+            continue
+        if s.startswith("#"):
+            doc.add_heading(s.lstrip("#").strip(), level=3)
+        elif re.match(r"^\s*[-*]\s+", s):
+            _runs(doc.add_paragraph(style="List Bullet"), re.sub(r"^\s*[-*]\s+", "", s))
+        elif re.match(r"^\s*\d+[.)]\s+", s):
+            _runs(doc.add_paragraph(style="List Number"), re.sub(r"^\s*\d+[.)]\s+", "", s))
+        else:
+            _runs(doc.add_paragraph(), s)
+
+
+def _table(doc: Document, head: list[str], rows: list[list]) -> None:
+    t = doc.add_table(rows=1, cols=len(head))
+    t.style = "Table Grid"
+    for i, h in enumerate(head):
+        cell = t.rows[0].cells[i]
+        cell.text = ""
+        cell.paragraphs[0].add_run(h).bold = True
+    for r in rows:
+        cells = t.add_row().cells
+        for i, v in enumerate(r):
+            cells[i].text = "" if v is None else str(v)
+    for row in t.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                for run in p.runs:
+                    run.font.size = Pt(8.5)
+
+
+def to_docx(v: Version, title: str, draft: dict, approved_by: str | None) -> bytes:
+    doc = Document()
+    _font(doc)
+    h = doc.add_heading(f"{title} 운영계획서 (초안)", level=0)
+    h.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    meta = doc.add_paragraph()
+    meta.add_run(f"편성표 v{v.no}" + (f" · 승인 {approved_by}" if approved_by else " · 미승인 버전") +
+                 " · AI 초안 — 제출 전 사람이 검토·수정해야 함").italic = True
+
+    needed = draft.get("operator_needed", [])
+    doc.add_heading(f"제출 전 확인 목록 ({len(needed)}건)", level=1)
+    if needed:
+        for n in needed:
+            _runs(doc.add_paragraph(style="List Bullet"), f"☐ [확인 필요: {n}]")
+    else:
+        doc.add_paragraph("확인이 필요한 빈칸이 없습니다.")
+
+    for i, (key, label) in enumerate(BLOCKS.items(), 1):
+        doc.add_heading(f"{i}. {label}", level=1)
+        _markdown(doc, draft["blocks"].get(key, ""))
+        if key == "structure":
+            doc.add_paragraph().add_run("교과 편성표 (프로그램 계산)").bold = True
+            _table(doc, [h for h in SCHEDULE_HEAD if h not in ("학습목표", "선수 교과")],
+                   [[c for j, c in enumerate(r) if SCHEDULE_HEAD[j] not in ("학습목표", "선수 교과")] for r in schedule_rows(v)])
+
+    if draft.get("criteria_map"):
+        doc.add_heading("심사채점표 대응", level=1)
+        _table(doc, ["항목", "다룬 곳", "충실도", "메모"],
+               [[x["item"], x["where"], x["coverage"], x["memo"]] for x in draft["criteria_map"]])
+
+    if v.verdict:
+        doc.add_heading("검증 요약 (내부 참고, 제출본에서 삭제)", level=1)
+        doc.add_paragraph(f"설계 판정: {'통과' if v.verdict.passed else '미통과'} · 학습자 평균 {v.verdict.avg:.2f} / 기준 {v.verdict.threshold}")
+        for w in v.verdict.warnings:
+            doc.add_paragraph(w, style="List Bullet")
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()

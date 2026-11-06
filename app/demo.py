@@ -113,9 +113,29 @@ def _suggest(step: str, system: str, user: str) -> dict:
     ]}
 
 
+def _writers(step: str, system: str, user: str) -> dict:
+    names = re.findall(r'"name": "([^"]+)"', user)
+    return {
+        "blocks": [
+            {"key": "overview", "body": "- 목표 직무: 게임 클라이언트 프로그래머(Unity 기반 신입)\n- 대상: 만 34세 이하 미취업 청년(전공 무관)\n- 기간: 23주, 총 920시간(주 5일·1일 8시간)"},
+            {"key": "goals", "body": "- C#과 Unity로 플레이 가능한 게임을 구현할 수 있다\n- 생성형 AI 도구를 개발 과정에 활용할 수 있다\n- 팀 프로젝트에서 Git으로 협업할 수 있다"},
+            {"key": "structure", "body": "### 단계 흐름\n- 입문·기초 → 엔진 → 심화 → 트랙 프로젝트 → 통합 프로젝트 순\n- " + (", ".join(names[:4]) or "기초 교과") + "을 앞에 두어 비전공자 선수지식을 먼저 채움"},
+            {"key": "projects", "body": "- 미니 게임잼 → 트랙 팀 프로젝트 → 기업 과제 통합 프로젝트 3단계\n- 협약 기업: [확인 필요: 협약 기업 이름과 과제 내용]"},
+            {"key": "instructors", "body": "- 현직자·기업인증 교사가 엔진·프로젝트 교과 담당\n- 교사 명단과 경력: [확인 필요: 교사 이름·경력·자격]"},
+            {"key": "learning_mgmt", "body": "- 출석률 80% 이상 수료\n- 8주차 중간 평가, 22주차 최종 시연 심사\n- 미달자 보충 학습(멘토링)"},
+            {"key": "employment", "body": "- 23주차 포트폴리오·모의 면접\n- 취업 실적과 연계 기업: [확인 필요: 최근 3년 취업률과 채용 연계 기업]"},
+            {"key": "differentiation", "body": "- 생성형 AI 활용을 교과와 프로젝트 산출물에 실제로 묶음\n- 시설·장비: [확인 필요: 실습 PC 사양과 수량]"},
+        ],
+        "operator_needed": ["기관 현황과 최근 실적", "훈련비 예산 계획"],
+        "criteria_map": [{"item": "1-1", "where": "과정 개요, 훈련 목표", "coverage": "충분", "memo": ""},
+                         {"item": "2-3", "where": "차별성", "coverage": "보완필요", "memo": "시설·장비 내용 필요"},
+                         {"item": "3-2", "where": "취업 연계 계획", "coverage": "보완필요", "memo": "실적 수치 필요"}],
+    }
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
-        "intent": _intent, "persona_suggest": _suggest,
+        "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
     }, ledger=ledger)

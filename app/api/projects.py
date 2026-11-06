@@ -15,6 +15,7 @@ from app.core.rules.catalog import list_presets, load_preset
 from app.core.rules.merge import gate_blockers, groups
 from app.core.verdict import DEFAULT_THRESHOLD
 from app.demo import demo_conditions
+from app.docio.docx_writer import to_docx
 from app.docio.export import to_csv, to_xlsx
 from app.docio.extract import ExtractError, extract
 from app.llm import LLMError
@@ -312,6 +313,33 @@ def export(pid: str, no: int, fmt: Literal["csv", "xlsx"]) -> Response:
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
     return Response(to_xlsx(v, p["title"]),
                     media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
+
+
+@router.post("/projects/{pid}/versions/{no}/documents", status_code=202)
+def make_documents(pid: str, no: int) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_documents, pid, no)
+
+
+@router.get("/projects/{pid}/versions/{no}/documents")
+def get_documents(pid: str, no: int) -> dict:
+    d = _need(pid)["data"].get("drafts", {}).get(str(no))
+    if d is None:
+        raise HTTPException(404, "아직 서류 초안이 없어요")
+    return d
+
+
+@router.get("/projects/{pid}/versions/{no}/documents.docx")
+def documents_docx(pid: str, no: int) -> Response:
+    p = _need(pid)
+    d = p["data"].get("drafts", {}).get(str(no))
+    v = deps.store.version(pid, no)
+    if d is None or v is None:
+        raise HTTPException(404, "아직 서류 초안이 없어요")
+    name = quote(f"{p['title']}_v{no}_운영계획서_초안.docx")
+    return Response(to_docx(v, p["title"], d, v.approved.by if v.approved else None),
+                    media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 

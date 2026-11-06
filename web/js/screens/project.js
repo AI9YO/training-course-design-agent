@@ -80,7 +80,7 @@ function jobBanner(p) {
   return '';
 }
 
-const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증' };
+const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성' };
 
 function watchJob(p) {
   if (!p.job) return;

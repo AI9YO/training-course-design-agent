@@ -23,6 +23,7 @@ from app.agents.design import (
     suggest_personas,
 )
 from app.agents.notice_rules import extract_rules
+from app.agents.writers import write_blocks
 from app.core.debate import (
     Agreement,
     apply_evidence_standard,
@@ -372,6 +373,28 @@ class Workflow:
             return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
 
         return self.start_job(pid, "revise", fn)
+
+    # ── ⑧ 제출 서류 초안 ([G] 공통 서술 블록 → c10b) ──
+    def start_documents(self, pid: str, no: int) -> dict:
+        project = self._project(pid)
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        if v.status != "validated":
+            raise FlowError("검증이 끝난 버전으로만 서류 초안을 만들 수 있어요.")
+
+        def fn(progress, jid):
+            progress("공통 서술 블록 작성 중 (보통 1~2분)")
+            c = Conditions.model_validate(project["data"]["conditions"])
+            draft = write_blocks(self._provider(project), v.curriculum, c, project["data"].get("notice", {}),
+                                 self._ctx(pid, jid, "writers"))
+            draft["version"] = no
+            drafts = dict(self._project(pid)["data"].get("drafts", {}))
+            drafts[str(no)] = draft
+            self.store.update_project(pid, data={"drafts": drafts})
+            return {"version": no, "operator_needed": len(draft["operator_needed"])}
+
+        return self.start_job(pid, "documents", fn)
 
     # ── ⑥ 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:
