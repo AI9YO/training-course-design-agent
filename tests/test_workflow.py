@@ -5,7 +5,7 @@ import time
 import pytest
 
 from app.core.models import PersonaSpec
-from app.demo import _instruct, _persona, _review, _schedule, demo_conditions
+from app.demo import _instruct, _intent, _persona, _review, _schedule, demo_conditions
 from app.llm import Ledger, MockProvider
 from app.services.workflow import FlowError, Workflow
 from app.store.db import Store
@@ -30,7 +30,8 @@ def setup(tmp_path, schedule=_schedule, cost=0.0, project_limit=None, run_limit=
         calls["schedule"] += 1
         return schedule(step, system, user)
 
-    prov = MockProvider({"schedule": counted, "persona": _persona, "review": _review, "instruct": _instruct},
+    prov = MockProvider({"schedule": counted, "persona": _persona, "review": _review, "instruct": _instruct,
+                         "intent": _intent},
                         ledger=ledger, cost_per_call=cost)
     wf = Workflow(store, lambda mode: prov)
     p = store.create_project(mode="demo", title="t", preset_id="kdt_8")

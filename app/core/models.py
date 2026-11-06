@@ -242,6 +242,7 @@ class Version(BaseModel):
     verdict: DesignVerdict | None = None
     findings: list[Finding] = Field(default_factory=list)
     debates: list[dict] = Field(default_factory=list)      # §4.3 발제 조건에 걸린 쟁점 (Phase 1: 감지만)
+    intent_check: dict | None = None                       # [I] 블라인드 검증 뒤 의도 대조 (검증 결과는 바꾸지 않음)
     instructions: list[Instruction] = Field(default_factory=list)
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)

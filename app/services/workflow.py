@@ -14,7 +14,14 @@ import traceback
 from collections.abc import Callable
 from pathlib import Path
 
-from app.agents.design import evaluate_roster, generate_schedule, instruct, review
+from app.agents.design import (
+    evaluate_roster,
+    generate_schedule,
+    instruct,
+    intent_check,
+    review,
+    suggest_personas,
+)
 from app.agents.notice_rules import extract_rules
 from app.core.debate import (
     Agreement,
@@ -195,17 +202,28 @@ class Workflow:
         status = project["status"] if project["status"] in ("in_review", "approved") else "conditions_set"
         return self.store.update_project(pid, status=status, data=data)
 
+    def suggest(self, pid: str, conditions: Conditions, roster: list[PersonaSpec]) -> list[dict]:
+        """[J] 조건 맞춤 추천 후보. 운영자가 켜기 전에는 평가에 쓰지 않는다(status=suggested)."""
+        project = self._project(pid)
+        out = suggest_personas(self._provider(project), conditions, roster, CallContext(project=pid, step="persona_suggest"))
+        stamp = len(roster)
+        return [PersonaSpec(id=f"sg_{stamp}_{i}", name=x["name"], profile=f"{x['profile']} (추천 이유: {x['reason']})",
+                            origin="condition", status="suggested").model_dump() for i, x in enumerate(out)]
+
     def estimate(self, project: dict, ledger) -> dict:
         roster = [p for p in project["data"].get("roster", []) if p.get("status") == "active"]
         runs = project["data"].get("runs", DEFAULT_RUNS)
-        calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "instruct": 1}
+        intent = bool((project["data"].get("conditions") or {}).get("design_intent", "").strip())
+        calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "intent": int(intent), "instruct": 1}
         cost = 0.0
         known = True
         for step, n in calls.items():
+            if not n:
+                continue
             med = ledger.estimate(step=step) if step != "persona" else ledger.estimate_prefix("persona:")
             if med is None:
                 known = False
-                med = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "instruct": 0.05}[step]
+                med = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "intent": 0.04, "instruct": 0.05}[step]
             cost += med * n
         return {"calls": calls, "total_calls": sum(calls.values()), "cost_usd": round(cost, 3),
                 "basis": "지난 실행 중앙값" if known else "기본 추정치(실행 기록이 쌓이면 정확해져요)"}
@@ -288,6 +306,17 @@ class Workflow:
         v.auto_fixes = fixes
         self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
         v = self._validate(provider, project, v, jid, progress, with_learners=True)
+        if c_intent := Conditions.model_validate(project["data"]["conditions"]).design_intent.strip():
+            progress("설계 의도 대조 중 (블라인드 검증 뒤)")
+            amb = [f.model_dump(mode="json") for f in v.findings if f.nature == "ambiguous" and not f.merged_into][:20]
+            v.intent_check = intent_check(provider, v.curriculum, c_intent, amb, self._ctx(pid, jid, "intent"))
+            burden = {b["finding_id"]: b["reason"] for b in v.intent_check["burdens"]}
+            for f in v.findings:
+                if f.id in burden:
+                    f.tags.append("의도 때문에 생긴 부담")
+            if burden:
+                v.debates.append({"id": "dbt_intent", "subject": "설계 의도", "trigger": "intent",
+                                  "findings": list(burden), "reasons": burden})
         progress("수정 지시 정리 중")
         v = self._instruct(provider, project, v, jid, self.store.versions(pid)[-3:])
         v.status = "validated"

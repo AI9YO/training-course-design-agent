@@ -61,6 +61,7 @@ export async function renderResults(el, p, r) {
     </section>
     ${personas.length ? `<section class="card"><h2>페르소나 평가 <span class="b">AI 판단</span></h2>
       <div class="pgrid">${personas.map(personaCard).join('')}</div></section>` : ''}
+    ${v.intent_check ? intentHtml(v.intent_check, v.findings) : ''}
     ${v.review ? reviewHtml(v.review) : ''}
     ${checksHtml(v)}
     ${v.auto_fixes.length ? `<section class="card"><h2>자동 재시도 기록 <span class="b calc">계산</span></h2>
@@ -132,4 +133,15 @@ function showSubject(s, personas, findings) {
     ${s.rationale ? `<p class="small"><b>설계 근거</b> ${esc(s.rationale)} <span class="muted">(검증에는 숨김)</span></p>` : ''}
     <b class="small">페르소나 이해도</b><ul class="small plain">${personas.map((x) => `<li>${esc(x.name)}: ${x.levels[s.name] ? LV[x.levels[s.name]][0] : '—'}</li>`).join('')}</ul>
     ${related.length ? `<b class="small">관련 지적</b><ul class="small">${related.map((f) => `<li>${esc(f.problem)}<div class="muted">${esc(f.suggestion)}</div></li>`).join('')}</ul>` : ''}`);
+}
+
+function intentHtml(ic, findings) {
+  const label = { full: ['pass', '반영'], partial: ['warn', '부분 반영'], none: ['fail', '미반영'] }[ic.reflection];
+  const byId = Object.fromEntries(findings.map((f) => [f.id, f]));
+  return `<section class="card"><h2>의도 대조 ${badge(label[0], label[1])} <span class="b">AI 판단</span></h2>
+    <p class="muted small">페르소나·심사는 설계 의도를 모른 채 평가했어요. 그 뒤에 의도와 결과를 나란히 비교한 결과이고, 판정은 바꾸지 않아요.</p>
+    <ul class="small">${ic.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+    ${ic.burdens.length ? `<b class="small">의도 때문에 생긴 부담 (⑤에서 의도를 지킬지 정하세요)</b>
+      <ul class="small">${ic.burdens.map((b) => `<li>${esc(byId[b.finding_id]?.problem || b.finding_id)}<div class="muted">${esc(b.reason)}</div></li>`).join('')}</ul>` : ''}
+  </section>`;
 }

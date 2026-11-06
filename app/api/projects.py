@@ -17,6 +17,8 @@ from app.core.verdict import DEFAULT_THRESHOLD
 from app.demo import demo_conditions
 from app.docio.export import to_csv, to_xlsx
 from app.docio.extract import ExtractError, extract
+from app.llm import LLMError
+from app.llm.ledger import BudgetExceeded
 from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, rules_of
 
 router = APIRouter(prefix="/api")
@@ -224,6 +226,22 @@ class ConditionsBody(BaseModel):
     roster: list[PersonaSpec]
     runs: int = Field(default=DEFAULT_RUNS, ge=1, le=5)
     threshold: float = Field(default=DEFAULT_THRESHOLD, ge=1, le=5)
+
+
+class SuggestBody(BaseModel):
+    conditions: Conditions
+    roster: list[PersonaSpec]
+
+
+@router.post("/projects/{pid}/personas/suggest")
+def suggest(pid: str, body: SuggestBody) -> list[dict]:
+    _need(pid)
+    try:
+        return deps.workflow.suggest(pid, body.conditions, body.roster)
+    except LLMError as e:
+        raise HTTPException(502, str(e)) from e
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e)) from e
 
 
 @router.put("/projects/{pid}/conditions")

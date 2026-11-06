@@ -98,8 +98,24 @@ def _instruct(step: str, system: str, user: str) -> dict:
     }
 
 
+def _intent(step: str, system: str, user: str) -> dict:
+    ids = re.findall(r'"id": "(f\d+)"', user)
+    return {"reflection": "부분", "evidence": ["1~2주차 입문·생성형 AI 기초를 앞에 둠", "통합 팀 프로젝트에 LLM NPC 산출물을 묶음"],
+            "burdens": [{"finding_id": ids[0], "reason": "생성형 AI를 일찍 넣는 의도 때문에 C# 기초 앞 진도가 빨라짐"}] if ids else []}
+
+
+def _suggest(step: str, system: str, user: str) -> dict:
+    return {"personas": [
+        {"name": "고졸 게임 QA 아르바이트생", "profile": "고졸, 게임 QA 아르바이트 1년. 코딩 경험 없음. 저녁 아르바이트를 병행해야 함.",
+         "reason": "학습 시간 제약이 있는 지원자가 명단에 없음"},
+        {"name": "독학 유니티 개발자", "profile": "전문대 졸업, 유튜브로 Unity를 6개월 독학. 기초 개념이 비어 있음.",
+         "reason": "부분 경험자의 '아는 척 공백'을 볼 사람이 없음"},
+    ]}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
+        "intent": _intent, "persona_suggest": _suggest,
     }, ledger=ledger)

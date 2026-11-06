@@ -263,3 +263,45 @@ def instruct(provider: Provider, cur: Curriculum, c: Conditions, verdict: dict, 
     if history:
         user += "\n\n[이전 회차 기록]\n" + json.dumps(history, ensure_ascii=False)
     return provider.ask(_prompt("instructor"), user, InstructionsOut, tier="default", ctx=ctx)
+
+
+# ── [I] 의도 대조 ──
+
+class BurdenItem(BaseModel):
+    finding_id: str
+    reason: str
+
+
+class IntentOut(BaseModel):
+    reflection: Literal["반영", "부분", "미반영"]
+    evidence: list[str] = Field(description="의도 반영 근거가 되는 교과·주차 2~4개")
+    burdens: list[BurdenItem] = Field(default_factory=list)
+
+
+def intent_check(provider: Provider, cur: Curriculum, intent: str, findings: list[dict], ctx: CallContext) -> dict:
+    user = (f"[설계 의도]\n{intent}\n\n[편성표]\n{reviewer_view(cur)}\n\n[블라인드 지적]\n"
+            + json.dumps([{"id": f["id"], "problem": f["problem"], "suggestion": f["suggestion"]} for f in findings],
+                         ensure_ascii=False))
+    r = provider.ask(_prompt("intent_check"), user, IntentOut, tier="default", ctx=ctx)
+    return {"reflection": {"반영": "full", "부분": "partial", "미반영": "none"}[r.reflection], "evidence": r.evidence,
+            "burdens": [b.model_dump() for b in r.burdens]}
+
+
+# ── [J] 조건 맞춤 페르소나 추천 ──
+
+class SuggestedPersona(BaseModel):
+    name: str = Field(description="짧은 유형 이름 (예: 고졸 QA 경력자)")
+    profile: str
+    reason: str
+
+
+class SuggestOut(BaseModel):
+    personas: list[SuggestedPersona]
+
+
+def suggest_personas(provider: Provider, c: Conditions, roster: list[PersonaSpec], ctx: CallContext) -> list[dict]:
+    user = (f"[과정 조건] 대상: {c.target}, 비전공자 비율 {c.non_major_ratio}%, 목적: {c.purpose}, 목표 직무: {c.target_job}, "
+            f"총 {c.total_hours}시간 · {c.months:g}개월 · 1일 {c.daily_hours:g}시간\n"
+            f"[기존 명단]\n" + "\n".join(f"- {p.name}: {p.profile}" for p in roster))
+    r = provider.ask(_prompt("persona_suggest"), user, SuggestOut, tier="quick", ctx=ctx)
+    return [p.model_dump() for p in r.personas[:3]]

@@ -49,7 +49,9 @@ export async function renderConditions(el, p) {
         <input id="np-name" placeholder="추가할 페르소나 이름 (예: 고졸 게임 QA 경력자)" maxlength="40" aria-label="페르소나 이름">
         <input id="np-profile" placeholder="배경·경험·목표 한두 문장" maxlength="300" aria-label="페르소나 설명">
       </div>
-      <button class="btn" type="button" id="np-add" style="margin-top:8px">명단에 추가</button>
+      <div class="row" style="margin-top:8px"><button class="btn" type="button" id="np-add">명단에 추가</button>
+        <button class="btn" type="button" id="suggest">조건에 맞는 페르소나 추천받기</button>
+        <span class="small muted">추천은 체크하기 전까지 평가에 쓰지 않아요.</span></div>
       <div class="grid2" style="margin-top:14px">
         <label class="fl"><span>페르소나별 반복 평가 횟수</span><input name="runs" type="number" min="1" max="5" value="${d.runs}"></label>
         <label class="fl"><span>학습자 축 합격 기준(평균 점수)</span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
@@ -66,7 +68,7 @@ export async function renderConditions(el, p) {
     $(el, '#roster').innerHTML = `<div class="scroll"><table><thead><tr><th>사용</th><th>이름</th><th>배경</th><th>출처</th><th></th></tr></thead><tbody>
       ${roster.map((r, i) => `<tr><td><input type="checkbox" data-i="${i}" ${r.status === 'active' ? 'checked' : ''} aria-label="${esc(r.name)} 사용"></td>
         <td>${esc(r.name)}</td><td class="small">${esc(r.profile)}</td><td class="small">${ORIGIN[r.origin] || r.origin}</td>
-        <td>${r.origin === 'operator' ? `<button class="btn link sm" type="button" data-del="${i}">빼기</button>` : ''}</td></tr>`).join('')}
+        <td>${r.origin !== 'base' ? `<button class="btn link sm" type="button" data-del="${i}">빼기</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
     $$(el, '#roster [data-i]').forEach((cb) => { cb.onchange = () => { roster[cb.dataset.i].status = cb.checked ? 'active' : 'inactive'; }; });
     $$(el, '#roster [data-del]').forEach((b) => { b.onclick = () => { roster.splice(Number(b.dataset.del), 1); drawRoster(); }; });
@@ -81,11 +83,10 @@ export async function renderConditions(el, p) {
     drawRoster();
   };
 
-  $(el, '#f').onsubmit = (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
+  const readConditions = () => {
+    const f = new FormData($(el, '#f'));
     const num = (k) => (f.get(k) === '' ? null : Number(f.get(k)));
-    const conditions = {
+    return {
       course_name: f.get('course_name'), target_job: f.get('target_job'), total_hours: num('total_hours'),
       months: num('months'), days_per_week: num('days_per_week') ?? 5, daily_hours: num('daily_hours') ?? 8,
       start_date: f.get('start_date') || null, class_size: num('class_size'), job_code: f.get('job_code') || null,
@@ -94,6 +95,21 @@ export async function renderConditions(el, p) {
       required_subjects: String(f.get('required_subjects') || '').split(',').map((s) => s.trim()).filter(Boolean),
       design_intent: f.get('design_intent'),
     };
+  };
+  $(el, '#suggest').onclick = (e) => busy(e.target, async () => {
+    const c = readConditions();
+    if (!c.total_hours || !c.months) throw new Error('총 훈련시간과 기간을 먼저 적어 주세요');
+    const sg = await api(`/api/projects/${p.id}/personas/suggest`, { conditions: c, roster });
+    roster = roster.concat(sg);
+    drawRoster();
+    toast(`추천 ${sg.length}명을 명단 아래에 넣었어요. 쓸 사람만 체크하세요.`);
+  });
+
+  $(el, '#f').onsubmit = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const num = (k) => (f.get(k) === '' ? null : Number(f.get(k)));
+    const conditions = readConditions();
     busy($(el, '#save'), async () => {
       const r = await api(`/api/projects/${p.id}/conditions`, { conditions, roster, runs: num('runs'), threshold: num('threshold') }, 'PUT');
       $(el, '#pre').innerHTML = preflightHtml(r.preflight);

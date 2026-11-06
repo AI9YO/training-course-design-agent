@@ -40,9 +40,9 @@ export async function renderRevise(el, p, r) {
         <span class="small muted">${p.status === 'approved' ? '승인된 과정은 승인을 취소해야 수정할 수 있어요.' : p.job ? '진행 중인 작업이 끝나면 할 수 있어요.' : ''}</span>
       </div>
     </section>
-    ${(v.debates || []).length ? `<section class="card"><h2>미합의 쟁점 ${v.debates.length}건 <span class="b warn">방향 충돌</span></h2>
+    ${(v.debates || []).filter((d) => d.trigger === 'direction').length ? `<section class="card"><h2>미합의 쟁점 ${v.debates.filter((d) => d.trigger === 'direction').length}건 <span class="b warn">방향 충돌</span></h2>
       <p class="muted small">같은 교과에 서로 반대 방향의 제안이 있어요. 한쪽을 골라 지시에 넣으세요. (여러 라운드 에이전트 토론은 Phase 2)</p>
-      ${v.debates.map((d) => {
+      ${v.debates.filter((d) => d.trigger === 'direction').map((d) => {
         const pick = (ids) => ids.map((id) => v.findings.find((f) => f.id === id)).filter(Boolean);
         const side = (t, fs) => `<div class="axis"><b class="small">${t}</b><ul class="small plain">${fs.map((f) => `<li>${esc(f.suggestion)}
           <div class="muted">${esc(f.problem)} · ${esc((f.tags.find((x) => x.startsWith('근거 ')) || ''))}</div>

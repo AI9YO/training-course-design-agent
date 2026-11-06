@@ -66,6 +66,13 @@ def test_full_design_loop_demo(client):
     assert v1["verdict"]["rules"]["passed"], v1["verdict"]["rules"]
     assert v1["review"]["expected_total"] == 68 and "참고용" in v1["verdict"]["review_score"]
     assert v1["instructions"] and v1["findings"]
+    assert v1["intent_check"]["reflection"] == "partial"                 # [I] 의도 대조
+    assert any("의도 때문에 생긴 부담" in f["tags"] for f in v1["findings"])
+    assert all(any(t.startswith("근거 ") for t in f["tags"]) for f in v1["findings"])   # d1 근거 순위
+
+    # [J] 조건 맞춤 추천은 suggested 상태로만 온다
+    sg = client.post(f"/api/projects/{pid}/personas/suggest", json={"conditions": d["conditions"], "roster": d["roster"]}).json()
+    assert sg and all(x["status"] == "suggested" and x["origin"] == "condition" for x in sg)
     assert all("rationale" not in c["user"] for c in [])  # 자리: p3는 아래 별도 테스트
 
     # ⑤ 수정: 지시 1개 + 자연어 지시
