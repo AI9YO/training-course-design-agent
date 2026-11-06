@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); word-break: keep-all; overflow-wrap: anywhere; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -29,6 +30,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--card); border: 1.5px solid var(--line2); color: var(--muted); }
 .st .t { font-weight: 600; font-size: 14.5px; } .st .s { font-size: 12.5px; color: var(--muted); }
 .st.on { background: var(--card); box-shadow: var(--shadow); } .st.on .i { border-color: var(--accent); color: var(--accent); }
+.st.todo .t, .st.todo .s { opacity: .6; }
 .st.done .i { background: var(--ok); border-color: var(--ok); color: #fff; }
 
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; }
