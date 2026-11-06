@@ -1,0 +1,59 @@
+from app.core.debate import (
+    Agreement,
+    apply_evidence_standard,
+    check_reopen,
+    detect_direction_conflicts,
+    evidence_rank,
+    independent_votes,
+    issue_key,
+    merge_duplicates,
+)
+from app.core.models import Evidence, Finding
+
+
+def F(i, **kw):
+    base = {"id": i, "source": "persona", "nature": "ambiguous", "severity": "major", "problem": "p", "suggestion": ""}
+    return Finding(**{**base, **kw})
+
+
+def test_evidence_rank_order():
+    assert evidence_rank(F("a", source="rule", nature="objective")) == 1
+    assert evidence_rank(F("b", evidence=[Evidence(location="Ⅲ", quote="q", matched=True)])) == 2
+    assert evidence_rank(F("c", consistency="4명 중 3명")) == 4
+    assert evidence_rank(F("d", consistency="4명 중 1명")) == 5
+    assert evidence_rank(F("e", source="reviewer")) == 5
+
+
+def test_asymmetric_standard_downgrades_unsupported_critical():
+    fs = apply_evidence_standard([F("a", severity="critical", source="reviewer"),
+                                  F("b", severity="critical", source="rule", nature="objective")])
+    assert fs[0].severity == "major" and any("근거 부족" in t for t in fs[0].tags)
+    assert fs[1].severity == "critical"
+
+
+def test_independence_rule():
+    assert independent_votes(["nonmajor#1", "nonmajor#2", "nonmajor#3", "csmajor#1"]) == 2
+
+
+def test_direction_conflict_detected_per_subject():
+    fs = [F("a", problem="C# 기초 진도가 빠르다", suggestion="C# 기초 실습을 8시간 늘리기"),
+          F("b", problem="C# 기초가 지루하다", suggestion="C# 기초를 1주 줄이기"),
+          F("c", problem="Unity가 짧다", suggestion="Unity를 늘리기")]
+    d = detect_direction_conflicts(fs, ["C# 기초", "Unity"])
+    assert len(d) == 1 and d[0]["subject"] == "C# 기초"
+    assert fs[0].debate_id == fs[1].debate_id and fs[2].debate_id is None
+
+
+def test_duplicates_are_merged_not_deleted():
+    fs = merge_duplicates([F("a", problem="진도가 빠르다 (A)"), F("b", problem="진도가 빠르다 (B)")])
+    assert len(fs) == 2 and fs[1].merged_into == "a"
+
+
+def test_reopen_requires_stronger_evidence():
+    key = issue_key("C# 기초", "C# 기초 진도가 빠르다")
+    ag = [Agreement(key=key, subject="C# 기초", issue="x", conclusion="제안 반영 안 함", best_rank=4, decided_by="op", version=1)]
+    weak = F("a", problem="C# 기초 진도가 빠르다", consistency="4명 중 1명")
+    strong = F("b", problem="C# 기초 진도가 빠르다", source="student")
+    check_reopen(ag, [weak, strong], ["C# 기초"])
+    assert weak.rejected_reason and strong.rejected_reason is None
+    assert any("재론 가능" in t for t in strong.tags)

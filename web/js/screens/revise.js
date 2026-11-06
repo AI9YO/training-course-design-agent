@@ -9,7 +9,7 @@ export async function renderRevise(el, p, r) {
   const no = pickVersion(p, r);
   const v = await api(`/api/projects/${p.id}/versions/${no}`);
   const objective = v.findings.filter((f) => f.nature === 'objective' && f.severity === 'critical');
-  const ambiguous = v.findings.filter((f) => f.nature === 'ambiguous');
+  const ambiguous = v.findings.filter((f) => f.nature === 'ambiguous' && !f.merged_into);
   const done = v.instructions.some((i) => i.status === 'applied');
   const locked = p.status === 'approved' || !!p.job;
   el.innerHTML = `
@@ -40,6 +40,15 @@ export async function renderRevise(el, p, r) {
         <span class="small muted">${p.status === 'approved' ? '승인된 과정은 승인을 취소해야 수정할 수 있어요.' : p.job ? '진행 중인 작업이 끝나면 할 수 있어요.' : ''}</span>
       </div>
     </section>
+    ${(v.debates || []).length ? `<section class="card"><h2>미합의 쟁점 ${v.debates.length}건 <span class="b warn">방향 충돌</span></h2>
+      <p class="muted small">같은 교과에 서로 반대 방향의 제안이 있어요. 한쪽을 골라 지시에 넣으세요. (여러 라운드 에이전트 토론은 Phase 2)</p>
+      ${v.debates.map((d) => {
+        const pick = (ids) => ids.map((id) => v.findings.find((f) => f.id === id)).filter(Boolean);
+        const side = (t, fs) => `<div class="axis"><b class="small">${t}</b><ul class="small plain">${fs.map((f) => `<li>${esc(f.suggestion)}
+          <div class="muted">${esc(f.problem)} · ${esc((f.tags.find((x) => x.startsWith('근거 ')) || ''))}</div>
+          ${locked ? '' : `<button class="btn link sm" data-add="${esc(f.suggestion)}">이 쪽으로</button>`}</li>`).join('')}</ul></div>`;
+        return `<h3 style="font-size:15px;margin-top:10px">${esc(d.subject)}</h3><div class="axes">${side('늘리기·앞당기기', pick(d.up))}${side('줄이기·미루기', pick(d.down))}</div>`;
+      }).join('')}</section>` : ''}
     <section class="card">
       <h2>운영자 검증이 필요한 지적 ${ambiguous.length}건 <span class="b">AI 판단</span></h2>
       <div class="scroll"><table><thead><tr><th>출처</th><th>심각도</th><th>문제</th><th>제안</th><th>일관성</th></tr></thead><tbody>

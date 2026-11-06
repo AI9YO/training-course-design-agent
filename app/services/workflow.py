@@ -16,6 +16,14 @@ from pathlib import Path
 
 from app.agents.design import evaluate_roster, generate_schedule, instruct, review
 from app.agents.notice_rules import extract_rules
+from app.core.debate import (
+    Agreement,
+    apply_evidence_standard,
+    check_reopen,
+    detect_direction_conflicts,
+    merge_duplicates,
+    record_agreements,
+)
 from app.core.models import (
     AutoFix,
     Conditions,
@@ -224,7 +232,12 @@ class Workflow:
             v.review = review(provider, v.curriculum, rules, criteria, c, self._ctx(project["id"], jid, "review"))
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold)
-        v.findings = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        subjects = [s.name for c_ in v.curriculum.courses for s in c_.subjects]
+        fs = apply_evidence_standard(merge_duplicates(fs))
+        agreements = [Agreement.model_validate(a) for a in project["data"].get("agreements", [])]
+        v.findings = check_reopen(agreements, fs, subjects)
+        v.debates = detect_direction_conflicts(v.findings, subjects)
         return v
 
     def _instruct(self, provider: Provider, project: dict, v: Version, jid: str, history: list[Version]) -> Version:
@@ -316,6 +329,10 @@ class Workflow:
             base.instructions.append(Instruction(id=f"o{len(base.instructions) + 1}", text=free_text.strip(),
                                                  source="operator", status="applied"))
         self.store.save_version(base)
+        subjects = [s.name for c_ in base.curriculum.courses for s in c_.subjects]
+        prev = [Agreement.model_validate(a) for a in project["data"].get("agreements", [])]
+        agreements = record_agreements(prev, base.findings, subjects, texts, by, base.no)
+        self.store.update_project(pid, data={"agreements": [a.model_dump() for a in agreements]})
         self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{base_no} 기반, 지시 {len(texts)}건"))
 
         def fn(progress, jid):

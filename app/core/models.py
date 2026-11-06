@@ -241,6 +241,7 @@ class Version(BaseModel):
     review: ReviewResult | None = None
     verdict: DesignVerdict | None = None
     findings: list[Finding] = Field(default_factory=list)
+    debates: list[dict] = Field(default_factory=list)      # §4.3 발제 조건에 걸린 쟁점 (Phase 1: 감지만)
     instructions: list[Instruction] = Field(default_factory=list)
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)
