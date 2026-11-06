@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from app import config, deps
 from app.core.models import Conditions, PersonaSpec
+from app.core.prefill import apply as prefill_apply
 from app.core.rules.catalog import list_presets, load_preset
 from app.core.rules.merge import gate_blockers, groups
 from app.core.verdict import DEFAULT_THRESHOLD
@@ -227,10 +228,19 @@ def reopen(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict
 def condition_defaults(pid: str) -> dict:
     p = _need(pid)
     d = p["data"]
-    cond = d.get("conditions") or (demo_conditions().model_dump() if p["mode"] == "demo" else None)
+    prefill = (d.get("prefill") or {}).get("fields", {})
+    cond = d.get("conditions") or prefill_apply(demo_conditions().model_dump() if p["mode"] == "demo" else {}, prefill) or None
     return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
             "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
-            "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys())}
+            "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys()),
+            "prefill": prefill, "prefill_at": (d.get("prefill") or {}).get("at"),
+            "prefill_error": (d.get("prefill") or {}).get("error")}
+
+
+@router.post("/projects/{pid}/prefill", status_code=202)
+def prefill_again(pid: str) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_prefill, pid)
 
 
 class ConditionsBody(BaseModel):

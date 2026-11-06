@@ -125,3 +125,20 @@ def test_observed_level_uses_practice_and_stuck():
             {"persona": "b", "subject": "s", "predicted": "low", "observed": "low", "stuck": 3, "fidelity": None}]
     c = compare(rows)
     assert c["hit_rate"] == 0.5 and [u["persona"] for u in c["unexpected_stuck"]] == ["a"]
+
+
+
+def test_prefill_verify_rejects_invented_quotes_and_coerces():
+    from app.core.prefill import verify
+
+    docs = [{"id": "d1", "filename": "공고", "text": "훈련 인원: 회차당 30명 이내\n프로젝트 시간은 총 훈련시간의 100분의 30 이상"}]
+    found = [
+        {"field": "class_size", "value": "30명", "quote": "훈련 인원: 회차당 30명 이내", "source": "공고"},
+        {"field": "min_project_ratio", "value": "30", "quote": "프로젝트 시간은 총 훈련시간의 100분의 30 이상", "source": "다른 이름"},
+        {"field": "daily_hours", "value": "8", "quote": "1일 8시간", "source": "공고"},          # 원문에 없음
+        {"field": "days_per_week", "value": "열", "quote": "훈련 인원: 회차당 30명 이내", "source": "공고"},   # 숫자 아님
+    ]
+    out = verify(found, docs, [])
+    assert out["class_size"]["value"] == 30 and out["min_project_ratio"]["value"] == 0.3
+    assert out["min_project_ratio"]["source"] == "공고"                # 이름이 달라도 원문을 찾아 고침
+    assert "daily_hours" not in out and out["days_per_week"]["value"] is None

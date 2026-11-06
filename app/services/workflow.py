@@ -31,6 +31,7 @@ from app.agents.detail import detail_all
 from app.agents.forms import map_slots
 from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
+from app.agents.prefill import find_fields
 from app.agents.student import study
 from app.agents.writers import PLACEHOLDER, write_blocks
 from app.core.debate import (
@@ -63,6 +64,7 @@ from app.core.models import (
     Rule,
     Version,
 )
+from app.core.prefill import verify
 from app.core.preflight import preflight, project_ratio_floor
 from app.core.rules.catalog import load_preset
 from app.core.rules.crosscheck import crosscheck
@@ -174,9 +176,37 @@ class Workflow:
                            "operator_questions": [q.model_dump() for q in profile.operator_questions]},
                 "unmatched_evidence": unmatched(rules),
             })
-            return {"rules": len(rules), "blockers": len(gate_blockers(rules))}
+            prefill = self._prefill(self._project(pid), jid, progress)
+            return {"rules": len(rules), "blockers": len(gate_blockers(rules)), "prefill": prefill}
 
         return self.start_job(pid, "rules", fn)
+
+    # ── ③ 조건 자동 채우기 (서류 → 칸, 인용 대조는 코드) ──
+    def _prefill(self, project: dict, jid: str, progress) -> int | str:
+        pid = project["id"]
+        docs = [d for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria", "institution")]
+        if not docs:
+            return 0
+        progress("서류에서 과정 조건 칸 찾는 중")
+        tracks = list((load_domain(project["domain_id"]) or {}).get("tracks", {}).keys())
+        try:
+            found = find_fields(self._provider(project), docs, tracks, self._ctx(pid, jid, "prefill"))
+        except LLMError as e:   # 자동 채우기 실패는 규정 추출을 막지 않는다
+            self.store.update_project(pid, data={"prefill": {"fields": {}, "error": str(e)}})
+            return f"실패: {e}"
+        fields = verify(found, docs, tracks)
+        self.store.update_project(pid, data={"prefill": {
+            "fields": fields, "at": datetime.now().isoformat(timespec="seconds"), "doc_ids": [d["id"] for d in docs],
+            "dropped": len(found) - len(fields)}})
+        return len(fields)
+
+    def start_prefill(self, pid: str) -> dict:
+        self._project(pid)
+
+        def fn(progress, jid):
+            return {"prefill": self._prefill(self._project(pid), jid, progress)}
+
+        return self.start_job(pid, "prefill", fn)
 
     def use_preset_only(self, pid: str) -> dict:
         """공고 없이 사업 프리셋만으로 시작(공고 미정 단계의 사전 설계)."""

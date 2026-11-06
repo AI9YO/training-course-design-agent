@@ -52,6 +52,12 @@ def test_full_design_loop_demo(client):
     # ③ 조건 (시연 기본값) + 실행 전 점검·예상 비용
     d = client.get(f"/api/projects/{pid}/conditions/defaults").json()
     assert len(d["roster"]) == 4 and d["conditions"]["total_hours"] == 920
+    # 서류에서 자동으로 채운 칸: 인용이 원문과 맞는 것만, 범위는 조건으로만
+    pf = d["prefill"]
+    assert pf["days_per_week"]["value"] == 5 and pf["class_size"]["value"] == 30 and pf["min_project_ratio"]["value"] == 0.3
+    assert pf["total_hours"]["value"] is None and pf["total_hours"]["constraint"] == "800~1,000시간"
+    assert "job_code" not in pf                                    # 서류에 없는 인용 → 버림
+    assert d["conditions"]["class_size"] == 30
     r = client.put(f"/api/projects/{pid}/conditions", json={"conditions": d["conditions"], "roster": d["roster"],
                                                              "runs": 2, "threshold": 3.1}).json()
     assert not [x for x in r["preflight"] if x["level"] == "fail"], r["preflight"]

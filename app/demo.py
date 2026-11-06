@@ -226,11 +226,32 @@ def _student(step: str, system: str, user: str) -> dict:
             "extra_hours": 12.0 if weak and hard else 1.0, "note": "시연용 학습 기록"}
 
 
+def _prefill(step: str, system: str, user: str) -> dict:
+    """가상 공고 원문 인용으로 칸을 채운다. 인용은 코드가 서류와 대조한다."""
+    q = {r["id"]: r["근거"][0]["원문"] for r in _load("f1_notice_rules_mock.json")["rules"]}
+    src = re.search(r"===== 서류: (.+?) =====", user).group(1)
+    out = [
+        {"field": "days_per_week", "value": "5", "quote": q["F1-11"], "source": src},
+        {"field": "daily_hours", "value": "8", "quote": q["F1-12"], "source": src},
+        {"field": "class_size", "value": "30", "quote": q["F1-19"], "source": src},
+        {"field": "min_project_ratio", "value": "0.3", "quote": q["F1-16"], "source": src},
+        {"field": "target", "value": "만 34세 이하 미취업 청년 (전공 무관)", "quote": q["F1-03"], "source": src},
+        {"field": "total_hours", "constraint": "800~1,000시간", "quote": q["F1-07"], "source": src},
+        {"field": "months", "constraint": "5~6개월", "quote": q["F1-10"], "source": src},
+        {"field": "start_date", "constraint": "2027년 3월 중", "quote": q["F1-01"], "source": src},
+        {"field": "job_code", "value": "GM-02", "quote": "서류에 없는 문장(시연: 인용 대조로 버려짐)", "source": src},
+    ]
+    m = re.search(r"과정명\s*[:：]\s*([^\n]+)", user)
+    if m:
+        out.append({"field": "course_name", "value": m.group(1).strip(), "quote": m.group(0).strip(), "source": src})
+    return {"fields": out}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
         "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
-        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms, "student": _student,
+        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms, "student": _student, "prefill": _prefill,
     }, ledger=ledger)

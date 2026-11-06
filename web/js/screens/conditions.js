@@ -1,5 +1,6 @@
 import { api } from '../api.js';
-import { $, $$, badge, busy, esc, toast } from '../ui.js';
+import { $, $$, badge, busy, esc, evidencePanel, toast } from '../ui.js';
+import { refresh } from './project.js';
 
 const FIELDS = [
   ['course_name', '과정명', 'text', '게임 프로그래머 과정'],
@@ -74,6 +75,7 @@ export async function renderConditions(el, p) {
     $$(el, '#roster [data-del]').forEach((b) => { b.onclick = () => { roster.splice(Number(b.dataset.del), 1); drawRoster(); }; });
   };
   drawRoster();
+  decoratePrefill(el, p, d);
   $(el, '#np-add').onclick = () => {
     const name = $(el, '#np-name').value.trim();
     const profile = $(el, '#np-profile').value.trim();
@@ -127,4 +129,72 @@ function preflightHtml(items) {
   const txt = { fail: '불가', warn: '주의', info: '참고' };
   return `<h3 style="font-size:15px;margin-bottom:6px">실행 전 점검 <span class="b calc">계산</span></h3><ul class="plain">
     ${items.map((x) => `<li>${badge(cls[x.level], txt[x.level])} <b>${esc(x.item)}</b> <span class="small">${esc(x.detail)}</span></li>`).join('')}</ul>`;
+}
+
+const FIELD_LABEL = {
+  course_name: '과정명', target_job: '목표 직무', total_hours: '총 훈련시간', months: '훈련 기간', days_per_week: '주당 훈련일',
+  daily_hours: '1일 훈련시간', start_date: '개강일', class_size: '정원', job_code: '직종 코드', min_project_ratio: '최소 프로젝트 비율',
+  target: '훈련 대상', non_major_ratio: '비전공자 비율', purpose: '교육 목적', track: '트랙', required_subjects: '필수 포함 교과',
+  design_intent: '설계 의도',
+};
+
+const asText = (v) => (Array.isArray(v) ? v.join(', ') : v === null || v === undefined ? '' : String(v));
+const same = (a, b) => asText(a).replace(/\s+/g, '').toLowerCase() === asText(b).replace(/\s+/g, '').toLowerCase()
+  || (a !== '' && b !== '' && !Number.isNaN(Number(a)) && Number(a) === Number(b));
+
+function showSource(k, f) {
+  evidencePanel(`<h3>${esc(FIELD_LABEL[k] || k)} ${badge('calc', '서류에서 가져옴')}</h3>
+    <p class="small muted">${esc(f.source)}</p>
+    ${f.value !== null ? `<p class="small">채운 값 <b class="mono">${esc(asText(f.value))}</b></p>` : ''}
+    ${f.constraint ? `<p class="small">서류의 조건 <b>${esc(f.constraint)}</b> — 값은 운영자가 정해요</p>` : ''}
+    <blockquote>${esc(f.quote)}<div class="small muted">원문 일치 (코드 대조)</div></blockquote>`);
+}
+
+/** 서류에서 가져온 칸에 하이라이트·출처 배지·조건 힌트를 붙인다. 운영자가 값을 바꾸면 하이라이트가 꺼진다. */
+function decoratePrefill(el, p, d) {
+  const pf = d.prefill || {};
+  const keys = Object.keys(pf);
+  const head = el.querySelector('section.card p.muted');
+  const box = document.createElement('div');
+  box.className = 'prefill-note';
+  const filled = keys.filter((k) => pf[k].value !== null).length;
+  const hints = keys.length - filled;
+  box.innerHTML = keys.length
+    ? `<span class="small"><mark class="doc">노란 칸</mark>은 서류에서 가져온 값이에요(${filled}칸${hints ? `, 조건 ${hints}개` : ''}). 배지를 누르면 원문이 보여요. 값을 바꾸면 표시가 사라져요.</span>`
+    : `<span class="small muted">${d.prefill_error ? `서류에서 칸을 찾지 못했어요: ${esc(d.prefill_error)}` : '서류에서 가져온 칸이 없어요.'}</span>`;
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.className = 'btn sm';
+  again.textContent = '서류에서 다시 가져오기';
+  again.disabled = !!p.job;
+  again.title = '나중에 올린 기관 정보 서류까지 다시 읽어요 (AI 호출 1회)';
+  again.onclick = () => busy(again, async () => { await api(`/api/projects/${p.id}/prefill`, {}); refresh(); });
+  box.append(again);
+  head.after(box);
+
+  for (const k of keys) {
+    const f = pf[k];
+    const input = el.querySelector(`[name="${k}"]`);
+    if (!input) continue;
+    const label = input.closest('label') || input.closest('section');
+    const tag = document.createElement('button');
+    tag.type = 'button';
+    tag.className = 'doc-tag';
+    tag.textContent = f.value !== null ? '서류' : '서류 조건';
+    tag.title = `${f.source}: ${f.quote}`;
+    tag.onclick = (e) => { e.preventDefault(); showSource(k, f); };
+    (label.querySelector('span') || label.querySelector('h2') || label).append(tag);
+    if (f.constraint) {
+      const hint = document.createElement('span');
+      hint.className = 'doc-hint small';
+      hint.textContent = `서류: ${f.constraint}`;
+      input.after(hint);
+    }
+    if (f.value !== null) {
+      const mark = () => input.classList.toggle('from-doc', same(input.value, f.value));
+      mark();
+      input.addEventListener('input', mark);
+      input.addEventListener('change', mark);
+    }
+  }
 }
