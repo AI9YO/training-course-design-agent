@@ -47,7 +47,7 @@ export async function renderResults(el, p, r) {
     ${vd ? verdictHtml(vd) : ''}
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>상세화 (4단계 상세 설계)</button>
-      <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : ''}
+      <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : '')}
     <section class="card">
       <h2>문제 지도</h2>
       <p class="muted small">교과 × 페르소나 예상 이해도. 누군가 '하'이거나 막힘으로 꼽은 교과는 노란 줄로 표시해요. 행을 누르면 교과 상세가 나와요.</p>
