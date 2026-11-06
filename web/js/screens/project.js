@@ -81,7 +81,7 @@ function jobBanner(p) {
   return '';
 }
 
-const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성', debate: '에이전트 토론', import: '가져온 편성표 검증', detail: '상세 설계', forms: '서식 채우기' };
+const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성', debate: '에이전트 토론', import: '가져온 편성표 검증', detail: '상세 설계', forms: '서식 채우기', simulate: '학습 시뮬레이션' };
 
 function watchJob(p) {
   if (!p.job) return;

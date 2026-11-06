@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>학습 플레이어</title>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/components.css">
+  <style>
+    .player { max-width: 820px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 16px; }
+    .player nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q { margin: 14px 0; } .q ol { list-style: none; padding: 0; display: grid; gap: 6px; margin: 8px 0; }
+    .q button.opt { width: 100%; text-align: left; border: 1px solid var(--line2); background: var(--card); border-radius: 10px; padding: 9px 12px; }
+    .q button.opt.right { border-color: var(--ok); background: var(--ok-soft); }
+    .q button.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+    .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+    .progress i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  </style>
+</head>
+<body>
+  <main class="player" id="app" aria-live="polite"><p class="muted">불러오는 중…</p></main>
+  <script type="module" src="/static/js/player.js"></script>
+</body>
+</html>

@@ -100,6 +100,9 @@ def test_full_design_loop_demo(client):
     gates = {g["id"]: g["status"] for g in sim["verdict"]["gates"]}
     assert gates["G4"] == "보류" and gates["G8"] == "보류" and sim["matrix"]["action"]
     assert len(client.get(f"/api/projects/{pid}/versions/2/learning-runs").json()) == 8
+    assert client.get(f"/player/{pid}/2").status_code == 200
+    pl = client.get(f"/api/player/{pid}/2").json()
+    assert len(pl["subjects"]) >= 2 and "verdict" not in str(pl.keys())
 
     # c5b 상세화 → 편성 이탈 → 상세를 편성에 맞춤
     j = wait(client, client.post(f"/api/projects/{pid}/versions/2/detail").json())

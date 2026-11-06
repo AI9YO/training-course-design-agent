@@ -42,7 +42,7 @@ async def basic_auth(request: Request, call_next):
             return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="curriculum-agent", charset="UTF-8"'})
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/static/") or path in ("/", "/demo"):
+    if path.startswith(("/static/", "/player/")) or path in ("/", "/demo"):
         # 업데이트 뒤 예전 화면 코드가 남지 않게: 캐시는 하되 매번 변경 여부를 확인(ETag)
         response.headers["Cache-Control"] = "no-cache"
     return response
@@ -148,6 +148,31 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 @app.get("/")
 def index():
     return FileResponse(WEB / "index.html")
+
+
+@app.get("/player/{pid}/{no}")
+def player_page(pid: str, no: int):
+    """c9c 학습자 플레이어 (운영 화면과 분리된 페이지)."""
+    return FileResponse(WEB / "player.html")
+
+
+@app.get("/api/player/{pid}/{no}")
+def player_data(pid: str, no: int) -> dict:
+    """학습자에게는 교과 자료만 준다. 판정·지적·운영 정보는 넣지 않는다."""
+    p = deps.store.project(pid)
+    v = deps.store.version(pid, no) if p else None
+    mats = (p or {}).get("data", {}).get("materials", {})
+    if v is None:
+        raise HTTPException(404, "없는 과정·버전")
+    subjects = []
+    for c in v.curriculum.courses:
+        for s in sorted(c.subjects, key=lambda x: (x.week_start or 0)):
+            m = mats.get(f"{no}:{s.id}")
+            if m:
+                subjects.append({"name": s.name, "weeks": f"{s.week_start}–{s.week_end}", "material": m["material"]})
+    if not subjects:
+        raise HTTPException(404, "학습 자료가 없어요")
+    return {"title": v.curriculum.title or p["title"], "subjects": subjects}
 
 
 @app.get("/demo")
