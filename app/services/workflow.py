@@ -42,6 +42,7 @@ from app.core.debate import (
     new_thread,
     record_agreements,
 )
+from app.core.diff import diff_versions, enforce_locks
 from app.core.models import (
     AutoFix,
     Conditions,
@@ -282,7 +283,7 @@ class Workflow:
         return v
 
     def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
-               feedback: list[str]) -> Version:
+               feedback: list[str], locks: list[str] | None = None) -> Version:
         pid = project["id"]
         provider = self._provider(project)
         c = Conditions.model_validate(project["data"]["conditions"])
@@ -290,7 +291,11 @@ class Workflow:
         domain = load_domain(project["domain_id"])
         notice = project["data"].get("notice", {}).get("summary")
         cur: Curriculum | None = parent.curriculum if parent else None
+        locks = [x for x in (locks or []) if parent and any(s.name == x for c_ in parent.curriculum.courses for s in c_.subjects)]
+        lock_note = [f"[잠금] 다음 교과는 이름·주차·시간·내용을 그대로 둔다: {', '.join(locks)}"] if locks else []
+        feedback = lock_note + list(feedback)
         fb = list(feedback)
+        lock_log: list[str] = []
         fixes: list[AutoFix] = []
         history: list[list[str]] = []
         no = self.store.next_version_no(pid)
@@ -299,8 +304,12 @@ class Workflow:
             progress(f"편성표 {'수정' if cur else '생성'} 중" + (f" (자동 재시도 {rnd}/{AUTO_RETRY})" if rnd else ""))
             new_cur, change = generate_schedule(provider, c, rules, domain, notice, self._ctx(pid, jid, "schedule"),
                                                 previous=cur, feedback=fb)
+            if locks:
+                new_cur, restored = enforce_locks(new_cur, parent.curriculum, locks)
+                lock_log += restored
             v = Version(project_id=pid, no=no, origin=origin, parent=parent.no if parent else None,
-                        curriculum=new_cur, change_summary=change, round=rnd + 1)
+                        curriculum=new_cur, change_summary=change, round=rnd + 1, locks=locks,
+                        diff=diff_versions(parent.curriculum, new_cur) if parent else None)
             progress("규정·편성 검사 중 (코드)")
             v = self._validate(provider, project, v, jid, progress, with_learners=False)
             objective = objective_feedback(v.findings)
@@ -317,6 +326,7 @@ class Workflow:
             fixes[-1].remaining = remaining
             fixes[-1].resolved = [x for x in fixes[-1].violations if x not in remaining]
         v.auto_fixes = fixes
+        v.operator_review += list(dict.fromkeys(lock_log))
         self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
         v = self._validate(provider, project, v, jid, progress, with_learners=True)
         if c_intent := Conditions.model_validate(project["data"]["conditions"]).design_intent.strip():
@@ -352,7 +362,8 @@ class Workflow:
         return self.start_job(pid, "generate", fn)
 
     # ── ⑤ 수정 ──
-    def start_revision(self, pid: str, base_no: int, accepted: list[str], free_text: str, by: str) -> dict:
+    def start_revision(self, pid: str, base_no: int, accepted: list[str], free_text: str, by: str,
+                       locks: list[str] | None = None) -> dict:
         project = self._project(pid)
         base = self.store.version(pid, base_no)
         if base is None:
@@ -365,6 +376,7 @@ class Workflow:
         texts += objective_feedback(base.findings)
         if not texts:
             raise FlowError("반영할 지시를 하나 이상 고르거나 직접 적어 주세요.")
+        locks = list(locks or [])
         for i in base.instructions:
             i.status = "applied" if i.id in accepted else ("rejected" if i.status == "proposed" else i.status)
         if free_text.strip():
@@ -375,11 +387,11 @@ class Workflow:
         prev = [Agreement.model_validate(a) for a in project["data"].get("agreements", [])]
         agreements = record_agreements(prev, base.findings, subjects, texts, by, base.no)
         self.store.update_project(pid, data={"agreements": [a.model_dump() for a in agreements]})
-        self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{base_no} 기반, 지시 {len(texts)}건"))
+        self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{base_no} 기반, 지시 {len(texts)}건" + (f", 잠금 {len(locks)}건" if locks else "")))
 
         def fn(progress, jid):
             origin = "feedback_applied" if accepted else "revised"   # 검증 지시 반영 vs 운영자 자연어 수정
-            v = self._build(self._project(pid), jid, progress, origin, base, texts)
+            v = self._build(self._project(pid), jid, progress, origin, base, texts, locks)
             return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
 
         return self.start_job(pid, "revise", fn)

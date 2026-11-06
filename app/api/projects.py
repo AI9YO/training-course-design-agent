@@ -277,12 +277,13 @@ def get_version(pid: str, no: int) -> dict:
 class ReviseBody(BaseModel):
     accepted: list[str] = Field(default_factory=list)
     free_text: str = Field(default="", max_length=4000)
+    locks: list[str] = Field(default_factory=list)     # c8b 잠글 교과 이름
 
 
 @router.post("/projects/{pid}/versions/{no}/revise", status_code=202)
 def revise(pid: str, no: int, body: ReviseBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator))
+    return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator), body.locks)
 
 
 class ApproveBody(BaseModel):

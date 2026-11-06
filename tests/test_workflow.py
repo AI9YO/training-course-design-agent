@@ -130,3 +130,24 @@ def test_stale_jobs_marked_stopped_on_restart(tmp_path):
     store.update_job(j["id"], status="running")
     assert Store(tmp_path / "t.db").fail_stale_jobs() == 1
     assert store.job(j["id"])["status"] == "stopped"
+
+
+def test_locked_subject_is_restored_if_changed(tmp_path):
+    def change_all(step, system, user):
+        d = _schedule(step, system, user)
+        if "[수정 요청]" in user:   # 수정본에서 잠근 교과까지 건드리는 생성기
+            d["subjects"][0]["theory"] -= 8
+            d["subjects"][0]["practice"] += 8
+        return d
+
+    wf, pid, _, _ = setup(tmp_path, change_all)
+    wait(wf.store, wf.start_generation(pid))
+    base = wf.store.version(pid, 1)
+    locked = base.curriculum.courses[0].subjects[0].name
+    j = wait(wf.store, wf.start_revision(pid, 1, ["i1"], "", "op", locks=[locked]))
+    assert j["status"] == "done", j
+    v2 = wf.store.version(pid, 2)
+    s0 = next(s for s in v2.curriculum.courses[0].subjects if s.name == locked)
+    assert s0.hours == base.curriculum.courses[0].subjects[0].hours
+    assert v2.locks == [locked] and any("되돌림" in x for x in v2.operator_review)
+    assert locked not in v2.diff["changed"]
