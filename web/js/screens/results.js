@@ -3,7 +3,7 @@ import { $, $$, L, badge, busy, esc, evidencePanel } from '../ui.js';
 import { refresh } from './project.js';
 
 const CRIT = { difficulty: '난이도', workload: '분량', flow: '흐름', career: '취업 연계', motivation: '동기' };
-const ORIGIN = { generated: '생성안', revised: '수정안', feedback_applied: '검증 반영안', manual: '직접 수정' };
+const ORIGIN = { generated: '생성안', revised: '수정안', feedback_applied: '검증 반영안', manual: '가져온 편성표' };
 const LV = { high: ['상', 'lv-high'], mid: ['중', 'lv-mid'], low: ['하', 'lv-low'] };
 
 export function versionTabs(p, current, step) {
@@ -24,8 +24,10 @@ export async function renderResults(el, p, r) {
         그다음 평가 명단 전원이 읽고 평가하고, 심사위원 관점 검토와 수정 지시까지 정리해요.</p>
       <p class="small" style="margin-top:10px">예상 AI 호출 ${est.total_calls}회 (생성 1 · 페르소나 ${est.calls.persona} · 심사 1 · 지시 1, 자동 재시도 시 추가) ·
         환산 약 $${est.cost_usd} · ${esc(est.basis)}</p>
-      <button class="btn primary" id="run" style="margin-top:12px" ${p.job ? 'disabled' : ''}>편성표 생성·검증 시작</button></section>`;
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="run" ${p.job ? 'disabled' : ''}>편성표 생성·검증 시작</button>
+        ${importBtn(p)}</div></section>`;
     $(el, '#run').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/generate`, {}); refresh(); });
+    bindImport(el, p);
     return;
   }
   const no = pickVersion(p, r);
@@ -36,7 +38,7 @@ export async function renderResults(el, p, r) {
   el.innerHTML = `
     <section class="card">
       <div class="row" style="justify-content:space-between"><h2>④ 생성·검증</h2>
-        <button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>처음부터 새로 생성</button></div>
+        <span class="row"><button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>처음부터 새로 생성</button>${importBtn(p)}</span></div>
       ${versionTabs(p, no, 'generate')}
       <p class="small muted" style="margin-top:8px">${esc(v.curriculum.title)} · v${v.no}${v.parent ? ` (v${v.parent}에서)` : ''} ${v.change_summary ? `· ${esc(v.change_summary)}` : ''}
         ${v.diff ? ` · 바뀐 교과 ${v.diff.changed.length} · 추가 ${v.diff.added.length} · 삭제 ${v.diff.removed.length}` : ''}${(v.locks || []).length ? ` · 잠금 ${v.locks.length}` : ''}
@@ -75,6 +77,7 @@ export async function renderResults(el, p, r) {
 
   $$(el, 'tr[data-sid]').forEach((tr) => { tr.onclick = () => showSubject(subjects.find((s) => s.id === tr.dataset.sid), personas, v.findings); });
   $(el, '#regen').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/generate`, {}); refresh(); });
+  bindImport(el, p);
 }
 
 function verdictHtml(vd) {
@@ -145,4 +148,22 @@ function intentHtml(ic, findings) {
     ${ic.burdens.length ? `<b class="small">의도 때문에 생긴 부담 (⑤에서 의도를 지킬지 정하세요)</b>
       <ul class="small">${ic.burdens.map((b) => `<li>${esc(byId[b.finding_id]?.problem || b.finding_id)}<div class="muted">${esc(b.reason)}</div></li>`).join('')}</ul>` : ''}
   </section>`;
+}
+
+function importBtn(p) {
+  return `<label class="btn sm" title="이 앱이 내보낸 엑셀·CSV 형식"${p.job ? ' aria-disabled="true"' : ''}>기존 편성표 가져오기
+    <input type="file" id="import" accept=".xlsx,.csv" hidden ${p.job ? 'disabled' : ''}></label>`;
+}
+
+function bindImport(el, p) {
+  const input = el.querySelector('#import');
+  if (!input) return;
+  input.onchange = () => busy(null, async () => {
+    const f = input.files[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append('file', f);
+    await api(`/api/projects/${p.id}/versions/import`, fd);
+    refresh();
+  });
 }

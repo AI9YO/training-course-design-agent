@@ -121,11 +121,25 @@ def test_full_design_loop_demo(client):
     m = client.get(f"/api/projects/{pid}").json()["data"]["materials"][f"2:{sid}"]
     assert len(m["material"]["quiz"]) == 5 and m["check"][3]["ok"] is False
 
+    # [C] 두 번째 진입점: 내보낸 엑셀을 다시 가져와 검증
+    r = client.post(f"/api/projects/{pid}/versions/import",
+                    files={"file": ("v2.xlsx", xl.content)}, headers=H)
+    assert r.status_code == 202, r.text
+    j = wait(client, r.json())
+    assert j["status"] == "done", j
+    vi = client.get(f"/api/projects/{pid}/versions/{j['result']['version']}").json()
+    assert vi["origin"] == "manual" and vi["verdict"] is not None
+    hours = lambda v: [s_["hours"]["theory"] + s_["hours"]["practice"] + s_["hours"]["project"]
+                       for s_ in v["curriculum"]["courses"][0]["subjects"]]
+    assert hours(vi) == hours(v2)
+    bad = client.post(f"/api/projects/{pid}/versions/import", files={"file": ("x.csv", b"a,b\n1,2")})
+    assert bad.status_code == 422 and "필수 열" in bad.json()["detail"]
+
     # 콘솔·자료실
     lst = client.get("/api/projects?mode=demo").json()
     assert lst[0]["approved_version"] == 2 and client.get("/api/projects?mode=live").json() == []
     lib = client.get("/api/library?mode=demo").json()
-    assert {x["origin"] for x in lib} == {"generated", "feedback_applied"}
+    assert {x["origin"] for x in lib} == {"generated", "feedback_applied", "manual"}
 
 
 def test_persona_input_hides_intent_and_rationale():

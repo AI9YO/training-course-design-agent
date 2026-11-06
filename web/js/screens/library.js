@@ -1,7 +1,7 @@
 import { api, modeQ } from '../api.js';
 import { badge, esc, fmtTime } from '../ui.js';
 
-const ORIGIN = [['generated', '생성안'], ['revised', '수정안'], ['feedback_applied', '검증 반영안']];
+const ORIGIN = [['generated', '생성안'], ['revised', '수정안'], ['feedback_applied', '검증 반영안'], ['manual', '가져온 편성표']];
 
 export async function renderLibrary(el) {
   const rows = await api(`/api/library?${modeQ}`);

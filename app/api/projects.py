@@ -18,6 +18,8 @@ from app.demo import demo_conditions
 from app.docio.docx_writer import to_docx
 from app.docio.export import to_csv, to_xlsx
 from app.docio.extract import ExtractError, extract
+from app.docio.import_schedule import ScheduleImportError as ImportError_
+from app.docio.import_schedule import parse_schedule
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, rules_of
@@ -263,6 +265,18 @@ def estimate(pid: str) -> dict:
 def generate(pid: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_generation, pid)
+
+
+@router.post("/projects/{pid}/versions/import", status_code=202)
+async def import_schedule(pid: str, file: Annotated[UploadFile, File()],
+                          x_operator: Annotated[str | None, Header()] = None) -> dict:
+    p = _need(pid)
+    data = await file.read()
+    try:
+        cur = parse_schedule(file.filename or "upload", data, p["data"].get("conditions") or {})
+    except ImportError_ as e:
+        raise HTTPException(422, str(e)) from e
+    return _wrap(deps.workflow.start_import, pid, cur, file.filename or "upload", _by(x_operator))
 
 
 @router.get("/projects/{pid}/versions/{no}")

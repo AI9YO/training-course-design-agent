@@ -327,6 +327,11 @@ class Workflow:
             fixes[-1].resolved = [x for x in fixes[-1].violations if x not in remaining]
         v.auto_fixes = fixes
         v.operator_review += list(dict.fromkeys(lock_log))
+        return self._finish(provider, project, v, jid, progress)
+
+    def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress) -> Version:
+        """학습자 평가 → 의도 대조 → 수정 지시 → 저장. 생성본과 가져온 편성표가 함께 쓴다."""
+        pid = project["id"]
         self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
         v = self._validate(provider, project, v, jid, progress, with_learners=True)
         if c_intent := Conditions.model_validate(project["data"]["conditions"]).design_intent.strip():
@@ -346,6 +351,24 @@ class Workflow:
         self.store.save_version(v)
         self.store.update_project(pid, status="in_review")
         return v
+
+    def start_import(self, pid: str, cur: Curriculum, filename: str, by: str) -> dict:
+        """[C] 두 번째 진입점: 이미 가진 편성표를 가져와 같은 검증을 돌린다(생성 없음)."""
+        project = self._project(pid)
+        if project["status"] in ("draft", "rules_confirmed"):
+            raise FlowError("② 규정 확인과 ③ 조건 저장을 먼저 해 주세요. 가져온 편성표도 같은 규정·명단으로 검증해요.")
+        self.store.record_gate(pid, GateRecord(gate="schedule_imported", by=by, note=filename))
+
+        def fn(progress, jid):
+            p_ = self._project(pid)
+            v = Version(project_id=pid, no=self.store.next_version_no(pid), origin="manual", curriculum=cur,
+                        change_summary=f"가져온 편성표: {filename}")
+            progress("규정·편성 검사 중 (코드)")
+            v = self._validate(self._provider(p_), p_, v, jid, progress, with_learners=False)
+            v = self._finish(self._provider(p_), p_, v, jid, progress)
+            return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
+
+        return self.start_job(pid, "import", fn)
 
     def start_generation(self, pid: str) -> dict:
         project = self._project(pid)
