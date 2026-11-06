@@ -151,3 +151,5 @@ td.mono { white-space: nowrap; }
 mark.ph { background: var(--warn-soft); color: var(--warn); font-weight: 600; border-radius: 4px; padding: 0 3px; }
 .draft h3 { font-size: 16px; margin: 18px 0 6px; } .draft h4 { font-size: 14px; margin: 10px 0 4px; } .draft p { margin: 4px 0; }
 tr.sel td { background: var(--accent-soft); }
+li.answer { font-weight: 600; color: var(--ok); }
+code { font-family: var(--mono); background: var(--sunk); padding: 0 4px; border-radius: 4px; }

@@ -106,6 +106,13 @@ def test_full_design_loop_demo(client):
     text = "\n".join(p_.text for p_ in Document(io.BytesIO(dx.content)).paragraphs)
     assert "제출 전 확인 목록" in text and "[확인 필요: 교사 이름·경력·자격]" in text
 
+    # ⑦ 학습 자료 + 퀴즈 교차 검사(선택)
+    sid = v2["curriculum"]["courses"][0]["subjects"][2]["id"]
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/2/materials", json={"subject_id": sid, "cross_check": True}).json())
+    assert j["status"] == "done" and j["result"]["check_mismatch"] == 1, j
+    m = client.get(f"/api/projects/{pid}").json()["data"]["materials"][f"2:{sid}"]
+    assert len(m["material"]["quiz"]) == 5 and m["check"][3]["ok"] is False
+
     # 콘솔·자료실
     lst = client.get("/api/projects?mode=demo").json()
     assert lst[0]["approved_version"] == 2 and client.get("/api/projects?mode=live").json() == []

@@ -9,10 +9,11 @@ import { renderRevise } from './revise.js';
 import { renderApprove } from './approve.js';
 import { renderExports } from './exports.js';
 import { renderPlanned } from './planned.js';
+import { renderMaterials } from './materials.js';
 
 const SCREENS = {
   documents: renderDocuments, rules: renderRules, conditions: renderConditions, generate: renderResults,
-  revise: renderRevise, approve: renderApprove, exports: renderExports,
+  revise: renderRevise, approve: renderApprove, experience: renderMaterials, exports: renderExports,
 };
 
 /** 단계 상태: done · ready · locked(이유) */
@@ -26,7 +27,7 @@ export function stepState(p, id) {
     case 'generate': return ['draft', 'rules_confirmed'].includes(s) ? '과정 조건을 먼저 저장해야 해요' : (hasV ? 'done' : 'ready');
     case 'revise': return hasV ? (p.versions.some((v) => v.parent) ? 'done' : 'ready') : '편성표를 먼저 만들어야 해요';
     case 'approve': return hasV ? (s === 'approved' ? 'done' : 'ready') : '편성표를 먼저 만들어야 해요';
-    case 'experience': return 'planned';
+    case 'experience': return hasV ? 'ready' : '편성표를 먼저 만들어야 해요';
     case 'exports': return hasV ? 'ready' : '편성표를 먼저 만들어야 해요';
     default: return 'ready';
   }
@@ -80,7 +81,7 @@ function jobBanner(p) {
   return '';
 }
 
-const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성' };
+const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성' };
 
 function watchJob(p) {
   if (!p.job) return;

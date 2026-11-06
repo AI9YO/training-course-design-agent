@@ -5,7 +5,7 @@ export const STEPS = [
   { id: 'generate', t: '생성·검증', s: '편성표와 판정' },
   { id: 'revise', t: '수정', s: '자동 재시도·운영자 검증', gate: true },
   { id: 'approve', t: '승인', s: '버전 확정', gate: true },
-  { id: 'experience', t: '체험', s: '학습 시뮬레이션' },
+  { id: 'experience', t: '학습 자료·체험', s: '자료·퀴즈' },
   { id: 'exports', t: '제출 서류', s: '내보내기' },
 ];
 // 경로로 모드를 정한다: / = 실제 작동(Claude Code 헤드리스), /demo = 시연용 고정 응답

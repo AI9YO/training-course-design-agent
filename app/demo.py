@@ -133,9 +133,33 @@ def _writers(step: str, system: str, user: str) -> dict:
     }
 
 
+def _materials(step: str, system: str, user: str) -> dict:
+    name = re.search(r"\[교과\] ([^(]+)", user)
+    subj = name.group(1).strip() if name else "교과"
+    return {
+        "summary": f"{subj}의 핵심 개념을 예시와 실습으로 익힌다. (시연용 고정 자료)",
+        "sections": [
+            {"title": "개념", "body": f"- {subj}에서 다루는 기본 용어와 흐름\n- 왜 필요한지: 다음 교과의 선수 지식"},
+            {"title": "예시", "body": "- 작은 예제를 따라 하며 결과를 확인한다\n- 흔한 실수와 고치는 방법"},
+            {"title": "정리", "body": "- 오늘 배운 것 3줄 요약\n- 다음 시간 준비물"},
+        ],
+        "practice": {"goal": "배운 개념으로 작은 기능 하나 만들기", "steps": ["예제 열기", "값 바꿔 보기", "결과 기록"],
+                     "done_when": "동작하는 결과를 동료에게 시연"},
+        "quiz": [{"question": f"{subj} 확인 문항 {i + 1}", "options": ["보기 A", "보기 B", "보기 C", "보기 D"],
+                  "answer_index": i % 4, "explanation": "개념 절의 둘째 줄 참고"} for i in range(5)],
+    }
+
+
+def _quiz_check(step: str, system: str, user: str) -> dict:
+    # 시연: 4번 문항만 다르게 풀어 '불일치' 표시를 보여 준다
+    return {"answers": [{"index": (i % 4) if i != 3 else 0, "ambiguous": i == 3,
+                         "note": "보기 A와 D가 모두 맞아 보임" if i == 3 else ""} for i in range(5)]}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
+        "materials": _materials, "quiz_check": _quiz_check,
     }, ledger=ledger)

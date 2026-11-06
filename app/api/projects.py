@@ -343,6 +343,17 @@ def documents_docx(pid: str, no: int) -> Response:
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
+class MaterialBody(BaseModel):
+    subject_id: str
+    cross_check: bool = False      # c9b 기본 꺼짐 (Q1 결정)
+
+
+@router.post("/projects/{pid}/versions/{no}/materials", status_code=202)
+def make_material(pid: str, no: int, body: MaterialBody) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_material, pid, no, body.subject_id, body.cross_check)
+
+
 # ── 작업 · 자료실 ──
 @router.get("/jobs/{jid}")
 def get_job(jid: str) -> dict:

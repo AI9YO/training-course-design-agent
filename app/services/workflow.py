@@ -22,6 +22,7 @@ from app.agents.design import (
     review,
     suggest_personas,
 )
+from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
 from app.agents.writers import write_blocks
 from app.core.debate import (
@@ -395,6 +396,34 @@ class Workflow:
             return {"version": no, "operator_needed": len(draft["operator_needed"])}
 
         return self.start_job(pid, "documents", fn)
+
+    # ── ⑦ 학습 자료 (c9a · c9b) ──
+    def start_material(self, pid: str, no: int, subject_id: str, cross: bool) -> dict:
+        project = self._project(pid)
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        subj = next((s for c_ in v.curriculum.courses for s in c_.subjects if s.id == subject_id), None)
+        if subj is None:
+            raise KeyError(f"없는 교과: {subject_id}")
+
+        def fn(progress, jid):
+            progress(f"'{subj.name}' 학습 자료 작성 중")
+            c = Conditions.model_validate(project["data"]["conditions"])
+            prov = self._provider(project)
+            mat = make_material(prov, subj, c, self._ctx(pid, jid, "materials"))
+            check_ = None
+            if cross:
+                progress("퀴즈 교차 검사 중 (정답을 숨기고 다시 풀기)")
+                check_ = cross_check_quiz(prov, mat, self._ctx(pid, jid, "quiz_check"))
+            mats = dict(self._project(pid)["data"].get("materials", {}))
+            mats[f"{no}:{subject_id}"] = {"version": no, "subject_id": subject_id, "subject": subj.name,
+                                         "material": mat, "check": check_}
+            self.store.update_project(pid, data={"materials": mats})
+            bad = sum(1 for x in (check_ or []) if not x["ok"])
+            return {"subject": subj.name, "quiz": len(mat["quiz"]), "check_mismatch": bad if cross else None}
+
+        return self.start_job(pid, "materials", fn)
 
     # ── ⑥ 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:
