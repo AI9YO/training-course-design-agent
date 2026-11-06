@@ -1,0 +1,103 @@
+import { api } from '../api.js';
+import { $, $$, busy, esc, evidencePanel, toast } from '../ui.js';
+import { refresh } from './project.js';
+
+const KINDS = [['announcement', '공고문'], ['criteria', '심사기준'], ['form', '제출 서식'], ['regulation', '규정·지침'], ['other', '기타']];
+const kindOptions = (sel) => KINDS.map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t}</option>`).join('');
+
+export async function renderDocuments(el, p) {
+  const hasNotice = p.docs.some((d) => ['announcement', 'criteria'].includes(d.kind));
+  el.innerHTML = `
+    <section class="card">
+      <h2>① 서류</h2>
+      <p class="muted small">공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류된 서류만 ② 규정 확인에서 AI가 읽어요.
+        지원 형식: HWP · HWPX · PDF · DOCX · TXT · MD (파일당 20MB)</p>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 올리기">
+        <b>파일을 끌어다 놓거나 눌러서 고르세요</b><span class="small muted">여러 개를 한 번에 올릴 수 있어요</span>
+        <input type="file" id="files" multiple accept=".hwp,.hwpx,.pdf,.docx,.txt,.md,.csv" hidden>
+      </div>
+      <div class="row small" style="margin-top:8px"><label for="kind">올릴 서류 분류</label><select id="kind">${kindOptions('announcement')}</select></div>
+      <details style="margin-top:14px"><summary>본문을 직접 붙여 넣기</summary>
+        <div class="field"><input id="paste-name" placeholder="서류 이름 (예: 2027 공모 공고)" maxlength="120" aria-label="서류 이름">
+          <textarea id="paste" placeholder="공고문 본문과 붙임을 붙여 넣으세요" aria-label="본문"></textarea>
+          <div class="row"><button class="btn link" id="sample" type="button">가상 공고 예시 넣기</button>
+            <button class="btn" id="paste-save" type="button">붙여 넣은 본문 저장</button></div></div>
+      </details>
+    </section>
+    <section class="card">
+      <h2>올린 서류 ${p.docs.length}건</h2>
+      <div class="scroll"><table><thead><tr><th>파일</th><th>분류</th><th>형식</th><th>글자 수</th><th></th></tr></thead><tbody>
+      ${p.docs.map((d) => `<tr data-id="${d.id}"><td><button class="btn link doc-view">${esc(d.filename)}</button>
+          ${d.warnings.length ? `<div class="small warn-text">${d.warnings.map(esc).join('<br>')}</div>` : ''}</td>
+        <td><select class="doc-kind" aria-label="분류">${kindOptions(d.kind)}</select></td><td class="small">${esc(d.source_format)}</td>
+        <td class="mono">${d.chars.toLocaleString()}</td><td><button class="btn link doc-del">삭제</button></td></tr>`).join('')
+        || '<tr><td colspan="5" class="muted">아직 없어요.</td></tr>'}
+      </tbody></table></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" id="next" ${hasNotice ? '' : 'disabled'}>다음: ② 규정 확인</button>
+        <button class="btn link" id="skip">공고 없이 사업 프리셋만으로 진행</button>
+        <span class="small muted" id="skip-msg"></span>
+      </div>
+    </section>`;
+
+  const input = $(el, '#files');
+  const drop = $(el, '#drop');
+  const upload = async (files) => {
+    for (const f of files) {
+      const fd = new FormData();
+      fd.append('file', f);
+      fd.append('kind', $(el, '#kind').value);
+      try {
+        const r = await api(`/api/projects/${p.id}/docs`, fd);
+        toast(`${f.name}: ${r.chars.toLocaleString()}자 읽음`);
+      } catch (e) { toast(`${f.name}: ${e.message}`, 'bad'); }
+    }
+    refresh();
+  };
+  drop.onclick = () => input.click();
+  drop.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } };
+  input.onchange = () => upload([...input.files]);
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); upload([...e.dataTransfer.files]); };
+
+  $(el, '#sample').onclick = async () => {
+    const d = await api('/api/samples/demo');
+    $(el, '#paste').value = d.notice_text;
+    $(el, '#paste-name').value = '(가상) 2027 게임산업 실무인재 양성훈련 공고';
+  };
+  $(el, '#paste-save').onclick = (e) => busy(e.target, async () => {
+    const text = $(el, '#paste').value;
+    if (!text.trim()) throw new Error('본문을 붙여 넣어 주세요');
+    await api(`/api/projects/${p.id}/docs/text`, { text, filename: $(el, '#paste-name').value || '붙여 넣은 공고', kind: $(el, '#kind').value });
+    toast('저장했어요');
+    refresh();
+  });
+  $$(el, '.doc-kind').forEach((s) => { s.onchange = () => busy(s, async () => {
+    await api(`/api/projects/${p.id}/docs/${s.closest('tr').dataset.id}`, { kind: s.value }, 'PATCH');
+    refresh();
+  }); });
+  $$(el, '.doc-del').forEach((b) => { b.onclick = () => busy(b, async () => {
+    await api(`/api/projects/${p.id}/docs/${b.closest('tr').dataset.id}`, undefined, 'DELETE');
+    refresh();
+  }); });
+  $$(el, '.doc-view').forEach((b) => { b.onclick = async () => {
+    const d = await api(`/api/projects/${p.id}/docs/${b.closest('tr').dataset.id}`);
+    evidencePanel(`<h3>${esc(d.filename)}</h3><p class="small muted">${esc(d.source_format)} · ${d.text.length.toLocaleString()}자</p>
+      <pre class="doctext">${esc(d.text.slice(0, 20000))}${d.text.length > 20000 ? '\n…(이하 생략)' : ''}</pre>`);
+  }; });
+  $(el, '#next').onclick = () => { location.hash = `#/p/${p.id}/rules`; };
+  let armed = false;
+  $(el, '#skip').onclick = (e) => {
+    // 이미 공고 규정이 있으면 한 번 더 눌러야 바꾼다(브라우저 대화상자 대신 화면 안 확인)
+    if (p.data.notice?.summary && !armed) {
+      armed = true;
+      $(el, '#skip-msg').textContent = '이미 공고에서 뽑은 규정이 있어요. 한 번 더 누르면 프리셋만으로 바꿔요.';
+      return;
+    }
+    busy(e.target, async () => {
+      await api(`/api/projects/${p.id}/rules/preset-only`, {});
+      location.hash = `#/p/${p.id}/rules`;
+    });
+  };
+}

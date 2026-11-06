@@ -162,8 +162,11 @@ class Workflow:
             raise FlowError("규정이 없어요. 공고에서 규정을 뽑거나 프리셋만으로 시작해 주세요.")
         if blockers := gate_blockers(rules):
             raise FlowError(f"확인하지 않은 규정이 {len(blockers)}건 있어요: {', '.join(r.id for r in blockers[:5])}")
-        self.store.record_gate(pid, GateRecord(gate="rules_confirmed", by=by,
-                                               note=f"규정 {len(rules)}건, 4묶음 {({k: len(v) for k, v in groups(rules).items()})}"))
+        g = {k: len(v) for k, v in groups(rules).items()}
+        decided = sum(1 for r in rules if r.decision)
+        note = (f"규정 {len(rules)}건 (둘 다 {g['both']} · 공고 고유 {g['notice_only']} · 프리셋만 {g['preset_only']}"
+                f" · 충돌 {g['conflict']}), 운영자 결정 {decided}건")
+        self.store.record_gate(pid, GateRecord(gate="rules_confirmed", by=by, note=note))
         return self.store.update_project(pid, status="rules_confirmed")
 
     def reopen_rules(self, pid: str, by: str) -> dict:
@@ -316,7 +319,8 @@ class Workflow:
         self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{base_no} 기반, 지시 {len(texts)}건"))
 
         def fn(progress, jid):
-            v = self._build(self._project(pid), jid, progress, "feedback_applied", base, texts)
+            origin = "feedback_applied" if accepted else "revised"   # 검증 지시 반영 vs 운영자 자연어 수정
+            v = self._build(self._project(pid), jid, progress, origin, base, texts)
             return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
 
         return self.start_job(pid, "revise", fn)

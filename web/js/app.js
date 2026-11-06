@@ -1,42 +1,51 @@
 import { api } from './api.js';
-import { MODE, state, STEPS } from './state.js';
-import { renderRules } from './screens/rules.js';
-import { renderPlanned } from './screens/planned.js';
+import { MODE, state } from './state.js';
+import { clearPanel, esc } from './ui.js';
+import { renderConsole } from './screens/console.js';
+import { renderLibrary } from './screens/library.js';
+import { renderProject } from './screens/project.js';
 
-const SCREENS = { rules: renderRules };
-const READY = new Set(Object.keys(SCREENS));
-
-// 주소: #/step/<단계> · #/console · #/library — 새로고침·뒤로 가기에도 같은 화면
-function parseHash() {
-  const [, a, b] = location.hash.split('/');
-  if (a === 'console' || a === 'library') return { view: a, step: state.step };
-  return { view: 'course', step: a === 'step' && STEPS.some((s) => s.id === b) ? b : 'rules' };
+// 주소: #/console · #/library · #/p/<과정 id>/<단계>[/v<번호>]
+function parse() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  if (parts[0] === 'p' && parts[1]) {
+    const v = (parts[3] || '').match(/^v(\d+)$/);
+    return { view: 'project', pid: parts[1], step: parts[2] || 'documents', version: v ? Number(v[1]) : null };
+  }
+  return { view: parts[0] === 'library' ? 'library' : 'console' };
 }
 
-function go(step) { location.hash = `#/step/${step}`; }
-
-function renderRail(view) {
-  const rail = document.getElementById('rail');
-  rail.innerHTML = '<div class="lbl">진행 단계</div>' + STEPS.map((s, i) => `
-    <button class="st ${view === 'course' && s.id === state.step ? 'on' : ''} ${READY.has(s.id) ? '' : 'todo'}" data-step="${s.id}">
-      <span class="i">${i + 1}</span><span class="t">${s.t}${s.gate ? ' 🔒' : ''}</span>
-      <span class="s">${READY.has(s.id) ? s.s : '준비 중'}</span>
-    </button>`).join('');
-  rail.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => go(b.dataset.step)));
-}
-
-function render() {
-  const { view, step } = parseHash();
-  state.step = step;
-  document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === view));
-  renderRail(view);
+async function render() {
+  const r = parse();
+  document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === r.view));
+  if (state.poll) { clearTimeout(state.poll); state.poll = null; }
   const main = document.getElementById('main');
-  document.getElementById('panel').hidden = !(view === 'course' && READY.has(step));
-  if (view !== 'course') return renderPlanned(view, main, go);
-  return SCREENS[step] ? SCREENS[step](main) : renderPlanned(step, main, go);
+  const rail = document.getElementById('rail');
+  document.querySelector('.shell').classList.toggle('wide', r.view !== 'project');
+  clearPanel();
+  document.getElementById('panel').hidden = r.view !== 'project';
+  try {
+    if (r.view === 'project') await renderProject(r, main, rail);
+    else {
+      rail.innerHTML = '';
+      if (r.view === 'library') await renderLibrary(main);
+      else await renderConsole(main);
+    }
+  } catch (e) {
+    main.innerHTML = `<section class="card"><h2>화면을 불러오지 못했어요</h2><p class="err">${esc(e.message)}</p>
+      <p style="margin-top:12px"><a href="#/console">운영자 콘솔로</a></p></section>`;
+  }
 }
-
 window.addEventListener('hashchange', render);
+window.addEventListener('uca:refresh', render);
+
+function setupOperator() {
+  const input = document.getElementById('operator');
+  try { input.value = localStorage.getItem('uca.operator') || ''; } catch { /* 저장 불가 환경 */ }
+  input.addEventListener('change', () => {
+    try { localStorage.setItem('uca.operator', input.value.trim()); } catch { /* 무시 */ }
+  });
+}
 
 async function boot() {
   const ai = document.getElementById('ai');
@@ -48,17 +57,18 @@ async function boot() {
   } else {
     other.href = '/demo'; other.textContent = '시연용 화면';
   }
+  document.querySelectorAll('.top nav a').forEach((a) => { a.href = `#/${a.dataset.view === 'project' ? 'console' : a.dataset.view}`; });
+  setupOperator();
   try {
     const [h, labels] = await Promise.all([api('/api/health'), api('/api/labels')]);
     state.labels = labels;
     state.claude = h.claude;
     if (MODE === 'live') {
       const c = h.claude;
-      ai.textContent = !c.installed ? 'AI: Claude Code 없음' : c.logged_in === false ? 'AI: Claude Code 로그인 필요'
-        : 'AI: Claude Code 헤드리스';
-      if (!c.installed || c.logged_in === false) ai.classList.add('bad');
+      ai.textContent = !c.installed ? 'AI: Claude Code 없음' : c.logged_in === false ? 'AI: Claude Code 로그인 필요' : 'AI: Claude Code 헤드리스';
+      ai.classList.toggle('bad', !c.installed || c.logged_in === false);
     }
-  } catch (e) {
+  } catch {
     ai.textContent = 'AI: 서버 연결 실패';
     ai.classList.add('bad');
   }
