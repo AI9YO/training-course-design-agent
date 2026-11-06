@@ -26,3 +26,20 @@ def regression_curriculum():
 @pytest.fixture
 def notice_text() -> str:
     return (SAMPLES / "notice_fictional.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    """앱 전역(저장소·원장)을 테스트마다 새 DB로 다시 만든다."""
+    import importlib
+
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("UCA_DB", str(tmp_path / "app.db"))
+    import app.api.projects
+    import app.config
+    import app.deps
+    import app.main
+    for m in (app.config, app.deps, app.api.projects, app.main):
+        importlib.reload(m)
+    return TestClient(app.main.app)

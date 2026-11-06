@@ -234,7 +234,7 @@ class Workflow:
         out = instruct(provider, v.curriculum, c, v.verdict.model_dump(), [f.model_dump(mode="json") for f in v.findings
                        if f.nature == "ambiguous"][:20], hist, self._ctx(project["id"], jid, "instruct"))
         v.instructions = [Instruction(id=f"i{n}", text=t, source="instructor") for n, t in enumerate(out.instructions, 1)]
-        v.operator_review = out.operator_review + ([f"지적 충돌 정리: {out.conflicts}"] if out.conflicts else [])
+        v.operator_review = v.operator_review + out.operator_review + ([f"지적 충돌 정리: {out.conflicts}"] if out.conflicts else [])
         return v
 
     def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
@@ -261,10 +261,10 @@ class Workflow:
             v = self._validate(provider, project, v, jid, progress, with_learners=False)
             objective = objective_feedback(v.findings)
             history.append(objective)
-            if not objective or rnd == AUTO_RETRY:
-                break
             if osc := detect_oscillation(history):
                 v.operator_review.append("진동 감지: 고쳤던 위반이 다시 나타나 자동 재시도를 멈춤 → " + "; ".join(osc))
+                break
+            if not objective or rnd == AUTO_RETRY:
                 break
             fixes.append(AutoFix(round=rnd + 1, violations=objective))
             cur, fb = v.curriculum, list(feedback) + objective

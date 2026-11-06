@@ -1,22 +1,7 @@
 import json
 
-import pytest
-from fastapi.testclient import TestClient
-
 from app.agents.notice_rules import f1_ko_to_en
 from tests.conftest import SAMPLES
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("UCA_DB", str(tmp_path / "app.db"))
-    import importlib
-
-    import app.config
-    import app.main
-    importlib.reload(app.config)
-    importlib.reload(app.main)
-    return TestClient(app.main.app)
 
 
 def test_live_page_and_demo_page(client):

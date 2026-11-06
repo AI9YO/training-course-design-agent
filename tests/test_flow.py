@@ -3,28 +3,9 @@
 import io
 import time
 
-import pytest
-from fastapi.testclient import TestClient
 from openpyxl import load_workbook
 
 from tests.conftest import SAMPLES
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("UCA_DB", str(tmp_path / "app.db"))
-    import importlib
-
-    import app.api.projects
-    import app.config
-    import app.deps
-    import app.main
-    importlib.reload(app.config)
-    importlib.reload(app.deps)
-    importlib.reload(app.api.projects)
-    importlib.reload(app.main)
-    return TestClient(app.main.app)
-
 
 H = {"X-Operator": "%EA%B9%80%EC%9A%B4%EC%98%81"}   # '김운영' URL 인코딩
 
