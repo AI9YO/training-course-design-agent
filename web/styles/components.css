@@ -59,9 +59,11 @@ tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--sunk); }
 .panel blockquote { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--mark); background: var(--sunk); border-radius: 0 8px 8px 0; font-size: 14px; }
 .err { color: var(--bad); }
 
-@media (max-width: 1040px) { .shell { grid-template-columns: 200px minmax(0, 1fr); } .panel { grid-column: 1 / -1; position: static; max-height: none; } }
+@media (max-width: 1040px) { .shell { grid-template-columns: 200px minmax(0, 1fr); } .rail { grid-row: 1 / span 2; } .panel { grid-column: 2; position: static; max-height: none; } }
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .panel { grid-column: 1; }
+  .rail { grid-row: auto; }
   .rail { position: static; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; }
   .rail .lbl { display: none; }
   .top { padding: 10px 16px; flex-wrap: wrap; }

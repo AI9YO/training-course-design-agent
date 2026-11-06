@@ -104,4 +104,6 @@ function showEvidence(r) {
       ${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">출처</a>` : ''}</div></blockquote>`).join('')}
     ${r.description ? `<p class="small" style="margin-top:8px">${esc(r.description)}</p>` : ''}
     ${r.on_violation ? `<p class="small" style="margin-top:6px"><b>위반 시</b> ${esc(r.on_violation)}</p>` : ''}`;
+  // 좁은 화면에서는 근거 패널이 아래로 내려가므로 눌린 근거가 보이게 이동
+  if (matchMedia('(max-width: 1040px)').matches) document.getElementById('panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
