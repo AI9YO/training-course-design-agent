@@ -39,6 +39,7 @@ export async function renderResults(el, p, r) {
         <button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>처음부터 새로 생성</button></div>
       ${versionTabs(p, no, 'generate')}
       <p class="small muted" style="margin-top:8px">${esc(v.curriculum.title)} · v${v.no}${v.parent ? ` (v${v.parent}에서)` : ''} ${v.change_summary ? `· ${esc(v.change_summary)}` : ''}
+        ${v.diff ? ` · 바뀐 교과 ${v.diff.changed.length} · 추가 ${v.diff.added.length} · 삭제 ${v.diff.removed.length}` : ''}${(v.locks || []).length ? ` · 잠금 ${v.locks.length}` : ''}
         ${v.status !== 'validated' ? ` · ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}</p>
     </section>
     ${vd ? verdictHtml(vd) : ''}

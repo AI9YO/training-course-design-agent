@@ -156,3 +156,4 @@ code { font-family: var(--mono); background: var(--sunk); padding: 0 4px; border
 .thread { margin-top: 10px; background: var(--sunk); border-radius: 10px; padding: 8px 12px; }
 .cmt { border-left: 3px solid var(--line2); padding-left: 8px; }
 .cmt.invalid { opacity: .6; }
+.lockgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 12px; margin-top: 6px; }

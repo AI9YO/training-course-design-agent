@@ -35,6 +35,10 @@ export async function renderRevise(el, p, r) {
         <ul class="small">${v.operator_review.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       <label class="fl" style="margin-top:12px"><span>직접 지시 (자연어)</span>
         <textarea id="free" placeholder="예: 14주차 네트워크 교과를 12주차 앞으로 옮겨 주세요" ${locked ? 'disabled' : ''}></textarea></label>
+      <details style="margin-top:10px"><summary>바꾸지 않을 교과 잠그기 (c8b)</summary>
+        <p class="small muted">잠근 교과는 수정본에서 그대로 두고, AI가 건드리면 코드가 원래대로 되돌려요.</p>
+        <div class="lockgrid">${v.curriculum.courses.flatMap((c) => c.subjects).map((s) => `<label class="small"><input type="checkbox" class="lock" value="${esc(s.name)}" ${(v.locks || []).includes(s.name) ? 'checked' : ''} ${locked ? 'disabled' : ''}> ${esc(s.name)}</label>`).join('')}</div>
+      </details>
       <div class="row" style="margin-top:10px">
         <button class="btn primary" id="go" ${locked ? 'disabled' : ''}>선택한 지시로 수정본 만들기</button>
         <span class="small muted">${p.status === 'approved' ? '승인된 과정은 승인을 취소해야 수정할 수 있어요.' : p.job ? '진행 중인 작업이 끝나면 할 수 있어요.' : ''}</span>
@@ -73,7 +77,8 @@ export async function renderRevise(el, p, r) {
   }; });
   $(el, '#go').onclick = (e) => busy(e.target, async () => {
     const accepted = $$(el, '.checks input:checked').map((x) => x.value);
-    await api(`/api/projects/${p.id}/versions/${no}/revise`, { accepted, free_text: $(el, '#free').value });
+    const locks = $$(el, 'input.lock:checked').map((x) => x.value);
+    await api(`/api/projects/${p.id}/versions/${no}/revise`, { accepted, free_text: $(el, '#free').value, locks });
     location.hash = `#/p/${p.id}/generate`;
     refresh();
   });
