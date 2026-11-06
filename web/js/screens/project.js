@@ -8,7 +8,6 @@ import { renderResults } from './results.js';
 import { renderRevise } from './revise.js';
 import { renderApprove } from './approve.js';
 import { renderExports } from './exports.js';
-import { renderPlanned } from './planned.js';
 import { renderMaterials } from './materials.js';
 
 const SCREENS = {
@@ -38,9 +37,9 @@ function renderRail(rail, p, step) {
     <div class="ptitle"><b>${esc(p.title)}</b><span class="small muted">${esc(p.preset_name)}</span></div>` +
     STEPS.map((s, i) => {
       const st = stepState(p, s.id);
-      const locked = !['done', 'ready', 'planned'].includes(st);
-      const sub = locked ? '잠김' : st === 'planned' ? '준비 중 (Phase 3)' : s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `확인 필요 ${p.blockers.length}건` : s.s;
-      return `<button class="st ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''} ${locked || st === 'planned' ? 'todo' : ''}"
+      const locked = !['done', 'ready'].includes(st);
+      const sub = locked ? '잠김' : s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `확인 필요 ${p.blockers.length}건` : s.s;
+      return `<button class="st ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''} ${locked ? 'todo' : ''}"
         data-step="${s.id}" title="${locked ? esc(st) : ''}" aria-current="${s.id === step ? 'step' : 'false'}">
         <span class="i">${st === 'done' ? '✓' : i + 1}</span><span class="t">${s.t}${s.gate ? ' 🔒' : ''}</span><span class="s">${esc(sub)}</span>
       </button>`;
@@ -66,7 +65,6 @@ export async function renderProject(r, main, rail) {
   renderRail(rail, p, r.step);
   const st = stepState(p, r.step);
   const head = jobBanner(p);
-  if (st === 'planned') return renderPlanned(r.step, main, (s) => { location.hash = `#/p/${p.id}/${s}`; });
   if (!['done', 'ready'].includes(st)) {
     main.innerHTML = `${head}<section class="card"><h2>${STEPS.find((s) => s.id === r.step).t}</h2>
       <p>${badge('warn', '잠김')} ${esc(st)}.</p></section>`;
