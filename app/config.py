@@ -11,3 +11,7 @@ SAMPLES = DATA / "samples"
 DB_PATH = Path(os.environ.get("UCA_DB", DATA / "app.db"))
 PROJECT_BUDGET_USD = float(os.environ.get("UCA_PROJECT_BUDGET", "20"))
 RUN_BUDGET_USD = float(os.environ.get("UCA_RUN_BUDGET", "5"))
+# 접근 보호: "아이디:비밀번호"를 넣으면 모든 화면·API에 HTTP 기본 인증을 건다(같은 망의 다른 사람이 쓰지 못하게).
+BASIC_AUTH = os.environ.get("UCA_BASIC_AUTH", "")
+# 구독 한도 보호: 동시에 띄우는 claude -p 프로세스 수 상한(모든 과정 합산)
+MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))

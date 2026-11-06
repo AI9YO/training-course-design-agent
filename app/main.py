@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import base64
+import hmac
 import json
 import shutil
 import subprocess
 from typing import Any, Literal
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -23,6 +25,24 @@ from app.llm.ledger import BudgetExceeded
 from app.services.rule_check import RuleCheckResult, notice_to_check
 
 app = FastAPI(title="통합 커리큘럼 에이전트")
+
+
+@app.middleware("http")
+async def basic_auth(request: Request, call_next):
+    """UCA_BASIC_AUTH가 있으면 모든 요청에 기본 인증. 비교는 상수 시간."""
+    if config.BASIC_AUTH:
+        header = request.headers.get("authorization", "")
+        ok = False
+        if header.startswith("Basic "):
+            try:
+                ok = hmac.compare_digest(base64.b64decode(header[6:]).decode(), config.BASIC_AUTH)
+            except (ValueError, UnicodeDecodeError):
+                ok = False
+        if not ok:
+            return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="curriculum-agent", charset="UTF-8"'})
+    return await call_next(request)
+
+
 app.include_router(projects_router)
 ledger = deps.ledger
 

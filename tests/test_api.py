@@ -69,3 +69,26 @@ def test_check_validation(client):
     assert client.post("/api/rules/check", json={"notice_text": "x"}).status_code == 422
     body = _demo_body(client, "demo") | {"notice_text": "  "}
     assert client.post("/api/rules/check", json=body).status_code == 422
+
+
+def test_basic_auth_when_configured(tmp_path, monkeypatch):
+    import base64
+    import importlib
+
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setenv("UCA_DB", str(tmp_path / "a.db"))
+    monkeypatch.setenv("UCA_BASIC_AUTH", "ops:s3cret")
+    import app.api.projects
+    import app.config
+    import app.deps
+    import app.main
+    for m in (app.config, app.deps, app.api.projects, app.main):
+        importlib.reload(m)
+    c = TestClient(app.main.app)
+    assert c.get("/api/presets").status_code == 401
+    good = {"Authorization": "Basic " + base64.b64encode(b"ops:s3cret").decode()}
+    assert c.get("/api/presets", headers=good).status_code == 200
+    monkeypatch.delenv("UCA_BASIC_AUTH")
+    importlib.reload(app.config)
+    importlib.reload(app.main)

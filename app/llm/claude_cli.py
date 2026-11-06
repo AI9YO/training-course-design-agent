@@ -11,6 +11,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 import time
 
 from pydantic import BaseModel
@@ -20,6 +21,9 @@ from app.llm.base import AgentResult, LLMError, Provider, Usage
 ISOLATION = ["--setting-sources", "local", "--strict-mcp-config", "--no-session-persistence"]
 # 헤드리스 호출이 API 키 과금으로 새지 않도록 자식 프로세스 환경에서 키 변수를 지운다
 _STRIP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY")
+
+
+_SLOTS = threading.BoundedSemaphore(int(os.environ.get("UCA_MAX_CONCURRENCY", "4")))
 
 
 class ClaudeCLIProvider(Provider):
@@ -48,8 +52,9 @@ class ClaudeCLIProvider(Provider):
         env = {k: v for k, v in os.environ.items() if k not in _STRIP_ENV}
         start = time.monotonic()
         try:
-            r = subprocess.run(cmd, check=False, input=user, capture_output=True, text=True, encoding="utf-8",
-                               cwd=tempfile.gettempdir(), timeout=self.timeout_s, env=env)
+            with _SLOTS:  # 모든 작업 합산 동시 호출 상한
+                r = subprocess.run(cmd, check=False, input=user, capture_output=True, text=True, encoding="utf-8",
+                                   cwd=tempfile.gettempdir(), timeout=self.timeout_s, env=env)
         except FileNotFoundError as e:
             raise LLMError("Claude Code(CLI)가 설치돼 있지 않습니다. 설치·로그인 뒤 다시 시도하세요.") from e
         except subprocess.TimeoutExpired as e:
