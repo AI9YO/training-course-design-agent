@@ -167,3 +167,4 @@ mark.doc { background: color-mix(in srgb, var(--mark) 45%, transparent); color: 
   border-radius: 99px; padding: 0 7px; cursor: pointer; }
 .doc-hint { color: var(--warn); }
 .prefill-note { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--sunk); }
+.top .theme-btn { font-size: 12.5px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 99px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }

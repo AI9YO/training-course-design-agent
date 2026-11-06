@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { setupThemeButton } from './theme.js';
 import { MODE, state } from './state.js';
 import { clearPanel, esc } from './ui.js';
 import { renderConsole } from './screens/console.js';
@@ -59,6 +60,7 @@ async function boot() {
   }
   document.querySelectorAll('.top nav a').forEach((a) => { a.href = `#/${a.dataset.view === 'project' ? 'console' : a.dataset.view}`; });
   setupOperator();
+  setupThemeButton(document.getElementById('theme'));
   try {
     const [h, labels] = await Promise.all([api('/api/health'), api('/api/labels')]);
     state.labels = labels;

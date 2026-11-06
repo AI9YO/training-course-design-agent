@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>통합 커리큘럼 에이전트</title>
+  <script>try{var t=localStorage.getItem("uca.theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <link rel="stylesheet" href="/static/styles/components.css">
 </head>
@@ -12,6 +13,7 @@
     <span class="brand">통합 커리큘럼 에이전트</span>
     <nav aria-label="주 메뉴"><a href="#/console" data-view="console">운영자 콘솔</a><a href="#/library" data-view="library">나의 자료실</a></nav>
     <input id="operator" class="operator" placeholder="운영자 이름" maxlength="40" aria-label="운영자 이름 (관문 기록에 남아요)" title="관문 기록에 남는 이름">
+    <button class="theme-btn" id="theme" type="button">테마: 자동</button>
     <span class="ai" id="ai">AI: 확인 중…</span>
     <a class="mode-link" id="mode-link" href="/demo">시연용 화면</a>
   </header>
