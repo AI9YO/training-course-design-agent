@@ -13,6 +13,7 @@ import re
 import threading
 import traceback
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from app.agents.detail import detail_all
 from app.agents.forms import map_slots
 from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
+from app.agents.student import study
 from app.agents.writers import PLACEHOLDER, write_blocks
 from app.core.debate import (
     MAX_ROUNDS,
@@ -49,6 +51,7 @@ from app.core.debate import (
 from app.core.detail_gate import fit_units, schedule_from_units
 from app.core.detail_gate import gate as detail_gate
 from app.core.diff import diff_versions, enforce_locks
+from app.core.learning import compare, fidelity, grade, learning_verdict, matrix
 from app.core.models import (
     AutoFix,
     Conditions,
@@ -645,6 +648,69 @@ class Workflow:
             return {"slots": len(slots), "filled": len(values), "needed": len(needed)}
 
         return self.start_job(pid, "forms", fn)
+
+    # ── Phase 3 학습 시뮬레이션 (c6b·c6c·[D]·c7b·[E]) ──
+    def start_simulation(self, pid: str, no: int, n_subjects: int = 2, cross: bool = False) -> dict:
+        project = self._project(pid)
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        if not v.persona_results:
+            raise FlowError("페르소나 평가가 끝난 버전만 시뮬레이션할 수 있어요(예측과 비교해야 해요).")
+        roster = [PersonaSpec.model_validate(x) for x in project["data"].get("roster", []) if x.get("status") == "active"]
+        subjects = sorted([s_ for c_ in v.curriculum.courses for s_ in c_.subjects],
+                          key=lambda s_: (s_.week_start or 0, s_.week_end or 0))[: max(1, min(n_subjects, 4))]
+
+        def fn(progress, jid):
+            prov = self._provider(project)
+            c = Conditions.model_validate(project["data"]["conditions"])
+            mats = dict(self._project(pid)["data"].get("materials", {}))
+            for s_ in subjects:
+                key = f"{no}:{s_.id}"
+                if key not in mats or (cross and mats[key].get("check") is None):
+                    progress(f"'{s_.name}' 학습 자료 준비 중")
+                    mat = mats[key]["material"] if key in mats else make_material(prov, s_, c, self._ctx(pid, jid, "materials"))
+                    chk = cross_check_quiz(prov, mat, self._ctx(pid, jid, "quiz_check")) if cross else None
+                    mats[key] = {"version": no, "subject_id": s_.id, "subject": s_.name, "material": mat, "check": chk}
+            self.store.update_project(pid, data={"materials": mats})
+            predicted = {pr.persona_id: pr.levels for pr in v.persona_results}
+            jobs = [(p_, s_) for p_ in roster for s_ in subjects]
+            rows = []
+            with ThreadPoolExecutor(max_workers=4) as ex:
+                futs = {ex.submit(study, prov, p_, s_.name, mats[f"{no}:{s_.id}"]["material"],
+                                  self._ctx(pid, jid, f"student:{p_.id}")): (p_, s_) for p_, s_ in jobs}
+                for n, f in enumerate(as_completed(futs), 1):
+                    p_, s_ = futs[f]
+                    run = f.result()
+                    g = grade(run, mats[f"{no}:{s_.id}"]["material"])
+                    pred = predicted.get(p_.id, {}).get(s_.name)
+                    row = {"persona": p_.name, "persona_id": p_.id, "subject": s_.name, "predicted": pred, **g,
+                           "practice_done": run["practice_done"], "stuck": len(run["stuck"]), "stuck_detail": run["stuck"],
+                           "extra_hours": run["extra_hours"], "note": run["note"],
+                           "completed": run["practice_done"] and g["quiz_rate"] >= 0.6}
+                    row["fidelity"] = fidelity(pred, run, g)
+                    self.store.add_learning_run(pid, no, p_.id, s_.name, row)
+                    rows.append(row)
+                    progress(f"학생 에이전트 학습 {n}/{len(jobs)}")
+            cmp_ = compare(rows)
+            fresh = self.store.version(pid, no)
+            checks = {s_.name: (None if mats[f"{no}:{s_.id}"].get("check") is None
+                                else sum(1 for x in mats[f"{no}:{s_.id}"]["check"] if not x["ok"])) for s_ in subjects}
+            lv = learning_verdict(rows, bool(v.verdict and v.verdict.rules.passed), checks,
+                                  {s_.name: s_.hours.total for s_ in subjects}, bool(fresh and fresh.approved))
+            sim = {"version": no, "subjects": [s_.name for s_ in subjects], "personas": [p_.name for p_ in roster],
+                   "rows": rows, "compare": cmp_, "verdict": lv,
+                   "matrix": matrix(bool(v.verdict and v.verdict.passed), lv["overall"]),
+                   "at": datetime.now().isoformat(timespec="seconds")}
+            p_now = self._project(pid)["data"]
+            sims = dict(p_now.get("simulations", {}))
+            sims[str(no)] = sim
+            log = list(p_now.get("calibration_log", [])) + [{"version": no, "at": sim["at"], **{k: cmp_[k] for k in
+                                                                                               ("compared", "hits", "hit_rate")}}]
+            self.store.update_project(pid, data={"simulations": sims, "calibration_log": log})
+            return {"overall": lv["overall"], "hit_rate": cmp_["hit_rate"], "runs": len(rows)}
+
+        return self.start_job(pid, "simulate", fn)
 
     # ── ⑥ 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:

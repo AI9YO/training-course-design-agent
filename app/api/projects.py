@@ -429,6 +429,23 @@ def form_file(pid: str, no: int, did: str) -> Response:
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
+class SimBody(BaseModel):
+    subjects: int = Field(default=2, ge=1, le=4)
+    cross_check: bool = False
+
+
+@router.post("/projects/{pid}/versions/{no}/simulate", status_code=202)
+def simulate(pid: str, no: int, body: SimBody) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_simulation, pid, no, body.subjects, body.cross_check)
+
+
+@router.get("/projects/{pid}/versions/{no}/learning-runs")
+def learning_runs(pid: str, no: int) -> list[dict]:
+    _need(pid)
+    return deps.store.learning_runs(pid, no)
+
+
 # ── 작업 · 자료실 ──
 @router.get("/jobs/{jid}")
 def get_job(jid: str) -> dict:

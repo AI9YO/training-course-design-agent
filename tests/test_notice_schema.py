@@ -43,8 +43,9 @@ def test_all_agent_schemas_have_ascii_keys():
     from app.agents.detail import GoalsOut, UnitsOut
     from app.agents.forms import FormOut
     from app.agents.materials import Material, QuizAnswers
+    from app.agents.student import StudentRun
     from app.agents.writers import WriterOut
 
-    for m in (GenSchedule, PersonaEval, Review, InstructionsOut, IntentOut, SuggestOut, WriterOut, Material, QuizAnswers, Turn, ModeratorOut, GoalsOut, UnitsOut, FormOut):
+    for m in (GenSchedule, PersonaEval, Review, InstructionsOut, IntentOut, SuggestOut, WriterOut, Material, QuizAnswers, Turn, ModeratorOut, GoalsOut, UnitsOut, FormOut, StudentRun):
         bad = [k for k in _keys(m.model_json_schema()) if not KEY.match(k)]
         assert bad == [], (m.__name__, bad)

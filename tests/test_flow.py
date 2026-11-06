@@ -92,6 +92,15 @@ def test_full_design_loop_demo(client):
     v1b = client.get(f"/api/projects/{pid}/versions/1").json()
     assert {i["id"]: i["status"] for i in v1b["instructions"]}["i1"] == "applied"
 
+    # Phase 3 학습 시뮬레이션: 앞 2교과 × 명단 4명, 교차 검사 포함
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/2/simulate", json={"subjects": 2, "cross_check": True}).json())
+    assert j["status"] == "done", j
+    sim = client.get(f"/api/projects/{pid}").json()["data"]["simulations"]["2"]
+    assert len(sim["rows"]) == 8 and sim["compare"]["compared"] >= 1
+    gates = {g["id"]: g["status"] for g in sim["verdict"]["gates"]}
+    assert gates["G4"] == "보류" and gates["G8"] == "보류" and sim["matrix"]["action"]
+    assert len(client.get(f"/api/projects/{pid}/versions/2/learning-runs").json()) == 8
+
     # c5b 상세화 → 편성 이탈 → 상세를 편성에 맞춤
     j = wait(client, client.post(f"/api/projects/{pid}/versions/2/detail").json())
     assert j["status"] == "done" and j["result"]["deviation"] is True, j

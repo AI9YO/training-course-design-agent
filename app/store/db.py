@@ -61,6 +61,15 @@ CREATE TABLE IF NOT EXISTS jobs (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS learning_runs (       -- Q6: 학습 기록은 같은 SQLite에 learning_ 접두어
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    persona_id TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    data TEXT NOT NULL,
+    at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS gate_records (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     project_id TEXT NOT NULL,
@@ -257,6 +266,17 @@ class Store:
             n = c.execute("UPDATE jobs SET status='stopped', error='서버가 다시 시작되어 작업이 중단됐습니다. 다시 실행하세요.',"
                           " updated_at=? WHERE status IN ('queued','running')", (_now(),)).rowcount
         return n
+
+    # ── 학습 기록 (Phase 3) ──
+    def add_learning_run(self, pid: str, version: int, persona_id: str, subject: str, data: dict) -> None:
+        with self.tx() as c:
+            c.execute("INSERT INTO learning_runs (project_id, version, persona_id, subject, data, at) VALUES (?,?,?,?,?,?)",
+                      (pid, version, persona_id, subject, json.dumps(data, ensure_ascii=False), _now()))
+
+    def learning_runs(self, pid: str, version: int) -> list[dict]:
+        rows = self._conn().execute("SELECT persona_id, subject, data, at FROM learning_runs WHERE project_id=? AND version=? "
+                                    "ORDER BY id", (pid, version)).fetchall()
+        return [{"persona_id": r["persona_id"], "subject": r["subject"], "at": r["at"], **json.loads(r["data"])} for r in rows]
 
     # ── 관문 ──
     def record_gate(self, pid: str, rec: GateRecord) -> None:

@@ -209,11 +209,24 @@ def _forms(step: str, system: str, user: str) -> dict:
     return {"values": out}
 
 
+def _student(step: str, system: str, user: str) -> dict:
+    pid = step.split(":", 1)[-1]
+    n = len(re.findall(r'"question":', user))
+    weak = pid in ("nonmajor", "beginner")
+    hard = "C# 프로그래밍" in user
+    answers = [i % 4 for i in range(n)]                     # 시연 자료의 정답 규칙과 같게
+    if weak and hard:
+        answers = [(a + 1) % 4 if i % 2 else a for i, a in enumerate(answers)]   # 절반쯤 틀림
+    return {"quiz_answers": answers, "practice_done": not (pid == "nonmajor" and hard),
+            "stuck": [{"where": "실습 과제", "reason": "처음 보는 문법이라 예제를 바꾸기 어려움"}] if weak and hard else [],
+            "extra_hours": 12.0 if weak and hard else 1.0, "note": "시연용 학습 기록"}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
         "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
-        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms,
+        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms, "student": _student,
     }, ledger=ledger)

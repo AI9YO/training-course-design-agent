@@ -180,9 +180,8 @@ def apply_flags(thread: dict, flags: list[dict]) -> None:
         c = by_no.get(f["comment_no"])
         if c is None:
             continue
+        # 사회자는 표시만 한다(설계 §4.3). 유효성은 add_comment의 근거 대조(코드)로만 정한다.
         c["flags"].append(f"{f['kind']}: {f['note']}")
-        if f["kind"] == "no_evidence" and c["kind"] in _NEEDS_EVIDENCE:
-            c["valid"], c["blinded"] = False, "사회자: 근거 없음(무효)"
 
 
 def consensus(thread: dict, participant_ids: list[str]) -> dict | None:
