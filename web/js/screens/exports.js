@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { renderMarkdown } from '../md.js';
 import { $$, badge, busy, esc } from '../ui.js';
 import { refresh } from './project.js';
 
@@ -8,15 +9,7 @@ const BLOCKS = {
 };
 const COVER = { 충분: 'pass', 보완필요: 'warn', 없음: 'fail' };
 
-function md(text) {
-  // 최소 마크다운: ### 소제목, - 목록, **굵게**, [확인 필요: …] 강조. 먼저 이스케이프한다.
-  return esc(text).split('\n').map((l) => {
-    const t = l.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[확인 필요:([^\]]+)\]/g, '<mark class="ph">[확인 필요:$1]</mark>');
-    if (/^#{1,6}\s/.test(l)) return `<h4>${t.replace(/^#+\s*/, '')}</h4>`;
-    if (/^\s*[-*]\s+/.test(l)) return `<li>${t.replace(/^\s*[-*]\s+/, '')}</li>`;
-    return t.trim() ? `<p>${t}</p>` : '';
-  }).join('').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
-}
+const md = (text) => renderMarkdown(text, { placeholders: true });
 
 export async function renderExports(el, p) {
   const approved = p.data.approved_version;

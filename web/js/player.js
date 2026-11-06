@@ -1,15 +1,10 @@
+import { renderMarkdown } from './md.js';
 // c9c 학습자 플레이어: 교과 자료 읽기 → 퀴즈 풀기 → 즉시 채점·해설. 운영 정보는 받지 않는다.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = document.getElementById('app');
 const [, , pid, no] = location.pathname.split('/');
 
-function md(text) {
-  return esc(text).split('\n').map((l) => {
-    const t = l.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
-    if (/^\s*[-*]\s+/.test(l)) return `<li>${t.replace(/^\s*[-*]\s+/, '')}</li>`;
-    return t.trim() ? `<p>${t}</p>` : '';
-  }).join('').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
-}
+const md = (text) => renderMarkdown(text);
 
 function storeKey(subject) { return `uca.player.${pid}.${no}.${subject}`; }
 function load(subject) { try { return JSON.parse(localStorage.getItem(storeKey(subject)) || '{}'); } catch { return {}; } }

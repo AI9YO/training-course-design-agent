@@ -168,3 +168,10 @@ mark.doc { background: color-mix(in srgb, var(--mark) 45%, transparent); color: 
 .doc-hint { color: var(--warn); }
 .prefill-note { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--sunk); }
 .top .theme-btn { font-size: 12.5px; border: 1px solid var(--line); background: var(--card); color: var(--ink2); border-radius: 99px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+/* 코드 블록 (학습 자료·플레이어) */
+pre.code { position: relative; margin: 8px 0; padding: 12px 14px; background: var(--sunk); border: 1px solid var(--line);
+  border-radius: 10px; overflow-x: auto; white-space: pre; tab-size: 4; font: 13px/1.55 var(--mono); }
+pre.code code { background: none; padding: 0; font: inherit; white-space: inherit; }
+pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top: 4px; right: 10px; font-size: 11px; color: var(--muted); }
+.draft ol, .draft ul { margin: 6px 0; }

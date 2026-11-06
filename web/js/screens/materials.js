@@ -1,15 +1,10 @@
 import { api } from '../api.js';
+import { renderMarkdown } from '../md.js';
 import { $, $$, badge, busy, esc } from '../ui.js';
 import { refresh } from './project.js';
 import { pickVersion, versionTabs } from './results.js';
 
-function md(text) {
-  return esc(text).split('\n').map((l) => {
-    const t = l.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
-    if (/^\s*[-*]\s+/.test(l)) return `<li>${t.replace(/^\s*[-*]\s+/, '')}</li>`;
-    return t.trim() ? `<p>${t}</p>` : '';
-  }).join('').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
-}
+const md = (text) => renderMarkdown(text);
 
 export async function renderMaterials(el, p, r) {
   const no = pickVersion(p, { version: r.version || p.data.approved_version });
