@@ -110,3 +110,18 @@ def test_detail_gate_and_fixes():
     assert sum(u["hours"] for u in fitted["units"]["A"]["units"]) == 40
     sched = schedule_from_units(cur, d)
     assert sched.courses[0].subjects[0].hours.theory == 30 and sched.courses[0].subjects[0].hours.total == 30
+
+
+
+def test_observed_level_uses_practice_and_stuck():
+    from app.core.learning import compare, grade
+
+    mat = {"quiz": [{"answer_index": 0}] * 5}
+    easy = {"quiz_answers": [0] * 5, "practice_done": False, "stuck": [{"where": "x", "reason": "y"}] * 3, "extra_hours": 8}
+    assert grade(easy, mat)["observed"] == "low"                 # 퀴즈 만점이어도 실습 미완료·막힘 3 → 하
+    ok = {"quiz_answers": [0] * 5, "practice_done": True, "stuck": [], "extra_hours": 0}
+    assert grade(ok, mat)["observed"] == "high"
+    rows = [{"persona": "a", "subject": "s", "predicted": "mid", "observed": "low", "stuck": 3, "fidelity": None},
+            {"persona": "b", "subject": "s", "predicted": "low", "observed": "low", "stuck": 3, "fidelity": None}]
+    c = compare(rows)
+    assert c["hit_rate"] == 0.5 and [u["persona"] for u in c["unexpected_stuck"]] == ["a"]

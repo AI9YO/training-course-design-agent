@@ -16,12 +16,22 @@ NAMES = {"G1": "규정 검사", "G2": "콘텐츠 검수", "G3": "시뮬레이션
 EXTRA_LIMIT = 0.25     # 수업 밖 추가 학습이 교과 시간의 25%를 넘으면 시간 현실성 미달
 
 
+def observed_level(rate: float, practice_done: bool, stuck: int) -> str:
+    """실측 이해도. 퀴즈만으로 재면 자료 안에 답이 있어 거의 만점이 된다(2026-11-06 실측: 8명 중 7명 100%).
+    그래서 실습 완료·막힘 수를 함께 본다: 실습 미완료·막힘 3건 이상·퀴즈 50% 미만 → 하, 막힘 1건 이상·퀴즈 80% 미만 → 중."""
+    if not practice_done or stuck >= 3 or rate < 0.5:
+        return "low"
+    if stuck >= 1 or rate < 0.8:
+        return "mid"
+    return "high"
+
+
 def grade(run: dict, material: dict) -> dict:
     answers = run["quiz_answers"]
     quiz = material["quiz"]
     right = sum(1 for i, q in enumerate(quiz) if i < len(answers) and answers[i] == q["answer_index"])
     rate = right / len(quiz) if quiz else 0.0
-    level = "high" if rate >= 0.8 else "mid" if rate >= 0.5 else "low"
+    level = observed_level(rate, run["practice_done"], len(run["stuck"]))
     return {"quiz_rate": round(rate, 2), "observed": level, "answered": len(answers), "questions": len(quiz)}
 
 
@@ -37,7 +47,7 @@ def compare(rows: list[dict]) -> dict:
     """rows: persona, subject, predicted, observed, stuck(n). 적중 = 예측과 실측 이해도 같음."""
     valid = [r for r in rows if r["predicted"] and not r["fidelity"]]
     hits = [r for r in valid if r["predicted"] == r["observed"]]
-    surprise = [r for r in valid if LEVEL[r["predicted"]] >= 1 and (r["observed"] == "low" or r["stuck"] >= 2)]
+    surprise = [r for r in valid if LEVEL[r["predicted"]] - LEVEL[r["observed"]] >= 1 and r["observed"] == "low"]
     return {"compared": len(valid), "hits": len(hits), "hit_rate": round(len(hits) / len(valid), 2) if valid else None,
             "unexpected_stuck": [{"persona": r["persona"], "subject": r["subject"], "predicted": r["predicted"],
                                   "observed": r["observed"], "stuck": r["stuck"]} for r in surprise]}
