@@ -36,6 +36,7 @@ def client(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("UCA_DB", str(tmp_path / "app.db"))
+    monkeypatch.setenv("UCA_WORKSPACE", str(tmp_path / "ws"))
     import app.api.projects
     import app.config
     import app.deps

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import quote, unquote
 
@@ -22,7 +23,7 @@ from app.docio.import_schedule import ScheduleImportError as ImportError_
 from app.docio.import_schedule import parse_schedule
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
-from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, rules_of
+from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
 
 router = APIRouter(prefix="/api")
 DocKind = Literal["announcement", "criteria", "form", "regulation", "other"]
@@ -132,6 +133,8 @@ async def upload_doc(pid: str, file: Annotated[UploadFile, File()],
         raise HTTPException(422, str(e)) from e
     d = deps.store.add_doc(pid, filename=file.filename or "upload", kind=kind, source_format=ex.source_format,
                            text=ex.text, warnings=ex.warnings)
+    original_path(pid, d["id"], d["filename"]).parent.mkdir(parents=True, exist_ok=True)
+    original_path(pid, d["id"], d["filename"]).write_bytes(data)   # c10a 서식 채우기에 원본이 필요
     return {k: d[k] for k in ("id", "filename", "kind", "source_format", "warnings")} | {"chars": len(d["text"])}
 
 
@@ -170,8 +173,9 @@ def patch_doc(pid: str, did: str, body: DocPatch) -> dict:
 
 @router.delete("/projects/{pid}/docs/{did}", status_code=204)
 def delete_doc(pid: str, did: str) -> Response:
-    get_doc(pid, did)
+    d = get_doc(pid, did)
     deps.store.delete_doc(did)
+    original_path(pid, did, d["filename"]).unlink(missing_ok=True)
     return Response(status_code=204)
 
 
@@ -389,6 +393,26 @@ class DeviationBody(BaseModel):
 def resolve_deviation(pid: str, no: int, body: DeviationBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
     _need(pid)
     return _wrap(deps.workflow.resolve_deviation, pid, no, body.choice, _by(x_operator))
+
+
+@router.post("/projects/{pid}/versions/{no}/forms/{did}", status_code=202)
+def fill_form(pid: str, no: int, did: str) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_form_fill, pid, no, did)
+
+
+@router.get("/projects/{pid}/versions/{no}/forms/{did}/file")
+def form_file(pid: str, no: int, did: str) -> Response:
+    p = _need(pid)
+    info = p["data"].get("forms", {}).get(f"{no}:{did}")
+    if not info or not Path(info["path"]).exists():
+        raise HTTPException(404, "채운 서식이 없어요")
+    ext = Path(info["path"]).suffix
+    name = quote(f"{Path(info['source']).stem}_v{no}_채움{ext}")
+    mt = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document" if ext == ".docx"
+          else "application/hwp+zip")
+    return Response(Path(info["path"]).read_bytes(), media_type=mt,
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
 # ── 작업 · 자료실 ──

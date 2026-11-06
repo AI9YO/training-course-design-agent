@@ -198,11 +198,22 @@ def _detail_units(step: str, system: str, user: str) -> dict:
         "deviation": "실습 4시간 부족 — 개발 환경 설정 단원 필요" if off else ""}
 
 
+def _forms(step: str, system: str, user: str) -> dict:
+    slots = json.loads(user.split("[서식 칸 목록]\n", 1)[1].split("\n\n[쓸 수 있는 사실]", 1)[0])
+    known = {"과정명": "게임 프로그래머 과정", "훈련 기간": "2027-03-02 ~ 2027-08-09 (23주)", "총 훈련시간": "920시간",
+             "정원": "30명", "훈련 대상": "만 34세 이하 미취업 청년", "목표 직무": "게임 클라이언트 프로그래머"}
+    out = []
+    for sl in slots:
+        hit = next((v for k, v in known.items() if k in sl["label"]), None)
+        out.append({"slot_id": sl["id"], "value": hit or f"[확인 필요: {sl['label']}]"})
+    return {"values": out}
+
+
 def demo_provider(ledger) -> MockProvider:
     return MockProvider({
         "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
         "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
-        "detail_goals": _detail_goals, "detail_units": _detail_units,
+        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms,
     }, ledger=ledger)

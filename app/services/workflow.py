@@ -16,6 +16,7 @@ from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
+from app import config
 from app.agents.debate_agents import dump, moderate, speak
 from app.agents.design import (
     evaluate_roster,
@@ -26,9 +27,10 @@ from app.agents.design import (
     suggest_personas,
 )
 from app.agents.detail import detail_all
+from app.agents.forms import map_slots
 from app.agents.materials import cross_check_quiz, make_material
 from app.agents.notice_rules import extract_rules
-from app.agents.writers import write_blocks
+from app.agents.writers import PLACEHOLDER, write_blocks
 from app.core.debate import (
     MAX_ROUNDS,
     MIN_ROUNDS,
@@ -73,6 +75,7 @@ from app.core.verdict import (
     judge,
     objective_feedback,
 )
+from app.docio.forms import docx_slots, fill_docx, fill_hwpx, hwpx_slots
 from app.llm.base import CallContext, LLMError, Provider
 from app.llm.ledger import BudgetExceeded
 from app.store.db import Store
@@ -80,6 +83,13 @@ from app.store.db import Store
 DOMAINS = Path(__file__).resolve().parents[2] / "data" / "domains"
 AUTO_RETRY = 2
 DEFAULT_RUNS = 3
+
+
+def original_path(pid: str, did: str, filename: str) -> Path:
+    """업로드 원본 위치. 파일 이름은 서류 id로만 만든다(경로 조작 방지), 확장자만 원본에서."""
+    ext = Path(filename).suffix.lower()
+    ext = ext if re.fullmatch(r"\.[a-z0-9]{1,5}", ext) else ""
+    return config.WORKSPACE / pid / "uploads" / f"{did}{ext}"
 
 
 class FlowError(ValueError):
@@ -585,6 +595,56 @@ class Workflow:
             return {"status": th["status"], "comments": len(th["comments"])}
 
         return self.start_job(pid, "debate", fn)
+
+    # ── ⑧ c10a 기관 서식 원본 채우기 ──
+    def start_form_fill(self, pid: str, no: int, did: str) -> dict:
+        self._project(pid)
+        v = self.store.version(pid, no)
+        doc = self.store.doc(did)
+        if v is None or doc is None or doc["project_id"] != pid:
+            raise KeyError("없는 버전이나 서류예요")
+        src = original_path(pid, did, doc["filename"])
+        ext = src.suffix
+        if ext not in (".docx", ".hwpx") or not src.exists():
+            raise FlowError("DOCX·HWPX 서식만 채울 수 있어요(원본 파일이 필요해요). HWP·PDF 서식은 한글에서 HWPX로 저장해 올려 주세요.")
+        data = src.read_bytes()
+        slots = docx_slots(data) if ext == ".docx" else hwpx_slots(data)
+        if not slots:
+            raise FlowError("채울 칸을 찾지 못했어요. 표의 '항목명 | 빈 칸' 구조나 {{항목}} 자리 표시가 있어야 해요.")
+
+        def fn(progress, jid):
+            progress(f"서식 칸 {len(slots)}개에 넣을 값 고르는 중")
+            p_ = self._project(pid)
+            c = Conditions.model_validate(p_["data"]["conditions"])
+            subs = [s_ for c_ in v.curriculum.courses for s_ in c_.subjects]
+            total = sum(s_.hours.total for s_ in subs)
+            draft = p_["data"].get("drafts", {}).get(str(no), {})
+            facts = {"과정 조건": c.model_dump(exclude={"design_intent"}),
+                     "계산값": {"총 훈련시간": total, "프로젝트 시간": sum(s_.hours.project for s_ in subs),
+                              "편성 주수": max((s_.week_end or 0) for s_ in subs), "개강일": c.start_date,
+                              "종료일": v.curriculum.courses[0].end_date, "교과 수": len(subs)},
+                     "교과 목록": [f"{s_.name} ({s_.week_start}~{s_.week_end}주, {s_.hours.total:g}시간)" for s_ in subs],
+                     "공고 요약": p_["data"].get("notice", {}).get("summary", {}),
+                     "서술 블록": draft.get("blocks", {})}
+            values = map_slots(self._provider(p_), [s_.__dict__ for s_ in slots], facts, self._ctx(pid, jid, "forms"))
+            progress("원본 서식에 쓰는 중")
+            skipped: list[str] = []
+            if ext == ".docx":
+                out = fill_docx(data, values)
+            else:
+                out, skipped = fill_hwpx(data, values)
+            dest = config.WORKSPACE / pid / "forms" / f"{did}_v{no}{ext}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(out)
+            needed = sorted({m.strip() for val in values.values() for m in PLACEHOLDER.findall(val)})
+            forms = dict(self._project(pid)["data"].get("forms", {}))
+            forms[f"{no}:{did}"] = {"version": no, "doc_id": did, "source": doc["filename"], "path": str(dest),
+                                    "slots": len(slots), "filled": len(values), "needed": needed, "skipped": skipped,
+                                    "empty": [s_.label for s_ in slots if s_.id not in values]}
+            self.store.update_project(pid, data={"forms": forms})
+            return {"slots": len(slots), "filled": len(values), "needed": len(needed)}
+
+        return self.start_job(pid, "forms", fn)
 
     # ── ⑥ 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:

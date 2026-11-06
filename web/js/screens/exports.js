@@ -24,6 +24,7 @@ export async function renderExports(el, p) {
   const drafts = p.data.drafts || {};
   const sel = Number(sessionStorage.getItem(`uca.doc.${p.id}`)) || approved || (rows[0] && rows[0].no);
   const draft = drafts[String(sel)];
+  const forms = p.docs.filter((d) => d.kind === 'form');
   el.innerHTML = `
     <section class="card">
       <h2>⑧ 제출 서류 · 내보내기</h2>
@@ -52,8 +53,20 @@ export async function renderExports(el, p) {
       ${Object.entries(BLOCKS).map(([k, t], i) => `<h3>${i + 1}. ${t}</h3>${md(draft.blocks[k] || '')}`).join('')}
     </section>` : ''}
     <section class="card">
-      <h2>기관 서식 원본 채우기 ${badge('warn', '준비 중')}</h2>
-      <p class="small muted">공고 서식(HWPX·DOCX)의 칸 구조를 그대로 채우는 기능(c10a)은 서식 파일 대응 작업이 남아 있어요. 지금은 DOCX 초안을 서식에 옮겨 주세요.</p>
+      <h2>기관 서식 원본 채우기 · v${sel}</h2>
+      <p class="small muted">① 서류에서 '제출 서식'으로 올린 DOCX·HWPX를 원래 모양 그대로 채워요. DOCX는 표의 '항목명 | 빈 칸'과 {{항목}} 자리를,
+        HWPX는 {{항목}} 자리만 채워요. 운영계획서 초안을 먼저 만들면 서술형 칸도 채워져요. 없는 사실은 [확인 필요]로 남아요.</p>
+      <div class="scroll"><table><thead><tr><th>서식</th><th>결과</th><th></th></tr></thead><tbody>
+      ${forms.map((d) => {
+        const f = (p.data.forms || {})[`${sel}:${d.id}`];
+        const ok = ['.docx', '.hwpx'].some((x) => d.filename.toLowerCase().endsWith(x));
+        return `<tr><td>${esc(d.filename)}</td>
+          <td class="small">${!ok ? 'DOCX·HWPX만 가능 (한글에서 HWPX로 저장해 올려 주세요)' : f ? `칸 ${f.slots}개 중 ${f.filled}개 채움 · 확인 필요 ${f.needed.length}
+            ${f.needed.length ? `<div class="warn-text">${f.needed.map(esc).join(' · ')}</div>` : ''}${f.empty.length ? `<div class="muted">빈 칸: ${f.empty.map(esc).join(' · ')}</div>` : ''}` : ''}</td>
+          <td>${f ? `<a class="btn sm" href="/api/projects/${p.id}/versions/${sel}/forms/${d.id}/file" download>받기</a>` : ''}
+            ${ok ? `<button class="btn sm ${f ? 'link' : ''}" data-form="${d.id}" ${p.job ? 'disabled' : ''}>${f ? '다시 채우기' : '채우기'}</button>` : ''}</td></tr>`;
+      }).join('') || '<tr><td colspan="3" class="muted">제출 서식으로 분류된 서류가 없어요. ① 서류에서 올려 주세요.</td></tr>'}
+      </tbody></table></div>
     </section>`;
 
   const key = `uca.ph.${p.id}.${sel}`;
@@ -66,6 +79,10 @@ export async function renderExports(el, p) {
       try { localStorage.setItem(key, JSON.stringify(now)); } catch { /* 저장 불가 */ }
     };
   });
+  $$(el, '[data-form]').forEach((b) => { b.onclick = () => busy(b, async () => {
+    await api(`/api/projects/${p.id}/versions/${sel}/forms/${b.dataset.form}`, {});
+    refresh();
+  }); });
   $$(el, '[data-view]').forEach((b) => { b.onclick = () => { sessionStorage.setItem(`uca.doc.${p.id}`, b.dataset.view); refresh(); }; });
   $$(el, '[data-make]').forEach((b) => { b.onclick = () => busy(b, async () => {
     sessionStorage.setItem(`uca.doc.${p.id}`, b.dataset.make);
