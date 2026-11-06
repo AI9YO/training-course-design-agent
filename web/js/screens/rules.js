@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { state } from '../state.js';
+import { MODE, state } from '../state.js';
 
 const GROUPS = [
   ['conflict', '충돌'], ['preset_only', '프리셋만(누락 의심)'], ['notice_only', '공고 고유'], ['both', '둘 다'],
@@ -10,33 +10,90 @@ const badge = (st) => `<span class="b ${st}">${L(st)}</span>`;
 
 export async function renderRules(el) {
   const presets = await api('/api/presets');
+  const live = MODE === 'live';
   el.innerHTML = `
     <section class="card">
       <h2>② 규정 확인</h2>
-      <p class="muted small">사업 프리셋과 공고에서 뽑은 규정을 합쳐 편성표를 코드로 검사해요. 프리셋 값은 아직 검증 전이라 위반이어도 '주의'로만 표시해요.</p>
-      <div class="row" style="margin-top:12px">
-        <select id="preset">${presets.map((p) => `<option value="${p.id}" ${p.id === 'kdt_regular' ? 'selected' : ''}>${esc(p.name)} (${p.rules})</option>`).join('')}</select>
-        <button class="btn primary" id="run">가상 공고로 검사하기</button>
+      <p class="muted small">${live
+        ? 'AI(Claude Code)가 공고에서 규정을 뽑고, 사업 프리셋과 합쳐 편성표를 코드로 검사해요. 공고 하나에 보통 1~3분 걸려요.'
+        : '시연용이라 AI를 부르지 않고 가상 공고에서 미리 뽑아 둔 규정으로 바로 검사해요.'}
+        프리셋 값은 아직 검증 전이라 위반이어도 '주의'로만 표시해요.</p>
+      <div class="field"><label for="preset">사업 유형</label>
+        <select id="preset">${presets.map((p) => `<option value="${p.id}" ${p.id === 'kdt_regular' ? 'selected' : ''}>${esc(p.name)} (규정 ${p.rules}개)</option>`).join('')}</select>
+      </div>
+      ${live ? `
+      <div class="field"><label for="notice">공고 내용</label>
+        <div class="row small">
+          <label class="btn">파일 불러오기 (.md · .txt)<input type="file" id="notice-file" accept=".md,.txt,text/plain,text/markdown" hidden></label>
+          <button class="btn link" id="sample-notice" type="button">가상 공고 예시 넣기</button>
+          <span class="muted">HWP·PDF 읽기는 다음 단계(① 서류)에서 붙어요. 지금은 본문을 붙여 넣어 주세요.</span>
+        </div>
+        <textarea id="notice" placeholder="공고문 본문과 붙임을 붙여 넣으세요"></textarea>
+      </div>
+      <div class="field"><label>검사할 편성표</label>
+        <div class="row small">
+          <label class="btn">편성표 JSON 불러오기<input type="file" id="cur-file" accept=".json,application/json" hidden></label>
+          <span id="cur-name" class="muted">시험용 편성표(과정 2개) 사용 중 — 편성표 생성은 ④ 단계에서 붙어요</span>
+        </div>
+      </div>` : ''}
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="run">${live ? 'AI로 규정 뽑고 검사하기' : '가상 공고로 검사하기'}</button>
         <span class="small muted" id="msg"></span>
       </div>
     </section>
     <div id="out"></div>`;
-  el.querySelector('#run').addEventListener('click', () => run(el));
+
+  const demo = await api('/api/samples/demo');
+  let curriculum = demo.curriculum_f3;
+  if (live) {
+    const ta = el.querySelector('#notice');
+    el.querySelector('#sample-notice').onclick = () => { ta.value = demo.notice_text; };
+    el.querySelector('#notice-file').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (f) ta.value = await f.text();
+    };
+    el.querySelector('#cur-file').onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        curriculum = JSON.parse(await f.text());
+        el.querySelector('#cur-name').textContent = `${f.name} 사용 중`;
+      } catch {
+        el.querySelector('#cur-name').innerHTML = '<span class="err">JSON 형식이 아니에요</span>';
+      }
+    };
+  }
+  el.querySelector('#run').addEventListener('click', () => run(el, live ? el.querySelector('#notice').value : demo.notice_text, curriculum));
   if (state.result) draw(el.querySelector('#out'), state.result);
 }
 
-async function run(el) {
+async function run(el, noticeText, curriculum) {
   const msg = el.querySelector('#msg');
-  msg.textContent = '검사 중…';
+  const btn = el.querySelector('#run');
+  if (!noticeText.trim()) { msg.innerHTML = '<span class="err">공고 내용을 넣어 주세요</span>'; return; }
+  const body = { mode: MODE, preset_id: el.querySelector('#preset').value, notice_text: noticeText };
+  body[curriculum && curriculum.courses ? 'curriculum' : 'curriculum_f3'] = curriculum;
+  const t0 = Date.now();
+  const tick = () => { msg.textContent = `${MODE === 'live' ? 'AI가 공고를 읽는 중' : '검사 중'}… ${Math.round((Date.now() - t0) / 1000)}초`; };
+  tick();
+  const timer = setInterval(tick, 1000);
+  btn.disabled = true;
   try {
-    const demo = await api('/api/samples/demo');
-    state.result = await api('/api/rules/check', {
-      preset_id: el.querySelector('#preset').value, notice_text: demo.notice_text, curriculum_f3: demo.curriculum_f3,
-    });
-    msg.textContent = '';
+    state.result = await api('/api/rules/check', body);
+    const secs = Math.round((Date.now() - t0) / 1000);
+    let cost = '';
+    if (MODE === 'live') {
+      const led = await api(`/api/ledger?project=live`);
+      const last = led.calls[led.calls.length - 1];
+      if (last) cost = ` · 환산 비용 $${last.cost_usd.toFixed(3)} (구독 사용, 실제 청구 아님)`;
+    }
+    msg.textContent = `완료 ${secs}초${cost}`;
     draw(el.querySelector('#out'), state.result);
   } catch (e) {
     msg.innerHTML = `<span class="err">${esc(e.message)}</span>`;
+  } finally {
+    clearInterval(timer);
+    btn.disabled = false;
   }
 }
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app import config
+from app.agents.notice_rules import f1_ko_to_en
 from app.core.models import LABELS, Curriculum
 from app.core.rules.adapters import curriculum_from_f3
 from app.core.rules.catalog import list_presets, load_preset
@@ -24,15 +26,31 @@ app = FastAPI(title="통합 커리큘럼 에이전트")
 ledger = Ledger(config.DB_PATH, project_limit=config.PROJECT_BUDGET_USD, run_limit=config.RUN_BUDGET_USD)
 
 
-def provider(kind: str):
-    if kind == "claude_cli":
+Mode = Literal["live", "demo"]
+
+
+def provider(mode: Mode):
+    """live = Claude Code 헤드리스 실제 호출, demo = 시연용 고정 응답. 두 모드는 섞이지 않는다."""
+    if mode == "live":
         return ClaudeCLIProvider(ledger=ledger)
-    return MockProvider({"notice_rules": config.SAMPLES / "f1_notice_rules_mock.json"}, ledger=ledger)
+    fixed = json.loads((config.SAMPLES / "f1_notice_rules_mock.json").read_text(encoding="utf-8"))
+    return MockProvider({"notice_rules": f1_ko_to_en(fixed)}, ledger=ledger)
+
+
+def claude_status() -> dict:
+    if shutil.which("claude") is None:
+        return {"installed": False, "logged_in": False}
+    try:
+        r = subprocess.run(["claude", "auth", "status"], check=False, capture_output=True, text=True, timeout=15)
+        info = json.loads(r.stdout or "{}")
+        return {"installed": True, "logged_in": bool(info.get("loggedIn")), "auth": info.get("authMethod")}
+    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError):
+        return {"installed": True, "logged_in": None}
 
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "provider": config.PROVIDER, "claude_cli_installed": shutil.which("claude") is not None}
+    return {"ok": True, "claude": claude_status()}
 
 
 @app.get("/api/labels")
@@ -67,8 +85,7 @@ class CheckRequest(BaseModel):
     notice_text: str
     curriculum: Curriculum | None = None
     curriculum_f3: dict[str, Any] | None = None       # 신예은 F3 형식도 받는다
-    provider: Literal["mock", "claude_cli"] | None = None
-    project: str = "demo"
+    mode: Mode = "live"
 
 
 class CheckResponse(RuleCheckResult):
@@ -81,8 +98,9 @@ def rules_check(req: CheckRequest):
     if cur is None:
         raise HTTPException(422, "curriculum 또는 curriculum_f3가 필요합니다")
     try:
-        res = notice_to_check(provider(req.provider or config.PROVIDER), req.notice_text, req.preset_id, cur,
-                              project=req.project)
+        if not req.notice_text.strip():
+            raise HTTPException(422, "공고 내용이 비어 있습니다")
+        res = notice_to_check(provider(req.mode), req.notice_text, req.preset_id, cur, project=req.mode)
     except KeyError as e:
         raise HTTPException(404, str(e)) from e
     except BudgetExceeded as e:
@@ -106,4 +124,10 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 @app.get("/")
 def index():
+    return FileResponse(WEB / "index.html")
+
+
+@app.get("/demo")
+def demo_page():
+    """시연용: 같은 화면, 고정 응답(mock). 화면 JS가 경로를 보고 demo 모드로 동작한다."""
     return FileResponse(WEB / "index.html")

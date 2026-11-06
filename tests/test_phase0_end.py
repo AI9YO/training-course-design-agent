@@ -1,5 +1,8 @@
 """Phase 0 끝 조건: mock 공급자로 '가상 공고 → 규정 검사 결과'가 재현된다."""
 
+import json
+
+from app.agents.notice_rules import f1_ko_to_en
 from app.core.rules.evidence import unmatched
 from app.llm import Ledger, MockProvider
 from app.services.rule_check import notice_to_check
@@ -8,7 +11,8 @@ from tests.conftest import SAMPLES
 
 def test_fictional_notice_to_check_result(notice_text, regression_curriculum):
     led = Ledger()
-    provider = MockProvider({"notice_rules": SAMPLES / "f1_notice_rules_mock.json"}, ledger=led)
+    provider = MockProvider({"notice_rules": f1_ko_to_en(json.loads((SAMPLES / "f1_notice_rules_mock.json").read_text()))},
+                            ledger=led)
     res = notice_to_check(provider, notice_text, "kdt_regular", regression_curriculum, project="demo")
 
     # 공고 값 우선: 공고 규정만으로 낸 원본 결과와 판정이 같다

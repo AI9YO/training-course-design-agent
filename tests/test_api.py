@@ -1,5 +1,10 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
+
+from app.agents.notice_rules import f1_ko_to_en
+from tests.conftest import SAMPLES
 
 
 @pytest.fixture
@@ -14,9 +19,15 @@ def client(tmp_path, monkeypatch):
     return TestClient(app.main.app)
 
 
-def test_index_and_health(client):
+def test_live_page_and_demo_page(client):
     assert client.get("/").status_code == 200
-    assert client.get("/api/health").json()["provider"] == "mock"
+    assert client.get("/demo").status_code == 200
+
+
+def test_health_reports_claude(client, monkeypatch):
+    import app.main
+    monkeypatch.setattr(app.main, "claude_status", lambda: {"installed": True, "logged_in": True})
+    assert client.get("/api/health").json()["claude"]["logged_in"] is True
 
 
 def test_presets(client):
@@ -25,16 +36,51 @@ def test_presets(client):
     assert client.get("/api/presets/none").status_code == 404
 
 
-def test_check_with_demo_sample(client):
+def _demo_body(client, mode):
     s = client.get("/api/samples/demo").json()
-    r = client.post("/api/rules/check", json={"notice_text": s["notice_text"], "curriculum_f3": s["curriculum_f3"]})
+    return {"mode": mode, "notice_text": s["notice_text"], "curriculum_f3": s["curriculum_f3"]}
+
+
+def test_demo_mode_uses_fixed_response(client):
+    r = client.post("/api/rules/check", json=_demo_body(client, "demo"))
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["report"]["required_violations"] == 6
     assert "F1-07" in body["groups"]["conflict"]
-    led = client.get("/api/ledger?project=demo").json()
-    assert len(led["calls"]) == 1
+    calls = client.get("/api/ledger?project=demo").json()["calls"]
+    assert len(calls) == 1 and calls[0]["provider"] == "mock"
 
 
-def test_check_needs_curriculum(client):
+def test_live_mode_calls_claude_headless_not_mock(client, monkeypatch):
+    seen = []
+
+    class R:
+        stdout = json.dumps({"is_error": False, "total_cost_usd": 0.05, "duration_ms": 1000,
+                             "structured_output": f1_ko_to_en(json.loads((SAMPLES / "f1_notice_rules_mock.json").read_text()))})
+        stderr = ""
+
+    def fake_run(cmd, **kw):
+        seen.append(cmd)
+        return R()
+
+    monkeypatch.setattr("subprocess.run", fake_run)
+    r = client.post("/api/rules/check", json=_demo_body(client, "live"))
+    assert r.status_code == 200, r.text
+    assert seen and seen[0][:2] == ["claude", "-p"]
+    calls = client.get("/api/ledger?project=live").json()["calls"]
+    assert calls[0]["provider"] == "claude_cli" and calls[0]["cost_usd"] == 0.05
+
+
+def test_live_mode_error_is_shown(client, monkeypatch):
+    def missing(cmd, **kw):
+        raise FileNotFoundError
+
+    monkeypatch.setattr("subprocess.run", missing)
+    r = client.post("/api/rules/check", json=_demo_body(client, "live"))
+    assert r.status_code == 502 and "설치" in r.json()["detail"]
+
+
+def test_check_validation(client):
     assert client.post("/api/rules/check", json={"notice_text": "x"}).status_code == 422
+    body = _demo_body(client, "demo") | {"notice_text": "  "}
+    assert client.post("/api/rules/check", json=body).status_code == 422

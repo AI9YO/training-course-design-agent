@@ -13,10 +13,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn app.main:app --port 8765   # http://localhost:8765
 ```
 
-- LLM은 **Claude Code 헤드리스(`claude -p`)만** 쓴다. API 키를 읽거나 저장하지 않는다.
-- 기본 공급자는 시연용 mock. 실제 호출: `UCA_PROVIDER=claude_cli` (이 계정에 Claude Code 설치·로그인 필요).
+| 주소 | 용도 |
+|---|---|
+| http://localhost:8765/ | **실제 작동** — 공고를 붙여 넣으면 Claude Code 헤드리스(`claude -p`)가 규정을 뽑고 코드가 검사. 공고 1건 약 1분 |
+| http://localhost:8765/demo | **시연용** — AI를 부르지 않고 가상 공고의 미리 저장한 응답으로 즉시 동작 |
+
+- API 키를 읽거나 저장하지 않는다. 실제 작동에는 이 계정에 Claude Code 설치·로그인이 필요하다(상단 바에 상태 표시).
 - 원장(`data/app.db`의 `llm_calls`)의 금액은 헤드리스가 알려 주는 **환산 비용**이며 실제 청구액이 아니다.
-  상한: `UCA_PROJECT_BUDGET`(기본 20), `UCA_RUN_BUDGET`(기본 5) USD.
+  상한: `UCA_PROJECT_BUDGET`(기본 20), `UCA_RUN_BUDGET`(기본 5) USD. 시연용 호출은 `demo`, 실제는 `live` 과정으로 따로 쌓인다.
+- 코드를 바꾼 뒤에는 서버를 껐다 켜야 반영된다(`--reload`를 붙이면 자동).
 
 ## 구조 (Phase 0)
 

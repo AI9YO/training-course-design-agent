@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel
 
-from app.agents.notice_rules import F1Profile, extract_rules
+from app.agents.notice_rules import NoticeProfile, extract_rules
 from app.core.models import CheckReport, Curriculum, Rule
 from app.core.rules.catalog import load_preset
 from app.core.rules.engine import check
@@ -23,6 +23,7 @@ class RuleCheckResult(BaseModel):
     gate_blockers: list[str]            # c4e에서 운영자가 확인해야 할 규정 id
     unmatched_evidence: list[tuple[str, str]]
     operator_questions: list[dict]
+    summary: dict = {}
 
 
 def notice_to_check(provider: Provider, notice_text: str, preset_id: str, curriculum: Curriculum,
@@ -33,9 +34,10 @@ def notice_to_check(provider: Provider, notice_text: str, preset_id: str, curric
     return _result(preset_id, rules, curriculum, profile)
 
 
-def _result(preset_id: str, rules: list[Rule], curriculum: Curriculum, profile: F1Profile) -> RuleCheckResult:
+def _result(preset_id: str, rules: list[Rule], curriculum: Curriculum, profile: NoticeProfile) -> RuleCheckResult:
     return RuleCheckResult(
         preset_id=preset_id, rules=rules, report=check(rules, curriculum),
         gate_blockers=[r.id for r in gate_blockers(rules)],
-        unmatched_evidence=unmatched(rules), operator_questions=profile.운영자_질문,
+        unmatched_evidence=unmatched(rules),
+        operator_questions=[q.model_dump() for q in profile.operator_questions], summary=profile.summary.model_dump(),
     )
