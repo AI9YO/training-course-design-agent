@@ -40,11 +40,13 @@ class WriterOut(BaseModel):
     criteria_map: list[CriteriaRow] = Field(default_factory=list)
 
 
-def write_blocks(provider: Provider, cur: Curriculum, c: Conditions, notice: dict, ctx: CallContext) -> dict:
+def write_blocks(provider: Provider, cur: Curriculum, c: Conditions, notice: dict, ctx: CallContext,
+                 institution: str = "") -> dict:
     user = (f"[과정 조건] {c.model_dump_json(exclude={'design_intent'})}\n[설계 의도] {c.design_intent or '(없음)'}\n"
             f"{_calc_line(cur, c)}\n\n[공고 요약] {json.dumps(notice.get('summary', {}), ensure_ascii=False)}\n"
             f"[심사채점표] {json.dumps(notice.get('criteria', []), ensure_ascii=False)}\n"
-            f"[제출 서류] {json.dumps(notice.get('documents', []), ensure_ascii=False)}\n\n[승인된 편성표]\n{reviewer_view(cur)}")
+            f"[제출 서류] {json.dumps(notice.get('documents', []), ensure_ascii=False)}\n\n"
+            f"[기관 정보] {institution[:12000] or '(없음 — 기관 사실은 모두 [확인 필요])'}\n\n[승인된 편성표]\n{reviewer_view(cur)}")
     r = provider.ask(_prompt("writers"), user, WriterOut, tier="default", ctx=ctx)
     blocks = {b.key: b.body for b in r.blocks}
     found = sorted({m.strip() for body in blocks.values() for m in PLACEHOLDER.findall(body)})

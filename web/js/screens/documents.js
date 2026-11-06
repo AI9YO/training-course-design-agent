@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { $, $$, busy, esc, evidencePanel, toast } from '../ui.js';
 import { refresh } from './project.js';
 
-const KINDS = [['announcement', '공고문'], ['criteria', '심사기준'], ['form', '제출 서식'], ['regulation', '규정·지침'], ['other', '기타']];
+const KINDS = [['announcement', '공고문'], ['criteria', '심사기준'], ['form', '제출 서식'], ['institution', '기관 정보'], ['regulation', '규정·지침'], ['other', '기타']];
 const kindOptions = (sel) => KINDS.map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t}</option>`).join('');
 
 export async function renderDocuments(el, p) {
@@ -10,7 +10,7 @@ export async function renderDocuments(el, p) {
   el.innerHTML = `
     <section class="card">
       <h2>① 서류</h2>
-      <p class="muted small">공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류된 서류만 ② 규정 확인에서 AI가 읽어요.
+      <p class="muted small">공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류된 서류만 ② 규정 확인에서 AI가 읽어요. '기관 정보'(교사·시설·협약 기업·실적)는 ⑧ 제출 서류 초안과 서식 채우기의 근거로 써요.
         지원 형식: HWP · HWPX · PDF · DOCX · TXT · MD (파일당 20MB)</p>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 올리기">
         <b>파일을 끌어다 놓거나 눌러서 고르세요</b><span class="small muted">여러 개를 한 번에 올릴 수 있어요</span>

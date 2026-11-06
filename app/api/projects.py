@@ -28,7 +28,7 @@ from app.llm.ledger import BudgetExceeded
 from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
 
 router = APIRouter(prefix="/api")
-DocKind = Literal["announcement", "criteria", "form", "regulation", "other"]
+DocKind = Literal["announcement", "criteria", "form", "regulation", "institution", "other"]
 
 
 def _by(x_operator: str | None) -> str:

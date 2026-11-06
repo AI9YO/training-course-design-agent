@@ -202,6 +202,10 @@ def _forms(step: str, system: str, user: str) -> dict:
     slots = json.loads(user.split("[서식 칸 목록]\n", 1)[1].split("\n\n[쓸 수 있는 사실]", 1)[0])
     known = {"과정명": "게임 프로그래머 과정", "훈련 기간": "2027-03-02 ~ 2027-08-09 (23주)", "총 훈련시간": "920시간",
              "정원": "30명", "훈련 대상": "만 34세 이하 미취업 청년", "목표 직무": "게임 클라이언트 프로그래머"}
+    facts = user.split("[쓸 수 있는 사실]", 1)[1]
+    m = re.search(r"기관명\s*[:：|]\s*([^\\\n|\"]+)", facts)
+    if m:
+        known["기관명"] = m.group(1).strip()
     out = []
     for sl in slots:
         hit = next((v for k, v in known.items() if k in sl["label"]), None)

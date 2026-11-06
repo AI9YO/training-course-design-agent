@@ -77,6 +77,12 @@ def test_fill_form_via_api(client):
     assert cells["총 훈련시간"] == "920시간" and cells["기관명"].startswith("[확인 필요")
     info = client.get(f"/api/projects/{pid}").json()["data"]["forms"][f"1:{up['id']}"]
     assert info["needed"] == ["기관명"]
+    # '기관 정보' 서류를 올리면 기관 사실을 그 근거로 채운다
+    client.post(f"/api/projects/{pid}/docs/text", json={"text": "기관명: 가상게임아카데미\n대표자: 홍길동", "kind": "institution",
+                                                        "filename": "기관 정보"})
+    j = wait(client.post(f"/api/projects/{pid}/versions/1/forms/{up['id']}").json())
+    doc = Document(io.BytesIO(client.get(f"/api/projects/{pid}/versions/1/forms/{up['id']}/file").content))
+    assert {r.cells[0].text: r.cells[1].text for r in doc.tables[0].rows}["기관명"] == "가상게임아카데미"
     pdf = client.post(f"/api/projects/{pid}/docs", files={"file": ("x.txt", "서식".encode())}, data={"kind": "form"}).json()
     assert client.post(f"/api/projects/{pid}/versions/1/forms/{pdf['id']}").status_code == 409
 

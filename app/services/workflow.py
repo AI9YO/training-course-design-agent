@@ -436,6 +436,10 @@ class Workflow:
 
         return self.start_job(pid, "revise", fn)
 
+    def institution_text(self, pid: str) -> str:
+        """'기관 정보'로 분류된 서류 본문 — 초안·서식 채우기의 기관 사실 근거."""
+        return "\n\n".join(f"[{d['filename']}]\n{d['text']}" for d in self.store.docs(pid) if d["kind"] == "institution")
+
     # ── ⑧ 제출 서류 초안 ([G] 공통 서술 블록 → c10b) ──
     def start_documents(self, pid: str, no: int) -> dict:
         project = self._project(pid)
@@ -449,7 +453,7 @@ class Workflow:
             progress("공통 서술 블록 작성 중 (보통 1~2분)")
             c = Conditions.model_validate(project["data"]["conditions"])
             draft = write_blocks(self._provider(project), v.curriculum, c, project["data"].get("notice", {}),
-                                 self._ctx(pid, jid, "writers"))
+                                 self._ctx(pid, jid, "writers"), institution=self.institution_text(pid))
             draft["version"] = no
             drafts = dict(self._project(pid)["data"].get("drafts", {}))
             drafts[str(no)] = draft
@@ -628,7 +632,8 @@ class Workflow:
                               "종료일": v.curriculum.courses[0].end_date, "교과 수": len(subs)},
                      "교과 목록": [f"{s_.name} ({s_.week_start}~{s_.week_end}주, {s_.hours.total:g}시간)" for s_ in subs],
                      "공고 요약": p_["data"].get("notice", {}).get("summary", {}),
-                     "서술 블록": draft.get("blocks", {})}
+                     "서술 블록": draft.get("blocks", {}),
+                     "기관 정보": self.institution_text(pid)[:12000] or "(없음)"}
             values = map_slots(self._provider(p_), [s_.__dict__ for s_ in slots], facts, self._ctx(pid, jid, "forms"))
             progress("원본 서식에 쓰는 중")
             skipped: list[str] = []
