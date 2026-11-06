@@ -12,18 +12,19 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import config
-from app.agents.notice_rules import f1_ko_to_en
+from app import config, deps
+from app.api.projects import router as projects_router
 from app.core.models import LABELS, Curriculum
 from app.core.rules.adapters import curriculum_from_f3
 from app.core.rules.catalog import list_presets, load_preset
 from app.core.rules.merge import groups
-from app.llm import ClaudeCLIProvider, Ledger, LLMError, MockProvider
+from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.rule_check import RuleCheckResult, notice_to_check
 
 app = FastAPI(title="통합 커리큘럼 에이전트")
-ledger = Ledger(config.DB_PATH, project_limit=config.PROJECT_BUDGET_USD, run_limit=config.RUN_BUDGET_USD)
+app.include_router(projects_router)
+ledger = deps.ledger
 
 
 Mode = Literal["live", "demo"]
@@ -31,10 +32,7 @@ Mode = Literal["live", "demo"]
 
 def provider(mode: Mode):
     """live = Claude Code 헤드리스 실제 호출, demo = 시연용 고정 응답. 두 모드는 섞이지 않는다."""
-    if mode == "live":
-        return ClaudeCLIProvider(ledger=ledger)
-    fixed = json.loads((config.SAMPLES / "f1_notice_rules_mock.json").read_text(encoding="utf-8"))
-    return MockProvider({"notice_rules": f1_ko_to_en(fixed)}, ledger=ledger)
+    return deps.provider(mode)
 
 
 def claude_status() -> dict:

@@ -111,8 +111,15 @@ def _round(v: Any) -> Any:
     return round(v, 3) if isinstance(v, float) else v
 
 
+def effective(r: Rule) -> Rule:
+    """c4e에서 운영자가 '프리셋 값 사용'을 고른 충돌 규정은 프리셋 조건으로 검사한다."""
+    if r.decision == "use_preset" and r.conflict_with:
+        return r.model_copy(update={"condition": r.conflict_with})
+    return r
+
+
 def check(rules: list[Rule], curriculum: Curriculum) -> CheckReport:
-    computable = [r for r in rules if r.method == "compute" and r.condition]
+    computable = [effective(r) for r in rules if r.method == "compute" and r.condition and r.decision != "exclude"]
     courses: list[CourseCheck] = []
     req = cond = 0
     for course in curriculum.courses:

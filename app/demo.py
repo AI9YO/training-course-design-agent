@@ -1,0 +1,105 @@
+"""시연 모드(/demo) 고정 응답. AI를 부르지 않는다.
+
+재료: 신예은 가상 공고 실행 기록(F1 규정 · F3 편성표 1과정 · F4② 심사). 페르소나·수정 지시는
+편성표 내용으로 결정적으로 만든다(같은 입력 → 같은 결과). 화면에는 '시연용 · 고정 응답'으로 표시한다.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+
+from app import config
+from app.agents.notice_rules import f1_ko_to_en
+from app.core.models import Conditions
+from app.llm import MockProvider
+
+TRACK = {"공통": "common", "트랙": "track", "통합프로젝트": "capstone"}
+
+
+def _load(name: str) -> dict:
+    return json.loads((config.SAMPLES / name).read_text(encoding="utf-8"))
+
+
+def demo_conditions() -> Conditions:
+    return Conditions(
+        course_name="게임 프로그래머 과정", target_job="게임 클라이언트 프로그래머 (Unity 기반 신입)",
+        total_hours=920, months=6, days_per_week=5, daily_hours=8, start_date="2027-03-02", class_size=30,
+        job_code="GM-02", min_project_ratio=0.3, target="만 34세 이하 미취업 청년 (전공 무관)", non_major_ratio=60,
+        purpose="게임 회사 신입 클라이언트 프로그래머 취업", track="Unity·C#",
+        required_subjects=["C#", "Unity"], design_intent="비전공자도 따라오도록 기초를 앞에 두고, 생성형 AI 활용을 프로젝트에 실제로 묶는다.",
+    )
+
+
+def _schedule(step: str, system: str, user: str) -> dict:
+    c = _load("demo_schedule_f3.json")["과정"][0]
+    subjects = []
+    for s in c["교과"]:
+        w = [int(x) for x in re.findall(r"\d+", str(s["주차"]))]
+        subjects.append({
+            "name": s["교과명"], "track": TRACK.get(s["구분"], "common"), "week_start": w[0], "week_end": w[-1],
+            "theory": s["이론"], "practice": s["실습"], "project": s["프로젝트"], "remote_live": s["실시간원격"],
+            "remote_async": s["비실시간원격"], "instructor_type": s["교사구분"], "prerequisites": s.get("선수교과", []),
+            "objectives": s["학습목표"], "assessment": s["평가방법"], "topics": s["학습목표"][:3],
+            "rationale": s.get("AI활용", "") or "기초 → 엔진 → 심화 → 프로젝트 순서",
+        })
+    revised = "[수정 요청]" in user
+    if revised:  # 수정 요청을 받으면 C# 교과의 이론 8시간을 보충 실습으로 바꾼다(총 시간·주차 용량 유지)
+        subjects[2]["theory"] -= 8
+        subjects[2]["practice"] += 8
+    return {"title": c["과정명"], "summary": c.get("목표직무", ""), "subjects": subjects,
+            "change_summary": "C# 교과 이론 8시간을 비전공자 보충 실습으로 전환" if revised else ""}
+
+
+def _persona(step: str, system: str, user: str) -> dict:
+    pid = step.split(":", 1)[-1]
+    seed = int(hashlib.sha256((pid + str("[수정 요청]" in user)).encode()).hexdigest(), 16)
+    base = {"nonmajor": 2.8, "beginner": 3.2, "csmajor": 3.8, "career_change": 3.3}.get(pid, 3.4)
+    subjects = re.findall(r'"name": "([^"]+)"', user)
+    def sc(k, off):
+        return max(1, min(5, round(base + off + ((seed >> k) % 3 - 1) * 0.4)))
+    weak = subjects[2] if len(subjects) > 2 else "기초 교과"
+    return {
+        "levels": [{"subject": s, "level": "하" if (pid == "nonmajor" and i in (2, 5)) else ("상" if pid == "csmajor" else "중")}
+                   for i, s in enumerate(subjects)],
+        "blockers": [f"{weak}: 3주 만에 자료구조까지 가는 속도가 빠름"] if pid in ("nonmajor", "beginner") else [],
+        "completion": "위험" if pid == "nonmajor" else "가능",
+        "portfolio_level": "엔진 기본 기능을 쓴 팀 프로젝트 1건" if pid == "nonmajor" else "멀티플레이·AI NPC 포함 포트폴리오",
+        "scores": {k: {"score": sc(i, off), "reason": f"{weak} 기준 판단 (시연용)"}
+                   for i, (k, off) in enumerate([("difficulty", -0.3), ("workload", -0.2), ("flow", 0.2),
+                                                 ("career", 0.3), ("motivation", 0.1)])},
+        "issues": [{"severity": "개선권장", "problem": f"{weak}의 진도가 비전공자에게 빠르다",
+                    "suggestion": f"{weak} 실습을 8시간 늘리고 AI 코딩 보조 이론에서 8시간을 가져온다", "subject": weak}]
+        if pid in ("nonmajor", "beginner") else [],
+    }
+
+
+def _review(step: str, system: str, user: str) -> dict:
+    f = _load("demo_review_f4b.json")
+    sev = {"치명적": "치명적", "개선권장": "개선권장", "사소함": "사소함"}
+    return {
+        "summary": f["총평"],
+        "items": [{"item": i["항목"], "points": i["배점"], "expected": i["예상"], "reason": i["이유"]} for i in f["예상점수"]],
+        "issues": [{"severity": sev.get(i["심각도"], "개선권장"), "target": i.get("대상", ""), "problem": i["문제"],
+                    "suggestion": i["수정지시"]} for i in f["지적"][:5]],
+    }
+
+
+def _instruct(step: str, system: str, user: str) -> dict:
+    return {
+        "instructions": [
+            "C# 프로그래밍과 자료구조(3~5주) 실습을 8시간 늘려 비전공자 보충 실습을 넣고, AI 코딩 보조 활용 개발(12~13주) 이론에서 8시간을 가져온다.",
+            "Unity 엔진 기초(6~7주) 평가를 개인 빌드에서 팀 단위 체크리스트로 바꿔 출발선 차이를 줄인다.",
+            "네트워크·서버 기초(14주)를 LLM API 연동 교과보다 앞에 두어 HTTP·REST 선수지식 순서를 맞춘다.",
+        ],
+        "conflicts": "전공자의 '기초가 길다' 의견과 비전공자의 '진도가 빠르다' 의견은 비전공자 비율(60%)을 따라 보충 쪽으로 정리",
+        "operator_review": ["시설·장비, 취업 지원, 성과 관리 서술이 없어 심사 예상 점수가 낮음 → 제출 서류(⑧)에서 기관 정보로 보완"],
+    }
+
+
+def demo_provider(ledger) -> MockProvider:
+    return MockProvider({
+        "notice_rules": f1_ko_to_en(_load("f1_notice_rules_mock.json")),
+        "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
+    }, ledger=ledger)

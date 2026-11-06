@@ -106,3 +106,11 @@ class Ledger:
             return None
         mid = len(vals) // 2
         return vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2
+
+    def estimate_prefix(self, prefix: str) -> float | None:
+        vals = [r[0] for r in self._exec("SELECT cost_usd FROM llm_calls WHERE error IS NULL AND step LIKE ? "
+                                         "ORDER BY cost_usd", (prefix + "%",))]
+        if not vals:
+            return None
+        mid = len(vals) // 2
+        return vals[mid] if len(vals) % 2 else (vals[mid - 1] + vals[mid]) / 2

@@ -1,0 +1,312 @@
+"""과정 흐름 API. 운영자 이름은 X-Operator 헤더(화면에서 입력)로 받아 관문 기록에 남긴다."""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal
+from urllib.parse import quote, unquote
+
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from app import deps
+from app.core.models import Conditions, PersonaSpec
+from app.core.rules.catalog import list_presets, load_preset
+from app.core.rules.merge import gate_blockers, groups
+from app.core.verdict import DEFAULT_THRESHOLD
+from app.demo import demo_conditions
+from app.docio.export import to_csv, to_xlsx
+from app.docio.extract import ExtractError, extract
+from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, rules_of
+
+router = APIRouter(prefix="/api")
+DocKind = Literal["announcement", "criteria", "form", "regulation", "other"]
+
+
+def _by(x_operator: str | None) -> str:
+    """헤더는 ASCII만 실을 수 있어 화면이 encodeURIComponent로 보낸다."""
+    name = unquote(x_operator or "").strip()
+    return name[:40] or "운영자"
+
+
+def _need(pid: str) -> dict:
+    p = deps.store.project(pid)
+    if p is None:
+        raise HTTPException(404, f"없는 과정: {pid}")
+    return p
+
+
+def _wrap(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e
+    except KeyError as e:
+        raise HTTPException(404, str(e.args[0] if e.args else e)) from e
+
+
+def _version_brief(v) -> dict:
+    return {"no": v.no, "origin": v.origin, "status": v.status, "parent": v.parent, "round": v.round,
+            "change_summary": v.change_summary, "created_at": v.created_at.isoformat(timespec="seconds"),
+            "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
+            "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes)}
+
+
+def _project_view(p: dict) -> dict:
+    rules = rules_of(p)
+    data = dict(p["data"])
+    data.pop("rules", None)
+    docs = [{k: d[k] for k in ("id", "filename", "kind", "source_format", "warnings", "created_at")}
+            | {"chars": len(d["text"]), "preview": d["text"][:300]} for d in deps.store.docs(p["id"])]
+    return {
+        **{k: p[k] for k in ("id", "mode", "title", "preset_id", "domain_id", "status", "created_at", "updated_at")},
+        "preset_name": load_preset(p["preset_id"]).name,
+        "data": data, "rules": [r.model_dump(mode="json") for r in rules],
+        "rule_groups": {k: [r.id for r in v] for k, v in groups(rules).items()},
+        "blockers": [r.id for r in gate_blockers(rules)],
+        "docs": docs, "versions": [_version_brief(v) for v in deps.store.versions(p["id"])],
+        "job": deps.store.active_job(p["id"]), "jobs": deps.store.recent_jobs(p["id"], 5),
+        "gates": deps.store.gates(p["id"]), "spent_usd": round(deps.ledger.spent(p["id"]), 4),
+    }
+
+
+# ── 과정 ──
+class NewProject(BaseModel):
+    mode: Literal["live", "demo"] = "live"
+    title: str = Field(min_length=1, max_length=120)
+    preset_id: str = "kdt_regular"
+    domain_id: str = "game_dev"
+
+
+@router.get("/projects")
+def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
+    out = []
+    for p in deps.store.projects(mode):
+        vs = deps.store.versions(p["id"])
+        last = vs[-1] if vs else None
+        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")},
+                    "preset_name": load_preset(p["preset_id"]).name, "versions": len(vs),
+                    "last_verdict": None if not last or not last.verdict else last.verdict.passed,
+                    "blockers": len(gate_blockers(rules_of(p))), "job": deps.store.active_job(p["id"]),
+                    "approved_version": p["data"].get("approved_version")})
+    return out
+
+
+@router.post("/projects", status_code=201)
+def create_project(body: NewProject) -> dict:
+    if body.preset_id not in list_presets():
+        raise HTTPException(422, f"없는 사업 프리셋: {body.preset_id}")
+    p = deps.store.create_project(mode=body.mode, title=body.title.strip(), preset_id=body.preset_id,
+                                  domain_id=body.domain_id)
+    return _project_view(p)
+
+
+@router.get("/projects/{pid}")
+def get_project(pid: str) -> dict:
+    return _project_view(_need(pid))
+
+
+@router.delete("/projects/{pid}", status_code=204)
+def delete_project(pid: str) -> Response:
+    _need(pid)
+    if deps.store.active_job(pid):
+        raise HTTPException(409, "진행 중인 작업이 끝난 뒤 삭제할 수 있어요.")
+    deps.store.delete_project(pid)
+    return Response(status_code=204)
+
+
+# ── ① 서류 ──
+@router.post("/projects/{pid}/docs", status_code=201)
+async def upload_doc(pid: str, file: Annotated[UploadFile, File()],
+                     kind: Annotated[DocKind, Form()] = "announcement") -> dict:
+    _need(pid)
+    data = await file.read()
+    try:
+        ex = extract(file.filename or "upload", data)
+    except ExtractError as e:
+        raise HTTPException(422, str(e)) from e
+    d = deps.store.add_doc(pid, filename=file.filename or "upload", kind=kind, source_format=ex.source_format,
+                           text=ex.text, warnings=ex.warnings)
+    return {k: d[k] for k in ("id", "filename", "kind", "source_format", "warnings")} | {"chars": len(d["text"])}
+
+
+class PastedDoc(BaseModel):
+    filename: str = Field(default="붙여 넣은 공고", max_length=120)
+    kind: DocKind = "announcement"
+    text: str = Field(min_length=1, max_length=2_000_000)
+
+
+@router.post("/projects/{pid}/docs/text", status_code=201)
+def paste_doc(pid: str, body: PastedDoc) -> dict:
+    _need(pid)
+    d = deps.store.add_doc(pid, filename=body.filename, kind=body.kind, source_format="pasted", text=body.text,
+                           warnings=[])
+    return {"id": d["id"], "chars": len(d["text"])}
+
+
+class DocPatch(BaseModel):
+    kind: DocKind
+
+
+@router.get("/projects/{pid}/docs/{did}")
+def get_doc(pid: str, did: str) -> dict:
+    d = deps.store.doc(did)
+    if d is None or d["project_id"] != pid:
+        raise HTTPException(404, "없는 서류")
+    return d
+
+
+@router.patch("/projects/{pid}/docs/{did}")
+def patch_doc(pid: str, did: str, body: DocPatch) -> dict:
+    get_doc(pid, did)
+    deps.store.update_doc(did, kind=body.kind)
+    return {"ok": True}
+
+
+@router.delete("/projects/{pid}/docs/{did}", status_code=204)
+def delete_doc(pid: str, did: str) -> Response:
+    get_doc(pid, did)
+    deps.store.delete_doc(did)
+    return Response(status_code=204)
+
+
+# ── ② 규정 ──
+@router.post("/projects/{pid}/rules/extract", status_code=202)
+def extract_rules(pid: str) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_rule_extraction, pid)
+
+
+@router.post("/projects/{pid}/rules/preset-only")
+def preset_only(pid: str) -> dict:
+    _need(pid)
+    return _project_view(_wrap(deps.workflow.use_preset_only, pid))
+
+
+class Decision(BaseModel):
+    decision: Literal["apply", "use_preset", "exclude"]
+    note: str = Field(default="", max_length=500)
+
+
+@router.post("/projects/{pid}/rules/{rid}/decision")
+def decide(pid: str, rid: str, body: Decision, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.decide_rule, pid, rid, body.decision, _by(x_operator), body.note).model_dump(mode="json")
+
+
+@router.post("/projects/{pid}/rules/confirm")
+def confirm(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _project_view(_wrap(deps.workflow.confirm_rules, pid, _by(x_operator)))
+
+
+@router.post("/projects/{pid}/rules/reopen")
+def reopen(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    p = _need(pid)
+    if p["status"] == "approved":
+        raise HTTPException(409, "승인을 먼저 취소해 주세요.")
+    return _project_view(_wrap(deps.workflow.reopen_rules, pid, _by(x_operator)))
+
+
+# ── ③ 조건 ──
+@router.get("/projects/{pid}/conditions/defaults")
+def condition_defaults(pid: str) -> dict:
+    p = _need(pid)
+    d = p["data"]
+    cond = d.get("conditions") or (demo_conditions().model_dump() if p["mode"] == "demo" else None)
+    return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
+            "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
+            "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys())}
+
+
+class ConditionsBody(BaseModel):
+    conditions: Conditions
+    roster: list[PersonaSpec]
+    runs: int = Field(default=DEFAULT_RUNS, ge=1, le=5)
+    threshold: float = Field(default=DEFAULT_THRESHOLD, ge=1, le=5)
+
+
+@router.put("/projects/{pid}/conditions")
+def put_conditions(pid: str, body: ConditionsBody) -> dict:
+    _need(pid)
+    p = _wrap(deps.workflow.set_conditions, pid, body.conditions, body.roster, body.runs, body.threshold)
+    return {"preflight": p["data"]["preflight"], "estimate": deps.workflow.estimate(p, deps.ledger),
+            "status": p["status"]}
+
+
+@router.get("/projects/{pid}/estimate")
+def estimate(pid: str) -> dict:
+    return deps.workflow.estimate(_need(pid), deps.ledger)
+
+
+# ── ④ 생성·검증 / ⑤ 수정 / ⑥ 승인 ──
+@router.post("/projects/{pid}/generate", status_code=202)
+def generate(pid: str) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_generation, pid)
+
+
+@router.get("/projects/{pid}/versions/{no}")
+def get_version(pid: str, no: int) -> dict:
+    _need(pid)
+    v = deps.store.version(pid, no)
+    if v is None:
+        raise HTTPException(404, f"없는 버전: v{no}")
+    return v.model_dump(mode="json")
+
+
+class ReviseBody(BaseModel):
+    accepted: list[str] = Field(default_factory=list)
+    free_text: str = Field(default="", max_length=4000)
+
+
+@router.post("/projects/{pid}/versions/{no}/revise", status_code=202)
+def revise(pid: str, no: int, body: ReviseBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator))
+
+
+class ApproveBody(BaseModel):
+    note: str = Field(default="", max_length=1000)
+
+
+@router.post("/projects/{pid}/versions/{no}/approve")
+def approve(pid: str, no: int, body: ApproveBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _wrap(deps.workflow.approve, pid, no, _by(x_operator), body.note).model_dump(mode="json")
+
+
+@router.post("/projects/{pid}/unapprove")
+def unapprove(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    _need(pid)
+    return _project_view(_wrap(deps.workflow.unapprove, pid, _by(x_operator)))
+
+
+@router.get("/projects/{pid}/versions/{no}/export.{fmt}")
+def export(pid: str, no: int, fmt: Literal["csv", "xlsx"]) -> Response:
+    p = _need(pid)
+    v = deps.store.version(pid, no)
+    if v is None:
+        raise HTTPException(404, f"없는 버전: v{no}")
+    name = quote(f"{p['title']}_v{no}.{fmt}")
+    if fmt == "csv":
+        return Response(to_csv(v), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
+    return Response(to_xlsx(v, p["title"]),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
+
+
+# ── 작업 · 자료실 ──
+@router.get("/jobs/{jid}")
+def get_job(jid: str) -> dict:
+    j = deps.store.job(jid)
+    if j is None:
+        raise HTTPException(404, "없는 작업")
+    return j
+
+
+@router.get("/library")
+def library(mode: Literal["live", "demo"] = "live") -> list[dict]:
+    return [{"project_id": p["id"], "project_title": p["title"], **_version_brief(v)}
+            for p, v in deps.store.all_versions(mode)]

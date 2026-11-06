@@ -1,0 +1,350 @@
+"""과정 흐름 (Phase 1 설계 루프): ① 서류 → ② 규정 확인🔒 → ③ 조건·의도·명단 → ④ 생성·검증 → ⑤ 수정 → ⑥ 승인🔒.
+
+- 오래 걸리는 AI 작업은 jobs 테이블에 상태를 남기는 백그라운드 스레드로 돈다(서버 재시작 시 '중단됨').
+- 예산 상한에 걸리면 그때까지 만든 버전을 버리지 않고 '중단됨'으로 저장한다.
+- [F] 객관 문제(코드 판정 위반)는 자동 재시도(최대 AUTO_RETRY회), 애매한 지적은 운영자가 고른다.
+- 사람 관문(p4): 규정 확인, 승인은 운영자 확인 없이는 넘어가지 않는다.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import traceback
+from collections.abc import Callable
+from pathlib import Path
+
+from app.agents.design import evaluate_roster, generate_schedule, instruct, review
+from app.agents.notice_rules import extract_rules
+from app.core.models import (
+    AutoFix,
+    Conditions,
+    Curriculum,
+    GateRecord,
+    Instruction,
+    PersonaSpec,
+    ReviewResult,
+    Rule,
+    Version,
+)
+from app.core.preflight import preflight, project_ratio_floor
+from app.core.rules.catalog import load_preset
+from app.core.rules.engine import check
+from app.core.rules.evidence import unmatched
+from app.core.rules.merge import gate_blockers, groups, merge
+from app.core.schedule_checks import check_schedule
+from app.core.verdict import (
+    DEFAULT_THRESHOLD,
+    aggregate_persona,
+    detect_oscillation,
+    findings,
+    judge,
+    objective_feedback,
+)
+from app.llm.base import CallContext, LLMError, Provider
+from app.llm.ledger import BudgetExceeded
+from app.store.db import Store
+
+DOMAINS = Path(__file__).resolve().parents[2] / "data" / "domains"
+AUTO_RETRY = 2
+DEFAULT_RUNS = 3
+
+
+class FlowError(ValueError):
+    """화면에 보여 줄 단계 진행 오류 (409/422)."""
+
+
+def load_domain(domain_id: str) -> dict | None:
+    p = DOMAINS / f"{domain_id}.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+
+
+def base_roster(domain_id: str) -> list[PersonaSpec]:
+    d = load_domain(domain_id) or {}
+    return [PersonaSpec(id=p["id"], name=p["name"], profile=p["profile"], origin="base") for p in d.get("personas", [])]
+
+
+def rules_of(project: dict) -> list[Rule]:
+    return [Rule.model_validate(r) for r in project["data"].get("rules", [])]
+
+
+class Workflow:
+    def __init__(self, store: Store, provider_for: Callable[[str], Provider]):
+        self.store = store
+        self.provider_for = provider_for
+
+    def _provider(self, project: dict) -> Provider:
+        return self.provider_for(project["mode"])
+
+    def _project(self, pid: str) -> dict:
+        p = self.store.project(pid)
+        if p is None:
+            raise KeyError(f"없는 과정: {pid}")
+        return p
+
+    # ── 작업 실행기 ──
+    def start_job(self, pid: str, kind: str, fn: Callable[[Callable[[str], None], str], object]) -> dict:
+        if (active := self.store.active_job(pid)) is not None:
+            raise FlowError(f"이미 진행 중인 작업이 있어요: {active['kind']} ({active['progress'] or '대기'})")
+        job = self.store.create_job(pid, kind)
+        jid = job["id"]
+
+        def progress(msg: str) -> None:
+            self.store.update_job(jid, progress=msg)
+
+        def run() -> None:
+            self.store.update_job(jid, status="running", progress="시작")
+            try:
+                result = fn(progress, jid)
+                self.store.update_job(jid, status="done", progress="완료", result=result)
+            except BudgetExceeded as e:
+                self.store.update_job(jid, status="stopped", error=f"{e} — 그때까지의 결과는 저장했어요.")
+            except (LLMError, FlowError) as e:
+                self.store.update_job(jid, status="failed", error=str(e))
+            except Exception as e:  # noqa: BLE001 — 예상 못한 오류도 작업 상태로 남긴다
+                traceback.print_exc()
+                self.store.update_job(jid, status="failed", error=f"내부 오류: {type(e).__name__}: {e}")
+
+        threading.Thread(target=run, name=f"job-{jid}", daemon=True).start()
+        return self.store.job(jid)
+
+    # ── ② 규정 ──
+    def start_rule_extraction(self, pid: str) -> dict:
+        project = self._project(pid)
+        notice = "\n\n".join(d["text"] for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria"))
+        if not notice.strip():
+            raise FlowError("공고문이나 심사기준 서류가 없어요. ① 서류에서 먼저 올려 주세요.")
+
+        def fn(progress, jid):
+            progress("AI가 공고에서 규정을 뽑는 중 (보통 1~2분)")
+            notice_rules, profile = extract_rules(self._provider(project), notice,
+                                                  CallContext(project=pid, step="notice_rules", run_id=jid))
+            progress("사업 프리셋과 합치는 중")
+            rules = merge(load_preset(project["preset_id"]).rules, notice_rules)
+            self.store.update_project(pid, status="draft", data={
+                "rules": [r.model_dump(mode="json") for r in rules],
+                "notice": {"summary": profile.summary.model_dump(), "criteria": [c.model_dump() for c in profile.criteria],
+                           "selection_rules": profile.selection_rules,
+                           "documents": [d.model_dump() for d in profile.documents],
+                           "operator_questions": [q.model_dump() for q in profile.operator_questions]},
+                "unmatched_evidence": unmatched(rules),
+            })
+            return {"rules": len(rules), "blockers": len(gate_blockers(rules))}
+
+        return self.start_job(pid, "rules", fn)
+
+    def use_preset_only(self, pid: str) -> dict:
+        """공고 없이 사업 프리셋만으로 시작(공고 미정 단계의 사전 설계)."""
+        project = self._project(pid)
+        rules = merge(load_preset(project["preset_id"]).rules, [])
+        return self.store.update_project(pid, data={"rules": [r.model_dump(mode="json") for r in rules], "notice": {}})
+
+    def decide_rule(self, pid: str, rule_id: str, decision: str, by: str, note: str = "") -> Rule:
+        project = self._project(pid)
+        if project["status"] not in ("draft",):
+            raise FlowError("규정 확인 관문을 이미 통과했어요. 규정을 바꾸려면 규정 확인을 다시 열어 주세요.")
+        rules = rules_of(project)
+        hit = next((r for r in rules if r.id == rule_id), None)
+        if hit is None:
+            raise KeyError(f"없는 규정: {rule_id}")
+        allowed = {"conflict": ("apply", "use_preset"), "missing_suspect": ("apply", "exclude")}.get(
+            hit.merge_flag or "", ("apply", "exclude"))
+        if decision not in allowed:
+            raise FlowError(f"이 규정에 쓸 수 없는 결정입니다: {decision} (가능: {', '.join(allowed)})")
+        hit.decision, hit.confirmed_by, hit.decision_note = decision, by, note
+        self.store.update_project(pid, data={"rules": [r.model_dump(mode="json") for r in rules]})
+        return hit
+
+    def confirm_rules(self, pid: str, by: str) -> dict:
+        project = self._project(pid)
+        rules = rules_of(project)
+        if not rules:
+            raise FlowError("규정이 없어요. 공고에서 규정을 뽑거나 프리셋만으로 시작해 주세요.")
+        if blockers := gate_blockers(rules):
+            raise FlowError(f"확인하지 않은 규정이 {len(blockers)}건 있어요: {', '.join(r.id for r in blockers[:5])}")
+        self.store.record_gate(pid, GateRecord(gate="rules_confirmed", by=by,
+                                               note=f"규정 {len(rules)}건, 4묶음 {({k: len(v) for k, v in groups(rules).items()})}"))
+        return self.store.update_project(pid, status="rules_confirmed")
+
+    def reopen_rules(self, pid: str, by: str) -> dict:
+        self.store.record_gate(pid, GateRecord(gate="rules_reopened", by=by))
+        return self.store.update_project(pid, status="draft")
+
+    # ── ③ 조건 ──
+    def set_conditions(self, pid: str, conditions: Conditions, roster: list[PersonaSpec], runs: int,
+                       threshold: float) -> dict:
+        project = self._project(pid)
+        if project["status"] == "draft":
+            raise FlowError("② 규정 확인 관문을 먼저 통과해 주세요.")
+        if not [p for p in roster if p.status == "active"]:
+            raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
+        checks = preflight(conditions, rules_of(project))
+        data = {"conditions": conditions.model_dump(), "roster": [p.model_dump() for p in roster],
+                "runs": max(1, min(runs, 5)), "threshold": threshold, "preflight": checks}
+        status = project["status"] if project["status"] in ("in_review", "approved") else "conditions_set"
+        return self.store.update_project(pid, status=status, data=data)
+
+    def estimate(self, project: dict, ledger) -> dict:
+        roster = [p for p in project["data"].get("roster", []) if p.get("status") == "active"]
+        runs = project["data"].get("runs", DEFAULT_RUNS)
+        calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "instruct": 1}
+        cost = 0.0
+        known = True
+        for step, n in calls.items():
+            med = ledger.estimate(step=step) if step != "persona" else ledger.estimate_prefix("persona:")
+            if med is None:
+                known = False
+                med = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "instruct": 0.05}[step]
+            cost += med * n
+        return {"calls": calls, "total_calls": sum(calls.values()), "cost_usd": round(cost, 3),
+                "basis": "지난 실행 중앙값" if known else "기본 추정치(실행 기록이 쌓이면 정확해져요)"}
+
+    # ── ④ 생성·검증 ──
+    def _ctx(self, pid: str, jid: str, step: str) -> CallContext:
+        return CallContext(project=pid, step=step, run_id=jid)
+
+    def _validate(self, provider: Provider, project: dict, v: Version, jid: str, progress,
+                  with_learners: bool = True) -> Version:
+        c = Conditions.model_validate(project["data"]["conditions"])
+        rules = rules_of(project)
+        v.checks = check(rules, v.curriculum)
+        v.schedule_checks = check_schedule(v.curriculum, c, project_ratio_floor(c, rules))
+        if with_learners:
+            roster = [PersonaSpec.model_validate(p) for p in project["data"].get("roster", [])
+                      if p.get("status") == "active"]
+            v.roster = [p.id for p in roster]
+            raw = evaluate_roster(provider, v.curriculum, roster, c, project["data"].get("runs", DEFAULT_RUNS),
+                                  self._ctx(project["id"], jid, "persona"), progress)
+            v.persona_results = [aggregate_persona(p.id, p.name, raw[p.id]) for p in roster if raw[p.id]]
+            progress("심사위원 관점 검토 중")
+            criteria = project["data"].get("notice", {}).get("criteria", [])
+            v.review = review(provider, v.curriculum, rules, criteria, c, self._ctx(project["id"], jid, "review"))
+        threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
+        v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold)
+        v.findings = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        return v
+
+    def _instruct(self, provider: Provider, project: dict, v: Version, jid: str, history: list[Version]) -> Version:
+        c = Conditions.model_validate(project["data"]["conditions"])
+        hist = [{"version": h.no, "avg": h.verdict.avg if h.verdict else None,
+                 "instructions": [i.text for i in h.instructions if i.status == "applied"]} for h in history]
+        out = instruct(provider, v.curriculum, c, v.verdict.model_dump(), [f.model_dump(mode="json") for f in v.findings
+                       if f.nature == "ambiguous"][:20], hist, self._ctx(project["id"], jid, "instruct"))
+        v.instructions = [Instruction(id=f"i{n}", text=t, source="instructor") for n, t in enumerate(out.instructions, 1)]
+        v.operator_review = out.operator_review + ([f"지적 충돌 정리: {out.conflicts}"] if out.conflicts else [])
+        return v
+
+    def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
+               feedback: list[str]) -> Version:
+        pid = project["id"]
+        provider = self._provider(project)
+        c = Conditions.model_validate(project["data"]["conditions"])
+        rules = rules_of(project)
+        domain = load_domain(project["domain_id"])
+        notice = project["data"].get("notice", {}).get("summary")
+        cur: Curriculum | None = parent.curriculum if parent else None
+        fb = list(feedback)
+        fixes: list[AutoFix] = []
+        history: list[list[str]] = []
+        no = self.store.next_version_no(pid)
+        v: Version | None = None
+        for rnd in range(AUTO_RETRY + 1):
+            progress(f"편성표 {'수정' if cur else '생성'} 중" + (f" (자동 재시도 {rnd}/{AUTO_RETRY})" if rnd else ""))
+            new_cur, change = generate_schedule(provider, c, rules, domain, notice, self._ctx(pid, jid, "schedule"),
+                                                previous=cur, feedback=fb)
+            v = Version(project_id=pid, no=no, origin=origin, parent=parent.no if parent else None,
+                        curriculum=new_cur, change_summary=change, round=rnd + 1)
+            progress("규정·편성 검사 중 (코드)")
+            v = self._validate(provider, project, v, jid, progress, with_learners=False)
+            objective = objective_feedback(v.findings)
+            history.append(objective)
+            if not objective or rnd == AUTO_RETRY:
+                break
+            if osc := detect_oscillation(history):
+                v.operator_review.append("진동 감지: 고쳤던 위반이 다시 나타나 자동 재시도를 멈춤 → " + "; ".join(osc))
+                break
+            fixes.append(AutoFix(round=rnd + 1, violations=objective))
+            cur, fb = v.curriculum, list(feedback) + objective
+        if fixes:
+            remaining = objective_feedback(v.findings)
+            fixes[-1].remaining = remaining
+            fixes[-1].resolved = [x for x in fixes[-1].violations if x not in remaining]
+        v.auto_fixes = fixes
+        self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
+        v = self._validate(provider, project, v, jid, progress, with_learners=True)
+        progress("수정 지시 정리 중")
+        v = self._instruct(provider, project, v, jid, self.store.versions(pid)[-3:])
+        v.status = "validated"
+        self.store.save_version(v)
+        self.store.update_project(pid, status="in_review")
+        return v
+
+    def start_generation(self, pid: str) -> dict:
+        project = self._project(pid)
+        if project["status"] in ("draft", "rules_confirmed"):
+            raise FlowError("③ 조건을 먼저 저장해 주세요." if project["status"] == "rules_confirmed"
+                            else "② 규정 확인 관문을 먼저 통과해 주세요.")
+        if any(x["level"] == "fail" for x in project["data"].get("preflight", [])):
+            raise FlowError("실행 전 점검에 '불가' 항목이 있어요. ③ 조건을 고쳐 주세요.")
+
+        def fn(progress, jid):
+            v = self._build(self._project(pid), jid, progress, "generated", None, [])
+            return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
+
+        return self.start_job(pid, "generate", fn)
+
+    # ── ⑤ 수정 ──
+    def start_revision(self, pid: str, base_no: int, accepted: list[str], free_text: str, by: str) -> dict:
+        project = self._project(pid)
+        base = self.store.version(pid, base_no)
+        if base is None:
+            raise KeyError(f"없는 버전: v{base_no}")
+        if project["status"] == "approved":
+            raise FlowError("승인된 과정이에요. 수정하려면 승인을 취소해 주세요.")
+        texts = [i.text for i in base.instructions if i.id in accepted]
+        if free_text.strip():
+            texts.append(free_text.strip())
+        texts += objective_feedback(base.findings)
+        if not texts:
+            raise FlowError("반영할 지시를 하나 이상 고르거나 직접 적어 주세요.")
+        for i in base.instructions:
+            i.status = "applied" if i.id in accepted else ("rejected" if i.status == "proposed" else i.status)
+        if free_text.strip():
+            base.instructions.append(Instruction(id=f"o{len(base.instructions) + 1}", text=free_text.strip(),
+                                                 source="operator", status="applied"))
+        self.store.save_version(base)
+        self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{base_no} 기반, 지시 {len(texts)}건"))
+
+        def fn(progress, jid):
+            v = self._build(self._project(pid), jid, progress, "feedback_applied", base, texts)
+            return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
+
+        return self.start_job(pid, "revise", fn)
+
+    # ── ⑥ 승인 ──
+    def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        if v.status != "validated" or v.verdict is None:
+            raise FlowError("검증이 끝난 버전만 승인할 수 있어요.")
+        if not v.verdict.passed and not note.strip():
+            raise FlowError("판정을 통과하지 못한 버전이에요. 그래도 승인하려면 사유를 적어 주세요.")
+        v.approved = GateRecord(gate="approved", by=by, note=note)
+        self.store.save_version(v)
+        self.store.record_gate(pid, GateRecord(gate="approved", by=by, note=f"v{no} " + note))
+        self.store.update_project(pid, status="approved", data={"approved_version": no})
+        return v
+
+    def unapprove(self, pid: str, by: str) -> dict:
+        project = self._project(pid)
+        no = project["data"].get("approved_version")
+        if no and (v := self.store.version(pid, no)):
+            v.approved = None
+            self.store.save_version(v)
+        self.store.record_gate(pid, GateRecord(gate="approval_revoked", by=by, note=f"v{no}"))
+        return self.store.update_project(pid, status="in_review", data={"approved_version": None})
+
+
+def summarize_review(r: ReviewResult | None) -> str | None:
+    return None if r is None or r.expected_total is None else f"{r.expected_total:g}/{r.max_total:g}"

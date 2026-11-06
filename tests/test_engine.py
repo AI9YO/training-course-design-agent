@@ -52,3 +52,15 @@ def test_compare_dates_and_sets():
     assert compare("2027-03-08", "between", ["2027-03-01", "2027-03-31"]) is True
     assert compare("2027-12-31", "<=", "2027-12-31") is True
     assert compare("GM-05", "in", ["GM-01"]) is False
+
+
+def test_end_date_gives_exact_capacity():
+    """회귀: 종료일을 3일 일찍 잡아 920시간 과정이 908시간 용량으로 계산되던 버그."""
+    from app.core.models import Conditions
+    from app.core.preflight import end_date, total_weeks
+
+    c = Conditions(total_hours=920, months=6, start_date="2027-03-02")
+    cur = Curriculum(courses=[Course(name="x", start_date=c.start_date, end_date=end_date(c), days_per_week=5,
+                                     daily_hours=8, subjects=[Subject(name="s", hours=HourSplit(theory=920, onsite=920))])])
+    assert total_weeks(c) == 23
+    assert compute_metrics(cur.courses[0])["_capacity_hours"] == 920

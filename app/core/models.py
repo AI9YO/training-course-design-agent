@@ -73,6 +73,8 @@ class Rule(BaseModel):
     origin: Literal["preset", "notice", "both"] = "notice"        # [A]
     merge_flag: Literal["missing_suspect", "conflict", "notice_only"] | None = None
     conflict_with: Condition | None = None                           # [A] 충돌 시 프리셋 값 보존
+    decision: Literal["apply", "use_preset", "exclude"] | None = None   # c4e 운영자 결정
+    decision_note: str = ""
 
 
 class RulePreset(BaseModel):
@@ -231,7 +233,129 @@ class Version(BaseModel):
     depth: Literal["schedule", "detailed"] = "schedule"                                 # [C]
     parent: int | None = None
     curriculum: Curriculum
+    change_summary: str = ""
     roster: list[str] = Field(default_factory=list)                                      # [J]
     checks: CheckReport | None = None
+    schedule_checks: list[RuleResult] = Field(default_factory=list)
+    persona_results: list[PersonaResult] = Field(default_factory=list)
+    review: ReviewResult | None = None
+    verdict: DesignVerdict | None = None
     findings: list[Finding] = Field(default_factory=list)
+    instructions: list[Instruction] = Field(default_factory=list)
+    operator_review: list[str] = Field(default_factory=list)
+    auto_fixes: list[AutoFix] = Field(default_factory=list)
+    approved: GateRecord | None = None
+    status: Literal["validating", "validated", "stopped", "failed"] = "validating"
     created_at: datetime = Field(default_factory=datetime.now)
+
+
+# ── Phase 1: 과정 흐름 ───────────────────────────────────────
+
+class Conditions(BaseModel):
+    """c1a 과정 조건 + c1b 설계 의도. design_intent는 생성에만 쓰고 검증 입력에서 제거한다(p3)."""
+
+    course_name: str = ""
+    target_job: str = ""
+    total_hours: int = Field(ge=1)
+    months: float = Field(gt=0)
+    days_per_week: int = Field(default=5, ge=1, le=7)
+    daily_hours: float = Field(default=8, gt=0, le=12)
+    start_date: str | None = None
+    class_size: int | None = None
+    job_code: str | None = None
+    min_project_ratio: float = Field(default=0.3, ge=0, le=1)
+    target: str = ""
+    non_major_ratio: int = Field(default=50, ge=0, le=100)
+    purpose: str = ""
+    track: str = ""
+    required_subjects: list[str] = Field(default_factory=list)
+    design_intent: str = ""
+
+
+class PersonaSpec(BaseModel):
+    """평가 명단 한 명. [J] 기본·조건 추천·운영자 추가는 출처만 다르고 평가는 동등하다."""
+
+    id: str
+    name: str
+    profile: str
+    origin: Literal["base", "condition", "operator"] = "base"
+    status: Literal["suggested", "active", "inactive"] = "active"
+
+
+CRITERIA: dict[str, str] = {
+    "difficulty": "난이도 적합성", "workload": "학습 분량", "flow": "학습 흐름",
+    "career": "취업·포트폴리오 연계", "motivation": "흥미·동기",
+}
+
+
+class PersonaResult(BaseModel):
+    persona_id: str
+    name: str
+    runs: int
+    scores: dict[str, float]                 # CRITERIA 키 → 평균 점수
+    score_reasons: dict[str, str] = Field(default_factory=dict)
+    avg: float
+    completion: Literal["ok", "risk", "no"]
+    levels: dict[str, Literal["high", "mid", "low"]] = Field(default_factory=dict)   # 교과명 → 중앙값
+    blockers: list[str] = Field(default_factory=list)
+    issues: list[dict] = Field(default_factory=list)       # severity, problem, suggestion
+    portfolio_level: str = ""
+    spread: float = 0.0                      # 반복 평가 간 평균 점수 차이 (안정성)
+
+
+class ReviewItem(BaseModel):
+    item: str
+    points: float
+    expected: float
+    reason: str = ""
+
+
+class ReviewResult(BaseModel):
+    summary: str = ""
+    items: list[ReviewItem] = Field(default_factory=list)
+    expected_total: float | None = None
+    max_total: float | None = None
+    issues: list[dict] = Field(default_factory=list)       # severity, problem, suggestion
+
+
+class VerdictAxis(BaseModel):
+    name: str
+    passed: bool
+    reasons: list[str]
+
+
+class DesignVerdict(BaseModel):
+    """c7a 2축 설계 판정: 규정(코드) × 학습자(페르소나). 심사 예상 점수는 참고용."""
+
+    passed: bool
+    rules: VerdictAxis
+    learners: VerdictAxis
+    warnings: list[str] = Field(default_factory=list)
+    threshold: float = 3.1
+    avg: float = 0.0
+    review_score: str | None = None
+
+
+class Instruction(BaseModel):
+    id: str
+    text: str
+    source: str = "instructor"               # instructor | operator | rule
+    nature: Literal["objective", "ambiguous"] = "ambiguous"
+    status: Literal["proposed", "accepted", "rejected", "applied"] = "proposed"
+
+
+class GateRecord(BaseModel):
+    gate: str
+    by: str
+    at: datetime = Field(default_factory=datetime.now)
+    note: str = ""
+
+
+class AutoFix(BaseModel):
+    round: int
+    violations: list[str]
+    resolved: list[str] = Field(default_factory=list)
+    remaining: list[str] = Field(default_factory=list)
+
+
+Version.model_rebuild()

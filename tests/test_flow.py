@@ -1,0 +1,136 @@
+"""Phase 1 설계 루프 통합 테스트 (시연 모드 = 고정 응답): 서류 → 규정 → 조건 → 생성·검증 → 수정 → 승인 → 내보내기."""
+
+import io
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+from openpyxl import load_workbook
+
+from tests.conftest import SAMPLES
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("UCA_DB", str(tmp_path / "app.db"))
+    import importlib
+
+    import app.api.projects
+    import app.config
+    import app.deps
+    import app.main
+    importlib.reload(app.config)
+    importlib.reload(app.deps)
+    importlib.reload(app.api.projects)
+    importlib.reload(app.main)
+    return TestClient(app.main.app)
+
+
+H = {"X-Operator": "%EA%B9%80%EC%9A%B4%EC%98%81"}   # '김운영' URL 인코딩
+
+
+def wait(client, job, timeout=30):
+    t = time.time()
+    while time.time() - t < timeout:
+        j = client.get(f"/api/jobs/{job['id']}").json()
+        if j["status"] not in ("queued", "running"):
+            return j
+        time.sleep(0.05)
+    raise AssertionError("작업이 끝나지 않음")
+
+
+def test_full_design_loop_demo(client):
+    p = client.post("/api/projects", json={"mode": "demo", "title": "게임 프로그래머 과정"}).json()
+    pid = p["id"]
+
+    # ① 서류: 붙여넣기 + 파일 업로드
+    notice = (SAMPLES / "notice_fictional.md").read_text(encoding="utf-8")
+    assert client.post(f"/api/projects/{pid}/docs/text", json={"text": notice}).status_code == 201
+    r = client.post(f"/api/projects/{pid}/docs", files={"file": ("memo.txt", "참고 메모".encode())},
+                    data={"kind": "other"})
+    assert r.status_code == 201 and r.json()["source_format"] == "text"
+    bad = client.post(f"/api/projects/{pid}/docs", files={"file": ("x.exe", b"MZ")})
+    assert bad.status_code == 422
+
+    # 관문 순서 강제: 규정 확인 전에는 조건·생성 불가
+    assert client.post(f"/api/projects/{pid}/generate").status_code == 409
+
+    # ② 규정 추출 → 결정 → 관문
+    j = wait(client, client.post(f"/api/projects/{pid}/rules/extract").json())
+    assert j["status"] == "done", j
+    proj = client.get(f"/api/projects/{pid}").json()
+    assert proj["blockers"] and client.post(f"/api/projects/{pid}/rules/confirm").status_code == 409
+    for rid in proj["blockers"]:
+        rule = next(r for r in proj["rules"] if r["id"] == rid)
+        decision = "apply" if rule["merge_flag"] == "conflict" else "exclude"
+        assert client.post(f"/api/projects/{pid}/rules/{rid}/decision", json={"decision": decision},
+                           headers=H).status_code == 200
+    proj = client.post(f"/api/projects/{pid}/rules/confirm", headers=H).json()
+    assert proj["status"] == "rules_confirmed" and proj["gates"][-1]["by"] == "김운영"
+
+    # ③ 조건 (시연 기본값) + 실행 전 점검·예상 비용
+    d = client.get(f"/api/projects/{pid}/conditions/defaults").json()
+    assert len(d["roster"]) == 4 and d["conditions"]["total_hours"] == 920
+    r = client.put(f"/api/projects/{pid}/conditions", json={"conditions": d["conditions"], "roster": d["roster"],
+                                                             "runs": 2, "threshold": 3.1}).json()
+    assert not [x for x in r["preflight"] if x["level"] == "fail"], r["preflight"]
+    assert r["estimate"]["calls"]["persona"] == 8
+
+    # ④ 생성·검증
+    j = wait(client, client.post(f"/api/projects/{pid}/generate").json())
+    assert j["status"] == "done", j
+    v1 = client.get(f"/api/projects/{pid}/versions/1").json()
+    assert v1["status"] == "validated" and len(v1["persona_results"]) == 4
+    assert v1["persona_results"][0]["runs"] == 2
+    assert v1["verdict"]["rules"]["passed"], v1["verdict"]["rules"]
+    assert v1["review"]["expected_total"] == 68 and "참고용" in v1["verdict"]["review_score"]
+    assert v1["instructions"] and v1["findings"]
+    assert all("rationale" not in c["user"] for c in [])  # 자리: p3는 아래 별도 테스트
+
+    # ⑤ 수정: 지시 1개 + 자연어 지시
+    j = wait(client, client.post(f"/api/projects/{pid}/versions/1/revise",
+                                 json={"accepted": ["i1"], "free_text": "포트폴리오 주차에 모의 면접 포함"}, headers=H).json())
+    assert j["status"] == "done", j
+    v2 = client.get(f"/api/projects/{pid}/versions/2").json()
+    assert v2["origin"] == "feedback_applied" and v2["parent"] == 1 and v2["change_summary"]
+    v1b = client.get(f"/api/projects/{pid}/versions/1").json()
+    assert {i["id"]: i["status"] for i in v1b["instructions"]}["i1"] == "applied"
+
+    # ⑥ 승인 + 내보내기
+    ok = client.post(f"/api/projects/{pid}/versions/2/approve", json={"note": "시연 승인"}, headers=H)
+    assert ok.status_code == 200 and ok.json()["approved"]["by"] == "김운영"
+    assert client.get(f"/api/projects/{pid}").json()["status"] == "approved"
+    csv = client.get(f"/api/projects/{pid}/versions/2/export.csv")
+    assert csv.status_code == 200 and "교과" in csv.content.decode("utf-8-sig")
+    xl = client.get(f"/api/projects/{pid}/versions/2/export.xlsx")
+    wb = load_workbook(io.BytesIO(xl.content))
+    assert wb.sheetnames == ["편성표", "규정 검사", "페르소나 평가", "판정", "지적"]
+
+    # 콘솔·자료실
+    lst = client.get("/api/projects?mode=demo").json()
+    assert lst[0]["approved_version"] == 2 and client.get("/api/projects?mode=live").json() == []
+    lib = client.get("/api/library?mode=demo").json()
+    assert {x["origin"] for x in lib} == {"generated", "feedback_applied"}
+
+
+def test_persona_input_hides_intent_and_rationale():
+    """p3: 페르소나 평가 입력에 설계 의도·배분 이유가 들어가지 않는다."""
+    from app.agents.design import evaluate_persona_once
+    from app.core.models import Course, Curriculum, HourSplit, PersonaSpec, Subject
+    from app.demo import demo_conditions
+    from app.llm import CallContext, MockProvider
+
+    cur = Curriculum(title="t", summary="최고의 과정!", courses=[Course(name="c", subjects=[
+        Subject(name="C#", rationale="비밀 이유", hours=HourSplit(theory=10, onsite=10), week_start=1, week_end=1)])])
+    seen = {}
+
+    def fake(step, system, user):
+        seen["user"] = user
+        return {"levels": [], "blockers": [], "completion": "가능", "portfolio_level": "",
+                "scores": {k: {"score": 3, "reason": ""} for k in ("difficulty", "workload", "flow", "career",
+                                                                    "motivation")}}
+
+    evaluate_persona_once(MockProvider({"persona": fake}), cur, PersonaSpec(id="a", name="a", profile="p"),
+                          demo_conditions(), CallContext(step="persona:a"))
+    assert "비밀 이유" not in seen["user"] and "최고의 과정" not in seen["user"]
+    assert demo_conditions().design_intent not in seen["user"]
