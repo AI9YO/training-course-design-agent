@@ -18,3 +18,5 @@ data/*.db
 
 # os
 .DS_Store
+data/*.db-shm
+data/*.db-wal
