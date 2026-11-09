@@ -48,8 +48,8 @@ export async function renderExports(el, p) {
     </section>` : ''}
     <section class="card">
       <h2>기관 서식 원본 채우기 · v${sel}</h2>
-      <p class="small muted">① 서류에서 '제출 서식'으로 올린 DOCX·HWPX를 원래 모양 그대로 채워요. DOCX는 표의 '항목명 | 빈 칸'과 {{항목}} 자리를,
-        HWPX는 {{항목}} 자리만 채워요. 운영계획서 초안을 먼저 만들면 서술형 칸도 채워져요. 없는 사실은 [확인 필요]로 남아요.</p>
+      <p class="small muted">① 서류에서 '제출 서식'으로 올린 DOCX·HWPX를 원래 모양 그대로 채워요. 표의 빈 칸(옆 항목명·머리행 열 이름으로 찾음)과
+        {{항목}} 자리를 채워요. HWPX는 '[작성 필요]'·'000만원'처럼 빈 자리 표시만 있는 칸도 채워요. 운영계획서 초안을 먼저 만들면 서술형 칸도 채워져요. 없는 사실은 [확인 필요]로 남아요.</p>
       <div class="scroll"><table><thead><tr><th>서식</th><th>결과</th><th></th></tr></thead><tbody>
       ${forms.map((d) => {
         const f = (p.data.forms || {})[`${sel}:${d.id}`];

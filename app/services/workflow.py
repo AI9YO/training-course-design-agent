@@ -647,7 +647,7 @@ class Workflow:
         data = src.read_bytes()
         slots = docx_slots(data) if ext == ".docx" else hwpx_slots(data)
         if not slots:
-            raise FlowError("채울 칸을 찾지 못했어요. 표의 '항목명 | 빈 칸' 구조나 {{항목}} 자리 표시가 있어야 해요.")
+            raise FlowError("채울 칸을 찾지 못했어요. 표의 '항목명 | 빈 칸'·'머리행 아래 빈 칸' 구조나 {{항목}} 자리 표시가 있어야 해요.")
 
         def fn(progress, jid):
             progress(f"서식 칸 {len(slots)}개에 넣을 값 고르는 중")
