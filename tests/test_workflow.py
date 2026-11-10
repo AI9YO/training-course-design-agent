@@ -248,3 +248,41 @@ def test_job_log_typical_and_cancel(client):
             break
         time.sleep(0.02)
     assert client.get(f"/api/jobs/{done['id']}").json()["typical_s"] is not None
+
+
+def test_ai_findings_cite_schedule_text(client):
+    from app.agents.design import cite
+    from app.core.debate import evidence_rank
+    from app.core.models import Evidence, Finding
+
+    assert cite("C# 프로그래밍", "1주 | C#  프로그래밍 기초 | 40시간") == {"quote": "C# 프로그래밍", "matched": True}
+    assert cite("없는 교과", "1주 | C# 기초")["matched"] is False and cite("", "x") is None
+    # 편성표 인용은 d1 근거 순위를 올리지 않는다(2순위 = 공고 원문 인용만)
+    f = Finding(source="persona", nature="ambiguous", severity="critical", problem="p",
+                evidence=[Evidence(location="편성표 · C#", quote="C#", matched=True)])
+    assert evidence_rank(f) == 5
+
+    p = client.post("/api/projects", json={"mode": "demo", "title": "인용"}).json()
+    pid = p["id"]
+    client.post(f"/api/projects/{pid}/docs/text", json={"text": (SAMPLES / "notice_fictional.md").read_text(encoding="utf-8")})
+
+    def wait(job):
+        for _ in range(300):
+            j = client.get(f"/api/jobs/{job['id']}").json()
+            if j["status"] not in ("queued", "running"):
+                return j
+            time.sleep(0.02)
+
+    wait(client.post(f"/api/projects/{pid}/rules/extract").json())
+    proj = client.get(f"/api/projects/{pid}").json()
+    for rid in proj["blockers"]:
+        r = next(x for x in proj["rules"] if x["id"] == rid)
+        client.post(f"/api/projects/{pid}/rules/{rid}/decision", json={"decision": "apply" if r["merge_flag"] == "conflict" else "exclude"})
+    client.post(f"/api/projects/{pid}/rules/confirm")
+    d = client.get(f"/api/projects/{pid}/conditions/defaults").json()
+    client.put(f"/api/projects/{pid}/conditions", json={"conditions": d["conditions"], "roster": d["roster"], "runs": 1})
+    assert wait(client.post(f"/api/projects/{pid}/generate").json())["status"] == "done"
+    v = client.get(f"/api/projects/{pid}/versions/1").json()
+    ai = [f for f in v["findings"] if f["source"] in ("persona", "reviewer")]
+    assert ai and any(e["matched"] for f in ai for e in f["evidence"])
+    assert all(e["location"].startswith("편성표") for f in ai for e in f["evidence"])

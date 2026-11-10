@@ -761,23 +761,61 @@ class Workflow:
                      "기관 정보": self.institution_text(pid)[:12000] or "(없음)"}
             values = map_slots(self._provider(p_), [s_.__dict__ for s_ in slots], facts, self._ctx(pid, jid, "forms"))
             progress("원본 서식에 쓰는 중")
-            skipped: list[str] = []
-            if ext == ".docx":
-                out = fill_docx(data, values)
-            else:
-                out, skipped = fill_hwpx(data, values)
-            dest = config.WORKSPACE / pid / "forms" / f"{did}_v{no}{ext}"
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(out)
-            needed = sorted({m.strip() for val in values.values() for m in PLACEHOLDER.findall(val)})
-            forms = dict(self._project(pid)["data"].get("forms", {}))
-            forms[f"{no}:{did}"] = {"version": no, "doc_id": did, "source": doc["filename"], "path": str(dest),
-                                    "slots": len(slots), "filled": len(values), "needed": needed, "skipped": skipped,
-                                    "empty": [s_.label for s_ in slots if s_.id not in values]}
-            self.store.update_project(pid, data={"forms": forms})
-            return {"slots": len(slots), "filled": len(values), "needed": len(needed)}
+            info = self._write_form(pid, no, did, doc, [s_.__dict__ for s_ in slots], values)
+            return {"slots": len(slots), "filled": info["filled"], "needed": len(info["needed"])}
 
         return self.start_job(pid, "forms", fn)
+
+    def _write_form(self, pid: str, no: int, did: str, doc: dict, slot_list: list[dict], values: dict[str, str]) -> dict:
+        """원본 서식에 값을 쓰고 기록을 남긴다. 고칠 때도 언제나 '원본'에서 다시 쓴다(덧쓰기 누적 방지)."""
+        src = original_path(pid, did, doc["filename"])
+        data, ext = src.read_bytes(), src.suffix
+        skipped: list[str] = []
+        if ext == ".docx":
+            out = fill_docx(data, values)
+        else:
+            out, skipped = fill_hwpx(data, values)
+        dest = config.WORKSPACE / pid / "forms" / f"{did}_v{no}{ext}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(out)
+        needed = sorted({m.strip() for val in values.values() for m in PLACEHOLDER.findall(val)})
+        forms = dict(self._project(pid)["data"].get("forms", {}))
+        info = {"version": no, "doc_id": did, "source": doc["filename"], "path": str(dest),
+                "slots": len(slot_list), "filled": len(values), "needed": needed, "skipped": skipped,
+                "empty": [s_["label"] for s_ in slot_list if s_["id"] not in values],
+                "slot_list": slot_list, "values": values}
+        forms[f"{no}:{did}"] = info
+        self.store.update_project(pid, data={"forms": forms})
+        return info
+
+    def form_preview(self, pid: str, no: int, did: str) -> dict:
+        info = self._project(pid)["data"].get("forms", {}).get(f"{no}:{did}")
+        if not info:
+            raise KeyError("아직 채우지 않은 서식이에요")
+        if "slot_list" not in info:
+            raise KeyError("이전 방식으로 채운 서식이라 미리볼 수 없어요. 한 번 더 채워 주세요")
+        vals = info["values"]
+        return {"source": info["source"], "filled": info["filled"],
+                "slots": [{"id": s_["id"], "label": s_["label"], "context": s_.get("context", ""), "value": vals.get(s_["id"], ""),
+                           "needs_check": not vals.get(s_["id"]) or bool(PLACEHOLDER.search(vals.get(s_["id"], "")))}
+                          for s_ in info["slot_list"]]}
+
+    def form_update(self, pid: str, no: int, did: str, changes: dict[str, str]) -> dict:
+        """c10a 운영자가 미리보기에서 고친 값(p4)을 원본 서식에 다시 쓴다. 칸 목록에 없는 id는 무시."""
+        info = self._project(pid)["data"].get("forms", {}).get(f"{no}:{did}")
+        doc = self.store.doc(did)
+        if not info or "slot_list" not in info or doc is None:
+            raise KeyError("아직 채우지 않은 서식이에요")
+        ids = {s_["id"] for s_ in info["slot_list"]}
+        values = dict(info["values"])
+        for k, v in changes.items():
+            if k in ids:
+                if v.strip():
+                    values[k] = v.strip()[:2000]
+                else:
+                    values.pop(k, None)
+        self._write_form(pid, no, did, doc, info["slot_list"], values)
+        return self.form_preview(pid, no, did)
 
     # ── Phase 3 학습 시뮬레이션 (c6b·c6c·[D]·c7b·[E]) ──
     def start_simulation(self, pid: str, no: int, n_subjects: int = 2, cross: bool = False) -> dict:

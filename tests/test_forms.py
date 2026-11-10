@@ -77,6 +77,16 @@ def test_fill_form_via_api(client):
     assert cells["총 훈련시간"] == "920시간" and cells["기관명"].startswith("[확인 필요")
     info = client.get(f"/api/projects/{pid}").json()["data"]["forms"][f"1:{up['id']}"]
     assert info["needed"] == ["기관명"]
+    # 미리보기·고치기: 운영자가 고친 값을 원본에서 다시 써 넣는다
+    pv = client.get(f"/api/projects/{pid}/versions/1/forms/{up['id']}/preview").json()
+    org = next(x for x in pv["slots"] if x["label"] == "기관명")
+    assert org["needs_check"] and not next(x for x in pv["slots"] if x["label"] == "과정명")["needs_check"]
+    pv2 = client.put(f"/api/projects/{pid}/versions/1/forms/{up['id']}/preview", json={"values": {org["id"]: "운영자가 고친 기관", "nope": "x"}}).json()
+    assert next(x for x in pv2["slots"] if x["id"] == org["id"])["value"] == "운영자가 고친 기관"
+    doc = Document(io.BytesIO(client.get(f"/api/projects/{pid}/versions/1/forms/{up['id']}/file").content))
+    assert {r.cells[0].text: r.cells[1].text for r in doc.tables[0].rows}["기관명"] == "운영자가 고친 기관"
+    assert client.get(f"/api/projects/{pid}").json()["data"]["forms"][f"1:{up['id']}"]["needed"] == []
+    assert client.get(f"/api/projects/{pid}/versions/1/forms/nope/preview").status_code == 404
     # '기관 정보' 서류를 올리면 기관 사실을 그 근거로 채운다
     client.post(f"/api/projects/{pid}/docs/text", json={"text": "기관명: 가상게임아카데미\n대표자: 홍길동", "kind": "institution",
                                                         "filename": "기관 정보"})

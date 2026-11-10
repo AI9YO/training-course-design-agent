@@ -483,6 +483,30 @@ def fill_form(pid: str, no: int, did: str) -> dict:
     return _wrap(deps.workflow.start_form_fill, pid, no, did)
 
 
+class FormValues(BaseModel):
+    values: dict[str, str] = Field(max_length=200)
+
+
+@router.get("/projects/{pid}/versions/{no}/forms/{did}/preview")
+def form_preview(pid: str, no: int, did: str) -> dict:
+    _need(pid)
+    try:
+        return deps.workflow.form_preview(pid, no, did)
+    except KeyError as e:
+        raise HTTPException(404, str(e).strip("'")) from e
+
+
+@router.put("/projects/{pid}/versions/{no}/forms/{did}/preview")
+def form_update(pid: str, no: int, did: str, body: FormValues) -> dict:
+    _need(pid)
+    if deps.store.active_job(pid):
+        raise HTTPException(409, "AI 작업이 끝난 뒤 고쳐 주세요.")
+    try:
+        return deps.workflow.form_update(pid, no, did, body.values)
+    except KeyError as e:
+        raise HTTPException(404, str(e).strip("'")) from e
+
+
 @router.get("/projects/{pid}/versions/{no}/forms/{did}/file")
 def form_file(pid: str, no: int, did: str) -> Response:
     p = _need(pid)

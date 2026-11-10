@@ -26,7 +26,8 @@ _DOWN = re.compile(r"줄이|줄여|감소|축소|삭제|미루|뒤로|빼")
 def evidence_rank(f: Finding) -> int:
     if f.source == "rule" and f.nature == "objective":
         return 1
-    if any(e.matched for e in f.evidence):
+    # 2순위는 공고 원문 인용만. AI 지적의 편성표 인용(location '편성표 · …')은 근거 위치 표시용이라 순위를 올리지 않는다
+    if any(e.matched and not e.location.startswith("편성표") for e in f.evidence):
         return 2
     if f.source == "student":
         return 3

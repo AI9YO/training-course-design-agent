@@ -16,6 +16,7 @@ from app.core.models import (
     CRITERIA,
     CheckReport,
     DesignVerdict,
+    Evidence,
     Finding,
     Location,
     PersonaResult,
@@ -101,6 +102,15 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
                          warnings=warnings, threshold=threshold, avg=avg, review_score=score)
 
 
+def _cite(issue: dict) -> list[Evidence]:
+    """AI 지적의 편성표 인용 → Evidence(location은 '편성표 · 교과'). 대조 결과는 matched에."""
+    c = issue.get("cite")
+    if not c:
+        return []
+    where = issue.get("subject") or "전체"
+    return [Evidence(location=f"편성표 · {where}", quote=c["quote"], matched=c["matched"])]
+
+
 def findings(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
              review: ReviewResult | None, rules_by_id: dict) -> list[Finding]:
     """[F] 객관 4조건(코드 판정 · 확정 규정 · 재검사 가능 · 교과로 해결 가능) → objective, 나머지 ambiguous."""
@@ -140,11 +150,11 @@ def findings(checks: CheckReport, schedule: list[RuleResult], personas: list[Per
     for key, i in first.items():
         add(source="persona", nature="ambiguous", severity=i.get("severity", "major"),
             consistency=f"{len(personas)}명 중 {counter[key]}명", problem=f"{key} ({', '.join(i['who'])})",
-            suggestion=i.get("suggestion", ""), target=Location(subject_id=i.get("subject")))
+            suggestion=i.get("suggestion", ""), target=Location(subject_id=i.get("subject")), evidence=_cite(i))
     if review:
         for i in review.issues:
             add(source="reviewer", nature="ambiguous", severity=i.get("severity", "major"), problem=i["problem"],
-                suggestion=i.get("suggestion", ""))
+                suggestion=i.get("suggestion", ""), evidence=_cite(i))
     return out
 
 

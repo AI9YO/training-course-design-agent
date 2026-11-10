@@ -70,10 +70,10 @@ def _persona(step: str, system: str, user: str) -> dict:
                    for i, (k, off) in enumerate([("difficulty", -0.3), ("workload", -0.2), ("flow", 0.2),
                                                  ("career", 0.3), ("motivation", 0.1)])},
         "issues": [{"severity": "개선권장", "problem": f"{weak}의 진도가 비전공자에게 빠르다",
-                    "suggestion": f"{weak} 실습을 8시간 늘리고 AI 코딩 보조 이론에서 8시간을 가져온다", "subject": weak}]
+                    "suggestion": f"{weak} 실습을 8시간 늘리고 AI 코딩 보조 이론에서 8시간을 가져온다", "subject": weak, "quote": weak}]
         if pid in ("nonmajor", "beginner") else
         [{"severity": "사소함", "problem": f"{weak}가 전공자에게는 길어 지루하다",
-          "suggestion": f"{weak} 이론을 8시간 줄이고 Unity 엔진 실습에 배정한다", "subject": weak}]
+          "suggestion": f"{weak} 이론을 8시간 줄이고 Unity 엔진 실습에 배정한다", "subject": weak, "quote": weak}]
         if pid == "csmajor" and "[수정 요청]" not in user else [],
     }
 
@@ -85,7 +85,7 @@ def _review(step: str, system: str, user: str) -> dict:
         "summary": f["총평"],
         "items": [{"item": i["항목"], "points": i["배점"], "expected": i["예상"], "reason": i["이유"]} for i in f["예상점수"]],
         "issues": [{"severity": sev.get(i["심각도"], "개선권장"), "target": i.get("대상", ""), "problem": i["문제"],
-                    "suggestion": i["수정지시"]} for i in f["지적"][:5]],
+                    "suggestion": i["수정지시"], "quote": i.get("대상", "")} for i in f["지적"][:5]],
     }
 
 

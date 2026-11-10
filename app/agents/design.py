@@ -170,6 +170,15 @@ class IssueItem(BaseModel):
     problem: str
     suggestion: str
     subject: str = ""
+    quote: str = Field(default="", description="지적의 근거가 된 [편성표] 문구를 글자 그대로 짧게(5~60자). 없으면 빈 문자열")
+
+
+def cite(quote: str, view: str) -> dict | None:
+    """AI가 댄 인용이 AI에게 보여 준 편성표에 실제로 있는지 코드가 대조한다(p2·근거 한 번 클릭)."""
+    q = (quote or "").strip()
+    if not q:
+        return None
+    return {"quote": q[:120], "matched": _squash(q) in _squash(view)}
 
 
 class PersonaEval(BaseModel):
@@ -194,7 +203,7 @@ def evaluate_persona_once(provider: Provider, cur: Curriculum, p: PersonaSpec, c
                           ctx: CallContext) -> dict:
     user = (f"[페르소나] {p.name}: {p.profile}\n"
             f"[과정 조건] 총 {c.total_hours}시간, {c.months:g}개월, 대상: {c.target}, 목적: {c.purpose}\n"
-            f"{_calc_line(cur, c)}\n\n[편성표]\n{learner_view(cur)}")
+            f"{_calc_line(cur, c)}\n\n[편성표]\n{(view := learner_view(cur))}")
     r = provider.ask(_prompt("persona_eval"), user, PersonaEval, tier="quick", ctx=ctx)
     return {
         "scores": {k: getattr(r.scores, k).score for k in CRITERIA},
@@ -202,7 +211,7 @@ def evaluate_persona_once(provider: Provider, cur: Curriculum, p: PersonaSpec, c
         "levels": {x.subject: LEVEL[x.level] for x in r.levels},
         "blockers": r.blockers, "completion": COMPLETION[r.completion], "portfolio_level": r.portfolio_level,
         "issues": [{"severity": SEVERITY[i.severity], "problem": i.problem, "suggestion": i.suggestion,
-                    "subject": i.subject} for i in r.issues],
+                    "subject": i.subject, "cite": cite(i.quote, view)} for i in r.issues],
     }
 
 
@@ -235,6 +244,7 @@ class RevIssue(BaseModel):
     target: str = ""
     problem: str
     suggestion: str
+    quote: str = Field(default="", description="지적의 근거가 된 [편성표] 문구를 글자 그대로 짧게(5~60자). 없으면 빈 문자열")
 
 
 class Review(BaseModel):
@@ -252,7 +262,7 @@ def review(provider: Provider, cur: Curriculum, rules: list[Rule], criteria: lis
             f"[판단·기재형 규정]\n{json.dumps(judge_rules, ensure_ascii=False)}\n\n"
             f"[생성기가 적은 판단형 규정 충족 근거 — 맞는지 판단할 것]\n{json.dumps(claims, ensure_ascii=False)}\n\n"
             f"[운영자 설정] 대상: {c.target}, 목적: {c.purpose}, 목표 직무: {c.target_job}\n\n"
-            f"[편성표]\n{reviewer_view(cur)}")
+            f"[편성표]\n{(view := reviewer_view(cur))}")
     r = provider.ask(_prompt("reviewer"), user, Review, tier="default", ctx=ctx)
     items = [ReviewItem(item=i.item, points=i.points, expected=i.expected, reason=i.reason) for i in r.items]
     return ReviewResult(
@@ -260,7 +270,7 @@ def review(provider: Provider, cur: Curriculum, rules: list[Rule], criteria: lis
         expected_total=sum(i.expected for i in items) if items else None,
         max_total=sum(i.points for i in items) if items else None,
         issues=[{"severity": SEVERITY[i.severity], "problem": (f"[{i.target}] " if i.target else "") + i.problem,
-                 "suggestion": i.suggestion} for i in r.issues],
+                 "suggestion": i.suggestion, "subject": i.target, "cite": cite(i.quote, view)} for i in r.issues],
     )
 
 
