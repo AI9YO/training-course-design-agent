@@ -23,7 +23,7 @@ export async function renderConsole(el) {
   el.innerHTML = `
     <section class="card hero">
       <svg class="heroart" width="220" height="160" viewBox="0 0 220 160" aria-hidden="true">${weaveArt()}</svg>
-      <span class="eyebrow small" style="color:var(--accent);font-weight:700">${MODE === 'demo' ? '둘러보기' : '운영자 콘솔'}</span>
+      <span class="eyebrow">${MODE === 'demo' ? '둘러보기' : '운영자 콘솔'}</span>
       <h1>${first ? `${esc(brand.name)}에 오신 걸 환영해요` : '오늘 정할 일부터 보여 드릴게요'}</h1>
       <p class="lead">${first ? '공고를 올리면 규정을 뽑고, 편성표를 짜고, 근거와 함께 검증해요. 마지막 결정은 언제나 운영자가 해요.'
         : `과정 ${projects.length}개 중 관문에서 기다리는 것 ${gates}개, AI가 작업 중인 것 ${running}개예요.`}</p>
@@ -38,7 +38,7 @@ export async function renderConsole(el) {
         <li><b>공고 올리기</b><span class="small muted">HWP·PDF·DOCX 공고를 올리면 합본은 서류별로 나누고, 입력할 값은 미리 채워요.</span></li>
         <li><b>규정 확인</b><span class="small muted">AI가 뽑은 규정을 원문 인용과 대조해 확인해요. 사람이 관문을 열어야 다음으로 가요.</span></li>
         <li><b>생성·검증</b><span class="small muted">편성표를 짜고 코드 검사·페르소나·심사위원 관점으로 검증해요. 보통 2~4분 걸려요.</span></li></ol>
-        ${MODE === 'live' ? `<p class="small" style="margin-top:12px">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요.</p>` : ''}` : ''}
+        ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요.</p>` : ''}` : ''}
     </section>
     ${first ? '' : `<div class="kpis" role="list">
       ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요')}
@@ -46,7 +46,7 @@ export async function renderConsole(el) {
       ${kpi('승인됨', approved, 'badge-check', approved ? 'pass' : '', '제출 서류를 만들 수 있어요')}
       ${MODE === 'live' && health?.month ? kpi('이번 달 AI 비용', `$${health.month.cost_usd.toFixed(2)}`, 'calculator', '', `호출 ${health.month.calls}회 · 환산값`) : kpi('전체 과정', projects.length, 'file-text', '', '')}
     </div>
-    <div class="row" style="justify-content:space-between">
+    <div class="row">
       <div class="tabs" role="group" aria-label="과정 거르기">
         ${[['all', '전체', projects.length], ['active', '진행 중', projects.length - approved], ['approved', '승인됨', approved]].map(([k, t, n]) =>
           `<button class="tab ${k === filter ? 'on' : ''}" data-f="${k}" aria-pressed="${k === filter}">${t} <span class="muted">${n}</span></button>`).join('')}
@@ -74,7 +74,7 @@ function card(p) {
   const na = p.next_action || {};
   return `<a class="card pcard" href="#/p/${p.id}/${na.step || 'documents'}">
     <div class="ph">${markSvg({ size: 40, progress: WEAVE[p.status] ?? 0, title: `진행 ${Math.round((WEAVE[p.status] ?? 0) * 100)}%` })}
-      <div style="flex:1;min-width:0"><b>${esc(p.title)}</b><span class="small muted">${esc(p.preset_name)}</span></div>${badge(cls, st)}</div>
+      <div class="grow"><b>${esc(p.title)}</b><span class="small muted">${esc(p.preset_name)}</span></div>${badge(cls, st)}</div>
     <div class="na ${na.tone === 'gate' ? 'gate' : ''}">${icon(p.job ? 'clock' : na.tone === 'gate' ? 'lock' : 'arrow-right', 'sm')}<span>${esc(p.job ? `AI 작업 중: ${p.job.progress || p.job.kind}` : na.text || '')}</span></div>
     <div class="meta"><span>${icon('git-compare', 'sm')} 버전 ${p.versions}개</span>
       ${p.last_verdict === null ? '' : `<span>${p.last_verdict ? icon('circle-check', 'sm') : icon('circle-x', 'sm')} 최근 판정 ${p.last_verdict ? '통과' : '미통과'}</span>`}

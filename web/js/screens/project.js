@@ -147,13 +147,13 @@ function jobCard(p) {
         <button class="btn sm danger" type="button" id="job-cancel">${icon('circle-stop', 'sm')}작업 취소</button></div>
       <div class="bar indet" id="job-bar"><i></i></div>
       <ol class="tl" id="job-tl"><li class="now">${icon('circle-dot')}<span>${esc(p.job.progress || '대기 중')}</span><time></time></li></ol>
-      <p class="small muted" style="margin-top:8px">${p.mode === 'live' ? '이 화면을 떠나도 작업은 계속돼요. 끝나면 알려 드려요.' : '둘러보기 화면은 저장된 응답이라 금방 끝나요.'}
+      <p class="small muted mt-2">${p.mode === 'live' ? '이 화면을 떠나도 작업은 계속돼요. 끝나면 알려 드려요.' : '둘러보기 화면은 저장된 응답이라 금방 끝나요.'}
         <button class="btn link sm" type="button" id="job-notify">${icon('bell', 'sm')}끝나면 브라우저 알림 받기</button></p></section>`;
   }
   if (last && ['failed', 'stopped'].includes(last.status) && !sessionStorage.getItem(`uca.seen.${last.id}`)) {
     sessionStorage.setItem(`uca.seen.${last.id}`, '1');
     return `<section class="card job bad" role="alert"><div class="jh">${icon('triangle-alert')}<b>${esc(KIND[last.kind] || last.kind)} ${last.status === 'stopped' ? '멈춤' : '실패'}</b></div>
-      <p class="small" style="margin-top:6px">${esc(last.error || '')}</p></section>`;
+      <p class="small mt-2">${esc(last.error || '')}</p></section>`;
   }
   return '';
 }

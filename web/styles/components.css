@@ -468,3 +468,7 @@ pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top:
 }
 @media (max-width: 420px) { .wordmark .wm-text { display: none; } }
 @media (max-width: 768px) { .shell .st { width: auto; } }
+/* 작은 유틸리티 */
+.mt-0 { margin-top: 0 !important; } .mt-2 { margin-top: var(--space-2); } .mt-3 { margin-top: var(--space-3); }
+.grow { flex: 1; min-width: 0; }
+.hero .eyebrow { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--accent); letter-spacing: .04em; margin-bottom: 6px; }

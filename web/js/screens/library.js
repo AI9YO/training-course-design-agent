@@ -12,7 +12,7 @@ export async function renderLibrary(el) {
       ${screenHead('나의 자료실', '만든 편성표 모아 보기', '생성안·수정안·검증 반영안·가져온 편성표를 한곳에서 찾아 이어서 작업해요. 과정 이름을 누르면 그 버전의 결과로 가요.')}
       <div class="tabs" role="group" aria-label="종류">${ORIGIN.map(([k, t, ic]) => `<button class="tab ${k === tab ? 'on' : ''}" data-k="${k}" aria-pressed="${k === tab}">
         ${icon(ic, 'sm')} ${t} <span class="muted">${rows.filter((r) => r.origin === k).length}</span></button>`).join('')}</div>
-      ${list.length ? `<section class="card"><div class="scroll" style="margin-top:0"><table><thead><tr><th>과정</th><th>버전</th><th>판정</th><th class="num">평균</th><th>바뀐 점</th><th>만든 때</th></tr></thead><tbody>
+      ${list.length ? `<section class="card"><div class="scroll mt-0"><table><thead><tr><th>과정</th><th>버전</th><th>판정</th><th class="num">평균</th><th>바뀐 점</th><th>만든 때</th></tr></thead><tbody>
         ${list.map((r) => `<tr><td><a href="#/p/${r.project_id}/generate/v${r.no}"><b>${esc(r.project_title)}</b></a></td>
           <td class="mono">v${r.no}${r.approved ? ` ${icon('badge-check', 'sm', '승인')}` : ''}</td>
           <td>${r.passed === null ? badge('info', '검증 중') : badge(r.passed ? 'pass' : 'fail', r.passed ? '통과' : '미통과')}</td>
