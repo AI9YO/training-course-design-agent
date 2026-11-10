@@ -3,28 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>통합 커리큘럼 에이전트</title>
+  <title>짜임</title>
+  <meta name="description" content="공고에서 제출까지, 근거로 짜는 훈련과정 설계">
+  <link rel="icon" href="/static/brand/mark.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#2B55C8">
   <script>try{var t=localStorage.getItem("uca.theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="stylesheet" href="/static/styles/tokens.css">
   <link rel="stylesheet" href="/static/styles/components.css">
+  <link rel="stylesheet" href="/static/styles/screens/steps-a.css">
+  <link rel="stylesheet" href="/static/styles/screens/steps-b.css">
+  <link rel="stylesheet" href="/static/styles/screens/steps-c.css">
 </head>
 <body>
-  <header class="top">
-    <span class="brand">통합 커리큘럼 에이전트</span>
-    <nav aria-label="주 메뉴"><a href="#/console" data-view="console">운영자 콘솔</a><a href="#/library" data-view="library">나의 자료실</a></nav>
-    <input id="operator" class="operator" placeholder="운영자 이름" maxlength="40" aria-label="운영자 이름 (관문 기록에 남아요)" title="관문 기록에 남는 이름">
-    <button class="theme-btn" id="theme" type="button">테마: 자동</button>
-    <span class="ai" id="ai">AI: 확인 중…</span>
-    <a class="mode-link" id="mode-link" href="/demo">시연용 화면</a>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <a class="brand" id="brand" href="#/console" aria-label="짜임 홈(운영자 콘솔)"></a>
+    <nav class="gnav" aria-label="주 메뉴">
+      <a href="#/console" data-view="console"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-layout-dashboard"/></svg><span>운영자 콘솔</span></a>
+      <a href="#/library" data-view="library"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-library"/></svg><span>나의 자료실</span></a>
+    </nav>
+    <button class="cmdk" id="cmdk" type="button" aria-label="이동·검색 열기 (Ctrl+K)">
+      <svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-search"/></svg><span class="lbl">과정·단계로 이동</span><kbd id="cmdk-key">⌘K</kbd>
+    </button>
+    <div class="top-right">
+      <span class="chip" id="ai" role="status"><span class="led" aria-hidden="true"></span><span class="tx">AI 확인 중…</span></span>
+      <button class="icon-btn" id="theme" type="button" aria-label="테마"></button>
+      <button class="icon-btn" id="help-btn" type="button" aria-label="단축키 도움말"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-keyboard"/></svg></button>
+      <button class="op-btn" id="op-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="op-av">?</span><span class="nm" id="op-nm">운영자 이름</span></button>
+      <a class="mode-link" id="mode-link" href="/demo">둘러보기</a>
+    </div>
   </header>
-  <div class="demo-banner">시연용 화면이에요. AI를 부르지 않고 미리 저장한 응답으로 동작해요. 실제 작동은 <a href="/">처음 화면</a>에서 하세요.</div>
-  <div class="shell">
-    <aside class="rail" id="rail" aria-label="단계"></aside>
-    <main class="main" id="main"></main>
-    <aside class="panel card" id="panel" aria-label="근거 패널" hidden>
-      <h3>근거</h3><p class="muted small">규정이나 결과 행을 누르면 공고 원문 인용과 대조 결과가 여기에 나와요.</p>
-    </aside>
+  <div class="op-pop" id="op-pop" role="dialog" aria-label="운영자" hidden>
+    <label class="fl" for="operator"><span>운영자 이름</span>
+      <input id="operator" maxlength="40" placeholder="예: 박종완" autocomplete="name"></label>
+    <p class="small muted">관문 확인·승인 기록에 남는 이름이에요. 이 브라우저에만 저장돼요.</p>
   </div>
+  <div class="demo-banner" role="note"><svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-info"/></svg>짜임 둘러보기 화면이에요. AI를 부르지 않고 저장해 둔 응답으로 움직여요. 실제 작업은 <a href="/">처음 화면</a>에서 하세요.</div>
+  <div class="projectbar" id="projectbar" hidden></div>
+  <div class="shell" id="shell">
+    <nav class="rail" id="rail" aria-label="과정 단계"></nav>
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="drawer" id="panel" aria-label="근거" hidden></aside>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <dialog class="palette" id="palette" aria-label="과정·단계로 이동">
+    <div class="pin"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-search"/></svg>
+      <input id="pal-q" placeholder="과정, 단계, 동작 찾기" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off"></div>
+    <ul id="pal-list" role="listbox" aria-label="결과"></ul>
+    <div class="pf"><span><kbd>↑</kbd> <kbd>↓</kbd> 고르기</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span></div>
+  </dialog>
+  <dialog class="help" id="help" aria-labelledby="help-title">
+    <h2 id="help-title">단축키</h2>
+    <p class="small muted">입력 칸에 글을 쓰는 중에는 동작하지 않아요.</p>
+    <dl>
+      <dt><kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>과정·단계로 이동</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>이전·다음 단계</dd>
+      <dt><kbd>E</kbd></dt><dd>근거 서랍 닫기·다시 열기</dd>
+      <dt><kbd>G</kbd> 다음 <kbd>C</kbd> / <kbd>L</kbd></dt><dd>운영자 콘솔 / 나의 자료실</dd>
+      <dt><kbd>?</kbd></dt><dd>이 도움말</dd>
+    </dl>
+    <div class="row"><label class="row small"><input type="checkbox" id="keys-off"> 한 글자 단축키 끄기</label>
+      <span style="flex:1"></span><button class="btn" type="button" id="help-close">닫기</button></div>
+  </dialog>
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

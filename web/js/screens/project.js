@@ -1,6 +1,8 @@
 import { api } from '../api.js';
+import { markSvg } from '../brand.js';
+import { STEP_ICON } from '../palette.js';
 import { STEPS, state } from '../state.js';
-import { badge, esc } from '../ui.js';
+import { badge, esc, icon } from '../ui.js';
 import { renderDocuments } from './documents.js';
 import { renderRules } from './rules.js';
 import { renderConditions } from './conditions.js';
@@ -14,8 +16,14 @@ const SCREENS = {
   documents: renderDocuments, rules: renderRules, conditions: renderConditions, generate: renderResults,
   revise: renderRevise, approve: renderApprove, experience: renderMaterials, exports: renderExports,
 };
+const STATUS = {
+  draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
+  in_review: ['검토 중', 'calc'], approved: ['승인됨', 'pass'],
+};
+const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성',
+  debate: '에이전트 토론', import: '가져온 편성표 검증', detail: '상세 설계', forms: '서식 채우기', simulate: '학습 시뮬레이션', prefill: '서류에서 조건 가져오기' };
 
-/** 단계 상태: done · ready · locked(이유) */
+/** 단계 상태: done · ready · 잠김 이유(문장) */
 export function stepState(p, id) {
   const s = p.status;
   const hasV = p.versions.length > 0;
@@ -32,25 +40,45 @@ export function stepState(p, id) {
   }
 }
 
+/** 짜임 진행도: 끝낸 단계 비율. 승인하면 1(천 완성) */
+export function weaveProgress(p) {
+  if (p.status === 'approved') return 1;
+  const done = STEPS.filter((s) => stepState(p, s.id) === 'done').length;
+  return Math.min(done / STEPS.length, 5 / 6);
+}
+
 function renderRail(rail, p, step) {
-  rail.innerHTML = `<div class="lbl"><a href="#/console">← 콘솔</a></div>
-    <div class="ptitle"><b>${esc(p.title)}</b><span class="small muted">${esc(p.preset_name)}</span></div>` +
+  const done = STEPS.filter((s) => stepState(p, s.id) === 'done').length;
+  const min = (() => { try { return localStorage.getItem('uca.rail') === 'min'; } catch { return false; } })();
+  document.getElementById('shell').classList.toggle('rail-min', min);
+  rail.innerHTML = `<div class="rhead"><span class="lbl">단계 ${done}/${STEPS.length}</span>
+      <button class="icon-btn" type="button" id="rail-toggle" aria-label="${min ? '단계 목록 펼치기' : '단계 목록 접기'}">${icon(min ? 'panel-left-open' : 'panel-left-close')}</button></div>
+    <div class="prog" aria-hidden="true"><i style="width:${(done / STEPS.length) * 100}%"></i></div>` +
     STEPS.map((s, i) => {
       const st = stepState(p, s.id);
       const locked = !['done', 'ready'].includes(st);
-      const sub = locked ? '잠김' : s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `확인 필요 ${p.blockers.length}건` : s.s;
-      return `<button class="st ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''} ${locked ? 'todo' : ''}"
-        data-step="${s.id}" title="${locked ? esc(st) : ''}" aria-current="${s.id === step ? 'step' : 'false'}">
-        <span class="i">${st === 'done' ? '✓' : i + 1}</span><span class="t">${s.t}${s.gate ? ' 🔒' : ''}</span><span class="s">${esc(sub)}</span>
-      </button>`;
+      const need = s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `<span class="need">확인 필요 ${p.blockers.length}</span>` : '';
+      const sub = locked ? '아직 시작할 수 없어요' : need || (st === 'done' ? '완료' : s.s);
+      const inner = `<span class="i">${st === 'done' && s.id !== step ? icon('check') : icon(STEP_ICON[s.id])}</span>
+        <span class="t">${i + 1}. ${esc(s.t)}${s.gate ? icon('lock', 'sm', '사람 확인 관문') : ''}</span><span class="s">${sub}</span>`;
+      // GOV.UK 작업 목록처럼: 잠긴 단계는 링크로 만들지 않고 이유를 붙인다
+      return locked
+        ? `<div class="st locked" aria-disabled="true" title="${esc(st)}">${inner}<span class="sr-only">잠김: ${esc(st)}</span></div>`
+        : `<a class="st ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''}" href="#/p/${p.id}/${s.id}" ${s.id === step ? 'aria-current="step"' : ''}
+            title="${esc(s.t)}">${inner}</a>`;
     }).join('');
-  rail.querySelectorAll('[data-step]').forEach((b) => b.onclick = () => { location.hash = `#/p/${p.id}/${b.dataset.step}`; });
+  rail.querySelector('#rail-toggle').onclick = () => {
+    try { localStorage.setItem('uca.rail', min ? 'full' : 'min'); } catch { /* 무시 */ }
+    renderRail(rail, p, step);
+  };
   const del = document.createElement('button');
   del.className = 'btn link sm del';
-  del.textContent = '과정 삭제';
+  del.type = 'button';
+  del.innerHTML = `${icon('trash-2', 'sm')} 과정 삭제`;
   let armed = false;
   del.onclick = async () => {
-    if (!armed) { armed = true; del.textContent = '한 번 더 누르면 영구 삭제'; del.classList.add('armed'); return; }
+    // 되돌릴 수 없는 동작: 브라우저 대화상자 대신 같은 자리에서 한 번 더 확인
+    if (!armed) { armed = true; del.innerHTML = `${icon('triangle-alert', 'sm')} 한 번 더 누르면 영구 삭제`; del.classList.add('armed'); return; }
     try {
       await api(`/api/projects/${p.id}`, undefined, 'DELETE');
       location.hash = '#/console';
@@ -59,15 +87,49 @@ function renderRail(rail, p, step) {
   rail.append(del);
 }
 
+function renderProjectBar(p) {
+  const bar = document.getElementById('projectbar');
+  const [st, cls] = STATUS[p.status] || [p.status, 'info'];
+  bar.hidden = false;
+  bar.innerHTML = `<a class="icon-btn back" href="#/console" aria-label="운영자 콘솔로">${icon('chevron-left')}</a>
+    <div class="ptitle">${markSvg({ size: 28, progress: weaveProgress(p), title: `짜임 진행 ${Math.round(weaveProgress(p) * 100)}%`, cls: p.status === 'approved' ? 'pulse' : '' })}
+      <div><b>${esc(p.title)}</b><div class="sub">${esc(p.preset_name)} · 환산 비용 $${p.spent_usd}</div></div></div>
+    ${badge(cls, st)}<span class="spacer"></span><span id="vbar"></span>
+    ${p.job ? `<button class="jobchip" type="button" id="jobchip" aria-label="진행 중 작업 보기">${icon('clock', 'sm')}${esc(KIND[p.job.kind] || p.job.kind)} 중</button>` : ''}`;
+  bar.querySelector('#jobchip')?.addEventListener('click', () => document.getElementById('jobcard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+}
+
+/** 버전 선택기를 과정 바에 그린다(버전에 따라 내용이 바뀌는 단계에서만). */
+export function setVersionBar(p, current, step) {
+  const el = document.getElementById('vbar');
+  if (!el || !p.versions.length) return;
+  const ORIGIN = { generated: '생성', revised: '수정', feedback_applied: '반영', manual: '가져옴' };
+  el.innerHTML = `<nav class="vsel" aria-label="버전">${p.versions.map((v) => `<a href="#/p/${p.id}/${step}/v${v.no}" class="${v.no === current ? 'on' : ''}"
+      ${v.no === current ? 'aria-current="page"' : ''} title="v${v.no} · ${ORIGIN[v.origin] || v.origin}${v.depth === 'detailed' ? ' · 상세' : ''}${v.approved ? ' · 승인' : ''}">
+      <span class="vd ${v.passed === null ? 'none' : v.passed ? 'pass' : 'fail'}" aria-hidden="true"></span>v${v.no}${v.approved ? icon('badge-check', 'sm', '승인') : ''}</a>`).join('')}</nav>`;
+}
+
+function decisionBar(p, step) {
+  const na = p.next_action;
+  if (!na || p.job) return '';
+  const here = na.step === step;
+  const ic = { wait: 'clock', gate: 'lock', act: 'arrow-right', done: 'circle-check' }[na.tone] || 'info';
+  return `<section class="decision ${esc(na.tone)}" aria-label="다음 할 일"><span class="di">${icon(ic)}</span><p>${esc(na.text)}</p>
+    ${!here && na.step && na.cta ? `<a class="btn primary" href="#/p/${p.id}/${na.step}">${esc(na.cta)}${icon('arrow-right', 'sm')}</a>` : ''}</section>`;
+}
+
 export async function renderProject(r, main, rail) {
   const p = await api(`/api/projects/${r.pid}`);
   state.project = p;
+  document.title = `${p.job ? '(작업 중) ' : ''}${p.title} · 짜임`;
+  renderProjectBar(p);
   renderRail(rail, p, r.step);
   const st = stepState(p, r.step);
-  const head = jobBanner(p);
+  const s = STEPS.find((x) => x.id === r.step);
+  const head = jobCard(p) + decisionBar(p, r.step);
   if (!['done', 'ready'].includes(st)) {
-    main.innerHTML = `${head}<section class="card"><h2>${STEPS.find((s) => s.id === r.step).t}</h2>
-      <p>${badge('warn', '잠김')} ${esc(st)}.</p></section>`;
+    main.innerHTML = `${head}<section class="card"><div class="empty-state">${icon('lock', 'lg')}<h3>${esc(s.t)} 단계는 아직 열리지 않았어요</h3>
+      <p>${esc(st)}.</p></div></section>`;
     return watchJob(p);
   }
   main.innerHTML = head + '<div id="screen"></div>';
@@ -75,39 +137,69 @@ export async function renderProject(r, main, rail) {
   watchJob(p);
 }
 
-function jobBanner(p) {
+// ── 작업 타임라인 (UX 리서치 §1: 10초 넘는 작업은 진행 단계·남은 시간·취소) ──
+function jobCard(p) {
   const last = p.jobs[0];
   if (p.job) {
-    return `<section class="card job" aria-live="polite"><div class="row"><span class="spinner" aria-hidden="true"></span>
-      <b>${esc(KIND[p.job.kind] || p.job.kind)}</b><span id="job-progress" class="small">${esc(p.job.progress || '대기 중')}</span>
-      <span class="small muted" id="job-elapsed"></span></div>
-      <p class="small muted" style="margin-top:6px">${p.mode === 'live' ? 'Claude Code가 작업 중이에요. 이 화면을 떠나도 계속 돌아요.' : '시연용 고정 응답이라 금방 끝나요.'}</p></section>`;
+    return `<section class="card job" id="jobcard" role="status" aria-live="polite">
+      <div class="jh"><span class="spinner" aria-hidden="true"></span><b>${esc(KIND[p.job.kind] || p.job.kind)}</b>
+        <span class="eta" id="job-eta"></span>
+        <button class="btn sm danger" type="button" id="job-cancel">${icon('circle-stop', 'sm')}작업 취소</button></div>
+      <div class="bar indet" id="job-bar"><i></i></div>
+      <ol class="tl" id="job-tl"><li class="now">${icon('circle-dot')}<span>${esc(p.job.progress || '대기 중')}</span><time></time></li></ol>
+      <p class="small muted" style="margin-top:8px">${p.mode === 'live' ? '이 화면을 떠나도 작업은 계속돼요. 끝나면 알려 드려요.' : '둘러보기 화면은 저장된 응답이라 금방 끝나요.'}
+        <button class="btn link sm" type="button" id="job-notify">${icon('bell', 'sm')}끝나면 브라우저 알림 받기</button></p></section>`;
   }
   if (last && ['failed', 'stopped'].includes(last.status) && !sessionStorage.getItem(`uca.seen.${last.id}`)) {
     sessionStorage.setItem(`uca.seen.${last.id}`, '1');
-    return `<section class="card job bad"><b>${esc(KIND[last.kind] || last.kind)} ${last.status === 'stopped' ? '중단됨' : '실패'}</b>
-      <p class="small">${esc(last.error || '')}</p></section>`;
+    return `<section class="card job bad" role="alert"><div class="jh">${icon('triangle-alert')}<b>${esc(KIND[last.kind] || last.kind)} ${last.status === 'stopped' ? '멈춤' : '실패'}</b></div>
+      <p class="small" style="margin-top:6px">${esc(last.error || '')}</p></section>`;
   }
   return '';
 }
 
-const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성', debate: '에이전트 토론', import: '가져온 편성표 검증', detail: '상세 설계', forms: '서식 채우기', simulate: '학습 시뮬레이션', prefill: '서류에서 조건 가져오기' };
+const fmtS = (s) => (s >= 60 ? `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초` : `${Math.round(s)}초`);
 
 function watchJob(p) {
   if (!p.job) return;
-  const started = Date.now();
+  const started = new Date(p.job.created_at).getTime() || Date.now();
+  document.getElementById('job-cancel')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try { await api(`/api/jobs/${p.job.id}/cancel`, {}); e.target.textContent = '지금 하던 AI 호출이 끝나면 멈춰요'; } catch (err) { e.target.textContent = err.message; }
+  });
+  document.getElementById('job-notify')?.addEventListener('click', async (e) => {
+    if (!('Notification' in window)) { e.target.textContent = '이 브라우저는 알림을 지원하지 않아요'; return; }
+    const r = await Notification.requestPermission();
+    e.target.textContent = r === 'granted' ? '끝나면 알려 드릴게요' : '알림이 꺼져 있어요(브라우저 설정)';
+  });
   const tick = async () => {
     try {
       const j = await api(`/api/jobs/${p.job.id}`);
-      const el = document.getElementById('job-progress');
-      if (el) el.textContent = j.progress || '대기 중';
-      const t = document.getElementById('job-elapsed');
-      if (t) t.textContent = `${Math.round((Date.now() - started) / 1000)}초`;
+      const el = (s) => document.getElementById(s);
+      const now = (Date.now() - started) / 1000;
+      if (el('job-tl')) {
+        const log = j.log.length ? j.log : [{ msg: j.progress || '대기 중', at: j.created_at }];
+        el('job-tl').innerHTML = log.slice(-8).map((x, i, a) => `<li class="${i === a.length - 1 ? 'now' : ''}">${icon(i === a.length - 1 ? 'circle-dot' : 'circle-check')}
+          <span>${esc(x.msg)}</span><time>${esc((x.at || '').slice(11, 19))}</time></li>`).join('');
+      }
+      if (el('job-eta')) {
+        el('job-eta').textContent = j.typical_s ? `${fmtS(now)} 지남 · 보통 ${fmtS(j.typical_s)}` : `${fmtS(now)} 지남`;
+        if (j.typical_s) {
+          // 실제 진행률을 모르므로 90%에서 멈추지 않게, 예상 시간을 넘으면 '거의 다 됐어요'로 바꾼다
+          el('job-bar').classList.remove('indet');
+          el('job-bar').querySelector('i').style.width = `${Math.min(95, (now / j.typical_s) * 90)}%`;
+          if (now > j.typical_s) el('job-eta').textContent = `${fmtS(now)} 지남 · 평소보다 오래 걸리고 있어요`;
+        }
+      }
       if (['queued', 'running'].includes(j.status)) { state.poll = setTimeout(tick, 1500); return; }
+      document.title = document.title.replace('(작업 중) ', '');
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification(`짜임 · ${KIND[j.kind] || j.kind} ${j.status === 'done' ? '완료' : '멈춤'}`, { body: p.title, icon: '/static/brand/mark.svg' });
+      }
       window.dispatchEvent(new Event('uca:refresh'));
     } catch { state.poll = setTimeout(tick, 4000); }
   };
-  state.poll = setTimeout(tick, 800);
+  state.poll = setTimeout(tick, 600);
 }
 
 export function refresh() { window.dispatchEvent(new Event('uca:refresh')); }

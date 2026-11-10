@@ -1,15 +1,15 @@
 import { api } from '../api.js';
 import { $, $$, L, badge, busy, esc, evidencePanel } from '../ui.js';
-import { refresh } from './project.js';
+import { refresh, setVersionBar } from './project.js';
 
 const CRIT = { difficulty: '난이도', workload: '분량', flow: '흐름', career: '취업 연계', motivation: '동기' };
 const ORIGIN = { generated: '생성안', revised: '수정안', feedback_applied: '검증 반영안', manual: '가져온 편성표' };
 const LV = { high: ['상', 'lv-high'], mid: ['중', 'lv-mid'], low: ['하', 'lv-low'] };
 
 export function versionTabs(p, current, step) {
-  return `<div class="tabs" role="tablist" aria-label="버전">${p.versions.map((v) => `<a class="tab ${v.no === current ? 'on' : ''}"
-    href="#/p/${p.id}/${step}/v${v.no}">v${v.no} · ${ORIGIN[v.origin] || v.origin}${v.depth === 'detailed' ? ' · 상세' : ''}${v.approved ? ' ✓' : ''}
-    ${v.passed === null ? '' : v.passed ? ' <span class="dot ok" aria-label="통과"></span>' : ' <span class="dot bad" aria-label="미통과"></span>'}</a>`).join('')}</div>`;
+  // 버전 선택기는 과정 바로 옮겼다(디자인 §5). 화면 안에는 그리지 않는다
+  setVersionBar(p, current, step);
+  return '';
 }
 
 export function pickVersion(p, r) {

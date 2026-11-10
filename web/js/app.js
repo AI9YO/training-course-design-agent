@@ -1,4 +1,6 @@
 import { api } from './api.js';
+import { wordmark } from './brand.js';
+import { setupKeys } from './palette.js';
 import { setupThemeButton } from './theme.js';
 import { MODE, state } from './state.js';
 import { clearPanel, esc } from './ui.js';
@@ -16,15 +18,25 @@ function parse() {
   return { view: parts[0] === 'library' ? 'library' : 'console' };
 }
 
+let lastKey = '';
 async function render() {
   const r = parse();
-  document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === r.view));
+  document.querySelectorAll('.gnav a').forEach((a) => {
+    const on = a.dataset.view === r.view;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   if (state.poll) { clearTimeout(state.poll); state.poll = null; }
   const main = document.getElementById('main');
   const rail = document.getElementById('rail');
-  document.querySelector('.shell').classList.toggle('wide', r.view !== 'project');
-  clearPanel();
-  document.getElementById('panel').hidden = r.view !== 'project';
+  document.getElementById('shell').classList.toggle('wide', r.view !== 'project');
+  const key = `${r.view}/${r.pid || ''}/${r.step || ''}`;
+  if (key !== lastKey) clearPanel();        // 같은 화면 새로 그리기(작업 완료 등)에는 서랍을 그대로 둔다
+  if (r.view !== 'project') {
+    document.getElementById('projectbar').hidden = true;
+    state.project = null;
+    document.title = `${r.view === 'library' ? '나의 자료실' : '운영자 콘솔'} · 짜임`;
+  }
   try {
     if (r.view === 'project') await renderProject(r, main, rail);
     else {
@@ -33,8 +45,13 @@ async function render() {
       else await renderConsole(main);
     }
   } catch (e) {
-    main.innerHTML = `<section class="card"><h2>화면을 불러오지 못했어요</h2><p class="err">${esc(e.message)}</p>
-      <p style="margin-top:12px"><a href="#/console">운영자 콘솔로</a></p></section>`;
+    main.innerHTML = `<section class="card"><div class="empty-state"><h3>화면을 불러오지 못했어요</h3><p class="err">${esc(e.message)}</p>
+      <a class="btn" href="#/console">운영자 콘솔로</a></div></section>`;
+  }
+  if (key !== lastKey) {
+    lastKey = key;
+    window.scrollTo({ top: 0 });
+    main.focus({ preventScroll: true });   // 화면이 바뀌면 본문으로 포커스(스크린 리더가 새 화면을 읽게)
   }
 }
 window.addEventListener('hashchange', render);
@@ -42,38 +59,68 @@ window.addEventListener('uca:refresh', render);
 
 function setupOperator() {
   const input = document.getElementById('operator');
+  const btn = document.getElementById('op-btn');
+  const pop = document.getElementById('op-pop');
+  const draw = () => {
+    const n = input.value.trim();
+    document.getElementById('op-av').textContent = n ? n.slice(0, 1) : '?';
+    document.getElementById('op-nm').textContent = n || '운영자 이름 입력';
+    btn.classList.toggle('empty', !n);
+    btn.setAttribute('aria-label', n ? `운영자: ${n} (바꾸기)` : '운영자 이름 입력 — 관문 기록에 남아요');
+  };
   try { input.value = localStorage.getItem('uca.operator') || ''; } catch { /* 저장 불가 환경 */ }
-  input.addEventListener('change', () => {
+  draw();
+  btn.onclick = () => {
+    pop.hidden = !pop.hidden;
+    btn.setAttribute('aria-expanded', String(!pop.hidden));
+    if (!pop.hidden) input.focus();
+  };
+  input.addEventListener('input', () => {
     try { localStorage.setItem('uca.operator', input.value.trim()); } catch { /* 무시 */ }
+    draw();
   });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { pop.hidden = true; btn.focus(); } });
+  document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) pop.hidden = true; });
+}
+
+function setAi(text, kind) {
+  const ai = document.getElementById('ai');
+  ai.querySelector('.tx').textContent = text;
+  ai.classList.toggle('bad', kind === 'bad');
+  ai.classList.toggle('demo', kind === 'demo');
 }
 
 async function boot() {
-  const ai = document.getElementById('ai');
   const other = document.getElementById('mode-link');
   if (MODE === 'demo') {
     document.body.classList.add('demo');
-    ai.textContent = '시연용 · 고정 응답';
-    other.href = '/'; other.textContent = '실제 작동 화면으로';
+    setAi('둘러보기 · 저장된 응답', 'demo');
+    other.href = '/'; other.textContent = '실제 화면으로';
   } else {
-    other.href = '/demo'; other.textContent = '시연용 화면';
+    other.href = '/demo'; other.textContent = '둘러보기';
   }
-  document.querySelectorAll('.top nav a').forEach((a) => { a.href = `#/${a.dataset.view === 'project' ? 'console' : a.dataset.view}`; });
   setupOperator();
   setupThemeButton(document.getElementById('theme'));
+  setupKeys();
+  let brand = { name: '짜임', tagline: '' };
   try {
     const [h, labels] = await Promise.all([api('/api/health'), api('/api/labels')]);
     state.labels = labels;
     state.claude = h.claude;
+    brand = h.brand || brand;
     if (MODE === 'live') {
       const c = h.claude;
-      ai.textContent = !c.installed ? 'AI: Claude Code 없음' : c.logged_in === false ? 'AI: Claude Code 로그인 필요' : 'AI: Claude Code 헤드리스';
-      ai.classList.toggle('bad', !c.installed || c.logged_in === false);
+      const cost = h.month ? ` · 이번 달 $${h.month.cost_usd.toFixed(2)}` : '';
+      if (!c.installed) setAi('AI 엔진 없음', 'bad');
+      else if (c.logged_in === false) setAi('AI 로그인 필요', 'bad');
+      else setAi(`AI 연결됨${cost}`);
+      document.getElementById('ai').title = 'Claude Code 헤드리스 · 비용은 환산값(실제 청구액 아님)';
     }
   } catch {
-    ai.textContent = 'AI: 서버 연결 실패';
-    ai.classList.add('bad');
+    setAi('서버 연결 실패', 'bad');
   }
+  state.brand = brand;
+  document.getElementById('brand').innerHTML = `${wordmark(esc(brand.name))}<span class="tag">${esc(brand.tagline)}</span>`;
   render();
 }
 boot();
