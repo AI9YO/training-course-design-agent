@@ -1,48 +1,62 @@
 import { api } from '../api.js';
-import { $, $$, badge, busy, esc, evidencePanel, toast } from '../ui.js';
+import { $, $$, badge, busy, emptyState, esc, evidencePanel, icon, screenHead, toast } from '../ui.js';
 import { refresh } from './project.js';
 
 const KINDS = [['announcement', '공고문'], ['criteria', '심사기준'], ['form', '제출 서식'], ['institution', '기관 정보'], ['regulation', '규정·지침'], ['other', '기타']];
 const kindOptions = (sel) => KINDS.map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t}</option>`).join('');
+const KIND_HELP = {
+  announcement: 'AI가 규정을 뽑는 본 공고예요.', criteria: '심사·배점 기준이에요. 공고와 함께 읽어요.',
+  form: '⑧에서 원래 모양 그대로 채울 서식이에요(DOCX·HWPX).', institution: '교사·시설·협약 기업 등 기관 사실이에요. 초안·서식 채우기 근거로 써요.',
+  regulation: '편성표를 만들 때 관련 조문을 찾아 근거로 넘겨요.', other: 'AI가 읽지 않아요.',
+};
 
 export async function renderDocuments(el, p) {
   const hasNotice = p.docs.some((d) => ['announcement', 'criteria'].includes(d.kind));
   el.innerHTML = `
+    ${screenHead('① 서류', '공고와 서식 올리기',
+      '공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류한 서류만 ② 규정 확인에서 AI가 읽어요.')}
     <section class="card">
-      <h2>① 서류</h2>
-      <p class="muted small">공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류된 서류만 ② 규정 확인에서 AI가 읽어요. '기관 정보'(교사·시설·협약 기업·실적)는 ⑧ 제출 서류 초안과 서식 채우기의 근거로 써요. '규정·지침'은 편성표를 만들 때 관련 조문을 찾아 근거로 넘겨요(기본 규정집: 고용노동부 고시 2종). 공고문·별첨·서식이 한 파일로 합쳐져 있으면 '서류별로 나누기'가 떠요.
-        지원 형식: HWP · HWPX · PDF · DOCX · TXT · MD (파일당 20MB)</p>
-      <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 올리기">
-        <b>파일을 끌어다 놓거나 눌러서 고르세요</b><span class="small muted">여러 개를 한 번에 올릴 수 있어요</span>
-        <input type="file" id="files" multiple accept=".hwp,.hwpx,.pdf,.docx,.txt,.md,.csv" hidden>
+      <div class="docs-upload">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 올리기 (끌어다 놓거나 Enter)">
+          ${icon('upload')}<b>파일을 끌어다 놓거나 눌러서 고르세요</b>
+          <span class="small muted">HWP · HWPX · PDF · DOCX · TXT · MD · 파일당 20MB · 여러 개 한 번에</span>
+          <input type="file" id="files" multiple accept=".hwp,.hwpx,.pdf,.docx,.txt,.md,.csv" hidden>
+        </div>
+        <div class="kindbox">
+          <label class="fl" for="kind"><span>올릴 서류 분류</span><select id="kind">${kindOptions('announcement')}</select></label>
+          <p class="small muted" id="kind-help">${KIND_HELP.announcement}</p>
+          <p class="small muted">합본(공고문·별첨·서식이 한 파일)이면 올린 뒤 '서류별로 나누기'가 떠요.</p>
+        </div>
       </div>
-      <div class="row small" style="margin-top:8px"><label for="kind">올릴 서류 분류</label><select id="kind">${kindOptions('announcement')}</select></div>
-      <details style="margin-top:14px"><summary>본문을 직접 붙여 넣기</summary>
-        <div class="field"><input id="paste-name" placeholder="서류 이름 (예: 2027 공모 공고)" maxlength="120" aria-label="서류 이름">
-          <textarea id="paste" placeholder="공고문 본문과 붙임을 붙여 넣으세요" aria-label="본문"></textarea>
-          <div class="row"><button class="btn link" id="sample" type="button">가상 공고 예시 넣기</button>
-            <button class="btn" id="paste-save" type="button">붙여 넣은 본문 저장</button></div></div>
-      </details>
     </section>
-    <section class="card">
-      <h2>올린 서류 ${p.docs.length}건</h2>
-      <div class="scroll"><table><thead><tr><th>파일</th><th>분류</th><th>형식</th><th>글자 수</th><th></th></tr></thead><tbody>
-      ${p.docs.map((d) => `<tr data-id="${d.id}"><td><button class="btn link doc-view">${esc(d.filename)}</button>
-          ${d.warnings.length ? `<div class="small warn-text">${d.warnings.map(esc).join('<br>')}</div>` : ''}
-          ${d.split_hint ? `<div class="small">${badge('warn', `합본으로 보임 · 서류 ${d.split_hint}개`)} <button class="btn link sm doc-split">서류별로 나누기</button></div>` : ''}</td>
-        <td><select class="doc-kind" aria-label="분류">${kindOptions(d.kind)}</select></td><td class="small">${esc(d.source_format)}</td>
-        <td class="mono">${d.chars.toLocaleString()}</td><td><button class="btn link doc-del">삭제</button></td></tr>`).join('')
-        || '<tr><td colspan="5" class="muted">아직 없어요.</td></tr>'}
-      </tbody></table></div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn primary" id="next" ${hasNotice ? '' : 'disabled'}>다음: ② 규정 확인</button>
-        <button class="btn link" id="skip">공고 없이 사업 프리셋만으로 진행</button>
-        <span class="small muted" id="skip-msg"></span>
+    <details class="sec">
+      <summary>${icon('file-text')}본문을 직접 붙여 넣기${icon('chevron-down', 'chev')}</summary>
+      <div class="sec-body">
+        <div class="field"><label for="paste-name">서류 이름</label><input id="paste-name" placeholder="예: 2027 공모 공고" maxlength="120"></div>
+        <div class="field"><label for="paste">본문</label><textarea id="paste" placeholder="공고문 본문과 붙임을 붙여 넣으세요"></textarea></div>
+        <div class="row docs-actions"><button class="btn link" id="sample" type="button">${icon('sparkles', 'sm')}가상 공고 예시 넣기</button>
+          <button class="btn" id="paste-save" type="button">붙여 넣은 본문 저장</button></div>
       </div>
-    </section>`;
+    </details>
+    ${p.docs.length ? `<section class="card">
+      <h2>올린 서류 <span class="muted">${p.docs.length}</span></h2>
+      <div class="scroll"><table><thead><tr><th>파일</th><th>분류</th><th>형식</th><th class="num">글자 수</th><th><span class="sr-only">동작</span></th></tr></thead><tbody>
+      ${p.docs.map((d) => `<tr data-id="${d.id}"><td><button class="btn link doc-view" type="button">${icon('file-text', 'sm')}${esc(d.filename)}</button>
+          ${d.warnings.length ? `<div class="small warn-text docs-warn">${icon('triangle-alert', 'sm')}<span>${d.warnings.map(esc).join('<br>')}</span></div>` : ''}
+          ${d.split_hint ? `<div class="small docs-split">${badge('warn', `합본으로 보임 · 서류 ${d.split_hint}개`)} <button class="btn link sm doc-split" type="button">${icon('split', 'sm')}서류별로 나누기</button></div>` : ''}</td>
+        <td><select class="doc-kind" aria-label="${esc(d.filename)} 분류">${kindOptions(d.kind)}</select></td><td class="small muted">${esc(d.source_format)}</td>
+        <td class="num mono">${d.chars.toLocaleString()}</td><td><button class="btn link sm doc-del" type="button" aria-label="${esc(d.filename)} 삭제">${icon('trash-2', 'sm')}삭제</button></td></tr>`).join('')}
+      </tbody></table></div>
+    </section>` : emptyState('아직 올린 서류가 없어요', '공고문을 올리면 AI가 규정을 뽑고, 입력할 값은 미리 채워 드려요.')}
+    <div class="sticky-foot">
+      <button class="btn primary" id="next" ${hasNotice ? '' : 'disabled'}>다음: ② 규정 확인${icon('arrow-right', 'sm')}</button>
+      <button class="btn link" id="skip" type="button">공고 없이 사업 프리셋만으로 진행</button>
+      <span class="small muted" id="skip-msg">${hasNotice ? '' : '공고문이나 심사기준을 올리면 다음 단계가 열려요.'}</span>
+    </div>`;
 
   const input = $(el, '#files');
   const drop = $(el, '#drop');
+  $(el, '#kind').onchange = (e) => { $(el, '#kind-help').textContent = KIND_HELP[e.target.value]; };
   const upload = async (files) => {
     for (const f of files) {
       const fd = new FormData();
@@ -85,24 +99,23 @@ export async function renderDocuments(el, p) {
   $$(el, '.doc-view').forEach((b) => { b.onclick = async () => {
     const d = await api(`/api/projects/${p.id}/docs/${b.closest('tr').dataset.id}`);
     evidencePanel(`<h3>${esc(d.filename)}</h3><p class="small muted">${esc(d.source_format)} · ${d.text.length.toLocaleString()}자</p>
-      <pre class="doctext">${esc(d.text.slice(0, 20000))}${d.text.length > 20000 ? '\n…(이하 생략)' : ''}</pre>`);
+      <pre class="doctext">${esc(d.text.slice(0, 20000))}${d.text.length > 20000 ? '\n…(이하 생략)' : ''}</pre>`, '서류 본문');
   }; });
   $$(el, '.doc-split').forEach((b) => { b.onclick = () => busy(b, async () => {
     const did = b.closest('tr').dataset.id;
     const { parts } = await api(`/api/projects/${p.id}/docs/${did}/split`);
-    const opts = (sel) => KINDS.map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t}</option>`).join('');
     evidencePanel(`<h3>서류별로 나누기</h3>
-      <p class="small muted">'[서식 1]', '<붙임 2>' 같은 구분 표시에서 새 서류가 시작된다고 봤어요. 이름·분류를 고치고, 합칠 곳은 체크를 빼세요.
+      <p class="small muted">'[서식 1]', '&lt;붙임 2&gt;' 같은 구분 표시에서 새 서류가 시작된다고 봤어요. 이름·분류를 고치고, 합칠 곳은 체크를 빼세요.
         나누면 원본은 '기타'로 바뀌어 AI가 두 번 읽지 않아요.</p>
-      <div id="sp">${parts.map((x, i) => `<div class="field" data-line="${x.start_line}" style="border-top:1px solid var(--line);padding-top:8px">
+      <div id="sp" class="split-list">${parts.map((x, i) => `<div class="split-item" data-line="${x.start_line}">
         <label class="row small"><input type="checkbox" class="sp-on" ${i === 0 ? 'checked disabled' : 'checked'}> ${x.start_line + 1}번째 줄부터 · ${x.chars.toLocaleString()}자</label>
         <input class="sp-name" value="${esc(x.name)}" maxlength="60" aria-label="서류 이름">
-        <select class="sp-kind" aria-label="분류">${opts(x.kind)}</select>
+        <select class="sp-kind" aria-label="분류">${kindOptions(x.kind)}</select>
         <div class="small muted">${esc(x.head)}</div></div>`).join('')}</div>
-      <div class="row" style="margin-top:10px"><button class="btn primary" id="sp-go">나누기</button></div>`);
+      <div class="row"><button class="btn primary" id="sp-go" type="button">${icon('split', 'sm')}나누기</button></div>`, '합본 나누기');
     const panel = document.getElementById('sp').parentElement;
     panel.querySelector('#sp-go').onclick = (e) => busy(e.target, async () => {
-      const sel = [...panel.querySelectorAll('#sp > .field')].filter((f) => f.querySelector('.sp-on').checked)
+      const sel = [...panel.querySelectorAll('#sp > .split-item')].filter((f) => f.querySelector('.sp-on').checked)
         .map((f) => ({ start_line: Number(f.dataset.line), name: f.querySelector('.sp-name').value || '서류', kind: f.querySelector('.sp-kind').value }));
       if (sel.length < 2) throw new Error('두 곳 이상 체크해 주세요');
       const r = await api(`/api/projects/${p.id}/docs/${did}/split`, { parts: sel });

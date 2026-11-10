@@ -1,1 +1,77 @@
-/* 화면별 스타일 (steps-a) — components.css 토큰·컴포넌트만 사용 */
+/* 화면별 스타일 (steps-a: ④ 생성·검증, ⑤ 수정) — components.css 토큰·컴포넌트만 사용 */
+
+/* 공통 여백 */
+.gap-top { margin-top: var(--space-4); }
+.gap-top-sm { margin-top: var(--space-2); }
+.block { display: block; }
+.sub-h { font-size: var(--fs-title3); margin: var(--space-4) 0 var(--space-2); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.card-head h2 { margin-bottom: 0; }
+.sticky-foot .spacer { flex: 1; }
+
+/* 펼침 섹션 머리 칩 */
+details.sec > summary .sec-chip { font-size: var(--fs-xs); font-weight: 600; color: var(--text-subtle); background: var(--surface-3);
+  border-radius: var(--radius-full); padding: 3px 9px; }
+details.sec > summary .src, details.sec > summary .b { font-weight: 700; }
+details.inner { margin-top: var(--space-3); border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
+details.inner > summary { display: flex; align-items: center; gap: 6px; }
+
+/* 판정 배너 */
+.verdict .vtext { flex: 1; min-width: 220px; display: grid; gap: 4px; }
+.verdict .vtext p { color: var(--text-default); }
+.axis b { display: flex; align-items: center; gap: 6px; }
+
+/* 요약 벤토 */
+.bento > .w2 { grid-column: span 2; }
+.kpi .k .src { margin-left: auto; }
+.kpi .v.small-v { font-size: var(--fs-title2); }
+.kpi > .src { justify-self: start; margin-top: 4px; }
+
+/* SVG 비율 막대 */
+.mbar { display: block; width: 100%; height: 10px; margin-top: 6px; overflow: visible; }
+.mbar .m-bg { fill: var(--border-subtle); }
+.mbar .m-fg { fill: var(--accent); }
+.mbar.ok .m-fg { fill: var(--status-pass); }
+.mbar.bad .m-fg { fill: var(--status-fail); }
+.mbar.ai .m-fg { fill: var(--source-ai); }
+.mbar .m-th { fill: var(--text-strong); }
+.bar .mbar { margin-top: 0; }
+
+/* 문제 지도 */
+table.heat th.ctr { text-align: center; }
+.cell-btn { border: 0; background: none; padding: 0; text-align: left; color: var(--text-strong); font-weight: 600; font-size: inherit; cursor: pointer; }
+.cell-btn:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+tr.total td { background: var(--surface-2); }
+
+/* 페르소나 카드 */
+.pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.pc-score { font-size: var(--fs-title1); font-weight: 700; color: var(--text-strong); letter-spacing: -0.01em; }
+
+/* 지적 목록 (버튼 행) */
+.flist { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+.flist > li { display: flex; align-items: flex-start; gap: var(--space-2); }
+.frow { flex: 1; display: grid; gap: 4px; text-align: left; border: 1px solid var(--border-subtle); background: var(--surface-1); border-radius: var(--radius-md);
+  padding: 10px 12px; min-height: 44px; color: var(--text-default); transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease); }
+.frow:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); background: var(--accent-softer); }
+.frow .fmeta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.frow .ftext { color: var(--text-strong); font-weight: 500; font-size: var(--fs-sm); }
+
+/* ⑤ 두 칸 */
+.rev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); align-items: start; }
+.rev-col h2 { margin-bottom: 4px; }
+.rev-col .warns { margin-top: var(--space-3); }
+.rev-col textarea { margin-top: 6px; min-height: 110px; }
+
+@media (max-width: 1024px) {
+  .rev-cols { grid-template-columns: minmax(0, 1fr); }
+  .bento > .w2 { grid-column: span 6; }
+}
+@media (max-width: 768px) {
+  .bento > .w2 { grid-column: span 6; }
+  .sticky-foot { bottom: 8px; }
+  .sticky-foot .btn { width: 100%; }
+}
+
+/* #screen 그리드 열이 표 최소 폭만큼 늘어나 좁은 화면에서 가로로 넘치던 문제(전역 보정, components.css로 옮겨도 됨) */
+#screen { grid-template-columns: minmax(0, 1fr); }
+.rev-col .checks label { font-size: var(--fs-sm); }

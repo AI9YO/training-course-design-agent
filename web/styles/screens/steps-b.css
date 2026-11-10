@@ -1,1 +1,63 @@
-/* 화면별 스타일 (steps-b) — components.css 토큰·컴포넌트만 사용 */
+/* 화면별 스타일 (steps-b: ① 서류 · ② 규정 확인 · ③ 조건·의도·명단) — components.css 토큰·컴포넌트만 사용 */
+
+/* ── 공통 ── */
+.sticky-foot .spacer { flex: 1; }
+.unit { font-style: normal; font-weight: 500; color: var(--text-subtle); font-size: var(--fs-xs); margin-left: 4px; }
+
+/* ── ① 서류 ── */
+.docs-upload { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--space-5); align-items: stretch; }
+.docs-upload .drop { margin-top: 0; min-height: 200px; }
+.kindbox { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-2); }
+.kindbox select { width: 100%; }
+.docs-actions { margin-top: var(--space-3); }
+.docs-warn, .docs-split { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; flex-wrap: wrap; }
+.docs-split .btn { min-height: 28px; }
+.doc-view { text-align: left; white-space: normal; justify-content: flex-start; min-height: 32px; }
+.split-list { display: grid; gap: var(--space-3); }
+.split-item { display: grid; gap: 6px; padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); }
+
+/* ── ② 규정 확인 ── */
+.rules-note { margin-top: var(--space-3); }
+.rules-kpis .kpi .v { font-size: var(--fs-title1); }
+.rules-alert { display: flex; gap: 10px; align-items: flex-start; background: var(--status-warn-soft); border-color: transparent; color: var(--status-warn); padding: var(--space-4); }
+.rules-alert p { color: var(--text-strong); }
+.rules-table td:first-child { width: 44px; padding-right: 0; }
+.rules-table td { vertical-align: middle; }
+.rules-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.rules-decide { flex-wrap: nowrap; }
+tr.rules-detail td { background: var(--surface-2); border-bottom: 1px solid var(--border-subtle); }
+tr.rules-detail blockquote { margin: 0 0 8px; }
+.rules-qs li { padding: var(--space-3); background: var(--surface-2); border-radius: var(--radius-md); }
+
+/* ── ③ 조건·의도·명단 ── */
+.cond-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5); align-items: start; }
+.cond-main { display: grid; gap: var(--space-4); min-width: 0; }
+.cond-side { position: sticky; top: calc(var(--topbar-h) + var(--projectbar-h) + 16px); }
+.cond-side .card { display: grid; gap: var(--space-3); }
+.cond-side .cond-save { width: 100%; }
+.cond-side #next .btn { width: 100%; }
+.cond-est { display: grid; gap: 4px; padding: var(--space-3); border-radius: var(--radius-md); background: var(--accent-softer); margin-bottom: var(--space-3); }
+.pre-src { display: flex; gap: 6px; align-items: center; }
+.pre-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: start; }
+.pre-list li .small { grid-column: 2; color: var(--text-default); }
+.cond-main .formgroup legend { font-size: var(--fs-title3); color: var(--text-strong); letter-spacing: 0; margin-bottom: 0; }
+.cond-main textarea { font-family: var(--font-sans); font-size: var(--fs-sm); min-height: 120px; }
+.cond-main .doc-hint { display: block; margin-top: 2px; }
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+.rcard { display: grid; gap: 6px; align-content: start; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);
+  background: var(--surface-2); opacity: .72; transition: opacity var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.rcard.on { opacity: 1; background: var(--surface-1); border-color: color-mix(in srgb, var(--accent) 35%, var(--border-subtle)); }
+.rcard .rhead { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.rcard .rchips { gap: 6px; }
+.roster-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: var(--space-3); align-items: end; margin-top: var(--space-4); }
+.roster-actions { margin-top: var(--space-3); }
+
+@media (max-width: 1024px) {
+  .cond-layout { grid-template-columns: minmax(0, 1fr); }
+  .cond-side { position: static; }
+}
+@media (max-width: 768px) {
+  .docs-upload { grid-template-columns: minmax(0, 1fr); }
+  .roster-add { grid-template-columns: minmax(0, 1fr); }
+  .rules-decide { flex-wrap: wrap; }
+}

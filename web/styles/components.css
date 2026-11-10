@@ -96,7 +96,7 @@ body.demo .demo-banner { display: flex; }
 .shell.rail-min.drawer-open { grid-template-columns: var(--rail-w-collapsed) minmax(0, 1fr) var(--drawer-w); }
 .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-content: start; min-width: 0; }
 .main:focus { outline: none; }
-#screen { display: grid; gap: var(--space-4); min-width: 0; }
+#screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 
 /* ── 단계 레일 (GOV.UK 작업 목록식: 상태 글자 + aria-current) ── */
 .rail { position: sticky; top: calc(var(--topbar-h) + var(--projectbar-h) + 16px); display: grid; gap: 2px; }
@@ -457,3 +457,14 @@ pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top:
 .brand .tag { max-width: 180px; line-height: 1.3; }
 .op-btn { white-space: nowrap; flex: none; } .op-btn .nm { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1599px) { .brand .tag { display: none; } }
+/* 좁은 화면 상단 바: 글자를 아이콘으로 줄여 가로 넘침을 막는다 */
+@media (max-width: 768px) {
+  .chip .tx, #help-btn, .cmdk kbd, .cmdk .lbl { display: none; }
+  .chip { padding: 0 11px; height: 36px; }
+  .cmdk { width: 36px; min-width: 0; padding: 0; justify-content: center; margin-left: auto; }
+  .gnav a { padding: 7px 9px; }
+  .top-right { gap: 2px; }
+  .demo-banner { padding: 8px 12px; }
+}
+@media (max-width: 420px) { .wordmark .wm-text { display: none; } }
+@media (max-width: 768px) { .shell .st { width: auto; } }
