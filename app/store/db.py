@@ -98,6 +98,12 @@ class Store:
         self._lock = threading.Lock()
         with self.tx() as c:
             c.executescript(SCHEMA)
+            # 이전 DB 이어 쓰기: 작업 진행 기록(log)·취소 요청(cancel) 칸 추가
+            cols = {r[1] for r in c.execute("PRAGMA table_info(jobs)").fetchall()}
+            if "log" not in cols:
+                c.execute("ALTER TABLE jobs ADD COLUMN log TEXT NOT NULL DEFAULT '[]'")
+            if "cancel" not in cols:
+                c.execute("ALTER TABLE jobs ADD COLUMN cancel INTEGER NOT NULL DEFAULT 0")
 
     def _conn(self) -> sqlite3.Connection:
         conn = getattr(self._local, "conn", None)
@@ -225,7 +231,8 @@ class Store:
     def create_job(self, pid: str, kind: str) -> dict:
         jid, now = new_id("j"), _now()
         with self.tx() as c:
-            c.execute("INSERT INTO jobs VALUES (?,?,?,?,?,?,?,?,?)", (jid, pid, kind, "queued", "", None, None, now, now))
+            c.execute("INSERT INTO jobs (id, project_id, kind, status, progress, result, error, created_at, updated_at)"
+                      " VALUES (?,?,?,?,?,?,?,?,?)", (jid, pid, kind, "queued", "", None, None, now, now))
         return self.job(jid)
 
     def job(self, jid: str) -> dict | None:
@@ -234,6 +241,8 @@ class Store:
             return None
         d = dict(r)
         d["result"] = json.loads(d["result"]) if d["result"] else None
+        d["log"] = json.loads(d.get("log") or "[]")
+        d["cancel"] = bool(d.get("cancel"))
         return d
 
     def update_job(self, jid: str, *, status: str | None = None, progress: str | None = None,
@@ -243,11 +252,33 @@ class Store:
             if val is not None:
                 sets.append(f"{col}=?")
                 args.append(val)
+        if progress is not None:
+            # 작업 타임라인: 진행 문구가 바뀔 때마다 시각과 함께 쌓는다(최근 40개)
+            sets.append("log=json_insert(CASE WHEN json_array_length(log) >= 40 THEN json_remove(log, '$[0]') ELSE log END,"
+                        " '$[#]', json_object('at', ?, 'msg', ?))")
+            args += [_now(), progress]
         if result is not None:
             sets.append("result=?")
             args.append(json.dumps(result, ensure_ascii=False, default=str))
         with self.tx() as c:
             c.execute(f"UPDATE jobs SET {', '.join(sets)} WHERE id=?", (*args, jid))
+
+    def request_cancel(self, jid: str) -> None:
+        with self.tx() as c:
+            c.execute("UPDATE jobs SET cancel=1, updated_at=? WHERE id=? AND status IN ('queued','running')", (_now(), jid))
+
+    def cancel_requested(self, jid: str) -> bool:
+        r = self._conn().execute("SELECT cancel FROM jobs WHERE id=?", (jid,)).fetchone()
+        return bool(r and r["cancel"])
+
+    def typical_seconds(self, kind: str, mode: str) -> int | None:
+        """같은 종류·모드로 끝난 작업들의 소요 시간 중간값(초). 기록이 없으면 None."""
+        rows = self._conn().execute(
+            "SELECT (julianday(j.updated_at) - julianday(j.created_at)) * 86400 AS s FROM jobs j"
+            " JOIN projects p ON p.id = j.project_id WHERE j.kind=? AND p.mode=? AND j.status='done'"
+            " ORDER BY j.created_at DESC LIMIT 20", (kind, mode)).fetchall()
+        xs = sorted(r["s"] for r in rows if r["s"] is not None)
+        return round(xs[len(xs) // 2]) if xs else None
 
     def active_job(self, pid: str) -> dict | None:
         r = self._conn().execute(

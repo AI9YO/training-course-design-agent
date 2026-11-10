@@ -520,7 +520,20 @@ def get_job(jid: str) -> dict:
     j = deps.store.job(jid)
     if j is None:
         raise HTTPException(404, "없는 작업")
-    return j
+    p = deps.store.project(j["project_id"])
+    # 작업 타임라인 '보통 n분' — 같은 종류 작업의 지난 소요 시간 중간값(계산)
+    return j | {"typical_s": deps.store.typical_seconds(j["kind"], p["mode"]) if p else None}
+
+
+@router.post("/jobs/{jid}/cancel", status_code=202)
+def cancel_job(jid: str) -> dict:
+    j = deps.store.job(jid)
+    if j is None:
+        raise HTTPException(404, "없는 작업")
+    if j["status"] not in ("queued", "running"):
+        raise HTTPException(409, "이미 끝난 작업이에요.")
+    deps.store.request_cancel(jid)
+    return {"ok": True, "note": "지금 하던 AI 호출이 끝나면 멈춰요. 그때까지 결과는 남아요."}
 
 
 @router.get("/library")

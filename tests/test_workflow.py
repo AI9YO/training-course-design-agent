@@ -217,3 +217,34 @@ def test_split_and_eligibility_via_api(client):
     got = {x["id"]: x for x in res.json()}
     assert got["op_a"]["eligible"] is False and "미취업" in got["op_a"]["eligibility_note"]
     assert got["op_b"]["eligible"] is None and got["op_b"]["eligibility_note"]
+
+
+def test_job_log_typical_and_cancel(client):
+    import app.deps as deps
+
+    p = client.post("/api/projects", json={"mode": "demo", "title": "작업"}).json()
+
+    def slow(progress, jid):
+        for i in range(200):
+            progress(f"단계 {i}")
+            time.sleep(0.01)
+        return {"ok": True}
+
+    j = deps.workflow.start_job(p["id"], "generate", slow)
+    time.sleep(0.15)
+    assert client.post(f"/api/jobs/{j['id']}/cancel").status_code == 202
+    for _ in range(200):
+        g = client.get(f"/api/jobs/{j['id']}").json()
+        if g["status"] not in ("queued", "running"):
+            break
+        time.sleep(0.02)
+    assert g["status"] == "stopped" and "취소" in g["error"]
+    assert g["log"] and g["log"][0]["msg"] and "at" in g["log"][0]
+    assert client.post(f"/api/jobs/{j['id']}/cancel").status_code == 409
+
+    done = deps.workflow.start_job(p["id"], "generate", lambda progress, jid: progress("한 번") or {"ok": 1})
+    for _ in range(100):
+        if client.get(f"/api/jobs/{done['id']}").json()["status"] == "done":
+            break
+        time.sleep(0.02)
+    assert client.get(f"/api/jobs/{done['id']}").json()["typical_s"] is not None

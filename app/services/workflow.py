@@ -102,6 +102,10 @@ def original_path(pid: str, did: str, filename: str) -> Path:
     return config.WORKSPACE / pid / "uploads" / f"{did}{ext}"
 
 
+class JobCancelled(Exception):
+    """운영자가 작업 취소를 눌렀다. 다음 진행 지점에서 멈추고 그때까지 결과는 남긴다."""
+
+
 class FlowError(ValueError):
     """화면에 보여 줄 단계 진행 오류 (409/422)."""
 
@@ -142,6 +146,8 @@ class Workflow:
         jid = job["id"]
 
         def progress(msg: str) -> None:
+            if self.store.cancel_requested(jid):
+                raise JobCancelled()
             self.store.update_job(jid, progress=msg)
 
         def run() -> None:
@@ -151,6 +157,9 @@ class Workflow:
                 self.store.update_job(jid, status="done", progress="완료", result=result)
             except BudgetExceeded as e:
                 self.store.update_job(jid, status="stopped", error=f"{e} — 그때까지의 결과는 저장했어요.")
+            except JobCancelled:
+                self.store.update_job(jid, status="stopped", progress="취소됨",
+                                      error="운영자가 작업을 취소했어요. 그때까지 만든 결과는 남아 있어요.")
             except (LLMError, FlowError) as e:
                 self.store.update_job(jid, status="failed", error=str(e))
             except Exception as e:  # noqa: BLE001 — 예상 못한 오류도 작업 상태로 남긴다
@@ -371,6 +380,8 @@ class Workflow:
 
     # ── ④ 생성·검증 ──
     def _ctx(self, pid: str, jid: str, step: str) -> CallContext:
+        if self.store.cancel_requested(jid):     # AI 호출 직전에도 취소를 확인한다
+            raise JobCancelled()
         return CallContext(project=pid, step=step, run_id=jid)
 
     def _validate(self, provider: Provider, project: dict, v: Version, jid: str, progress,
