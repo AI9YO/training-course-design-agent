@@ -38,7 +38,7 @@ export async function renderConsole(el) {
         <li><b>공고 올리기</b><span class="small muted">HWP·PDF·DOCX 공고를 올리면 합본은 서류별로 나누고, 입력할 값은 미리 채워요.</span></li>
         <li><b>규정 확인</b><span class="small muted">AI가 뽑은 규정을 원문 인용과 대조해 확인해요. 사람이 관문을 열어야 다음으로 가요.</span></li>
         <li><b>생성·검증</b><span class="small muted">편성표를 짜고 코드 검사·페르소나·심사위원 관점으로 검증해요. 보통 2~4분 걸려요.</span></li></ol>
-        ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요.</p>` : ''}` : ''}
+        ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요. 무엇을 하는 도구인지는 <a href="/intro">짜임 소개</a>에 있어요.</p>` : ''}` : ''}
     </section>
     ${first ? '' : `<div class="kpis" role="list">
       ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요')}

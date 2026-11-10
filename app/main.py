@@ -50,7 +50,7 @@ async def basic_auth(request: Request, call_next):
         return JSONResponse({"detail": "요청이 너무 커요. 파일은 20MB 이하로 올려 주세요."}, status_code=413)
     response = await call_next(request)
     path = request.url.path
-    if path.startswith(("/static/", "/player/")) or path in ("/", "/demo"):
+    if path.startswith(("/static/", "/player/")) or path in ("/", "/demo", "/intro"):
         # 업데이트 뒤 예전 화면 코드가 남지 않게: 캐시는 하되 매번 변경 여부를 확인(ETag)
         response.headers["Cache-Control"] = "no-cache"
     return response
@@ -184,6 +184,12 @@ def player_data(pid: str, no: int) -> dict:
     if not subjects:
         raise HTTPException(404, "학습 자료가 없어요")
     return {"title": v.curriculum.title or p["title"], "subjects": subjects}
+
+
+@app.get("/intro")
+def intro_page():
+    """소개(랜딩) 페이지 — 서비스가 무엇이고 어떻게 쓰는지. 앱(/)·둘러보기(/demo)로 이어진다."""
+    return FileResponse(WEB / "landing.html")
 
 
 @app.get("/demo")

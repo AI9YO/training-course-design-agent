@@ -103,3 +103,10 @@ def test_oversized_request_rejected_early(client):
     r = client.post("/api/projects/x/docs/text", content=b"{}",
                     headers={"Content-Type": "application/json", "Content-Length": str(30 * 1024 * 1024)})
     assert r.status_code == 413
+
+
+def test_intro_landing_page(client):
+    r = client.get("/intro")
+    assert r.status_code == 200 and "근거로 짜는 훈련과정" in r.text and r.headers["cache-control"] == "no-cache"
+    for path in ("/static/styles/landing.css", "/static/js/landing.js", "/static/brand/mark.svg"):
+        assert client.get(path).status_code == 200, path

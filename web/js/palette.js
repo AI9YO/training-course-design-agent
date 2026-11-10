@@ -33,6 +33,7 @@ async function build() {
   out.push({ g: '동작', t: '테마 바꾸기 (자동 → 밝게 → 어둡게)', i: 'sun', run: cycleTheme });
   out.push({ g: '동작', t: MODE === 'demo' ? '실제 작동 화면으로' : '둘러보기(시연) 화면으로', i: 'external-link', run: () => { location.href = MODE === 'demo' ? '/' : '/demo'; } });
   out.push({ g: '동작', t: '단축키 도움말', i: 'keyboard', k: '?', run: openHelp });
+  out.push({ g: '동작', t: '짜임 소개 페이지 열기', i: 'info', run: () => { location.href = '/intro'; } });
   return out;
 }
 
