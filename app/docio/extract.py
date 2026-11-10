@@ -45,10 +45,10 @@ def extract(filename: str, data: bytes) -> Extracted:
     except ExtractError:
         raise
     except Exception as e:  # 손상 파일 등
-        raise ExtractError(f"{ext} 파일을 읽지 못했습니다. 파일이 손상됐거나 다른 형식일 수 있어요. ({type(e).__name__})") from e
+        raise ExtractError(f"{ext} 파일을 읽지 못했어요. 파일이 손상됐거나 확장자와 실제 형식이 다를 수 있어요. ({type(e).__name__})") from e
     out.text = _tidy(out.text)
     if not out.text.strip():
-        out.warnings.append("본문 글자를 찾지 못했습니다. 스캔 이미지 PDF라면 글자 인식(OCR)이 필요해요.")
+        out.warnings.append("본문 글자를 찾지 못했어요. 스캔한 이미지 PDF일 수 있어요. 원본(HWP·DOCX)이 있으면 그 파일을 올려 주세요.")
     return out
 
 
@@ -64,7 +64,7 @@ def _text(data: bytes) -> Extracted:
             return Extracted(data.decode(enc), "text" if enc.startswith("utf") else f"text({enc})")
         except UnicodeDecodeError:
             continue
-    return Extracted(data.decode("utf-8", errors="replace"), "text", ["일부 글자를 읽지 못했습니다(인코딩)."])
+    return Extracted(data.decode("utf-8", errors="replace"), "text", ["일부 글자를 읽지 못했어요(문자 인코딩). UTF-8로 저장해 다시 올리면 정확해요."])
 
 
 def _pdf(data: bytes) -> Extracted:
@@ -80,7 +80,7 @@ def _pdf(data: bytes) -> Extracted:
     warnings = []
     empty = sum(1 for p in pages if not p.strip())
     if empty and empty < len(pages):
-        warnings.append(f"{len(pages)}쪽 중 {empty}쪽은 글자가 없습니다(이미지일 수 있음).")
+        warnings.append(f"{len(pages)}쪽 중 {empty}쪽은 글자가 없어요(이미지일 수 있어요).")
     warnings.append("PDF 표는 줄 단위로 풀려 읽힐 수 있어요. 숫자 규정은 원문과 대조해 확인하세요.")
     return Extracted("\n\n".join(f"[{i}쪽]\n{t}" for i, t in enumerate(pages, 1)), "pdf", warnings)
 
@@ -105,7 +105,7 @@ def _xml_paragraphs(xml: bytes, para_tag: str, text_tag: str) -> list[str]:
 def _docx(data: bytes) -> Extracted:
     z = _safe_zip(data)
     if "word/document.xml" not in z.namelist():
-        raise ExtractError("DOCX 본문(word/document.xml)이 없습니다.")
+        raise ExtractError("DOCX 본문을 찾지 못했어요. 워드에서 다시 저장해 올려 주세요.")
     paras = _xml_paragraphs(z.read("word/document.xml"), "p", "t")
     return Extracted("\n".join(paras), "docx")
 
@@ -115,12 +115,12 @@ def _hwpx(data: bytes) -> Extracted:
     sections = sorted((n for n in z.namelist() if re.match(r"Contents/section\d+\.xml$", n)),
                       key=lambda n: int(re.findall(r"\d+", n)[-1]))
     if not sections:
-        raise ExtractError("HWPX 본문(Contents/section*.xml)이 없습니다.")
+        raise ExtractError("HWPX 본문을 찾지 못했어요. 한글에서 다시 저장해 올려 주세요.")
     paras: list[str] = []
     for n in sections:
         paras += _xml_paragraphs(z.read(n), "p", "t")
     return Extracted("\n".join(paras), "hwpx",
-                     ["HWPX 표는 칸 순서대로 줄바꿈되어 읽혀요. 표 구조(칸 위치)는 보존되지 않습니다."])
+                     ["HWPX 표는 칸 순서대로 줄바꿈되어 읽혀요. 표 구조(칸 위치)는 남지 않아요."])
 
 
 # ── HWP 5.x 바이너리 ──
@@ -185,4 +185,4 @@ def _hwp(data: bytes) -> Extracted:
             raise ExtractError("압축을 풀면 너무 큰 파일입니다.")
         texts += [_hwp_para_text(p) for tag, p in _hwp_records(raw) if tag == HWPTAG_PARA_TEXT]
     return Extracted("".join(t if t.endswith("\n") else t + "\n" for t in texts), "hwp",
-                     ["HWP 표는 칸 순서대로 줄바꿈되어 읽혀요. 표 구조(칸 위치)는 보존되지 않습니다."])
+                     ["HWP 표는 칸 순서대로 줄바꿈되어 읽혀요. 표 구조(칸 위치)는 남지 않아요."])

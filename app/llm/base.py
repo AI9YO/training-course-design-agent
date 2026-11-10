@@ -72,7 +72,7 @@ class Provider(ABC):
         except ValidationError as e:
             self._record(ctx, Usage(model=model, duration_s=time.monotonic() - start),
                          f"schema: {e.error_count()} errors")
-            raise LLMError(f"AI 응답 형식이 맞지 않습니다. 다시 시도하세요. ({e.error_count()}개 항목 오류)") from e
+            raise LLMError(f"AI 응답 형식이 맞지 않아요({e.error_count()}개 항목). 다시 시도해 주세요.") from e
         except LLMError as e:
             self._record(ctx, Usage(model=model, duration_s=time.monotonic() - start), str(e)[:300])
             raise

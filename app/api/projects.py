@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from app import config, deps
 from app.core.models import Conditions, PersonaSpec
+from app.core.next_action import next_action
 from app.core.prefill import apply as prefill_apply
 from app.core.rules.catalog import list_presets, load_preset
 from app.core.rules.merge import gate_blockers, groups
@@ -72,14 +73,20 @@ def _project_view(p: dict) -> dict:
                "split_hint": (n if d["kind"] in ("announcement", "criteria") and d["source_format"] != "split"
                               and (n := len(find_parts(d["text"]))) >= 2 else 0)}
             for d in deps.store.docs(p["id"])]
+    versions = [_version_brief(v) for v in deps.store.versions(p["id"])]
+    blockers = [r.id for r in gate_blockers(rules)]
+    job = deps.store.active_job(p["id"])
+    needed = sorted({n for f in (data.get("forms") or {}).values() for n in f.get("needed", [])})
+    na = next_action({**p, "docs_count": len(docs), "rules_count": len(rules)}, versions, len(blockers), job, len(needed))
     return {
+        "next_action": na,
         **{k: p[k] for k in ("id", "mode", "title", "preset_id", "domain_id", "status", "created_at", "updated_at")},
         "preset_name": load_preset(p["preset_id"]).name,
         "data": data, "rules": [r.model_dump(mode="json") for r in rules],
         "rule_groups": {k: [r.id for r in v] for k, v in groups(rules).items()},
-        "blockers": [r.id for r in gate_blockers(rules)],
-        "docs": docs, "versions": [_version_brief(v) for v in deps.store.versions(p["id"])],
-        "job": deps.store.active_job(p["id"]), "jobs": deps.store.recent_jobs(p["id"], 5),
+        "blockers": blockers,
+        "docs": docs, "versions": versions,
+        "job": job, "jobs": deps.store.recent_jobs(p["id"], 5),
         "gates": deps.store.gates(p["id"]), "spent_usd": round(deps.ledger.spent(p["id"]), 4),
     }
 
@@ -98,7 +105,11 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
     for p in deps.store.projects(mode):
         vs = deps.store.versions(p["id"])
         last = vs[-1] if vs else None
-        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")},
+        job = deps.store.active_job(p["id"])
+        vb = [_version_brief(v) for v in vs]
+        na = next_action({**p, "docs_count": len(deps.store.docs(p["id"])), "rules_count": len(rules_of(p))}, vb,
+                         len(gate_blockers(rules_of(p))), job)
+        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")}, "next_action": na,
                     "preset_name": load_preset(p["preset_id"]).name, "versions": len(vs),
                     "last_verdict": None if not last or not last.verdict else last.verdict.passed,
                     "blockers": len(gate_blockers(rules_of(p))), "job": deps.store.active_job(p["id"]),

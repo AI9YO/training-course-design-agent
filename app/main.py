@@ -7,6 +7,7 @@ import hmac
 import json
 import shutil
 import subprocess
+from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
@@ -24,7 +25,7 @@ from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.rule_check import RuleCheckResult, notice_to_check
 
-app = FastAPI(title="통합 커리큘럼 에이전트")
+app = FastAPI(title=config.BRAND_NAME)
 MAX_REQUEST_BYTES = 25 * 1024 * 1024   # 업로드 20MB + 여유. 큰 요청은 본문을 읽기 전에 거절
 
 
@@ -80,7 +81,10 @@ def claude_status() -> dict:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "claude": claude_status()}
+    return {"ok": True, "claude": claude_status(),
+            "brand": {"name": config.BRAND_NAME, "tagline": config.BRAND_TAGLINE},
+            # 상단 바 '이번 달 비용'. 실제 호출(claude_cli)만, 환산 비용
+            "month": ledger.month_spent(datetime.now().strftime("%Y-%m"), provider="claude_cli")}
 
 
 @app.get("/api/labels")
@@ -129,7 +133,7 @@ def rules_check(req: CheckRequest):
         raise HTTPException(422, "curriculum 또는 curriculum_f3가 필요합니다")
     try:
         if not req.notice_text.strip():
-            raise HTTPException(422, "공고 내용이 비어 있습니다")
+            raise HTTPException(422, "공고 내용이 비어 있어요. 본문을 붙여 넣거나 파일을 올려 주세요.")
         res = notice_to_check(provider(req.mode), req.notice_text, req.preset_id, cur, project=req.mode)
     except KeyError as e:
         raise HTTPException(404, str(e)) from e

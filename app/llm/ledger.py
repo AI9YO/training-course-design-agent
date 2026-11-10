@@ -72,6 +72,16 @@ class Ledger:
              usage.input_tokens, usage.output_tokens, usage.cost_usd, round(usage.duration_s, 2), error),
         )
 
+    def month_spent(self, month: str, provider: str | None = None) -> dict:
+        """month='YYYY-MM'. 환산 비용 합계와 호출 수(공급자별로 거를 수 있음: claude_cli=실제, mock=시연)."""
+        sql = "SELECT COALESCE(SUM(cost_usd),0), COUNT(*) FROM llm_calls WHERE substr(at,1,7)=?"
+        args: tuple = (month,)
+        if provider:
+            sql += " AND provider=?"
+            args += (provider,)
+        cost, n = self._exec(sql, args)[0]
+        return {"month": month, "cost_usd": round(cost, 4), "calls": n}
+
     def spent(self, project: str, run_id: str | None = None) -> float:
         if run_id:
             rows = self._exec("SELECT COALESCE(SUM(cost_usd),0) FROM llm_calls WHERE project=? AND run_id=?",

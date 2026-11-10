@@ -9,7 +9,7 @@ import io
 import re
 
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
@@ -28,7 +28,7 @@ def _font(doc: Document) -> None:
 
 
 def _runs(p, text: str) -> None:
-    """**굵게**와 [확인 필요: …](주황 강조)를 살려 문단에 넣는다."""
+    """**굵게**와 [확인 필요: …](노란 형광)를 살려 문단에 넣는다."""
     for part in re.split(r"(\*\*[^*]+\*\*|\[확인 필요:[^\]]+\])", text):
         if not part:
             continue
@@ -36,7 +36,8 @@ def _runs(p, text: str) -> None:
             p.add_run(part[2:-2]).bold = True
         elif PLACEHOLDER.fullmatch(part):
             r = p.add_run(part)
-            r.bold, r.font.color.rgb = True, WARN
+            r.bold = True
+            r.font.highlight_color = WD_COLOR_INDEX.YELLOW   # 브랜드 규칙: 근거·확인 필요 = 실마리 노랑
         else:
             p.add_run(part)
 

@@ -263,7 +263,7 @@ class Store:
     def fail_stale_jobs(self) -> int:
         """서버가 다시 켜지면 돌던 작업은 이어 갈 수 없으므로 '중단됨'으로 표시한다."""
         with self.tx() as c:
-            n = c.execute("UPDATE jobs SET status='stopped', error='서버가 다시 시작되어 작업이 중단됐습니다. 다시 실행하세요.',"
+            n = c.execute("UPDATE jobs SET status='stopped', error='서버가 다시 시작돼 작업이 멈췄어요. 그때까지 결과는 남아 있어요. 다시 실행해 주세요.',"
                           " updated_at=? WHERE status IN ('queued','running')", (_now(),)).rowcount
         return n
 

@@ -15,6 +15,7 @@ import zipfile
 from dataclasses import dataclass
 
 from docx import Document
+from docx.enum.text import WD_COLOR_INDEX
 from lxml import etree
 
 from app.docio.extract import MAX_UNZIPPED_BYTES, ExtractError
@@ -59,15 +60,22 @@ def docx_slots(data: bytes) -> list[Slot]:
     return slots[:MAX_SLOTS]
 
 
+def _mark(run, text: str) -> None:
+    """[확인 필요]가 든 값은 노란 형광으로 표시(브랜드 규칙: 근거·확인 필요 = 실마리 노랑)."""
+    if "[확인 필요" in text:
+        run.font.highlight_color = WD_COLOR_INDEX.YELLOW
+
+
 def _set_cell(cell, text: str) -> None:
     p = cell.paragraphs[0]
     lines = text.split("\n")
     if p.runs:
         p.runs[0].text = lines[0]
+        _mark(p.runs[0], text)
     else:
-        p.add_run(lines[0])
+        _mark(p.add_run(lines[0]), text)
     for line in lines[1:]:
-        cell.add_paragraph(line)
+        _mark(cell.add_paragraph().add_run(line), text)
 
 
 def _replace_in_paragraph(p, values: dict[str, str]) -> None:
@@ -80,6 +88,7 @@ def _replace_in_paragraph(p, values: dict[str, str]) -> None:
     # 자리 표시가 여러 run에 걸쳐 쪼개져 있을 수 있어 첫 run에 합쳐 쓰고 나머지는 비운다(첫 run 서식 유지)
     if p.runs:
         p.runs[0].text = new
+        _mark(p.runs[0], new)
         for r in p.runs[1:]:
             r.text = ""
 

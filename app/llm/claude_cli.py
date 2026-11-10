@@ -56,9 +56,9 @@ class ClaudeCLIProvider(Provider):
                 r = subprocess.run(cmd, check=False, input=user, capture_output=True, text=True, encoding="utf-8",
                                    cwd=tempfile.gettempdir(), timeout=self.timeout_s, env=env)
         except FileNotFoundError as e:
-            raise LLMError("Claude Code(CLI)가 설치돼 있지 않습니다. 설치·로그인 뒤 다시 시도하세요.") from e
+            raise LLMError("AI 엔진(Claude Code)이 이 서버에 설치돼 있지 않아요. 관리자에게 설치·로그인을 요청한 뒤 다시 시도해 주세요.") from e
         except subprocess.TimeoutExpired as e:
-            raise LLMError(f"Claude Code 응답이 {self.timeout_s // 60}분 안에 오지 않았습니다. 다시 시도하세요.") from e
+            raise LLMError(f"AI 응답이 {self.timeout_s // 60}분 안에 오지 않았어요. 요청이 몰렸을 수 있어요. 잠시 뒤 다시 시도해 주세요.") from e
         try:
             out = json.loads(r.stdout)
         except json.JSONDecodeError as e:
@@ -82,7 +82,7 @@ class ClaudeCLIProvider(Provider):
     def _ask(self, system: str, user: str, schema: type[BaseModel], model: str) -> tuple[dict, Usage]:
         out, elapsed = self._run(self.ask_command(system, schema, model), user)
         if "structured_output" not in out:
-            raise LLMError(f"Claude Code가 구조화 결과를 돌려주지 않았습니다: {str(out.get('result'))[:300]}")
+            raise LLMError(f"AI가 정해진 형식으로 답하지 않았어요. 다시 시도해 주세요. (응답 앞부분: {str(out.get('result'))[:200]})")
         return out["structured_output"], self.usage_from(out, model, elapsed)
 
     def _agent(self, system: str, user: str, tools: list[str], model: str) -> AgentResult:
