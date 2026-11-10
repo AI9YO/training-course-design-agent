@@ -20,6 +20,7 @@ from pathlib import Path
 from app import config
 from app.agents.debate_agents import dump, moderate, speak
 from app.agents.design import (
+    check_eligibility,
     evaluate_roster,
     generate_schedule,
     instruct,
@@ -81,12 +82,16 @@ from app.core.verdict import (
     objective_feedback,
 )
 from app.docio.forms import docx_slots, fill_docx, fill_hwpx, hwpx_slots
+from app.docio.regulations import search as search_regulations
+from app.docio.split import find_parts
+from app.docio.split import split as split_text
 from app.llm.base import CallContext, LLMError, Provider
 from app.llm.ledger import BudgetExceeded
 from app.store.db import Store
 
 DOMAINS = Path(__file__).resolve().parents[2] / "data" / "domains"
 AUTO_RETRY = 2
+DOC_KINDS = ("announcement", "criteria", "form", "regulation", "institution", "other")
 DEFAULT_RUNS = 3
 
 
@@ -158,7 +163,9 @@ class Workflow:
     # ── ② 규정 ──
     def start_rule_extraction(self, pid: str) -> dict:
         project = self._project(pid)
-        notice = "\n\n".join(d["text"] for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria"))
+        # 합본에서 나눈 '규정·지침'(공고 붙임의 운영 지침)도 공고의 일부라 함께 읽는다. 따로 올린 고시 원문은 c4b 검색용
+        notice = "\n\n".join(d["text"] for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria")
+                               or (d["kind"] == "regulation" and d["source_format"] == "split"))
         if not notice.strip():
             raise FlowError("공고문이나 심사기준 서류가 없어요. ① 서류에서 먼저 올려 주세요.")
 
@@ -257,6 +264,11 @@ class Workflow:
         if not [p for p in roster if p.status == "active"]:
             raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
         checks = preflight(conditions, rules_of(project))
+        out_of_scope = [p.name for p in roster if p.status == "active" and p.eligible is False]
+        if out_of_scope:
+            checks.append({"level": "warn", "item": "평가 명단 대상 요건",
+                           "detail": f"훈련 대상 요건 밖으로 판단된 페르소나가 평가에 들어가요: {', '.join(out_of_scope)}. "
+                                     "실제 대상이라면 그대로 두고, 아니면 체크를 빼세요."})
         data = {"conditions": conditions.model_dump(), "roster": [p.model_dump() for p in roster],
                 "runs": max(1, min(runs, 5)), "threshold": threshold, "preflight": checks}
         status = project["status"] if project["status"] in ("in_review", "approved") else "conditions_set"
@@ -269,6 +281,75 @@ class Workflow:
         stamp = len(roster)
         return [PersonaSpec(id=f"sg_{stamp}_{i}", name=x["name"], profile=f"{x['profile']} (추천 이유: {x['reason']})",
                             origin="condition", status="suggested").model_dump() for i, x in enumerate(out)]
+
+    def split_preview(self, pid: str, did: str) -> list[dict]:
+        doc = self.store.doc(did)
+        if doc is None or doc["project_id"] != pid:
+            raise KeyError("없는 서류")
+        lines = doc["text"].splitlines()
+        parts = find_parts(doc["text"])
+        out = []
+        for i, p in enumerate(parts):
+            end = parts[i + 1]["start_line"] if i + 1 < len(parts) else len(lines)
+            out.append(p | {"chars": len("\n".join(lines[p["start_line"]:end])),
+                            "head": " ".join(x.strip() for x in lines[p["start_line"]:p["start_line"] + 3] if x.strip())[:120]})
+        return out
+
+    def split_doc(self, pid: str, did: str, parts: list[dict]) -> list[dict]:
+        """c2b 운영자가 확인한 위치로 나눠 서류를 새로 만든다. 원본은 '기타'로 바꿔 두 번 읽히지 않게 한다."""
+        doc = self.store.doc(did)
+        if doc is None or doc["project_id"] != pid:
+            raise KeyError("없는 서류")
+        pieces = split_text(doc["text"], parts)
+        if len(pieces) < 2:
+            raise FlowError("나눌 위치가 두 곳 이상이어야 해요.")
+        stem = Path(doc["filename"]).stem[:40]
+        made = []
+        for n, p in enumerate(pieces, 1):
+            kind = p["kind"] if p["kind"] in DOC_KINDS else "other"
+            d = self.store.add_doc(pid, filename=f"{stem} › {p['name']}", kind=kind, source_format="split", text=p["text"],
+                                   warnings=[f"'{doc['filename']}'에서 나눈 서류 ({n}/{len(pieces)}, {p['start_line'] + 1}번째 줄부터)"])
+            made.append({"id": d["id"], "filename": d["filename"], "kind": kind, "chars": len(p["text"])})
+        self.store.update_doc(did, kind="other")
+        return made
+
+    def regulation_search(self, project: dict, c: Conditions) -> list[dict]:
+        """c4b 조문 검색. 결과 목록(본문 제외)은 과정에 남겨 화면·교차 검사에서 쓴다."""
+        uploaded = [{"filename": d["filename"], "text": d["text"]} for d in self.store.docs(project["id"])
+                    if d["kind"] == "regulation"]
+        regs = search_regulations(c, project.get("preset_id"), uploaded)
+        brief = [{"article": a["article"], "source": a["source"], "score": a["score"], "excerpt": a["text"][:300]}
+                 for a in regs]
+        self.store.update_project(project["id"], data={"regulations": brief})
+        project["data"]["regulations"] = brief
+        return regs
+
+    ELIG_WORDS = ("대상", "자격", "연령", "나이", "세 이하", "세 이상", "재직", "미취업", "실업", "졸업", "학력", "거주")
+
+    def eligibility_requirement(self, project: dict, conditions: Conditions) -> str:
+        """c6f 검사 기준: 과정 조건의 훈련 대상 + 공고 요약의 훈련 대상 + 대상 관련 규정 근거."""
+        parts = []
+        if (conditions.target or "").strip():
+            parts.append(f"과정 조건의 훈련 대상: {conditions.target.strip()}")
+        notice_target = ((project["data"].get("notice") or {}).get("summary") or {}).get("target", "")
+        if str(notice_target).strip():
+            parts.append(f"공고의 훈련 대상: {str(notice_target).strip()}")
+        for r in rules_of(project):
+            if r.decision == "exclude" or not any(w in r.item for w in self.ELIG_WORDS):
+                continue
+            quote = next((e.quote for e in r.evidence if e.quote), "")
+            parts.append(f"규정 {r.id} {r.item}: {r.description or ''} {quote}".strip())
+        return "\n".join(parts)[:4000]
+
+    def eligibility(self, pid: str, conditions: Conditions, roster: list[PersonaSpec]) -> list[dict]:
+        """c6f 평가 명단이 공고 훈련 대상에 드는지 검사. 결과는 표시·경고만 하고 명단은 운영자가 정한다(p4)."""
+        project = self._project(pid)
+        req = self.eligibility_requirement(project, conditions)
+        if not req:
+            raise FlowError("훈련 대상 요건이 없어요. ③의 '훈련 대상'을 적거나 공고에서 규정을 먼저 뽑아 주세요.")
+        targets = [p for p in roster if p.status != "inactive"] or roster
+        res = check_eligibility(self._provider(project), req, targets, CallContext(project=pid, step="eligibility"))
+        return [p.model_copy(update=res.get(p.id, {})).model_dump() for p in roster]
 
     def estimate(self, project: dict, ledger) -> dict:
         roster = [p for p in project["data"].get("roster", []) if p.get("status") == "active"]
@@ -311,7 +392,8 @@ class Workflow:
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold)
         fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
-        fs += crosscheck(v.curriculum, v.checks, rules)
+        regs = project["data"].get("regulations")
+        fs += crosscheck(v.curriculum, v.checks, rules, [a["article"] for a in regs] if regs is not None else None)
         subjects = [s.name for c_ in v.curriculum.courses for s in c_.subjects]
         fs = apply_evidence_standard(merge_duplicates(fs))
         agreements = [Agreement.model_validate(a) for a in project["data"].get("agreements", [])]
@@ -337,6 +419,8 @@ class Workflow:
         rules = rules_of(project)
         domain = load_domain(project["domain_id"])
         notice = project["data"].get("notice", {}).get("summary")
+        regs = self.regulation_search(project, c)
+        progress(f"운영 규정 조문 {len(regs)}개 찾음")
         cur: Curriculum | None = parent.curriculum if parent else None
         locks = [x for x in (locks or []) if parent and any(s.name == x for c_ in parent.curriculum.courses for s in c_.subjects)]
         lock_note = [f"[잠금] 다음 교과는 이름·주차·시간·내용을 그대로 둔다: {', '.join(locks)}"] if locks else []
@@ -350,7 +434,7 @@ class Workflow:
         for rnd in range(AUTO_RETRY + 1):
             progress(f"편성표 {'수정' if cur else '생성'} 중" + (f" (자동 재시도 {rnd}/{AUTO_RETRY})" if rnd else ""))
             new_cur, change = generate_schedule(provider, c, rules, domain, notice, self._ctx(pid, jid, "schedule"),
-                                                previous=cur, feedback=fb)
+                                                previous=cur, feedback=fb, regulations=regs)
             if locks:
                 new_cur, restored = enforce_locks(new_cur, parent.curriculum, locks)
                 lock_log += restored

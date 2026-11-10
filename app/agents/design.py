@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -47,6 +48,7 @@ def _prompt(name: str) -> str:
 class GenNote(BaseModel):
     rule_id: str
     claim: str
+    article: str = Field(default="", description="근거로 쓴 [운영 규정 조문]의 머리(예: 제14조(…))를 그대로. 없으면 빈 문자열")
 
 
 class GenSubject(BaseModel):
@@ -87,7 +89,7 @@ def to_curriculum(g: GenSchedule, c: Conditions) -> Curriculum:
                             remote_live=s.remote_live, remote_async=s.remote_async),
             instructor_type=s.instructor_type, prerequisites=s.prerequisites, objectives=s.objectives,
             assessment=s.assessment, topics=s.topics, rationale=s.rationale,
-            compliance_notes=[ComplianceNote(rule_id=n.rule_id, claim=n.claim) for n in s.compliance_notes],
+            compliance_notes=[ComplianceNote(rule_id=n.rule_id, claim=n.claim, article=n.article) for n in s.compliance_notes],
         ))
     course = Course(name=c.course_name or g.title, job_code=c.job_code, start_date=c.start_date, end_date=end_date(c),
                     days_per_week=c.days_per_week, daily_hours=c.daily_hours, class_size=c.class_size,
@@ -111,7 +113,7 @@ def _rules_brief(rules: list[Rule]) -> list[dict]:
 
 def generate_schedule(provider: Provider, c: Conditions, rules: list[Rule], domain: dict | None,
                       notice_summary: dict | None, ctx: CallContext, previous: Curriculum | None = None,
-                      feedback: list[str] = ()) -> tuple[Curriculum, str]:
+                      feedback: list[str] = (), regulations: list[dict] | None = None) -> tuple[Curriculum, str]:
     req = {
         "과정 조건": {
             "과정명(희망)": c.course_name, "목표 직무": c.target_job, "총 훈련시간": c.total_hours,
@@ -125,6 +127,9 @@ def generate_schedule(provider: Provider, c: Conditions, rules: list[Rule], doma
         "공고 요약": notice_summary or {},
         "규정": _rules_brief(rules),
     }
+    if regulations:
+        # c4b 생성 전 조문 검색 결과(판단형 근거). 숫자 판정은 [규정]과 코드 검사가 한다
+        req["운영 규정 조문"] = [f"{a['article']} ({a['source'][:40]}) {a['text'][:700]}" for a in regulations]
     if domain:
         req["분야"] = {"이름": domain.get("name"), "설명": domain.get("description")}
         track = (domain.get("tracks") or {}).get(c.track)
@@ -317,3 +322,39 @@ def suggest_personas(provider: Provider, c: Conditions, roster: list[PersonaSpec
             f"[기존 명단]\n" + "\n".join(f"- {p.name}: {p.profile}" for p in roster))
     r = provider.ask(_prompt("persona_suggest"), user, SuggestOut, tier="quick", ctx=ctx)
     return [p.model_dump() for p in r.personas[:3]]
+
+
+# ── c6f 평가 명단 대상 요건 검사 ──
+
+class EligItem(BaseModel):
+    persona_id: str
+    verdict: Literal["eligible", "ineligible", "unknown"]
+    reason: str
+    quote: str = Field(default="", description="훈련 대상 요건에서 글자 그대로 옮긴 근거(5~40자)")
+
+
+class EligOut(BaseModel):
+    results: list[EligItem]
+
+
+def _squash(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def check_eligibility(provider: Provider, requirement: str, roster: list[PersonaSpec], ctx: CallContext) -> dict[str, dict]:
+    """AI가 판단하고, 근거 인용이 요건 원문에 실제로 있는지는 코드가 확인한다. 인용이 안 맞으면 판단 보류."""
+    user = (f"[훈련 대상 요건]\n{requirement}\n\n[평가 명단]\n"
+            + "\n".join(f"- id={p.id} | {p.name}: {p.profile}" for p in roster))
+    r = provider.ask(_prompt("eligibility"), user, EligOut, tier="quick", ctx=ctx)
+    ids = {p.id for p in roster}
+    out: dict[str, dict] = {}
+    for x in r.results:
+        if x.persona_id not in ids:
+            continue
+        verdict, note = x.verdict, x.reason.strip()
+        if verdict != "unknown" and (not x.quote.strip() or _squash(x.quote) not in _squash(requirement)):
+            verdict, note = "unknown", f"근거 인용이 요건 원문과 맞지 않아 판단 보류 ({note})"
+        elif x.quote.strip():
+            note = f"{note} — 근거: \"{x.quote.strip()}\""
+        out[x.persona_id] = {"eligible": {"eligible": True, "ineligible": False}.get(verdict), "eligibility_note": note[:300]}
+    return out

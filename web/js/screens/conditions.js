@@ -18,6 +18,8 @@ const FIELDS = [
   ['purpose', '교육 목적', 'text', '신입 취업'],
 ];
 const ORIGIN = { base: '기본', condition: '조건 추천', operator: '운영자 추가' };
+const eligBadge = (r) => (r.eligible === true ? badge('pass', '요건 맞음') : r.eligible === false ? badge('fail', '요건 밖')
+  : r.eligibility_note ? badge('warn', '판단 보류') : '<span class="small muted">검사 전</span>');
 
 export async function renderConditions(el, p) {
   const d = await api(`/api/projects/${p.id}/conditions/defaults`);
@@ -52,7 +54,8 @@ export async function renderConditions(el, p) {
       </div>
       <div class="row" style="margin-top:8px"><button class="btn" type="button" id="np-add">명단에 추가</button>
         <button class="btn" type="button" id="suggest">조건에 맞는 페르소나 추천받기</button>
-        <span class="small muted">추천은 체크하기 전까지 평가에 쓰지 않아요.</span></div>
+        <button class="btn" type="button" id="elig">대상 요건 검사</button>
+        <span class="small muted">추천은 체크하기 전까지 평가에 쓰지 않아요. 요건 검사는 공고 훈련 대상에 드는지 표시만 해요(빼기는 운영자가).</span></div>
       <div class="grid2" style="margin-top:14px">
         <label class="fl"><span>페르소나별 반복 평가 횟수</span><input name="runs" type="number" min="1" max="5" value="${d.runs}"></label>
         <label class="fl"><span>학습자 축 합격 기준(평균 점수)</span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
@@ -66,9 +69,10 @@ export async function renderConditions(el, p) {
     </form>`;
 
   const drawRoster = () => {
-    $(el, '#roster').innerHTML = `<div class="scroll"><table><thead><tr><th>사용</th><th>이름</th><th>배경</th><th>출처</th><th></th></tr></thead><tbody>
+    $(el, '#roster').innerHTML = `<div class="scroll"><table><thead><tr><th>사용</th><th>이름</th><th>배경</th><th>출처</th><th>대상 요건</th><th></th></tr></thead><tbody>
       ${roster.map((r, i) => `<tr><td><input type="checkbox" data-i="${i}" ${r.status === 'active' ? 'checked' : ''} aria-label="${esc(r.name)} 사용"></td>
         <td>${esc(r.name)}</td><td class="small">${esc(r.profile)}</td><td class="small">${ORIGIN[r.origin] || r.origin}</td>
+        <td class="small" title="${esc(r.eligibility_note || '')}">${eligBadge(r)}${r.eligibility_note ? `<div class="muted">${esc(r.eligibility_note)}</div>` : ''}</td>
         <td>${r.origin !== 'base' ? `<button class="btn link sm" type="button" data-del="${i}">빼기</button>` : ''}</td></tr>`).join('')}
       </tbody></table></div>`;
     $$(el, '#roster [data-i]').forEach((cb) => { cb.onchange = () => { roster[cb.dataset.i].status = cb.checked ? 'active' : 'inactive'; }; });
@@ -80,7 +84,7 @@ export async function renderConditions(el, p) {
     const name = $(el, '#np-name').value.trim();
     const profile = $(el, '#np-profile').value.trim();
     if (!name || !profile) { toast('이름과 설명을 모두 적어 주세요', 'bad'); return; }
-    roster.push({ id: `op_${Date.now().toString(36)}`, name, profile, origin: 'operator', status: 'active' });
+    roster.push({ id: `op_${Date.now().toString(36)}`, name, profile, origin: 'operator', status: 'active', eligible: null, eligibility_note: '' });
     $(el, '#np-name').value = ''; $(el, '#np-profile').value = '';
     drawRoster();
   };
@@ -105,6 +109,15 @@ export async function renderConditions(el, p) {
     roster = roster.concat(sg);
     drawRoster();
     toast(`추천 ${sg.length}명을 명단 아래에 넣었어요. 쓸 사람만 체크하세요.`);
+  });
+
+  $(el, '#elig').onclick = (e) => busy(e.target, async () => {
+    const c = readConditions();
+    if (!c.total_hours || !c.months) throw new Error('총 훈련시간과 기간을 먼저 적어 주세요');
+    roster = await api(`/api/projects/${p.id}/personas/eligibility`, { conditions: c, roster });
+    drawRoster();
+    const out = roster.filter((r) => r.eligible === false).length;
+    toast(out ? `요건 밖 ${out}명 — 실제 대상이 아니면 체크를 빼세요` : '검사했어요. 요건 밖으로 판단된 사람은 없어요', out ? 'bad' : undefined);
   });
 
   $(el, '#f').onsubmit = (e) => {

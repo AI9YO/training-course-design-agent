@@ -70,6 +70,7 @@ export async function renderResults(el, p, r) {
     ${v.intent_check ? intentHtml(v.intent_check, v.findings) : ''}
     ${v.review ? reviewHtml(v.review) : ''}
     ${checksHtml(v)}
+    ${regulationHtml(v, p)}
     ${v.auto_fixes.length ? `<section class="card"><h2>자동 재시도 기록 <span class="b calc">계산</span></h2>
       <ul>${v.auto_fixes.map((a) => `<li><b>${a.round}회차 위반 ${a.violations.length}건</b><div class="small">${a.violations.map(esc).join('<br>')}</div>
         ${a.remaining.length || a.resolved.length ? `<div class="small muted">해결 ${a.resolved.length} · 남음 ${a.remaining.length}</div>` : ''}</li>`).join('')}</ul></section>` : ''}
@@ -204,4 +205,27 @@ function detailHtml(v, p) {
         </tbody></table></div></details>`;
     }).join('')}
   </section>`;
+}
+
+// c4b 생성 전에 찾은 운영 규정 조문과, 생성기가 교과 메모에 인용한 조문
+function regulationHtml(v, p) {
+  const regs = p.data.regulations || [];
+  const cites = {};
+  v.curriculum.courses.flatMap((c) => c.subjects).forEach((s) => (s.compliance_notes || []).forEach((n) => {
+    if (n.article) (cites[(n.article.match(/제\d+조(의\d+)?/) || [n.article])[0]] ||= []).push({ s: s.name, claim: n.claim });
+  }));
+  if (!regs.length && !Object.keys(cites).length) return '';
+  const key = (a) => (a.match(/제\d+조(의\d+)?/) || [a])[0];
+  const known = new Set(regs.map((a) => key(a.article)));
+  const extra = Object.keys(cites).filter((k) => !known.has(k));
+  return `<section class="card"><details><summary><b>근거로 찾은 운영 규정 조문 ${regs.length}개</b>
+      <span class="small muted">· 교과 메모에서 인용 ${Object.keys(cites).length}개 ${extra.length ? badge('warn', `확인 안 된 인용 ${extra.length}`) : ''}</span></summary>
+    <p class="small muted" style="margin:6px 0">생성 전에 기본 규정집(고용노동부 고시)과 ① 서류의 '규정·지침'에서 키워드로 찾아 생성기에 넘긴 조문이에요(c4b). 숫자 판정은 위 규정 검사가 해요.</p>
+    <div class="scroll"><table><thead><tr><th>조문</th><th>출처</th><th>인용한 교과</th></tr></thead><tbody>
+    ${regs.map((a) => `<tr><td><b>${esc(a.article)}</b><div class="small muted">${esc(a.excerpt.slice(0, 160))}…</div></td>
+      <td class="small">${esc(a.source)}</td>
+      <td class="small">${(cites[key(a.article)] || []).map((c) => `<div><b>${esc(c.s)}</b> ${esc(c.claim)}</div>`).join('') || '<span class="muted">—</span>'}</td></tr>`).join('')}
+    ${extra.map((k) => `<tr><td>${badge('warn', '검색 결과에 없음')} <b>${esc(k)}</b></td><td class="small muted">—</td>
+      <td class="small">${cites[k].map((c) => `<div><b>${esc(c.s)}</b> ${esc(c.claim)}</div>`).join('')}</td></tr>`).join('')}
+    </tbody></table></div></details></section>`;
 }

@@ -24,6 +24,7 @@ from app.docio.extract import ExtractError, extract
 from app.docio.import_schedule import ScheduleImportError as ImportError_
 from app.docio.import_schedule import parse_schedule
 from app.docio.pptx_writer import to_pptx
+from app.docio.split import find_parts
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
@@ -66,7 +67,11 @@ def _project_view(p: dict) -> dict:
     data = dict(p["data"])
     data.pop("rules", None)
     docs = [{k: d[k] for k in ("id", "filename", "kind", "source_format", "warnings", "created_at")}
-            | {"chars": len(d["text"]), "preview": d["text"][:300]} for d in deps.store.docs(p["id"])]
+            | {"chars": len(d["text"]), "preview": d["text"][:300],
+               # c2b 합본으로 보이면 나눌 서류 수(공고문·심사기준으로 올린 원본만)
+               "split_hint": (n if d["kind"] in ("announcement", "criteria") and d["source_format"] != "split"
+                              and (n := len(find_parts(d["text"]))) >= 2 else 0)}
+            for d in deps.store.docs(p["id"])]
     return {
         **{k: p[k] for k in ("id", "mode", "title", "preset_id", "domain_id", "status", "created_at", "updated_at")},
         "preset_name": load_preset(p["preset_id"]).name,
@@ -162,6 +167,31 @@ class DocPatch(BaseModel):
     kind: DocKind
 
 
+class SplitPart(BaseModel):
+    name: str = Field(max_length=60)
+    kind: DocKind
+    start_line: int = Field(ge=0)
+
+
+class SplitBody(BaseModel):
+    parts: list[SplitPart] = Field(min_length=2, max_length=60)
+
+
+@router.get("/projects/{pid}/docs/{did}/split")
+def split_preview(pid: str, did: str) -> dict:
+    get_doc(pid, did)
+    return {"parts": deps.workflow.split_preview(pid, did)}
+
+
+@router.post("/projects/{pid}/docs/{did}/split", status_code=201)
+def split_doc(pid: str, did: str, body: SplitBody) -> dict:
+    get_doc(pid, did)
+    try:
+        return {"docs": deps.workflow.split_doc(pid, did, [p.model_dump() for p in body.parts])}
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e
+
+
 @router.get("/projects/{pid}/docs/{did}")
 def get_doc(pid: str, did: str) -> dict:
     d = deps.store.doc(did)
@@ -253,6 +283,19 @@ class ConditionsBody(BaseModel):
 class SuggestBody(BaseModel):
     conditions: Conditions
     roster: list[PersonaSpec]
+
+
+@router.post("/projects/{pid}/personas/eligibility")
+def eligibility(pid: str, body: SuggestBody) -> list[dict]:
+    _need(pid)
+    try:
+        return deps.workflow.eligibility(pid, body.conditions, body.roster)
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e
+    except LLMError as e:
+        raise HTTPException(502, str(e)) from e
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e)) from e
 
 
 @router.post("/projects/{pid}/personas/suggest")

@@ -285,6 +285,9 @@ class PersonaSpec(BaseModel):
     profile: str
     origin: Literal["base", "condition", "operator"] = "base"
     status: Literal["suggested", "active", "inactive"] = "active"
+    # c6f 대상 요건 검사 결과(검사 전 None). 요건 밖이어도 운영자가 쓰기로 하면 평가에 들어간다(p4)
+    eligible: bool | None = None
+    eligibility_note: str = ""
 
 
 CRITERIA: dict[str, str] = {

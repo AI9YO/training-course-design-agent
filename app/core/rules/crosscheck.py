@@ -10,12 +10,25 @@ from __future__ import annotations
 from app.core.models import CheckReport, Curriculum, Finding, Location, Rule
 
 
-def crosscheck(cur: Curriculum, report: CheckReport, rules: list[Rule]) -> list[Finding]:
+def crosscheck(cur: Curriculum, report: CheckReport, rules: list[Rule],
+               articles: list[str] | None = None) -> list[Finding]:
+    """articles: c4b 검색으로 생성기에 넘긴 조문 머리 목록. 생성기가 그 밖의 조문을 인용하면 지적한다."""
+    from app.docio.regulations import article_key
+
     status = {(c.course, r.rule_id): r for c in report.courses for r in c.results}
+    known = {article_key(a) for a in (articles or [])}
     out: list[Finding] = []
     for course in cur.courses:
         for s in course.subjects:
             for note in s.compliance_notes:
+                if note.article and articles is not None and article_key(note.article) not in known:
+                    out.append(Finding(
+                        id=f"x{len(out) + 1}", source="crosscheck", nature="ambiguous", severity="minor",
+                        target=Location(course=course.name, subject_id=s.name),
+                        problem=f"근거 조문 확인 안 됨: '{s.name}'가 인용한 {note.article}은 이번에 찾은 운영 규정 조문에 없어요",
+                        suggestion="⑧ 제출 전에 해당 조문이 실제로 있는지 규정집에서 확인하기",
+                        tags=["근거 조문 불일치"],
+                    ))
                 r = status.get((course.name, note.rule_id or ""))
                 if r is None or r.status not in ("fail", "warn"):
                     continue

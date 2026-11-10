@@ -9,6 +9,7 @@ from app.demo import _instruct, _intent, _persona, _review, _schedule, demo_cond
 from app.llm import Ledger, MockProvider
 from app.services.workflow import FlowError, Workflow
 from app.store.db import Store
+from tests.conftest import SAMPLES
 
 
 def wait(store, job, timeout=20):
@@ -151,3 +152,68 @@ def test_locked_subject_is_restored_if_changed(tmp_path):
     assert s0.hours == base.curriculum.courses[0].subjects[0].hours
     assert v2.locks == [locked] and any("되돌림" in x for x in v2.operator_review)
     assert locked not in v2.diff["changed"]
+
+
+# ── c2b 합본 분할 · c4b 조문 검색 · c6f 대상 요건 ──
+
+def test_split_fictional_notice_parts():
+    from app.docio.split import find_parts, split
+
+    text = (SAMPLES / "notice_fictional.md").read_text(encoding="utf-8")
+    parts = find_parts(text)
+    assert [p["kind"] for p in parts] == ["announcement", "criteria", "regulation", "form", "form", "form"]
+    pieces = split(text, parts)
+    assert len(pieces) == 6 and "\n".join(x["text"] for x in pieces).count("\n") >= text.strip().count("\n") - 6
+    bracket = "공고 본문\n내용\n[서식 1] 훈련과정 신청서\n성명:\n<붙임 2>\n심사 기준표\n배점 100"
+    assert [p["kind"] for p in find_parts(bracket)] == ["announcement", "form", "criteria"]
+    assert len(find_parts("본문만 있는 공고\n붙임①에 따라 운영함. 이 문장은 길어서 구분 표시로 보지 않아야 하는 본문 문장입니다.")) == 1
+
+
+def test_regulation_articles_and_crosscheck():
+    from app.core.models import CheckReport, ComplianceNote, Conditions
+    from app.core.rules.crosscheck import crosscheck
+    from app.docio.regulations import builtin_articles, search, split_articles
+
+    arts = split_articles("제1조(목적) 이 규정은 목적을 정한다.\n제2조(훈련시간) 프로젝트 편성 시간은 30% 이상 실시한다.", "내 지침")
+    assert [a["article"] for a in arts] == ["제1조(목적)", "제2조(훈련시간)"]
+    assert len(builtin_articles()) > 50          # 기본 규정집(고용노동부 고시 2종)
+    c = Conditions(course_name="게임 프로그래머 과정", total_hours=920, months=6, target="미취업 청년")
+    hits = search(c, "kdt_regular", [{"filename": "내 지침", "text": "제2조(훈련시간) 프로젝트 편성 시간은 30% 이상 실시한다."}])
+    assert hits and any(h["source"] == "내 지침" for h in hits)
+    assert sum(len(h["text"]) for h in hits) <= 8000
+
+    from app.core.models import Course, Curriculum, Subject
+    notes = [ComplianceNote(rule_id="", article="제2조(훈련시간)", claim="프로젝트 비율"),
+             ComplianceNote(rule_id="", article="제99조(없는 조문)", claim="지어낸 근거")]
+    cur = Curriculum(courses=[Course(name="과정", subjects=[Subject(name="팀 프로젝트", compliance_notes=notes)])])
+    empty = CheckReport(passed=True, required_violations=0, conditional_violations=0, courses=[])
+    fs = crosscheck(cur, empty, [], ["제2조(훈련시간)"])
+    assert [f.tags for f in fs] == [["근거 조문 불일치"]] and "제99조" in fs[0].problem
+    assert crosscheck(cur, empty, [], None) == []   # 검색을 안 한 버전(가져온 편성표)은 대조 안 함
+
+
+def test_split_and_eligibility_via_api(client):
+    p = client.post("/api/projects", json={"mode": "demo", "title": "합본"}).json()
+    pid = p["id"]
+    d = client.post(f"/api/projects/{pid}/docs/text", json={"text": (SAMPLES / "notice_fictional.md").read_text(encoding="utf-8")}).json()
+    view = client.get(f"/api/projects/{pid}").json()
+    assert next(x for x in view["docs"] if x["id"] == d["id"])["split_hint"] == 6
+    parts = client.get(f"/api/projects/{pid}/docs/{d['id']}/split").json()["parts"]
+    r = client.post(f"/api/projects/{pid}/docs/{d['id']}/split",
+                    json={"parts": [{k: x[k] for k in ("name", "kind", "start_line")} for x in parts]})
+    assert r.status_code == 201 and len(r.json()["docs"]) == 6
+    docs = client.get(f"/api/projects/{pid}").json()["docs"]
+    assert next(x for x in docs if x["id"] == d["id"])["kind"] == "other"
+    assert sorted(x["kind"] for x in docs if x["source_format"] == "split") == \
+        ["announcement", "criteria", "form", "form", "form", "regulation"]
+    assert all(x["split_hint"] == 0 for x in docs)
+
+    cond = client.get(f"/api/projects/{pid}/conditions/defaults").json()
+    roster = cond["roster"] + [
+        {"id": "op_a", "name": "재직 개발자", "profile": "중소기업 재직 3년차 웹 개발자", "origin": "operator", "status": "active"},
+        {"id": "op_b", "name": "정보 없음", "profile": "게임을 좋아함", "origin": "operator", "status": "active"}]
+    res = client.post(f"/api/projects/{pid}/personas/eligibility", json={"conditions": cond["conditions"], "roster": roster})
+    assert res.status_code == 200, res.text
+    got = {x["id"]: x for x in res.json()}
+    assert got["op_a"]["eligible"] is False and "미취업" in got["op_a"]["eligibility_note"]
+    assert got["op_b"]["eligible"] is None and got["op_b"]["eligibility_note"]

@@ -198,6 +198,25 @@ def _detail_units(step: str, system: str, user: str) -> dict:
         "deviation": "실습 4시간 부족 — 개발 환경 설정 단원 필요" if off else ""}
 
 
+def _eligibility(step: str, system: str, user: str) -> dict:
+    """시연: 요건에 '미취업'이 있는데 설명에 '재직'이 있으면 요건 밖, 나이·상태 정보가 없으면 판단 보류."""
+    req, roster = user.split("[평가 명단]\n", 1)
+    out = []
+    for line in roster.splitlines():
+        m = re.match(r"- id=(\S+) \| ([^:]+): (.*)", line)
+        if not m:
+            continue
+        pid, _, profile = m.groups()
+        if "미취업" in req and "재직" in profile:
+            out.append({"persona_id": pid, "verdict": "ineligible", "reason": "재직 중이라 미취업 요건을 벗어나요.", "quote": "미취업"})
+        elif any(w in profile for w in ("세", "대학", "졸업", "취준", "미취업", "구직", "전역", "전공")):
+            out.append({"persona_id": pid, "verdict": "eligible", "reason": "설명의 나이·상태가 훈련 대상에 들어요.",
+                        "quote": "미취업" if "미취업" in req else ""})
+        else:
+            out.append({"persona_id": pid, "verdict": "unknown", "reason": "나이·취업 상태 정보가 없어요.", "quote": ""})
+    return {"results": out}
+
+
 def _forms(step: str, system: str, user: str) -> dict:
     slots = json.loads(user.split("[서식 칸 목록]\n", 1)[1].split("\n\n[쓸 수 있는 사실]", 1)[0])
     known = {"과정명": "게임 프로그래머 과정", "훈련 기간": "2027-03-02 ~ 2027-08-09 (23주)", "총 훈련시간": "920시간",
@@ -253,5 +272,5 @@ def demo_provider(ledger) -> MockProvider:
         "schedule": _schedule, "persona": _persona, "review": _review, "instruct": _instruct,
         "intent": _intent, "persona_suggest": _suggest, "writers": _writers,
         "materials": _materials, "quiz_check": _quiz_check, "debate": _debate, "moderator": _moderator,
-        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms, "student": _student, "prefill": _prefill,
+        "detail_goals": _detail_goals, "detail_units": _detail_units, "forms": _forms, "eligibility": _eligibility, "student": _student, "prefill": _prefill,
     }, ledger=ledger)
