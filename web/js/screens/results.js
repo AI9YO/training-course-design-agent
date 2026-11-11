@@ -107,7 +107,7 @@ export async function renderResults(el, p, r) {
     ${screenHead('4단계 · 생성·검증', v.curriculum.title || '편성표', `${meta}${v.status !== 'validated' ? ` ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}`,
       `<button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>${icon('refresh-cw', 'sm')}처음부터 새로 생성</button>${importBtn(p)}`)}
     ${vd ? verdictHtml(vd, p.versions, v.no) : ''}
-    ${summaryBento(v, live)}
+    ${summaryBento(v, live, p.versions.find((x) => x.no === v.parent)?.avg)}
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card inset"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>${icon('list-checks', 'sm')}상세화 (4단계 상세 설계)</button>
       <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : '')}
@@ -129,6 +129,7 @@ export async function renderResults(el, p, r) {
 
   bindSecs(el);
   bindFindings(el, v.findings);
+  revisionArrival(el, p, v);
   $$(el, '[data-sid]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); showSubject(subjects.find((s) => s.id === b.dataset.sid), personas, v.findings); }; });
   $$(el, 'tr[data-row]').forEach((tr) => { tr.onclick = () => tr.querySelector('[data-sid]')?.click(); });
   $(el, '#regen').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/generate`, {}); refresh(); });
@@ -196,7 +197,25 @@ function verdictHtml(vd, versions = [], current = null) {
   </section>`;
 }
 
-function summaryBento(v, live) {
+/** 수정본을 처음 열 때만: 바뀐·추가된 교과 행에 형광이 번졌다 사라지고, 평균 점수가 이전 값에서 올라간다 */
+function revisionArrival(el, p, v) {
+  if (!v.parent || !v.diff) return;
+  const key = `uca.seenv.${p.id}.${v.no}`;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { return; }
+  const names = new Set([...v.diff.changed, ...v.diff.added]);
+  $$(el, 'tr[data-name]').forEach((tr) => { if (names.has(tr.dataset.name)) tr.classList.add('changed-flash'); });
+  const n = el.querySelector('[data-count][data-from]');
+  if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = Number(n.dataset.from); const to = Number(n.dataset.count); const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 700); const e = 1 - (1 - k) ** 3;
+    n.textContent = (from + (to - from) * e).toFixed(2);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function summaryBento(v, live, parentAvg = null) {
   const vd = v.verdict;
   const req = (v.checks?.courses || []).reduce((n, c) => n + c.results.filter((x) => x.status === 'fail').length + c.integrity_issues.length, 0)
     + v.schedule_checks.filter((x) => x.status === 'fail').length;
@@ -205,7 +224,8 @@ function summaryBento(v, live) {
   const tiles = [];
   if (vd) {
     tiles.push(`<div class="kpi w4 ${vd.avg >= vd.threshold ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}학습 가능성 ${src('calc')}</span>
-      <span class="v">${vd.avg.toFixed(2)}<small>/ 5 · 기준 ${vd.threshold}</small></span>${meterSvg(vd.avg, 5, vd.threshold, vd.avg >= vd.threshold ? 'ok' : 'bad')}
+      <span class="v"><span data-count="${vd.avg.toFixed(2)}" ${parentAvg != null ? `data-from="${parentAvg.toFixed(2)}"` : ''}>${vd.avg.toFixed(2)}</span><small>/ 5 · 기준 ${vd.threshold}</small>${
+        parentAvg != null && Math.abs(vd.avg - parentAvg) >= 0.005 ? `<span class="delta ${vd.avg > parentAvg ? 'up' : 'down'}">${vd.avg > parentAvg ? '+' : '−'}${Math.abs(vd.avg - parentAvg).toFixed(2)}</span>` : ''}</span>${meterSvg(vd.avg, 5, vd.threshold, vd.avg >= vd.threshold ? 'ok' : 'bad')}
       <span class="small muted">페르소나 ${v.persona_results.length}명 평균</span></div>`);
   }
   if (rv && rv.max_total) {
@@ -233,7 +253,7 @@ function heatHtml(subjects, personas) {
       const lv = personas.map((x) => x.levels[s.name]);
       const stuck = personas.some((x) => x.blockers.some((b) => b.startsWith(s.name)));
       const remote = s.hours.remote_live + s.hours.remote_async;
-      return `<tr class="pick ${isYellow(s, personas) ? 'yellow' : ''}" data-row><td class="mono small">${s.week_start}${s.week_end !== s.week_start ? `–${s.week_end}` : ''}</td>
+      return `<tr class="pick ${isYellow(s, personas) ? 'yellow' : ''}" data-row data-name="${esc(s.name)}"><td class="mono small">${s.week_start}${s.week_end !== s.week_start ? `–${s.week_end}` : ''}</td>
         <td><button type="button" class="cell-btn" data-sid="${esc(s.id)}">${esc(s.name)}</button>${stuck ? ` <span class="b warn">막힘</span>` : ''}</td>
         <td class="num mono">${s.hours.theory}</td><td class="num mono">${s.hours.practice}</td><td class="num mono">${s.hours.project}</td>
         <td class="num mono">${remote || '—'}</td>

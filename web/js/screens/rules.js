@@ -7,6 +7,8 @@ const GROUPS = [['conflict', '충돌', '공고와 프리셋 값이 달라요'], 
 const DECISION = { apply: '적용', use_preset: '프리셋 값 사용', exclude: '해당 없음' };
 const GRADE_CLS = { required: 'fail', conditional: 'warn', recommended: 'info' };
 
+const prevLeft = new Map();   // 과정별 직전 '남은 결정' 수(바뀔 때만 배지를 튀게)
+
 export async function renderRules(el, p) {
   const confirmed = p.status !== 'draft';
   if (!p.rules.length) {
@@ -32,7 +34,9 @@ export async function renderRules(el, p) {
   const unmatched = p.data.unmatched_evidence || [];
   let tab = sessionStorage.getItem(`uca.rtab.${p.id}`) || (g.conflict.length ? 'conflict' : g.preset_only.length ? 'preset_only' : 'notice_only');
   const left = p.blockers.length;
-  const status = confirmed ? badge('pass', '관문 통과') : left ? badge('warn', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기');
+  const bump = prevLeft.has(p.id) && prevLeft.get(p.id) !== left;
+  prevLeft.set(p.id, left);
+  const status = `<span class="${bump ? 'bump' : ''}">${confirmed ? badge('pass', '관문 통과') : left ? badge('warn', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기')}</span>`;
 
   el.innerHTML = `
     ${screenHead('2단계 · 규정 확인', '규정 확인하기',

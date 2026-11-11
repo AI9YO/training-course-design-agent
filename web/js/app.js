@@ -37,6 +37,8 @@ async function render() {
     state.project = null;
     document.title = `${r.view === 'library' ? '나의 자료실' : '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
   }
+  const fresh = key !== lastKey;
+  const sk = fresh ? setTimeout(() => { main.innerHTML = skeleton(r.view); }, 120) : null;
   try {
     if (r.view === 'project') await renderProject(r, main, rail);
     else {
@@ -48,12 +50,35 @@ async function render() {
     main.innerHTML = `<section class="card"><div class="empty-state"><h3>화면을 불러오지 못했어요</h3><p class="err">${esc(e.message)}</p>
       <a class="btn" href="#/console">운영자 콘솔로</a></div></section>`;
   }
+  clearTimeout(sk);
+  if (fresh) enter(main);
   if (key !== lastKey) {
     lastKey = key;
     window.scrollTo({ top: 0 });
     main.focus({ preventScroll: true });   // 화면이 바뀌면 본문으로 포커스(스크린 리더가 새 화면을 읽게)
   }
 }
+/** 불러오는 동안 화면 모양 뼈대(내용 없음, 읽기 프로그램에는 '불러오는 중'만) */
+function skeleton(view) {
+  const card = '<div class="sk card"><i class="sk-l w40"></i><i class="sk-l w90"></i><i class="sk-l w70"></i></div>';
+  return `<div class="skel" role="status" aria-label="불러오는 중"><i class="sk-l w20"></i><i class="sk-h"></i>
+    ${view === 'project' ? card + card : '<div class="sk-row">' + '<div class="sk tile"></div>'.repeat(4) + '</div>' + card}</div>`;
+}
+
+/** 새 화면: 위에서부터 40ms 간격으로 살짝 떠오른다(처음 8개만) */
+function enter(main) {
+  const items = [...main.children].flatMap((c) => (c.id === 'screen' ? [...c.children] : [c])).slice(0, 8);
+  items.forEach((c, i) => { c.style.setProperty('--i', i); c.classList.add('rise'); });
+  setTimeout(() => items.forEach((c) => c.classList.remove('rise')), 700);
+}
+
+// 입력 오류: 틀린 칸만 한 번 좌우로 움직인다(브라우저가 그 칸으로 이동시킨다)
+document.addEventListener('invalid', (e) => {
+  const f = e.target;
+  f.classList.remove('nudge'); void f.offsetWidth; f.classList.add('nudge');
+  f.addEventListener('animationend', () => f.classList.remove('nudge'), { once: true });
+}, true);
+
 window.addEventListener('hashchange', render);
 window.addEventListener('uca:refresh', render);
 

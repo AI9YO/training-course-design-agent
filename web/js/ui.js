@@ -42,15 +42,22 @@ export function toast(msg, kind = 'ok', undo = null) {
   if (undo) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = '되돌리기';
-    b.onclick = async () => { t.remove(); await undo(); };
+    b.onclick = async () => { t.classList.add('out'); setTimeout(() => t.remove(), 160); await undo(); };
     t.append(b);
   }
   const x = document.createElement('button');
   x.type = 'button'; x.setAttribute('aria-label', '알림 닫기'); x.innerHTML = icon('x', 'sm');
-  x.onclick = () => t.remove();
+  const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 160); };
+  x.onclick = close;
   t.append(x);
+  const life = kind === 'bad' ? 8000 : 4000;
+  if (!undo) {
+    const bar = document.createElement('span');
+    bar.className = 'tbar'; bar.style.animationDuration = `${life}ms`;
+    t.append(bar);
+  }
   box.append(t);
-  if (!undo) setTimeout(() => t.remove(), kind === 'bad' ? 8000 : 4000);
+  if (!undo) setTimeout(close, life);
 }
 
 /** 버튼을 누르는 동안 막고(로딩 표시), 오류는 토스트로. */

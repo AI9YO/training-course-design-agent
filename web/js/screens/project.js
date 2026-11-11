@@ -2,7 +2,7 @@ import { api } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
 import { STEP_ICON } from '../palette.js';
 import { STEPS, state } from '../state.js';
-import { badge, esc, icon } from '../ui.js';
+import { badge, esc, icon, toast } from '../ui.js';
 import { renderDocuments } from './documents.js';
 import { renderRules } from './rules.js';
 import { renderConditions } from './conditions.js';
@@ -133,7 +133,19 @@ export async function renderProject(r, main, rail) {
   }
   main.innerHTML = head + '<div id="screen"></div>';
   await SCREENS[r.step](main.querySelector('#screen'), p, r);
+  arrive(main, p);
   watchJob(p);
+}
+
+/** 작업이 막 끝났으면 새 결과 자리(판정 → 첫 카드)에 노란 빛을 한 번 지나가게 한다 */
+function arrive(main, p) {
+  let flag = '';
+  try { flag = sessionStorage.getItem(`uca.arrive.${p.id}`) || ''; sessionStorage.removeItem(`uca.arrive.${p.id}`); } catch { return; }
+  if (!flag) return;
+  const t = main.querySelector('.verdict') || main.querySelector('#screen > section.card, #screen .card');
+  if (!t) return;
+  t.classList.add('arrive');
+  setTimeout(() => t.classList.remove('arrive'), 1500);
 }
 
 // ── 작업 타임라인 (UX 리서치 §1: 10초 넘는 작업은 진행 단계·남은 시간·취소) ──
@@ -141,7 +153,8 @@ function jobCard(p) {
   const last = p.jobs[0];
   if (p.job) {
     return `<section class="card job" id="jobcard" role="status" aria-live="polite">
-      <div class="jh"><span class="spinner" aria-hidden="true"></span><b>${esc(KIND[p.job.kind] || p.job.kind)}</b>
+      <div class="jh">${shuttle()}<div class="jtitle"><b>${esc(KIND[p.job.kind] || p.job.kind)}</b>
+        <span class="jnow" id="job-now">${esc(p.job.progress || '대기 중')}</span></div>
         <span class="eta" id="job-eta"></span>
         <button class="btn sm danger" type="button" id="job-cancel">${icon('circle-stop', 'sm')}작업 취소</button></div>
       <div class="bar indet" id="job-bar"><i></i></div>
@@ -156,6 +169,11 @@ function jobCard(p) {
   }
   return '';
 }
+
+/** 북(셔틀): 가로실 위를 오가는 점. '동작 줄이기'면 멈춰 있고 문구만 바뀐다 */
+const shuttle = () => `<svg class="shuttle" viewBox="0 0 44 18" aria-hidden="true"><line class="weft" x1="3" y1="9" x2="41" y2="9"/>
+  <line class="warp" x1="14" y1="3" x2="14" y2="15"/><line class="warp" x1="22" y1="3" x2="22" y2="15"/><line class="warp" x1="30" y1="3" x2="30" y2="15"/>
+  <circle class="bob" cx="7" cy="9" r="4"/></svg>`;
 
 const fmtS = (s) => (s >= 60 ? `${Math.floor(s / 60)}분 ${Math.round(s % 60)}초` : `${Math.round(s)}초`);
 
@@ -176,6 +194,11 @@ function watchJob(p) {
       const j = await api(`/api/jobs/${p.job.id}`);
       const el = (s) => document.getElementById(s);
       const now = (Date.now() - started) / 1000;
+      const nowMsg = (j.log.length ? j.log[j.log.length - 1].msg : j.progress) || '대기 중';
+      if (el('job-now') && el('job-now').textContent !== nowMsg) {
+        el('job-now').textContent = nowMsg;
+        el('job-now').classList.remove('swap'); void el('job-now').offsetWidth; el('job-now').classList.add('swap');
+      }
       if (el('job-tl')) {
         const log = j.log.length ? j.log : [{ msg: j.progress || '대기 중', at: j.created_at }];
         el('job-tl').innerHTML = log.slice(-8).map((x, i, a) => `<li class="${i === a.length - 1 ? 'now' : ''}">${icon(i === a.length - 1 ? 'circle-dot' : 'circle-check')}
@@ -187,7 +210,10 @@ function watchJob(p) {
           // 실제 진행률을 모르므로 90%에서 멈추지 않게, 예상 시간을 넘으면 '거의 다 됐어요'로 바꾼다
           el('job-bar').classList.remove('indet');
           el('job-bar').querySelector('i').style.width = `${Math.min(95, (now / j.typical_s) * 90)}%`;
-          if (now > j.typical_s) el('job-eta').textContent = `${fmtS(now)} 지남 · 평소보다 오래 걸리고 있어요`;
+          if (now > j.typical_s) {
+            el('job-eta').textContent = `${fmtS(now)} 지남 · 평소보다 오래 걸리고 있어요`;
+            el('jobcard')?.classList.add('slow'); el('jobchip')?.classList.add('slow');
+          }
         }
       }
       if (['queued', 'running'].includes(j.status)) { state.poll = setTimeout(tick, 1500); return; }
@@ -195,7 +221,12 @@ function watchJob(p) {
       if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
         new Notification(`${KIND[j.kind] || j.kind} ${j.status === 'done' ? '완료' : '멈춤'}`, { body: p.title });
       }
-      window.dispatchEvent(new Event('uca:refresh'));
+      const ok = j.status === 'done';
+      try { sessionStorage.setItem(`uca.arrive.${p.id}`, ok ? '1' : ''); } catch { /* 무시 */ }
+      const chip = el('jobchip');
+      if (chip) { chip.classList.add(ok ? 'done' : 'stopped'); chip.innerHTML = `${icon(ok ? 'circle-check' : 'circle-x', 'sm')}${ok ? '완료' : '멈춤'}`; }
+      if (ok) toast(`${KIND[j.kind] || j.kind} 완료`);
+      setTimeout(() => window.dispatchEvent(new Event('uca:refresh')), chip ? 700 : 0);
     } catch { state.poll = setTimeout(tick, 4000); }
   };
   state.poll = setTimeout(tick, 600);
