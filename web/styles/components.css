@@ -581,7 +581,7 @@ blockquote.q.no .hl { text-decoration: underline wavy var(--status-fail); text-d
 
 /* ⑥ 수정본 도착: 바뀐 행 형광, 점수 변화량 */
 tr.changed-flash > td { animation: row-flash 1.8s var(--ease-out); }
-@keyframes row-flash { 0%, 30% { background: color-mix(in srgb, var(--clue) 45%, transparent); } 100% { background: transparent; } }
+@keyframes row-flash { 0%, 30% { background: color-mix(in srgb, var(--clue) 30%, transparent); } 100% { background: transparent; } }
 .delta { display: inline-block; margin-left: 8px; font-size: var(--fs-cap); font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: middle;
   animation: swap-in var(--dur-slow) var(--ease-out) .5s both; }
 .delta.up { background: var(--status-pass-soft); color: var(--status-pass); } .delta.down { background: var(--status-fail-soft); color: var(--status-fail); }
@@ -595,3 +595,13 @@ tr.changed-flash > td { animation: row-flash 1.8s var(--ease-out); }
 .nudge { animation: nudge 240ms var(--ease-out); border-color: var(--status-fail) !important; }
 @keyframes nudge { 25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); } }
 @media (prefers-reduced-motion: reduce) { .skel * { animation: none !important; } .arrive::after { display: none; } }
+
+/* 페르소나 카드: 같은 줄의 카드 높이에 끌려 내용이 벌어지지 않게 위로 붙인다. 점수 칸은 '3.67'이 넘치지 않는 폭 */
+.pc { align-content: start; }
+.pc .bar { grid-template-columns: 64px minmax(0, 1fr) 30px; }
+.pc .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.pc-score { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.pc-score .small { font-weight: 500; }
+.pc-block ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 4px; }
+.pc-block .more summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 6px; list-style: none; }
+.pc-block .more summary::-webkit-details-marker { display: none; }

@@ -265,10 +265,11 @@ function heatHtml(subjects, personas) {
 function personaCard(x) {
   return `<div class="pc"><div class="pc-head"><b>${esc(x.name)}</b>
       ${badge(x.completion === 'ok' ? 'pass' : x.completion === 'risk' ? 'warn' : 'fail', `수료 ${L(x.completion)}`)}</div>
-    <div class="pc-score mono">${x.avg.toFixed(2)}<span class="small muted"> / 5 · ${x.runs}회${x.spread ? ` · 차이 ${x.spread}` : ''}</span></div>
+    <div class="pc-score">${x.avg.toFixed(2)}<span class="small muted"> / 5 · ${x.runs}회${x.spread ? ` · 차이 ${x.spread}` : ''}</span></div>
     <div class="bars">${Object.entries(CRIT).map(([k, t]) => `<div class="bar" title="${esc(x.score_reasons[k] || '')}"><span>${t}</span>
-      ${meterSvg(x.scores[k], 5, null, x.scores[k] <= 2 ? 'bad' : '')}<b class="mono">${x.scores[k]}</b></div>`).join('')}</div>
-    ${x.blockers.length ? `<div class="small"><b>막히는 지점</b><br>${x.blockers.map(esc).join('<br>')}</div>` : ''}
+      ${meterSvg(x.scores[k], 5, null, x.scores[k] <= 2 ? 'bad' : '')}<b>${Number(x.scores[k]).toFixed(1)}</b></div>`).join('')}</div>
+    ${x.blockers.length ? `<div class="pc-block small"><b>막히는 지점 ${x.blockers.length}</b><ul>${x.blockers.slice(0, 3).map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+      ${x.blockers.length > 3 ? `<details class="more"><summary>${x.blockers.length - 3}개 더 보기</summary><ul>${x.blockers.slice(3).map((b) => `<li>${esc(b)}</li>`).join('')}</ul></details>` : ''}</div>` : ''}
     ${x.portfolio_level ? `<div class="small muted">포트폴리오: ${esc(x.portfolio_level)}</div>` : ''}</div>`;
 }
 
