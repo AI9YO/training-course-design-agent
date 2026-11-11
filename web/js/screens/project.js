@@ -45,19 +45,20 @@ function renderRail(rail, p, step) {
   const min = (() => { try { return localStorage.getItem('uca.rail') === 'min'; } catch { return false; } })();
   document.getElementById('shell').classList.toggle('rail-min', min);
   rail.innerHTML = `<div class="rhead"><span class="lbl">단계 ${done}/${STEPS.length}</span>
-      <button class="icon-btn" type="button" id="rail-toggle" aria-label="${min ? '단계 목록 펼치기' : '단계 목록 접기'}">${icon(min ? 'panel-left-open' : 'panel-left-close')}</button></div>
-    <div class="prog" aria-hidden="true"><i style="width:${(done / STEPS.length) * 100}%"></i></div>` +
+      <button class="icon-btn" type="button" id="rail-toggle" aria-label="${min ? '단계 목록 펼치기' : '단계 목록 접기'}">${icon(min ? 'panel-left-open' : 'panel-left-close')}</button></div>` +
     STEPS.map((s, i) => {
       const st = stepState(p, s.id);
       const locked = !['done', 'ready'].includes(st);
       const need = s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `<span class="need">확인 필요 ${p.blockers.length}</span>` : '';
       const sub = locked ? '아직 시작할 수 없어요' : need || (st === 'done' ? '완료' : s.s);
+      // 날실: 단계 사이를 잇는 선. 이 단계를 끝냈으면 다음 단계까지 쪽빛으로 이어진다
+      const cls = `${s.gate ? 'gate' : ''} ${i === STEPS.length - 1 ? 'last' : ''} ${st === 'done' ? 'woven' : ''}`;
       const inner = `<span class="i">${st === 'done' && s.id !== step ? icon('check') : icon(STEP_ICON[s.id])}</span>
         <span class="t">${i + 1}. ${esc(s.t)}${s.gate ? `<span class="gate-tag" title="사람이 확인해야 다음으로 가요">${icon('user-check', 'sm')}관문</span>` : ''}</span><span class="s">${sub}</span>`;
       // GOV.UK 작업 목록처럼: 잠긴 단계는 링크로 만들지 않고 이유를 붙인다
       return locked
-        ? `<div class="st locked" aria-disabled="true" title="${esc(st)}">${inner}<span class="sr-only">잠김: ${esc(st)}</span></div>`
-        : `<a class="st ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''}" href="#/p/${p.id}/${s.id}" ${s.id === step ? 'aria-current="step"' : ''}
+        ? `<div class="st locked ${cls}" aria-disabled="true" title="${esc(st)}">${inner}<span class="sr-only">잠김: ${esc(st)}</span></div>`
+        : `<a class="st ${cls} ${s.id === step ? 'on' : ''} ${st === 'done' ? 'done' : ''}" href="#/p/${p.id}/${s.id}" ${s.id === step ? 'aria-current="step"' : ''}
             title="${esc(s.t)}">${inner}</a>`;
     }).join('');
   rail.querySelector('#rail-toggle').onclick = () => {

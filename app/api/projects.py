@@ -60,7 +60,10 @@ def _version_brief(v) -> dict:
     return {"no": v.no, "origin": v.origin, "status": v.status, "parent": v.parent, "round": v.round, "depth": v.depth,
             "change_summary": v.change_summary, "created_at": v.created_at.isoformat(timespec="seconds"),
             "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
-            "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes)}
+            "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes),
+            "rules_ok": v.verdict.rules.passed if v.verdict else None, "threshold": v.verdict.threshold if v.verdict else None,
+            "req": ((v.checks.required_violations if v.checks else 0)
+                    + sum(1 for r in v.schedule_checks if r.status == "fail")) if v.verdict else None}
 
 
 def _project_view(p: dict) -> dict:

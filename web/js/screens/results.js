@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, $$, L, badge, busy, esc, evidencePanel, icon, screenHead, src } from '../ui.js';
+import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, screenHead, src } from '../ui.js';
 import { refresh, setVersionBar } from './project.js';
 
 const CRIT = { difficulty: '난이도', workload: '분량', flow: '흐름', career: '취업 연계', motivation: '동기' };
@@ -52,8 +52,8 @@ export function showFinding(f) {
     ${f.target?.subject_id ? `<p class="small muted">${icon('book-open', 'sm')} ${esc(f.target.subject_id)}</p>` : ''}
     ${f.suggestion ? `<p><b>제안</b> ${esc(f.suggestion)}</p>` : ''}
     <b class="small">인용된 근거</b>
-    ${ev.length ? ev.map((e) => `<blockquote>${esc(e.quote)}<div class="small muted">${esc(e.location || '')}
-      ${e.matched === false ? ` ${badge('warn', '근거 미확인')}` : e.matched ? ` ${badge('pass', '원문 대조 일치')}` : ''}</div></blockquote>`).join('')
+    ${ev.length ? ev.map((e) => quote(e.quote, e.matched, `${esc(e.location || '')}
+      ${e.matched === false ? ` ${badge('warn', '근거 미확인')}` : e.matched ? ` ${badge('pass', '원문 대조 일치')}` : ''}`)).join('')
       : '<p class="small muted">이 지적에는 인용된 근거가 없어요.</p>'}
     ${f.tags?.length ? `<div class="row">${f.tags.map((t) => `<span class="b info">${esc(t)}</span>`).join('')}</div>` : ''}`, '지적 근거');
 }
@@ -106,7 +106,7 @@ export async function renderResults(el, p, r) {
   el.innerHTML = `
     ${screenHead('4단계 · 생성·검증', v.curriculum.title || '편성표', `${meta}${v.status !== 'validated' ? ` ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}`,
       `<button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>${icon('refresh-cw', 'sm')}처음부터 새로 생성</button>${importBtn(p)}`)}
-    ${vd ? verdictHtml(vd) : ''}
+    ${vd ? verdictHtml(vd, p.versions, v.no) : ''}
     ${summaryBento(v, live)}
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card inset"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>${icon('list-checks', 'sm')}상세화 (4단계 상세 설계)</button>
@@ -141,7 +141,47 @@ export async function renderResults(el, p, r) {
   }); });
 }
 
-function verdictHtml(vd) {
+/**
+ * 판정 교차 그림: 가로 = 규정 축(날실), 세로 = 학습자 축(씨실). 오른쪽 위 칸이 통과.
+ * 지난 버전은 흐린 점과 선으로 남겨 v1 → v2 → … 로 옮겨 간 길을 보여 준다.
+ * 가로 위치는 규정 축 통과 여부와 필수 위반 수로만 정한다(점수 아님). 세로는 학습자 평균 점수.
+ */
+function verdictMap(vd, versions, current) {
+  const W = 300; const H = 220; const L0 = 48; const R0 = 288; const T0 = 12; const B0 = 182;
+  const th = vd.threshold;
+  const pts = versions.filter((x) => x.avg != null && x.rules_ok != null).sort((a, b) => a.no - b.no);
+  if (!pts.length) return '';
+  const xOf = (x, i) => {
+    const f = x.rules_ok ? 0.76 : Math.max(0.1, 0.3 - 0.04 * Math.max(0, (x.req || 1) - 1));
+    return L0 + (f + ((i % 3) - 1) * 0.06) * (R0 - L0);
+  };
+  const yOf = (avg) => B0 - ((Math.max(1, Math.min(5, avg)) - 1) / 4) * (B0 - T0);   // 1~5점
+  const mx = L0 + 0.5 * (R0 - L0); const my = yOf(th);
+  const xy = pts.map((x, i) => [xOf(x, i), yOf(x.avg), x]);
+  const path = xy.length > 1 ? `<polyline class="vm-path" points="${xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}"/>` : '';
+  const dots = xy.map(([x, y, ver]) => {
+    const cur = ver.no === current;
+    return `<g class="vm-pt ${cur ? 'cur' : ''} ${ver.passed ? 'pass' : 'fail'}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${cur ? 7 : 4.5}"/>
+      <text x="${(cur ? x + 11 : x).toFixed(1)}" y="${(cur ? y + 4 : y - 9).toFixed(1)}" ${cur ? '' : 'text-anchor="middle"'}>v${ver.no}${ver.approved ? ' ✓' : ''}</text></g>`;
+  }).join('');
+  const me = pts.find((x) => x.no === current);
+  const label = me ? `v${me.no}: 규정 축 ${me.rules_ok ? '통과' : `미통과(필수 위반 ${me.req}건)`}, 학습자 평균 ${me.avg.toFixed(2)}점(기준 ${th}점)` : '';
+  return `<figure class="vmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="판정 교차 그림. ${esc(label)}">
+      <rect class="vm-q pass" x="${mx}" y="${T0}" width="${R0 - mx}" height="${my - T0}"/>
+      <rect class="vm-frame" x="${L0}" y="${T0}" width="${R0 - L0}" height="${B0 - T0}"/>
+      <line class="vm-warp" x1="${mx}" y1="${T0}" x2="${mx}" y2="${B0}"/><line class="vm-weft" x1="${L0}" y1="${my}" x2="${R0}" y2="${my}"/>
+      <text class="vm-ql pass" x="${R0 - 6}" y="${T0 + 14}" text-anchor="end">통과</text>
+      <text class="vm-ql" x="${L0 + 6}" y="${T0 + 14}">규정 보완</text>
+      <text class="vm-ql" x="${R0 - 6}" y="${B0 - 8}" text-anchor="end">학습자 보완</text>
+      <text class="vm-ql" x="${L0 + 6}" y="${B0 - 8}">둘 다 보완</text>
+      <text class="vm-th" x="${L0 - 6}" y="${my + 4}" text-anchor="end">${th}</text>
+      <text class="vm-ax" x="${(L0 + R0) / 2}" y="${H - 14}" text-anchor="middle">규정 축 (날실) →</text>
+      <text class="vm-ax" transform="translate(12 ${(T0 + B0) / 2}) rotate(-90)" text-anchor="middle">학습자 평균 (씨실) →</text>
+      ${path}${dots}</svg>
+    <figcaption class="small muted">${pts.length > 1 ? '흐린 점은 지난 버전이에요. 선을 따라 어떻게 나아졌는지 볼 수 있어요.' : '수정본을 만들면 버전마다 점이 늘어나요.'}</figcaption></figure>`;
+}
+
+function verdictHtml(vd, versions = [], current = null) {
   const axis = (a) => `<div class="axis ${a.passed ? 'ok' : 'bad'}"><b>${icon(a.passed ? 'circle-check' : 'circle-x', 'sm')} ${esc(a.name)} 축 ${a.passed ? '통과' : '미통과'}</b>
     <ul class="plain small">${a.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const failed = [vd.rules, vd.learners].filter((a) => !a.passed).map((a) => a.name);
@@ -151,7 +191,7 @@ function verdictHtml(vd) {
   return `<section class="card verdict ${vd.passed ? 'ok' : 'bad'}" aria-live="polite">
     <div class="vhead"><span class="vicon">${icon(vd.passed ? 'circle-check' : 'circle-x', 'lg')}</span>
       <div class="vtext"><h2>설계 판정: ${vd.passed ? '통과' : '미통과'}</h2><p class="small">${esc(reason)}</p></div>${src('calc')}</div>
-    <div class="axes">${axis(vd.rules)}${axis(vd.learners)}</div>
+    <div class="vgrid"><div class="axes">${axis(vd.rules)}${axis(vd.learners)}</div>${verdictMap(vd, versions, current)}</div>
     ${vd.warnings.length ? `<div class="warns"><b class="small">${icon('triangle-alert', 'sm')} 경고 (합격에는 영향 없음)</b><ul class="small">${vd.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
   </section>`;
 }

@@ -14,6 +14,9 @@ export const icon = (name, cls = '', label = '') => `<svg class="ic ${cls}" ${la
 const SRC = { calc: ['calculator', '계산'], ai: ['sparkles', 'AI 판단'], notice: ['quote', '공고 원문'], operator: ['user', '운영자'] };
 export const src = (k, text) => `<span class="src ${k}">${icon(SRC[k][0])}${esc(text ?? SRC[k][1])}</span>`;
 
+/** 인용 블록: 원문 대조 결과에 따라 형광펜(일치)·물결 밑줄(불일치). meta는 아래 작은 글(HTML). */
+export const quote = (text, matched, meta = '') => `<blockquote class="q ${matched === true ? 'ok' : matched === false ? 'no' : ''}"><span class="hl">${esc(text)}</span>${meta ? `<div class="small muted">${meta}</div>` : ''}</blockquote>`;
+
 /** 화면 머리: 작은 단계 이름 + 제목 + 설명 */
 export const screenHead = (eyebrow, title, desc = '', right = '') => `<header class="screen-head"><div><span class="eyebrow">${esc(eyebrow)}</span>
   <h1>${esc(title)}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${right ? `<div class="row">${right}</div>` : ''}</header>`;

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, $$, L, badge, busy, esc, evidencePanel, icon, screenHead, src, toast } from '../ui.js';
+import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, screenHead, src, toast } from '../ui.js';
 import { refresh } from './project.js';
 
 const GROUPS = [['conflict', '충돌', '공고와 프리셋 값이 달라요'], ['preset_only', '프리셋에만 있음', '공고에 없어 누락인지 확인해요'],
@@ -103,8 +103,7 @@ function row(r, confirmed, opened) {
   const redecide = r.decision && needs && !confirmed ? ` <button class="btn link sm" type="button" data-decide="${r.decision === options[0] ? options[1] : options[0]}">바꾸기</button>` : '';
   const id = esc(r.id);
   const detail = opened ? `<tr class="rules-detail" data-id="${id}"><td></td><td colspan="5">
-      ${r.evidence.length ? r.evidence.map((e) => `<blockquote>${esc(e.quote)}<div class="small muted">${src(r.origin === 'preset' ? 'calc' : 'notice', r.origin === 'preset' ? '프리셋 출처' : '공고 원문')} ${esc(e.location)}
-        ${e.matched === true ? ' · 원문 일치' : e.matched === false ? ' · <span class="err">원문에서 찾지 못함</span>' : ''}</div></blockquote>`).join('') : '<p class="small muted">인용 근거가 없어요.</p>'}
+      ${r.evidence.length ? r.evidence.map((e) => evQuote(r, e)).join('') : '<p class="small muted">인용 근거가 없어요.</p>'}
       ${r.description ? `<p class="small">${esc(r.description)}</p>` : ''}
       <button class="btn link sm" type="button" data-show="${id}">${icon('panel-right', 'sm')}근거 서랍에서 보기</button></td></tr>` : '';
   return `<tr data-id="${id}" class="${opened ? 'sel' : ''}">
@@ -114,6 +113,13 @@ function row(r, confirmed, opened) {
     <td>${cond(r)}</td><td>${evidenceMark(r)}</td><td>${control}${redecide}</td></tr>${detail}`;
 }
 
+function evQuote(r, e, link = false) {
+  const meta = `${src(r.origin === 'preset' ? 'calc' : 'notice', r.origin === 'preset' ? '프리셋 출처' : '공고 원문')} ${esc(e.location)}
+    ${e.matched === true ? ' · 원문 일치' : e.matched === false ? ' · <span class="err">원문에서 찾지 못함</span>' : ''}
+    ${link && e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">출처 열기</a>` : ''}`;
+  return quote(e.quote, e.matched, meta);
+}
+
 function showRule(r) {
   if (!r) return;
   evidencePanel(`
@@ -121,9 +127,7 @@ function showRule(r) {
     <p class="small muted">${esc(r.id)} · ${L(r.grade)} · ${L(r.method)} · ${L(r.origin)}${r.verified ? '' : ' · 미검증 프리셋'}</p>
     ${r.condition ? `<p class="mono small">${esc(r.condition.metric)} ${esc(r.condition.op)} ${esc(JSON.stringify(r.condition.value))} ${esc(r.condition.unit || '')}</p>` : ''}
     ${r.conflict_with ? `<p class="small">${badge('warn', '충돌')} 프리셋 값 <span class="mono">${esc(JSON.stringify(r.conflict_with.value))}</span> — 기본은 공고 값 우선</p>` : ''}
-    ${r.evidence.map((e) => `<blockquote>${esc(e.quote)}<div class="small muted">${src(r.origin === 'preset' ? 'calc' : 'notice', r.origin === 'preset' ? '프리셋 출처' : '공고 원문')} ${esc(e.location)}
-      ${e.matched === true ? ' · 원문 일치' : e.matched === false ? ' · <span class="err">원문에서 찾지 못함</span>' : ''}
-      ${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">출처 열기</a>` : ''}</div></blockquote>`).join('')}
+    ${r.evidence.map((e) => evQuote(r, e, true)).join('')}
     ${r.description ? `<p class="small">${esc(r.description)}</p>` : ''}
     ${r.on_violation ? `<p class="small"><b>위반 시</b> ${esc(r.on_violation)}</p>` : ''}
     ${r.decision ? `<p class="small"><b>운영자 확인</b> ${esc(DECISION[r.decision])} · ${esc(r.confirmed_by || '')} ${esc(r.decision_note || '')}</p>` : ''}`, '규정 근거');

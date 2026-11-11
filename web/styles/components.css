@@ -478,3 +478,32 @@ pre.code[data-lang]::before { content: attr(data-lang); position: absolute; top:
 .btn.link.quiet, .rail .btn.link.del { color: var(--text-subtle); font-weight: 500; }
 .btn.link.quiet:hover, .rail .btn.link.del:hover { color: var(--status-fail); background: var(--status-fail-soft); }
 .rail .btn.link.del.armed { color: var(--status-fail); font-weight: 700; }
+
+/* ── ① 날실 레일: 단계 사이를 선 하나로 잇는다. 끝낸 구간은 쪽빛, 남은 구간은 옅은 선. 관문은 매듭(이중 테) ── */
+.rail { gap: 4px; }
+.rail .prog { display: none; }
+.st .i { position: relative; z-index: 1; border-radius: 50%; }
+.st:not(.last)::after { content: ""; position: absolute; left: 25px; top: calc(50% + 16px); height: calc(100% - 32px + 4px); width: 2px;
+  background: var(--border-default); border-radius: 1px; pointer-events: none; transition: background var(--dur-slow) var(--ease); }
+.st.woven:not(.last)::after { background: var(--accent); }
+.st.done .i { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.st.gate .i { box-shadow: 0 0 0 3px var(--ring-gap, var(--surface-0)), 0 0 0 4px var(--border-default); }
+.st.gate.done .i, .st.gate.on .i { box-shadow: 0 0 0 3px var(--ring-gap, var(--surface-0)), 0 0 0 4px var(--accent); }
+.st.on { z-index: 2; --ring-gap: var(--surface-1); } a.st:hover { --ring-gap: var(--surface-3); }
+.shell.rail-min .st:not(.last)::after { left: calc(50% - 1px); }
+@media (max-width: 1280px) { .shell.drawer-open .st:not(.last)::after { left: calc(50% - 1px); } }
+@media (max-width: 1024px) { .shell .st:not(.last)::after { left: calc(50% - 1px); } }
+@media (max-width: 768px) { .shell .st:not(.last)::after { display: none; } .st.gate .i { box-shadow: none; } }
+
+/* ── ③ 출처 표시: 새 색 없이 채움·테두리로 구분. 계산=쪽빛 채움, AI=먹 점선(추정), 공고 원문=형광펜, 운영자=회색 ── */
+.src.calc { background: var(--accent-soft); border-color: transparent; }
+.src.ai { border-style: dashed; }
+.src.notice { background: var(--clue-soft); border-color: transparent; }
+/* 원문과 대조된 인용은 형광펜으로 칠한다. 대조 실패는 빨간 물결 밑줄 */
+blockquote.q { border-left-color: var(--border-default); background: var(--surface-2); }
+blockquote.q .hl { box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 1px; }
+blockquote.q.ok { border-left-color: var(--clue); }
+blockquote.q.ok .hl { background: linear-gradient(transparent 52%, color-mix(in srgb, var(--clue) 85%, transparent) 52%, color-mix(in srgb, var(--clue) 85%, transparent) 94%, transparent 94%); }
+blockquote.q.no { border-left-color: var(--status-fail); }
+blockquote.q.no .hl { text-decoration: underline wavy var(--status-fail); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+[data-theme="dark"] blockquote.q.ok .hl { color: var(--text-strong); }
