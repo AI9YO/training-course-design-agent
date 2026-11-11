@@ -19,7 +19,7 @@ export async function renderMaterials(el, p, r) {
   const selName = (subjects.find((s) => s.id === selSid) || {}).name;
 
   el.innerHTML = `
-    ${screenHead('7단계', '학습 자료·체험', '교과를 골라 학습 자료와 확인 퀴즈(5문항)를 만들고, 학생 에이전트가 실제로 공부해 보게 해요.',
+    ${screenHead('7단계 · 학습 자료·체험', '학습 자료와 퀴즈 만들기', '교과를 골라 학습 자료와 확인 퀴즈(5문항)를 만들고, 학생 에이전트가 실제로 공부해 보게 해요.',
       `<a class="btn" href="/player/${p.id}/${no}" target="_blank" rel="noopener">${icon('external-link', 'sm')}학습자 화면 열기</a>`)}
     <div class="matpane">
       <section class="card matlist" aria-label="교과 목록">

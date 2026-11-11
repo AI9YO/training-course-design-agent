@@ -23,8 +23,8 @@ export async function renderExports(el, p) {
   const total = (draft ? draft.operator_needed.length : 0) + formNeed.length;
 
   el.innerHTML = `
-    ${screenHead('8단계', '제출 서류', `기관 서식을 원래 모양 그대로 채우고, 운영계획서 초안·발표 자료·편성표를 받아요.
-      ${approved ? `승인된 버전은 <b>v${approved}</b>이에요.` : '아직 승인된 버전이 없어요. 제출용은 ⑥ 승인 뒤에 만드는 걸 권해요.'}`,
+    ${screenHead('8단계 · 제출 서류', '제출 서류 만들기', `기관 서식을 원래 모양 그대로 채우고, 운영계획서 초안·발표 자료·편성표를 받아요.
+      ${approved ? `승인된 버전은 <b>v${approved}</b>이에요.` : '아직 승인된 버전이 없어요. 제출용은 6단계 승인 뒤에 만드는 걸 권해요.'}`,
       rows.length > 1 ? `<div class="tabs" role="group" aria-label="기준 버전">${rows.map((v) => `<button class="tab ${v.no === sel ? 'on' : ''}" type="button"
         data-view="${v.no}" aria-pressed="${v.no === sel}">v${v.no}${v.no === approved ? ` ${icon('badge-check', 'sm', '승인')}` : ''}</button>`).join('')}</div>` : '')}
 
@@ -41,12 +41,12 @@ export async function renderExports(el, p) {
     </section>
 
     <section class="card">
-      <h2>${icon('file-check-2')}제출 서식 <span class="small muted">c10a · 원본 모양 그대로</span></h2>
-      <p class="small muted">① 서류에서 '제출 서식'으로 올린 DOCX·HWPX의 표 빈 칸(옆 항목명·머리행 열 이름으로 찾음)과 {{항목}} 자리를 채워요.
+      <h2>${icon('file-check-2')}제출 서식 <span class="small muted">원본 모양 그대로</span></h2>
+      <p class="small muted">1단계 서류에서 '제출 서식'으로 올린 DOCX·HWPX의 표 빈 칸(옆 항목명·머리행 열 이름으로 찾음)과 {{항목}} 자리를 채워요.
         HWPX는 '[작성 필요]'·'000만원'처럼 자리 표시만 있는 칸도 채워요. 운영계획서 초안을 먼저 만들면 서술형 칸도 채워져요. 없는 사실은 [확인 필요]로 남아요.</p>
       ${forms.length ? `<div class="formgrid">${forms.map((d) => formCard(p, sel, d, fdata(d))).join('')}</div>`
-        : `<div class="empty-state">${icon('upload', 'lg')}<h3>제출 서식이 없어요</h3><p>① 서류에서 기관 서식(DOCX·HWPX)을 '제출 서식'으로 올려 주세요.</p>
-          <a class="btn" href="#/p/${p.id}/documents">① 서류로</a></div>`}
+        : `<div class="empty-state">${icon('upload', 'lg')}<h3>제출 서식이 없어요</h3><p>1단계 서류에서 기관 서식(DOCX·HWPX)을 '제출 서식'으로 올려 주세요.</p>
+          <a class="btn" href="#/p/${p.id}/documents">1단계 서류로</a></div>`}
     </section>
 
     <section class="card">

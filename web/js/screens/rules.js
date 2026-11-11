@@ -2,7 +2,8 @@ import { api } from '../api.js';
 import { $, $$, L, badge, busy, esc, evidencePanel, icon, screenHead, src, toast } from '../ui.js';
 import { refresh } from './project.js';
 
-const GROUPS = [['conflict', '충돌'], ['preset_only', '프리셋만(누락 의심)'], ['notice_only', '공고 고유'], ['both', '둘 다']];
+const GROUPS = [['conflict', '충돌', '공고와 프리셋 값이 달라요'], ['preset_only', '프리셋에만 있음', '공고에 없어 누락인지 확인해요'],
+  ['notice_only', '공고에만 있음', '이 공고의 고유 규정이에요'], ['both', '양쪽 일치', '공고와 프리셋이 같아요']];
 const DECISION = { apply: '적용', use_preset: '프리셋 값 사용', exclude: '해당 없음' };
 const GRADE_CLS = { required: 'fail', conditional: 'warn', recommended: 'info' };
 
@@ -11,14 +12,14 @@ export async function renderRules(el, p) {
   if (!p.rules.length) {
     const hasNotice = p.docs.some((d) => ['announcement', 'criteria'].includes(d.kind));
     el.innerHTML = `
-      ${screenHead('② 규정 확인', '공고에서 규정 뽑기',
+      ${screenHead('2단계 · 규정 확인', '공고에서 규정 뽑기',
         `AI가 공고에서 규정을 뽑고 사업 프리셋(${esc(p.preset_name)})과 합쳐요. 값이 다르면 공고 값을 우선하고, 충돌과 누락 의심은 운영자가 하나씩 확인해요.`)}
       <section class="card">
         <div class="row">
           <button class="btn primary lg" id="extract" ${hasNotice && !p.job ? '' : 'disabled'}>${icon('sparkles', 'sm')}AI로 공고 규정 뽑기</button>
           <button class="btn" id="preset-only" ${p.job ? 'disabled' : ''}>공고 없이 프리셋만으로</button>
         </div>
-        <p class="small muted rules-note">${hasNotice ? '보통 1~2분 걸려요. 화면을 떠나도 계속돼요.' : `공고문이 없어요. <a href="#/p/${p.id}/documents">① 서류</a>에서 올려 주세요.`}</p>
+        <p class="small muted rules-note">${hasNotice ? '보통 1~2분 걸려요. 화면을 떠나도 계속돼요.' : `공고문이 없어요. <a href="#/p/${p.id}/documents">1단계 서류</a>에서 올려 주세요.`}</p>
       </section>`;
     $(el, '#extract').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/rules/extract`, {}); refresh(); });
     $(el, '#preset-only').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/rules/preset-only`, {}); refresh(); });
@@ -34,30 +35,28 @@ export async function renderRules(el, p) {
   const status = confirmed ? badge('pass', '관문 통과') : left ? badge('warn', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기');
 
   el.innerHTML = `
-    ${screenHead('② 규정 확인', notice.summary?.title ? notice.summary.title : '사업 프리셋만 사용 중',
-      `프리셋 ${esc(p.preset_name)} · 규정 ${p.rules.length}건. 프리셋 값은 1차 출처로 검증되기 전이라 위반이어도 '주의'로만 판정해요.`, status)}
-    <div class="kpis rules-kpis" role="list">
-      ${GROUPS.map(([k, t]) => `<div class="kpi ${k === 'conflict' && g[k].length ? 'warn' : ''}" role="listitem"><span class="k">${t}</span><span class="v">${g[k].length}</span></div>`).join('')}
-    </div>
+    ${screenHead('2단계 · 규정 확인', '규정 확인하기',
+      `${notice.summary?.title ? `<b>${esc(notice.summary.title)}</b><br>` : '공고 없이 사업 프리셋만 쓰고 있어요.<br>'}프리셋 ${esc(p.preset_name)} · 규정 ${p.rules.length}건. 프리셋 값은 1차 출처로 검증되기 전이라 위반이어도 '주의'로만 판정해요.`, status)}
+    <div class="rgroups" id="tabs" role="group" aria-label="규정 묶음 고르기"></div>
     ${unmatched.length ? `<section class="card rules-alert" role="note">${icon('triangle-alert')}<p class="small">공고 원문에서 찾지 못한 인용 ${unmatched.length}건 — AI가 지어냈을 수 있어요. 해당 규정의 근거를 꼭 확인하세요.</p></section>` : ''}
     <section class="card">
-      <div class="tabs" id="tabs" role="group" aria-label="규정 묶음"></div>
       <div class="scroll"><table class="rules-table"><thead><tr><th><span class="sr-only">펼치기</span></th><th>규정</th><th>등급</th><th>조건</th><th>근거</th><th>운영자 확인</th></tr></thead>
       <tbody id="list"></tbody></table></div>
     </section>
     ${(notice.operator_questions || []).length ? `<details class="sec" ${confirmed ? '' : 'open'}><summary>${icon('circle-help')}운영자 질문 <span class="muted">${notice.operator_questions.length}</span>${icon('chevron-down', 'chev')}</summary>
-      <div class="sec-body"><p class="muted small">공고만으로 정할 수 없어 운영자가 답해야 하는 것들이에요. 답에 따라 ③ 조건에 반영하세요.</p>
+      <div class="sec-body"><p class="muted small">공고만으로 정할 수 없어 운영자가 답해야 하는 것들이에요. 답에 따라 3단계 조건에 반영하세요.</p>
       <ul class="plain rules-qs">${notice.operator_questions.map((q) => `<li><b>${esc(q.question)}</b><div class="small muted">${esc(q.reason)} ${q.related_rules?.length ? `(${q.related_rules.map(esc).join(', ')})` : ''}</div></li>`).join('')}</ul></div></details>` : ''}
     <div class="sticky-foot">${confirmed
       ? `<button class="btn" id="reopen" ${p.status === 'approved' ? 'disabled' : ''}>${icon('lock-open', 'sm')}규정 확인 다시 열기</button><span class="small muted">다시 열면 이후 단계는 규정을 다시 확인한 뒤 진행해요.</span>`
       : `<button class="btn primary" id="confirm" ${left ? 'disabled aria-describedby="gate-why"' : ''}>${icon('lock', 'sm')}규정을 확인했어요</button>
-         <span class="small ${left ? 'warn-text' : 'muted'}" id="gate-why">${left ? `충돌·누락 의심 ${left}건을 모두 정해야 관문이 열려요.` : '확인하면 ③ 조건으로 넘어가요.'}</span>
+         <span class="small ${left ? 'warn-text' : 'muted'}" id="gate-why">${left ? `충돌·누락 의심 ${left}건을 모두 정해야 관문이 열려요.` : '확인하면 3단계 조건으로 넘어가요.'}</span>
          <span class="spacer"></span><button class="btn link" id="redo">공고 규정 다시 뽑기</button>`}</div>`;
 
   const open = new Set();
   const draw = () => {
-    $(el, '#tabs').innerHTML = GROUPS.map(([k, t]) => `<button class="tab ${k === tab ? 'on' : ''}" data-k="${k}" aria-pressed="${k === tab}">${t} <span class="muted">${g[k].length}</span></button>`).join('');
-    $$(el, '#tabs .tab').forEach((b) => { b.onclick = () => { tab = b.dataset.k; sessionStorage.setItem(`uca.rtab.${p.id}`, tab); draw(); }; });
+    $(el, '#tabs').innerHTML = GROUPS.map(([k, t, h]) => `<button class="rgroup ${k === tab ? 'on' : ''} ${k === 'conflict' && g[k].length ? 'warn' : ''}" type="button" data-k="${k}" aria-pressed="${k === tab}">
+      <span class="k">${t}</span><span class="v">${g[k].length}</span><span class="h">${h}</span></button>`).join('');
+    $$(el, '#tabs .rgroup').forEach((b) => { b.onclick = () => { tab = b.dataset.k; sessionStorage.setItem(`uca.rtab.${p.id}`, tab); draw(); }; });
     $(el, '#list').innerHTML = g[tab].map((id) => row(rules[id], confirmed, open.has(id))).join('') || '<tr><td colspan="6" class="muted">이 묶음에는 규정이 없어요.</td></tr>';
     $$(el, '#list [data-toggle]').forEach((b) => { b.onclick = () => { const id = b.dataset.toggle; if (open.has(id)) open.delete(id); else open.add(id); draw(); $(el, `[data-toggle="${CSS.escape(id)}"]`)?.focus(); }; });
     $$(el, '#list [data-show]').forEach((b) => { b.onclick = () => showRule(rules[b.dataset.show]); });

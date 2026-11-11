@@ -107,6 +107,6 @@ def test_oversized_request_rejected_early(client):
 
 def test_intro_landing_page(client):
     r = client.get("/intro")
-    assert r.status_code == 200 and "근거로 짜는 훈련과정" in r.text and r.headers["cache-control"] == "no-cache"
-    for path in ("/static/styles/landing.css", "/static/js/landing.js", "/static/brand/mark.svg"):
+    assert r.status_code == 200 and "훈련과정 설계 에이전트" in r.text and r.headers["cache-control"] == "no-cache"
+    for path in ("/static/styles/landing.css", "/static/js/landing.js"):
         assert client.get(path).status_code == 200, path

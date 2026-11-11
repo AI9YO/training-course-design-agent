@@ -1,4 +1,4 @@
-"""과정 흐름 (Phase 1 설계 루프): ① 서류 → ② 규정 확인🔒 → ③ 조건·의도·명단 → ④ 생성·검증 → ⑤ 수정 → ⑥ 승인🔒.
+"""과정 흐름 (Phase 1 설계 루프): 1단계 서류 → 2단계 규정 확인🔒 → 3단계 조건·의도·명단 → 4단계 생성·검증 → 5단계 수정 → 6단계 승인🔒.
 
 - 오래 걸리는 AI 작업은 jobs 테이블에 상태를 남기는 백그라운드 스레드로 돈다(서버 재시작 시 '중단됨').
 - 예산 상한에 걸리면 그때까지 만든 버전을 버리지 않고 '중단됨'으로 저장한다.
@@ -169,14 +169,14 @@ class Workflow:
         threading.Thread(target=run, name=f"job-{jid}", daemon=True).start()
         return self.store.job(jid)
 
-    # ── ② 규정 ──
+    # ── 2단계 규정 ──
     def start_rule_extraction(self, pid: str) -> dict:
         project = self._project(pid)
         # 합본에서 나눈 '규정·지침'(공고 붙임의 운영 지침)도 공고의 일부라 함께 읽는다. 따로 올린 고시 원문은 c4b 검색용
         notice = "\n\n".join(d["text"] for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria")
                                or (d["kind"] == "regulation" and d["source_format"] == "split"))
         if not notice.strip():
-            raise FlowError("공고문이나 심사기준 서류가 없어요. ① 서류에서 먼저 올려 주세요.")
+            raise FlowError("공고문이나 심사기준 서류가 없어요. 1단계 서류에서 먼저 올려 주세요.")
 
         def fn(progress, jid):
             progress("AI가 공고에서 규정을 뽑는 중 (보통 1~2분)")
@@ -197,7 +197,7 @@ class Workflow:
 
         return self.start_job(pid, "rules", fn)
 
-    # ── ③ 조건 자동 채우기 (서류 → 칸, 인용 대조는 코드) ──
+    # ── 3단계 조건 자동 채우기 (서류 → 칸, 인용 대조는 코드) ──
     def _prefill(self, project: dict, jid: str, progress) -> int | str:
         pid = project["id"]
         docs = [d for d in self.store.docs(pid) if d["kind"] in ("announcement", "criteria", "institution")]
@@ -264,12 +264,12 @@ class Workflow:
         self.store.record_gate(pid, GateRecord(gate="rules_reopened", by=by))
         return self.store.update_project(pid, status="draft")
 
-    # ── ③ 조건 ──
+    # ── 3단계 조건 ──
     def set_conditions(self, pid: str, conditions: Conditions, roster: list[PersonaSpec], runs: int,
                        threshold: float) -> dict:
         project = self._project(pid)
         if project["status"] == "draft":
-            raise FlowError("② 규정 확인 관문을 먼저 통과해 주세요.")
+            raise FlowError("2단계 규정 확인 관문을 먼저 통과해 주세요.")
         if not [p for p in roster if p.status == "active"]:
             raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
         checks = preflight(conditions, rules_of(project))
@@ -355,7 +355,7 @@ class Workflow:
         project = self._project(pid)
         req = self.eligibility_requirement(project, conditions)
         if not req:
-            raise FlowError("훈련 대상 요건이 없어요. ③의 '훈련 대상'을 적거나 공고에서 규정을 먼저 뽑아 주세요.")
+            raise FlowError("훈련 대상 요건이 없어요. 3단계의 '훈련 대상'을 적거나 공고에서 규정을 먼저 뽑아 주세요.")
         targets = [p for p in roster if p.status != "inactive"] or roster
         res = check_eligibility(self._provider(project), req, targets, CallContext(project=pid, step="eligibility"))
         return [p.model_copy(update=res.get(p.id, {})).model_dump() for p in roster]
@@ -378,7 +378,7 @@ class Workflow:
         return {"calls": calls, "total_calls": sum(calls.values()), "cost_usd": round(cost, 3),
                 "basis": "지난 실행 중앙값" if known else "기본 추정치(실행 기록이 쌓이면 정확해져요)"}
 
-    # ── ④ 생성·검증 ──
+    # ── 4단계 생성·검증 ──
     def _ctx(self, pid: str, jid: str, step: str) -> CallContext:
         if self.store.cancel_requested(jid):     # AI 호출 직전에도 취소를 확인한다
             raise JobCancelled()
@@ -498,7 +498,7 @@ class Workflow:
         """[C] 두 번째 진입점: 이미 가진 편성표를 가져와 같은 검증을 돌린다(생성 없음)."""
         project = self._project(pid)
         if project["status"] in ("draft", "rules_confirmed"):
-            raise FlowError("② 규정 확인과 ③ 조건 저장을 먼저 해 주세요. 가져온 편성표도 같은 규정·명단으로 검증해요.")
+            raise FlowError("2단계 규정 확인과 3단계 조건 저장을 먼저 해 주세요. 가져온 편성표도 같은 규정·명단으로 검증해요.")
         self.store.record_gate(pid, GateRecord(gate="schedule_imported", by=by, note=filename))
 
         def fn(progress, jid):
@@ -515,10 +515,10 @@ class Workflow:
     def start_generation(self, pid: str) -> dict:
         project = self._project(pid)
         if project["status"] in ("draft", "rules_confirmed"):
-            raise FlowError("③ 조건을 먼저 저장해 주세요." if project["status"] == "rules_confirmed"
-                            else "② 규정 확인 관문을 먼저 통과해 주세요.")
+            raise FlowError("3단계 조건을 먼저 저장해 주세요." if project["status"] == "rules_confirmed"
+                            else "2단계 규정 확인 관문을 먼저 통과해 주세요.")
         if any(x["level"] == "fail" for x in project["data"].get("preflight", [])):
-            raise FlowError("실행 전 점검에 '불가' 항목이 있어요. ③ 조건을 고쳐 주세요.")
+            raise FlowError("실행 전 점검에 '불가' 항목이 있어요. 3단계 조건을 고쳐 주세요.")
 
         def fn(progress, jid):
             v = self._build(self._project(pid), jid, progress, "generated", None, [])
@@ -526,7 +526,7 @@ class Workflow:
 
         return self.start_job(pid, "generate", fn)
 
-    # ── ⑤ 수정 ──
+    # ── 5단계 수정 ──
     def start_revision(self, pid: str, base_no: int, accepted: list[str], free_text: str, by: str,
                        locks: list[str] | None = None) -> dict:
         project = self._project(pid)
@@ -565,7 +565,7 @@ class Workflow:
         """'기관 정보'로 분류된 서류 본문 — 초안·서식 채우기의 기관 사실 근거."""
         return "\n\n".join(f"[{d['filename']}]\n{d['text']}" for d in self.store.docs(pid) if d["kind"] == "institution")
 
-    # ── ⑧ 제출 서류 초안 ([G] 공통 서술 블록 → c10b) ──
+    # ── 8단계 제출 서류 초안 ([G] 공통 서술 블록 → c10b) ──
     def start_documents(self, pid: str, no: int) -> dict:
         project = self._project(pid)
         v = self.store.version(pid, no)
@@ -587,7 +587,7 @@ class Workflow:
 
         return self.start_job(pid, "documents", fn)
 
-    # ── ⑦ 학습 자료 (c9a · c9b) ──
+    # ── 7단계 학습 자료 (c9a · c9b) ──
     def start_material(self, pid: str, no: int, subject_id: str, cross: bool) -> dict:
         project = self._project(pid)
         v = self.store.version(pid, no)
@@ -669,7 +669,7 @@ class Workflow:
 
         return self.start_job(pid, "revise", fn)
 
-    # ── ⑤ 에이전트 토론 (§4.3 d3) ──
+    # ── 5단계 에이전트 토론 (§4.3 d3) ──
     def start_debate(self, pid: str, no: int, debate_id: str) -> dict:
         project = self._project(pid)
         v = self.store.version(pid, no)
@@ -728,7 +728,7 @@ class Workflow:
 
         return self.start_job(pid, "debate", fn)
 
-    # ── ⑧ c10a 기관 서식 원본 채우기 ──
+    # ── 8단계 c10a 기관 서식 원본 채우기 ──
     def start_form_fill(self, pid: str, no: int, did: str) -> dict:
         self._project(pid)
         v = self.store.version(pid, no)
@@ -880,7 +880,7 @@ class Workflow:
 
         return self.start_job(pid, "simulate", fn)
 
-    # ── ⑥ 승인 ──
+    # ── 6단계 승인 ──
     def approve(self, pid: str, no: int, by: str, note: str = "") -> Version:
         v = self.store.version(pid, no)
         if v is None:

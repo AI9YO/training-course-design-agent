@@ -90,6 +90,6 @@ def matrix(design_passed: bool, learning_overall: str) -> dict:
         (True, "미달"): "읽기 평가는 통과했지만 실제 학습에서 문제 — 예측 못한 막힘부터 수정",
         (False, "통과"): "학습은 됐지만 설계 판정 미통과 — 규정·평균 기준부터 수정",
         (False, "보류"): "설계 판정부터 통과시키기",
-        (False, "미달"): "설계와 학습 모두 문제 — ⑤ 수정에서 재설계",
+        (False, "미달"): "설계와 학습 모두 문제 — 5단계 수정에서 재설계",
     }[(design_passed, learning_overall)]
     return {"design": "통과" if design_passed else "미통과", "learning": learning_overall, "action": action}

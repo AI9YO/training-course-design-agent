@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { markSvg } from '../brand.js';
+import { DEFAULT_NAME } from '../brand.js';
 import { STEP_ICON } from '../palette.js';
 import { STEPS, state } from '../state.js';
 import { badge, esc, icon } from '../ui.js';
@@ -40,13 +40,6 @@ export function stepState(p, id) {
   }
 }
 
-/** 짜임 진행도: 끝낸 단계 비율. 승인하면 1(천 완성) */
-export function weaveProgress(p) {
-  if (p.status === 'approved') return 1;
-  const done = STEPS.filter((s) => stepState(p, s.id) === 'done').length;
-  return Math.min(done / STEPS.length, 5 / 6);
-}
-
 function renderRail(rail, p, step) {
   const done = STEPS.filter((s) => stepState(p, s.id) === 'done').length;
   const min = (() => { try { return localStorage.getItem('uca.rail') === 'min'; } catch { return false; } })();
@@ -60,7 +53,7 @@ function renderRail(rail, p, step) {
       const need = s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `<span class="need">확인 필요 ${p.blockers.length}</span>` : '';
       const sub = locked ? '아직 시작할 수 없어요' : need || (st === 'done' ? '완료' : s.s);
       const inner = `<span class="i">${st === 'done' && s.id !== step ? icon('check') : icon(STEP_ICON[s.id])}</span>
-        <span class="t">${i + 1}. ${esc(s.t)}${s.gate ? icon('lock', 'sm', '사람 확인 관문') : ''}</span><span class="s">${sub}</span>`;
+        <span class="t">${i + 1}. ${esc(s.t)}${s.gate ? `<span class="gate-tag" title="사람이 확인해야 다음으로 가요">${icon('user-check', 'sm')}관문</span>` : ''}</span><span class="s">${sub}</span>`;
       // GOV.UK 작업 목록처럼: 잠긴 단계는 링크로 만들지 않고 이유를 붙인다
       return locked
         ? `<div class="st locked" aria-disabled="true" title="${esc(st)}">${inner}<span class="sr-only">잠김: ${esc(st)}</span></div>`
@@ -92,8 +85,7 @@ function renderProjectBar(p) {
   const [st, cls] = STATUS[p.status] || [p.status, 'info'];
   bar.hidden = false;
   bar.innerHTML = `<a class="icon-btn back" href="#/console" aria-label="운영자 콘솔로">${icon('chevron-left')}</a>
-    <div class="ptitle">${markSvg({ size: 28, progress: weaveProgress(p), title: `짜임 진행 ${Math.round(weaveProgress(p) * 100)}%`, cls: p.status === 'approved' ? 'pulse' : '' })}
-      <div><b>${esc(p.title)}</b><div class="sub">${esc(p.preset_name)} · 환산 비용 $${p.spent_usd}</div></div></div>
+    <div class="ptitle"><div><b>${esc(p.title)}</b><div class="sub">${esc(p.preset_name)} · 환산 비용 $${p.spent_usd}</div></div></div>
     ${badge(cls, st)}<span class="spacer"></span><span id="vbar"></span>
     ${p.job ? `<button class="jobchip" type="button" id="jobchip" aria-label="진행 중 작업 보기">${icon('clock', 'sm')}${esc(KIND[p.job.kind] || p.job.kind)} 중</button>` : ''}`;
   bar.querySelector('#jobchip')?.addEventListener('click', () => document.getElementById('jobcard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
@@ -121,7 +113,7 @@ function decisionBar(p, step) {
 export async function renderProject(r, main, rail) {
   const p = await api(`/api/projects/${r.pid}`);
   state.project = p;
-  document.title = `${p.job ? '(작업 중) ' : ''}${p.title} · 짜임`;
+  document.title = `${p.job ? '(작업 중) ' : ''}${p.title} · ${state.brand?.name || DEFAULT_NAME}`;
   renderProjectBar(p);
   renderRail(rail, p, r.step);
   const st = stepState(p, r.step);
@@ -194,7 +186,7 @@ function watchJob(p) {
       if (['queued', 'running'].includes(j.status)) { state.poll = setTimeout(tick, 1500); return; }
       document.title = document.title.replace('(작업 중) ', '');
       if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
-        new Notification(`짜임 · ${KIND[j.kind] || j.kind} ${j.status === 'done' ? '완료' : '멈춤'}`, { body: p.title, icon: '/static/brand/mark.svg' });
+        new Notification(`${KIND[j.kind] || j.kind} ${j.status === 'done' ? '완료' : '멈춤'}`, { body: p.title });
       }
       window.dispatchEvent(new Event('uca:refresh'));
     } catch { state.poll = setTimeout(tick, 4000); }

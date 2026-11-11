@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { wordmark } from './brand.js';
+import { DEFAULT_NAME, wordmark } from './brand.js';
 import { setupKeys } from './palette.js';
 import { setupThemeButton } from './theme.js';
 import { MODE, state } from './state.js';
@@ -35,7 +35,7 @@ async function render() {
   if (r.view !== 'project') {
     document.getElementById('projectbar').hidden = true;
     state.project = null;
-    document.title = `${r.view === 'library' ? '나의 자료실' : '운영자 콘솔'} · 짜임`;
+    document.title = `${r.view === 'library' ? '나의 자료실' : '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
   }
   try {
     if (r.view === 'project') await renderProject(r, main, rail);
@@ -102,7 +102,7 @@ async function boot() {
   setupOperator();
   setupThemeButton(document.getElementById('theme'));
   setupKeys();
-  let brand = { name: '짜임', tagline: '' };
+  let brand = { name: DEFAULT_NAME, tagline: '' };
   try {
     const [h, labels] = await Promise.all([api('/api/health'), api('/api/labels')]);
     state.labels = labels;

@@ -30,12 +30,13 @@ textarea.prose { font-family: var(--font-sans); font-size: var(--fs-sm); min-hei
 .mlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .mlist li { display: flex; align-items: center; gap: 6px; border-radius: var(--radius-md); padding: 2px 4px 2px 2px; }
 .mlist li.on { background: var(--accent-soft); }
-.ml-item { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; text-align: left; border: 0; background: none; padding: 8px; border-radius: var(--radius-md); }
+.ml-item { flex: 1; min-width: 0; display: grid; grid-template-columns: 46px 1fr; gap: 2px 8px; text-align: left; border: 0; background: none; padding: 8px; border-radius: var(--radius-md); }
 .ml-item:not(:disabled):hover { background: var(--surface-3); }
 .ml-item:disabled { cursor: default; color: var(--text-default); }
 .ml-item .wk { font-size: var(--fs-xs); color: var(--text-subtle); grid-row: span 2; padding-top: 2px; }
 .ml-item .nm { font-size: var(--fs-sm); font-weight: 600; color: var(--text-strong); }
 .ml-item .ml-st { font-size: var(--fs-xs); grid-column: 2; }
+.mlist li > .btn { flex: none; min-width: 68px; }
 .paper { padding: clamp(20px, 4vw, 44px); }
 .paper-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .paper-head h1 { font-size: var(--fs-title1); color: var(--text-paper); }

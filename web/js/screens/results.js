@@ -42,7 +42,7 @@ export function meterSvg(value, max, threshold = null, tone = '') {
     <rect class="m-bg" x="0" y="2" width="100" height="6" rx="3"/><rect class="m-fg" x="0" y="2" width="${w}" height="6" rx="3"/>${th}</svg>`;
 }
 
-/** 지적 하나를 근거 서랍에 연다(④·⑤ 공용). */
+/** 지적 하나를 근거 서랍에 연다(4단계·5단계 공용). */
 export function showFinding(f) {
   const ai = AI_SOURCES.has(f.source);
   const [sc, st] = SEV[f.severity] || ['info', L(f.severity)];
@@ -77,7 +77,7 @@ export function bindFindings(el, findings) {
 export async function renderResults(el, p, r) {
   if (!p.versions.length) {
     const est = await api(`/api/projects/${p.id}/estimate`);
-    el.innerHTML = `${screenHead('④ 생성·검증', '편성표 만들고 검증하기', 'AI가 편성표를 만들고, 코드가 규정·편성을 검사해요. 객관적인 위반은 최대 2번 자동으로 다시 고쳐요. 그다음 평가 명단 전원이 읽고 평가하고, 심사위원 관점 검토와 수정 지시까지 정리해요.')}
+    el.innerHTML = `${screenHead('4단계 · 생성·검증', '편성표 만들고 검증하기', 'AI가 편성표를 만들고, 코드가 규정·편성을 검사해요. 객관적인 위반은 최대 2번 자동으로 다시 고쳐요. 그다음 평가 명단 전원이 읽고 평가하고, 심사위원 관점 검토와 수정 지시까지 정리해요.')}
       <section class="card"><div class="bento">
         <div class="kpi w4"><span class="k">${icon('sparkles', 'sm')}예상 AI 호출</span><span class="v">${est.total_calls}<small>회</small></span>
           <span class="small muted">생성 1 · 페르소나 ${est.calls.persona} · 심사 1 · 지시 1</span></div>
@@ -104,7 +104,7 @@ export async function renderResults(el, p, r) {
     (v.locks || []).length ? `잠금 ${v.locks.length}` : ''].filter(Boolean).map(esc).join(' · ');
 
   el.innerHTML = `
-    ${screenHead('④ 생성·검증', v.curriculum.title || '편성표', `${meta}${v.status !== 'validated' ? ` ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}`,
+    ${screenHead('4단계 · 생성·검증', v.curriculum.title || '편성표', `${meta}${v.status !== 'validated' ? ` ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}`,
       `<button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>${icon('refresh-cw', 'sm')}처음부터 새로 생성</button>${importBtn(p)}`)}
     ${vd ? verdictHtml(vd) : ''}
     ${summaryBento(v, live)}
@@ -113,7 +113,7 @@ export async function renderResults(el, p, r) {
       <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : '')}
     ${sec('heat', '문제 지도', { ic: 'grid-3x3', open: true, chip: `노란 줄 ${subjects.filter((s) => isYellow(s, personas)).length}`, body: heatHtml(subjects, personas) })}
     ${sec('findings', `지적 ${live.length}건`, { ic: 'list-checks', tag: '', chip: `치명적 ${live.filter((f) => f.severity === 'critical').length}`, open: live.some((f) => f.severity === 'critical'),
-      body: `<p class="small muted">누르면 근거 서랍에 인용된 근거와 출처가 나와요. 고칠 지적은 ⑤ 수정에서 골라요.</p>${findingList(live)}` })}
+      body: `<p class="small muted">누르면 근거 서랍에 인용된 근거와 출처가 나와요. 고칠 지적은 5단계 수정에서 골라요.</p>${findingList(live)}` })}
     ${personas.length ? sec('personas', '페르소나 평가', { ic: 'users', tag: src('ai'), body: `<div class="pgrid">${personas.map(personaCard).join('')}</div>` }) : ''}
     ${v.review ? sec('review', '심사위원 관점 검토', { ic: 'scale', tag: `${src('ai')}<span class="b info">참고용</span>`, body: reviewHtml(v.review) }) : ''}
     ${v.intent_check ? sec('intent', '의도 대조', { ic: 'eye', tag: `${intentBadge(v.intent_check)}${src('ai')}`, body: intentHtml(v.intent_check, v.findings) }) : ''}
@@ -123,8 +123,8 @@ export async function renderResults(el, p, r) {
       <span><b>${a.round}회차 위반 ${a.violations.length}건</b><span class="small block">${a.violations.map(esc).join('<br>')}</span>
       ${a.remaining.length || a.resolved.length ? `<span class="small muted block">해결 ${a.resolved.length} · 남음 ${a.remaining.length}</span>` : ''}</span><time></time></li>`).join('')}</ol>` }) : ''}
     <section class="card inset"><div class="row">
-      <a class="btn primary" href="#/p/${p.id}/revise/v${no}">${icon('pencil-line', 'sm')}⑤ 수정 지시 보기</a>
-      <a class="btn" href="#/p/${p.id}/approve/v${no}">${icon('badge-check', 'sm')}⑥ 승인으로</a>
+      <a class="btn primary" href="#/p/${p.id}/revise/v${no}">${icon('pencil-line', 'sm')}5단계 수정 지시 보기</a>
+      <a class="btn" href="#/p/${p.id}/approve/v${no}">${icon('badge-check', 'sm')}6단계 승인으로</a>
       <a class="btn link" href="/api/projects/${p.id}/versions/${no}/export.xlsx">${icon('download', 'sm')}엑셀로 받기</a></div></section>`;
 
   bindSecs(el);
@@ -147,7 +147,7 @@ function verdictHtml(vd) {
   const failed = [vd.rules, vd.learners].filter((a) => !a.passed).map((a) => a.name);
   const reason = vd.passed
     ? `규정 축과 학습자 축을 모두 통과했어요. 학습자 평균 ${vd.avg.toFixed(2)}점이 기준 ${vd.threshold}점을 넘었어요.`
-    : `${failed.join('·')} 축을 통과하지 못했어요. ⑤ 수정에서 고칠 지적을 골라 다음 버전을 만들어 주세요.`;
+    : `${failed.join('·')} 축을 통과하지 못했어요. 5단계 수정에서 고칠 지적을 골라 다음 버전을 만들어 주세요.`;
   return `<section class="card verdict ${vd.passed ? 'ok' : 'bad'}" aria-live="polite">
     <div class="vhead"><span class="vicon">${icon(vd.passed ? 'circle-check' : 'circle-x', 'lg')}</span>
       <div class="vtext"><h2>설계 판정: ${vd.passed ? '통과' : '미통과'}</h2><p class="small">${esc(reason)}</p></div>${src('calc')}</div>
@@ -258,7 +258,7 @@ function intentHtml(ic, findings) {
   const byId = Object.fromEntries(findings.map((f) => [f.id, f]));
   return `<p class="muted small">페르소나·심사는 설계 의도를 모른 채 평가했어요. 그 뒤에 의도와 결과를 나란히 비교한 결과이고, 판정은 바꾸지 않아요.</p>
     <ul class="small">${ic.evidence.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-    ${ic.burdens.length ? `<b class="small">의도 때문에 생긴 부담 (⑤에서 의도를 지킬지 정하세요)</b>
+    ${ic.burdens.length ? `<b class="small">의도 때문에 생긴 부담 (5단계에서 의도를 지킬지 정하세요)</b>
       <ul class="small">${ic.burdens.map((b) => `<li>${esc(byId[b.finding_id]?.problem || b.finding_id)}<div class="muted">${esc(b.reason)}</div></li>`).join('')}</ul>` : ''}`;
 }
 
@@ -323,7 +323,7 @@ function regulationHtml(v, p) {
   return sec('regs', `근거로 찾은 운영 규정 조문 ${regs.length}개`, {
     ic: 'quote', tag: src('notice', '규정집'),
     chip: `인용 ${Object.keys(cites).length}${extra.length ? ` · 확인 안 된 인용 ${extra.length}` : ''}`,
-    body: `<p class="small muted">생성 전에 기본 규정집(고용노동부 고시)과 ① 서류의 '규정·지침'에서 키워드로 찾아 생성기에 넘긴 조문이에요(c4b). 숫자 판정은 규정 검사가 해요.</p>
+    body: `<p class="small muted">생성 전에 기본 규정집(고용노동부 고시)과 1단계 서류의 '규정·지침'에서 키워드로 찾아 생성기에 넘긴 조문이에요. 숫자 판정은 규정 검사가 해요.</p>
     <div class="scroll"><table><thead><tr><th>조문</th><th>출처</th><th>인용한 교과</th></tr></thead><tbody>
     ${regs.map((a) => `<tr><td><b>${esc(a.article)}</b><div class="small muted">${esc(a.excerpt.slice(0, 160))}…</div></td>
       <td class="small">${esc(a.source)}</td>

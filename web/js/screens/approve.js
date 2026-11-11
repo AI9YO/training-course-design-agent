@@ -27,15 +27,15 @@ export async function renderApprove(el, p, r) {
   const failed = vd && !vd.passed;
 
   el.innerHTML = `
-    ${screenHead('6단계 · 사람 확인 관문', `v${no} 승인`, '승인한 버전이 제출 서류와 내보내기의 기준이 돼요. 확인할 것만 짧게 모았어요.',
+    ${screenHead('6단계 · 승인', `v${no} 승인하기`, '승인한 버전이 제출 서류와 내보내기의 기준이 돼요. 확인할 것만 짧게 모았어요.',
       vd ? (vd.passed ? badge('pass', '판정 통과') : badge('fail', '판정 미통과')) : badge('warn', '검증 안 됨'))}
     <section class="card">
       <h2>${icon('list-checks')}승인 전 확인</h2>
       <ul class="cklist">
-        ${item(p.status !== 'draft', '규정 확인 관문', p.status !== 'draft' ? '운영자가 규정을 확인했어요' : '② 규정 확인 관문을 아직 통과하지 않았어요')}
+        ${item(p.status !== 'draft', '규정 확인 관문', p.status !== 'draft' ? '운영자가 규정을 확인했어요' : '2단계 규정 확인 관문을 아직 통과하지 않았어요')}
         ${item(req === null ? null : req === 0, '필수 규정 위반', req === null ? '검사 결과 없음' : req === 0 ? '0건 — 코드 검사 통과' : `${req}건 남아 있어요`)}
         ${item(vd ? vd.passed : null, '설계 판정', vd ? (vd.passed ? `통과 · 학습자 평균 ${vd.avg.toFixed(2)}` : [...vd.rules.reasons, ...vd.learners.reasons].join(' / ')) : '검증 결과가 없어요')}
-        ${item(draft || formNeed ? need === 0 : null, '남은 [확인 필요]', draft || formNeed ? (need ? `${need}건 — ⑧ 제출 서류에서 채워 주세요` : '없어요') : '초안·서식을 아직 만들지 않았어요(승인 뒤에 만들어도 돼요)')}
+        ${item(draft || formNeed ? need === 0 : null, '남은 [확인 필요]', draft || formNeed ? (need ? `${need}건 — 8단계 제출 서류에서 채워 주세요` : '없어요') : '초안·서식을 아직 만들지 않았어요(승인 뒤에 만들어도 돼요)')}
       </ul>
       ${vd && vd.warnings.length ? `<div class="warns"><b>경고 (합격에는 영향 없음)</b><ul>${vd.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
     </section>

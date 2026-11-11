@@ -1,5 +1,5 @@
-// 짜임 소개 페이지: 브랜드 이름·테마·첫 화면 직조 그림·스크롤 등장. 장식 동작은 '동작 줄이기' 설정을 따른다.
-import { markSvg, wordmark } from './brand.js';
+// 서비스 소개 페이지: 서비스 이름·테마·첫 화면 직조 그림·스크롤 등장. 장식 동작은 '동작 줄이기' 설정을 따른다.
+import { DEFAULT_NAME, wordmark } from './brand.js';
 import { setupThemeButton } from './theme.js';
 
 document.documentElement.classList.add('js');
@@ -48,10 +48,10 @@ function reveal() {
 }
 
 async function brand() {
-  let name = '짜임';
+  let name = DEFAULT_NAME;
   try { const h = await (await fetch('/api/health')).json(); name = h.brand?.name || name; } catch { /* 기본 이름 */ }
   document.getElementById('brand').innerHTML = wordmark(name);
-  document.getElementById('foot-brand').innerHTML = `<span class="wordmark">${markSvg({ size: 22 })}<span class="wm-text">${name}</span></span>`;
+  document.getElementById('foot-brand').innerHTML = wordmark(name);
   document.querySelectorAll('[data-brand]').forEach((e) => { e.textContent = name; });
 }
 

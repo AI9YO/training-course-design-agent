@@ -2,19 +2,23 @@ import { api } from '../api.js';
 import { $, $$, badge, busy, emptyState, esc, evidencePanel, icon, screenHead, toast } from '../ui.js';
 import { refresh } from './project.js';
 
+// 원본 형식 표시 이름(내부 값은 영어 소문자)
+const FMT = { pasted: '붙여넣기', split: '합본에서 나눔', hwp: 'HWP', hwpx: 'HWPX', pdf: 'PDF', docx: 'DOCX', txt: 'TXT', md: 'MD' };
+const fmtLabel = (f) => FMT[f] || String(f || '').toUpperCase();
+
 const KINDS = [['announcement', '공고문'], ['criteria', '심사기준'], ['form', '제출 서식'], ['institution', '기관 정보'], ['regulation', '규정·지침'], ['other', '기타']];
 const kindOptions = (sel) => KINDS.map(([k, t]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${t}</option>`).join('');
 const KIND_HELP = {
   announcement: 'AI가 규정을 뽑는 본 공고예요.', criteria: '심사·배점 기준이에요. 공고와 함께 읽어요.',
-  form: '⑧에서 원래 모양 그대로 채울 서식이에요(DOCX·HWPX).', institution: '교사·시설·협약 기업 등 기관 사실이에요. 초안·서식 채우기 근거로 써요.',
+  form: '8단계에서 원래 모양 그대로 채울 서식이에요(DOCX·HWPX).', institution: '교사·시설·협약 기업 등 기관 사실이에요. 초안·서식 채우기 근거로 써요.',
   regulation: '편성표를 만들 때 관련 조문을 찾아 근거로 넘겨요.', other: 'AI가 읽지 않아요.',
 };
 
 export async function renderDocuments(el, p) {
   const hasNotice = p.docs.some((d) => ['announcement', 'criteria'].includes(d.kind));
   el.innerHTML = `
-    ${screenHead('① 서류', '공고와 서식 올리기',
-      '공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류한 서류만 ② 규정 확인에서 AI가 읽어요.')}
+    ${screenHead('1단계 · 서류', '공고와 서식 올리기',
+      '공고문·심사기준·서식을 올리면 본문 글자를 뽑아요. 공고문과 심사기준으로 분류한 서류만 2단계 규정 확인에서 AI가 읽어요.')}
     <section class="card">
       <div class="docs-upload">
         <div class="drop" id="drop" tabindex="0" role="button" aria-label="파일 올리기 (끌어다 놓거나 Enter)">
@@ -44,12 +48,12 @@ export async function renderDocuments(el, p) {
       ${p.docs.map((d) => `<tr data-id="${d.id}"><td><button class="btn link doc-view" type="button">${icon('file-text', 'sm')}${esc(d.filename)}</button>
           ${d.warnings.length ? `<div class="small warn-text docs-warn">${icon('triangle-alert', 'sm')}<span>${d.warnings.map(esc).join('<br>')}</span></div>` : ''}
           ${d.split_hint ? `<div class="small docs-split">${badge('warn', `합본으로 보임 · 서류 ${d.split_hint}개`)} <button class="btn link sm doc-split" type="button">${icon('split', 'sm')}서류별로 나누기</button></div>` : ''}</td>
-        <td><select class="doc-kind" aria-label="${esc(d.filename)} 분류">${kindOptions(d.kind)}</select></td><td class="small muted">${esc(d.source_format)}</td>
-        <td class="num mono">${d.chars.toLocaleString()}</td><td><button class="btn link sm doc-del" type="button" aria-label="${esc(d.filename)} 삭제">${icon('trash-2', 'sm')}삭제</button></td></tr>`).join('')}
+        <td><select class="doc-kind" aria-label="${esc(d.filename)} 분류">${kindOptions(d.kind)}</select></td><td class="small muted">${esc(fmtLabel(d.source_format))}</td>
+        <td class="num mono">${d.chars.toLocaleString()}</td><td><button class="btn link sm quiet doc-del" type="button" aria-label="${esc(d.filename)} 삭제">${icon('trash-2', 'sm')}삭제</button></td></tr>`).join('')}
       </tbody></table></div>
     </section>` : emptyState('아직 올린 서류가 없어요', '공고문을 올리면 AI가 규정을 뽑고, 입력할 값은 미리 채워 드려요.')}
     <div class="sticky-foot">
-      <button class="btn primary" id="next" ${hasNotice ? '' : 'disabled'}>다음: ② 규정 확인${icon('arrow-right', 'sm')}</button>
+      <button class="btn primary" id="next" ${hasNotice ? '' : 'disabled'}>다음: 2단계 규정 확인${icon('arrow-right', 'sm')}</button>
       <button class="btn link" id="skip" type="button">공고 없이 사업 프리셋만으로 진행</button>
       <span class="small muted" id="skip-msg">${hasNotice ? '' : '공고문이나 심사기준을 올리면 다음 단계가 열려요.'}</span>
     </div>`;
@@ -98,7 +102,7 @@ export async function renderDocuments(el, p) {
   }); });
   $$(el, '.doc-view').forEach((b) => { b.onclick = async () => {
     const d = await api(`/api/projects/${p.id}/docs/${b.closest('tr').dataset.id}`);
-    evidencePanel(`<h3>${esc(d.filename)}</h3><p class="small muted">${esc(d.source_format)} · ${d.text.length.toLocaleString()}자</p>
+    evidencePanel(`<h3>${esc(d.filename)}</h3><p class="small muted">${esc(fmtLabel(d.source_format))} · ${d.text.length.toLocaleString()}자</p>
       <pre class="doctext">${esc(d.text.slice(0, 20000))}${d.text.length > 20000 ? '\n…(이하 생략)' : ''}</pre>`, '서류 본문');
   }; });
   $$(el, '.doc-split').forEach((b) => { b.onclick = () => busy(b, async () => {

@@ -18,7 +18,18 @@
 
 /* ── ② 규정 확인 ── */
 .rules-note { margin-top: var(--space-3); }
-.rules-kpis .kpi .v { font-size: var(--fs-title1); }
+/* 규정 묶음: 숫자 카드가 곧 탭(같은 정보를 두 번 보여 주지 않는다) */
+.rgroups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); }
+.rgroup { display: grid; gap: 2px; text-align: left; padding: 14px 16px; border-radius: var(--radius-lg); border: 1px solid var(--border-subtle);
+  background: var(--surface-1); color: var(--text-default); cursor: pointer; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.rgroup:hover { border-color: var(--border-strong); }
+.rgroup .k { font-size: var(--fs-cap); font-weight: 600; color: var(--text-subtle); }
+.rgroup .v { font-size: var(--fs-title1); font-weight: 800; color: var(--text-strong); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.rgroup .h { font-size: var(--fs-xs); color: var(--text-subtle); }
+.rgroup.warn .v { color: var(--status-warn); }
+.rgroup.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--accent-softer); }
+.rgroup.on .k { color: var(--accent); }
+@media (max-width: 768px) { .rgroups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rules-alert { display: flex; gap: 10px; align-items: flex-start; background: var(--status-warn-soft); border-color: transparent; color: var(--status-warn); padding: var(--space-4); }
 .rules-alert p { color: var(--text-strong); }
 .rules-table td:first-child { width: 44px; padding-right: 0; }

@@ -37,7 +37,7 @@ export async function renderConditions(el, p) {
   const c = d.conditions || {};
   let roster = d.roster.map((x) => ({ ...x }));
   el.innerHTML = `
-    ${screenHead('③ 조건·의도·명단', '과정 조건 정하기', '숫자 조건은 저장할 때 코드가 공고 규정과 대조해요. 잘못된 조건으로 비싸게 돌리지 않도록 실행 전에 점검과 예상 비용을 보여 줘요.')}
+    ${screenHead('3단계 · 조건·의도·명단', '과정 조건 정하기', '숫자 조건은 저장할 때 코드가 공고 규정과 대조해요. 잘못된 조건으로 비싸게 돌리지 않도록 실행 전에 점검과 예상 비용을 보여 줘요.')}
     <p class="small muted" id="prefill-anchor">입력할 값을 서류에서 찾아 미리 채웠어요.</p>
     <form id="f" class="cond-layout">
       <div class="cond-main">
@@ -48,7 +48,7 @@ export async function renderConditions(el, p) {
             <label class="fl"><span>필수 포함 교과 <em class="unit">쉼표로 구분</em></span><input name="required_subjects" value="${esc((c.required_subjects || []).join(', '))}" placeholder="C#, Unity"></label>` : ''}
           </div></fieldset></section>`).join('')}
         <section class="card"><fieldset class="formgroup"><legend>의도</legend>
-          <label class="fl"><span>설계 의도 <em class="unit">c1b</em></span>
+          <label class="fl"><span>설계 의도 </span>
             <textarea name="design_intent" placeholder="예: 비전공자도 따라오도록 기초를 앞에 두고, 프로젝트는 협약 기업 과제로 묶는다">${esc(c.design_intent || '')}</textarea></label>
           <p class="small muted">강사·운영자가 가장 중요하게 여기는 것. 생성기는 규정 다음으로 이 의도를 따르고, 검증(페르소나·심사)에는 보여 주지 않아요(블라인드).</p>
         </fieldset></section>
@@ -148,7 +148,7 @@ export async function renderConditions(el, p) {
       const est = r.estimate;
       $(el, '#next').innerHTML = blocked ? '<p class="small err">불가 항목을 고쳐야 생성할 수 있어요.</p>' : `<div class="cond-est"><span class="k">${src('calc', '예상')}</span>
         <p class="small">AI 호출 ${est.total_calls}회 · 환산 비용 약 <b>$${est.cost_usd}</b></p><p class="small muted">${esc(est.basis)}${p.mode === 'demo' ? ' — 둘러보기는 실제 호출 없음' : ''}</p></div>
-        <a class="btn primary" href="#/p/${p.id}/generate">다음: ④ 생성·검증${icon('arrow-right', 'sm')}</a>`;
+        <a class="btn primary" href="#/p/${p.id}/generate">다음: 4단계 생성·검증${icon('arrow-right', 'sm')}</a>`;
       toast('조건을 저장했어요');
     });
   };

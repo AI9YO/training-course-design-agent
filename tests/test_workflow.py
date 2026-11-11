@@ -220,7 +220,7 @@ def test_split_and_eligibility_via_api(client):
 
 
 def test_job_log_typical_and_cancel(client):
-    import app.deps as deps
+    from app import deps
 
     p = client.post("/api/projects", json={"mode": "demo", "title": "작업"}).json()
 

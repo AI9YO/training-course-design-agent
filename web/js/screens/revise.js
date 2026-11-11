@@ -20,13 +20,13 @@ export async function renderRevise(el, p, r) {
   const why = p.status === 'approved' ? '승인된 과정은 승인을 취소해야 수정할 수 있어요.' : p.job ? '진행 중인 작업이 끝나면 할 수 있어요.' : '';
 
   el.innerHTML = `
-    ${screenHead('⑤ 수정', `v${no} 고쳐서 다음 버전 만들기`, `객관적인 위반(코드 판정)은 자동으로 수정 지시에 들어가요. 애매한 지적은 운영자가 골라요. 고른 지시와 직접 쓴 지시로 v${no}을 고친 새 버전을 만들어요.`)}
+    ${screenHead('5단계 · 수정', `v${no} 고쳐서 다음 버전 만들기`, `객관적인 위반(코드 판정)은 자동으로 수정 지시에 들어가요. 애매한 지적은 운영자가 골라요. 고른 지시와 직접 쓴 지시로 v${no}을 고친 새 버전을 만들어요.`)}
     ${done ? `<p class="small">${badge('info', '이미 수정본을 만든 버전')} 다시 수정하면 새 버전이 하나 더 생겨요.</p>` : ''}
     <div class="rev-cols">
-      <section class="card rev-col">
+      <section class="card rev-col ${objective.length ? '' : 'compact'}">
         <h2>${icon('refresh-cw')}자동 반영 ${src('calc')}</h2>
-        <p class="small muted">코드가 판정한 객관 문제예요. 따로 고르지 않아도 다음 버전에 들어가요.</p>
-        ${objective.length ? findingList(objective) : `<p class="small">${badge('pass', '없음')} 자동으로 고칠 위반이 없어요.</p>`}
+        ${objective.length ? `<p class="small muted">코드가 판정한 객관 문제예요. 따로 고르지 않아도 다음 버전에 들어가요.</p>${findingList(objective)}`
+          : `<p class="small">${badge('pass', '없음')} 코드가 자동으로 고칠 위반이 없어요.</p>`}
       </section>
       <section class="card rev-col">
         <h2>${icon('user')}운영자 검증 ${src('ai', 'AI 제안')}</h2>
@@ -40,7 +40,7 @@ export async function renderRevise(el, p, r) {
           <ul class="small">${v.operator_review.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         <label class="fl gap-top" for="free"><span>직접 지시 (자연어)</span></label>
         <textarea id="free" placeholder="예: 14주차 네트워크 교과를 12주차 앞으로 옮겨 주세요" ${locked ? 'disabled' : ''}></textarea>
-        <details class="inner"><summary>${icon('lock', 'sm')} 바꾸지 않을 교과 잠그기 (c8b)</summary>
+        <details class="inner"><summary>${icon('lock', 'sm')} 바꾸지 않을 교과 잠그기</summary>
           <p class="small muted">잠근 교과는 수정본에서 그대로 두고, AI가 건드리면 코드가 원래대로 되돌려요.</p>
           <div class="lockgrid">${subjects.map((s) => `<label class="small"><input type="checkbox" class="lock" value="${esc(s.name)}" ${(v.locks || []).includes(s.name) ? 'checked' : ''} ${locked ? 'disabled' : ''}> ${esc(s.name)}</label>`).join('')}</div>
         </details>

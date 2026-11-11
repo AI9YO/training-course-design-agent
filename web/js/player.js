@@ -1,7 +1,7 @@
-import { markSvg } from './brand.js';
+import { DEFAULT_NAME } from './brand.js';
 import { renderMarkdown } from './md.js';
 import { setupThemeButton } from './theme.js';
-// 짜임 학습(c9c 학습자 플레이어): 교과 자료 읽기 → 퀴즈 풀기 → 즉시 채점·해설. 운영 정보(판정·지적)는 받지 않는다.
+// 학습자 화면(c9c 학습자 플레이어): 교과 자료 읽기 → 퀴즈 풀기 → 즉시 채점·해설. 운영 정보(판정·지적)는 받지 않는다.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (name, cls = '', label = '') => `<svg class="ic ${cls}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}><use href="/static/icons.svg#i-${name}"/></svg>`;
 const app = document.getElementById('app');
@@ -23,7 +23,7 @@ function setProgress(done, total, right) {
 
 async function main() {
   setupThemeButton(document.getElementById('theme'));
-  document.getElementById('pl-brand').innerHTML = `${markSvg({ size: 26, title: '짜임' })}<span>짜임 학습</span>`;
+  document.getElementById('pl-brand').textContent = '학습자 화면';
   const res = await fetch(`/api/player/${encodeURIComponent(pid)}/${encodeURIComponent(no)}`);
   if (!res.ok) {
     app.innerHTML = `<section class="card"><div class="empty-state">${icon('book-open', 'lg')}<h3>학습 자료가 아직 없어요</h3>
@@ -32,7 +32,7 @@ async function main() {
   }
   const data = await res.json();
   document.getElementById('pl-course').textContent = data.title;
-  document.title = `${data.title} · 짜임 학습`;
+  document.title = `${data.title} · 학습자 화면`;
   let idx = 0;
   const draw = (focusTop) => {
     const s = data.subjects[idx];

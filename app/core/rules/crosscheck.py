@@ -26,7 +26,7 @@ def crosscheck(cur: Curriculum, report: CheckReport, rules: list[Rule],
                         id=f"x{len(out) + 1}", source="crosscheck", nature="ambiguous", severity="minor",
                         target=Location(course=course.name, subject_id=s.name),
                         problem=f"근거 조문 확인 안 됨: '{s.name}'가 인용한 {note.article}은 이번에 찾은 운영 규정 조문에 없어요",
-                        suggestion="⑧ 제출 전에 해당 조문이 실제로 있는지 규정집에서 확인하기",
+                        suggestion="8단계 제출 전에 해당 조문이 실제로 있는지 규정집에서 확인하기",
                         tags=["근거 조문 불일치"],
                     ))
                 r = status.get((course.name, note.rule_id or ""))

@@ -57,7 +57,7 @@ tr.total td { background: var(--surface-2); }
 .frow .ftext { color: var(--text-strong); font-weight: 500; font-size: var(--fs-sm); }
 
 /* ⑤ 두 칸 */
-.rev-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--space-4); align-items: start; }
+.rev-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 .rev-col h2 { margin-bottom: 4px; }
 .rev-col .warns { margin-top: var(--space-3); }
 .rev-col textarea { margin-top: 6px; min-height: 110px; }
@@ -94,3 +94,6 @@ tr.total td { background: var(--surface-2); }
 .dsp-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 12px; }
 .dsp-alt label { display: inline-flex; gap: 8px; align-items: center; }
 @media (max-width: 768px) { .dsp-opts { grid-template-columns: minmax(0, 1fr); } }
+/* 자동 반영이 없으면 한 줄 띠로 줄인다 */
+.rev-col.compact { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-block: var(--space-3); }
+.rev-col.compact h2 { margin: 0; font-size: var(--fs-body); } .rev-col.compact p { margin: 0; }
