@@ -40,7 +40,13 @@ export function stepState(p, id) {
   }
 }
 
+// 직전에 그린 단계 상태(같은 과정일 때만 비교해 '방금 끝낸 단계'를 찾는다)
+let prevDone = { pid: null, ids: new Set() };
+
 function renderRail(rail, p, step) {
+  const nowDone = new Set(STEPS.filter((s) => stepState(p, s.id) === 'done').map((s) => s.id));
+  const fresh = prevDone.pid === p.id ? new Set([...nowDone].filter((id) => !prevDone.ids.has(id))) : new Set();
+  prevDone = { pid: p.id, ids: nowDone };
   const done = STEPS.filter((s) => stepState(p, s.id) === 'done').length;
   const min = (() => { try { return localStorage.getItem('uca.rail') === 'min'; } catch { return false; } })();
   document.getElementById('shell').classList.toggle('rail-min', min);
@@ -52,7 +58,7 @@ function renderRail(rail, p, step) {
       const need = s.id === 'rules' && p.blockers.length && p.status === 'draft' ? `<span class="need">확인 필요 ${p.blockers.length}</span>` : '';
       const sub = locked ? '아직 시작할 수 없어요' : need || (st === 'done' ? '완료' : s.s);
       // 날실: 단계 사이를 잇는 선. 이 단계를 끝냈으면 다음 단계까지 쪽빛으로 이어진다
-      const cls = `${s.gate ? 'gate' : ''} ${i === STEPS.length - 1 ? 'last' : ''} ${st === 'done' ? 'woven' : ''}`;
+      const cls = `${s.gate ? 'gate' : ''} ${i === STEPS.length - 1 ? 'last' : ''} ${st === 'done' ? 'woven' : ''} ${fresh.has(s.id) ? 'just' : ''}`;
       const inner = `<span class="i">${st === 'done' && s.id !== step ? icon('check') : icon(STEP_ICON[s.id])}</span>
         <span class="t">${i + 1}. ${esc(s.t)}${s.gate ? `<span class="gate-tag" title="사람이 확인해야 다음으로 가요">${icon('user-check', 'sm')}관문</span>` : ''}</span><span class="s">${sub}</span>`;
       // GOV.UK 작업 목록처럼: 잠긴 단계는 링크로 만들지 않고 이유를 붙인다

@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, screenHead, src, toast } from '../ui.js';
+import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, screenHead, share, src, toast } from '../ui.js';
 import { refresh } from './project.js';
 
 const GROUPS = [['conflict', '충돌', '공고와 프리셋 값이 달라요'], ['preset_only', '프리셋에만 있음', '공고에 없어 누락인지 확인해요'],
@@ -53,9 +53,10 @@ export async function renderRules(el, p) {
          <span class="spacer"></span><button class="btn link" id="redo">공고 규정 다시 뽑기</button>`}</div>`;
 
   const open = new Set();
+  const total = GROUPS.reduce((n, [k]) => n + g[k].length, 0);
   const draw = () => {
     $(el, '#tabs').innerHTML = GROUPS.map(([k, t, h]) => `<button class="rgroup ${k === tab ? 'on' : ''} ${k === 'conflict' && g[k].length ? 'warn' : ''}" type="button" data-k="${k}" aria-pressed="${k === tab}">
-      <span class="k">${t}</span><span class="v">${g[k].length}</span><span class="h">${h}</span></button>`).join('');
+      <span class="k">${t}</span><span class="v">${g[k].length}</span>${share(g[k].length, total)}<span class="h">${h}</span></button>`).join('');
     $$(el, '#tabs .rgroup').forEach((b) => { b.onclick = () => { tab = b.dataset.k; sessionStorage.setItem(`uca.rtab.${p.id}`, tab); draw(); }; });
     $(el, '#list').innerHTML = g[tab].map((id) => row(rules[id], confirmed, open.has(id))).join('') || '<tr><td colspan="6" class="muted">이 묶음에는 규정이 없어요.</td></tr>';
     $$(el, '#list [data-toggle]').forEach((b) => { b.onclick = () => { const id = b.dataset.toggle; if (open.has(id)) open.delete(id); else open.add(id); draw(); $(el, `[data-toggle="${CSS.escape(id)}"]`)?.focus(); }; });

@@ -507,3 +507,27 @@ blockquote.q.ok .hl { background: linear-gradient(transparent 52%, color-mix(in 
 blockquote.q.no { border-left-color: var(--status-fail); }
 blockquote.q.no .hl { text-decoration: underline wavy var(--status-fail); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 [data-theme="dark"] blockquote.q.ok .hl { color: var(--text-strong); }
+
+/* ── 정돈: 정보 영역은 그림자 없이 테두리·간격으로, 숫자는 상자 대신 윗줄 하나(상태색) ── */
+.card { box-shadow: none; }
+.decision, .sticky-foot { box-shadow: var(--shadow-2); }
+.kpis .kpi, .bento > .kpi { background: transparent; border: 0; border-top: 3px solid var(--border-default); border-radius: 0; padding: 14px 4px 4px; }
+.kpis .kpi.pass, .bento > .kpi.pass { border-top-color: var(--status-pass); }
+.kpis .kpi.fail, .bento > .kpi.fail { border-top-color: var(--status-fail); }
+.kpis .kpi.warn, .bento > .kpi.warn { border-top-color: var(--status-warn); }
+.pcard:hover { box-shadow: var(--shadow-2); }
+
+/* ── 2. 비율 막대: 숫자 옆에 전체 대비 몫을 보여 준다(기준선이 있으면 함께) ── */
+.share { display: block; height: 4px; border-radius: 2px; background: var(--border-subtle); overflow: hidden; margin-top: 6px; }
+.share i { display: block; height: 100%; border-radius: inherit; background: var(--text-subtle); transition: width var(--dur-slow) var(--ease); }
+.kpi.warn .share i, .rgroup.warn .share i { background: var(--status-warn); }
+.kpi.pass .share i { background: var(--status-pass); }
+.rgroup.on .share i { background: var(--accent); }
+
+/* ── 3. 단계를 막 끝냈을 때: 구슬이 한 번 튀고 체크가 그려지고, 다음 단계까지 실이 이어진다 ── */
+.st.just .i { animation: bead-pop .5s var(--ease) both; }
+.st.just .i .ic { stroke-dasharray: 30; stroke-dashoffset: 30; animation: check-draw .45s .15s var(--ease) forwards; }
+.st.just.woven:not(.last)::after { transform-origin: top; animation: thread-grow .5s .35s var(--ease) both; }
+@keyframes bead-pop { 0% { transform: scale(.8); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+@keyframes thread-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }

@@ -1,7 +1,7 @@
 import { api, modeQ } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
 import { MODE, state } from '../state.js';
-import { $, badge, busy, emptyState, esc, fmtTime, icon } from '../ui.js';
+import { $, badge, busy, emptyState, esc, fmtTime, icon, share } from '../ui.js';
 
 const STATUS = {
   draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
@@ -40,9 +40,9 @@ export async function renderConsole(el) {
         ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요. 무엇을 하는 도구인지는 <a href="/intro">서비스 소개</a>에 있어요.</p>` : ''}` : ''}
     </section>
     ${first ? '' : `<div class="kpis" role="list">
-      ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요')}
+      ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요', share(gates, projects.length))}
       ${kpi('AI 작업 중', running, 'clock', '', '화면을 떠나도 계속돼요')}
-      ${kpi('승인됨', approved, 'badge-check', approved ? 'pass' : '', '제출 서류를 만들 수 있어요')}
+      ${kpi('승인됨', approved, 'badge-check', approved ? 'pass' : '', '제출 서류를 만들 수 있어요', share(approved, projects.length))}
       ${MODE === 'live' && health?.month ? kpi('이번 달 AI 비용', `$${health.month.cost_usd.toFixed(2)}`, 'calculator', '', `호출 ${health.month.calls}회 · 환산값`) : kpi('전체 과정', projects.length, 'file-text', '', '')}
     </div>
     <div class="row">
@@ -63,8 +63,8 @@ export async function renderConsole(el) {
   };
 }
 
-function kpi(k, v, ic, cls, sub) {
-  return `<div class="kpi ${cls}" role="listitem"><span class="k">${icon(ic, 'sm')}${esc(k)}</span><span class="v">${esc(v)}</span>
+function kpi(k, v, ic, cls, sub, bar = '') {
+  return `<div class="kpi ${cls}" role="listitem"><span class="k">${icon(ic, 'sm')}${esc(k)}</span><span class="v">${esc(v)}</span>${bar}
     ${sub ? `<span class="small muted">${esc(sub)}</span>` : ''}</div>`;
 }
 

@@ -17,6 +17,9 @@ export const src = (k, text) => `<span class="src ${k}">${icon(SRC[k][0])}${esc(
 /** 인용 블록: 원문 대조 결과에 따라 형광펜(일치)·물결 밑줄(불일치). meta는 아래 작은 글(HTML). */
 export const quote = (text, matched, meta = '') => `<blockquote class="q ${matched === true ? 'ok' : matched === false ? 'no' : ''}"><span class="hl">${esc(text)}</span>${meta ? `<div class="small muted">${meta}</div>` : ''}</blockquote>`;
 
+/** 비율 막대(장식 아님: 숫자와 함께 읽힘). 전체가 0이면 빈 막대 */
+export const share = (n, total) => `<span class="share" aria-hidden="true"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></span>`;
+
 /** 화면 머리: 작은 단계 이름 + 제목 + 설명 */
 export const screenHead = (eyebrow, title, desc = '', right = '') => `<header class="screen-head"><div><span class="eyebrow">${esc(eyebrow)}</span>
   <h1>${esc(title)}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${right ? `<div class="row">${right}</div>` : ''}</header>`;
