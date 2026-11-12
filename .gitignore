@@ -1,22 +1,40 @@
-# secrets
+# ── 비밀 정보 ──
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+# 팀원 프로토타입 압축본(.env가 들어 있을 수 있음)은 저장소에 넣지 않는다
+*.zip
 
-# python
+# ── Python ──
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 
-# runtime data
+# ── 실행 중 생기는 데이터 (업로드 원본·채운 서식·과정 기록) ──
 workspace/
-data/app.db
 data/*.db
-*.log
-
-# os
-.DS_Store
 data/*.db-shm
 data/*.db-wal
+data/*.db-journal
+*.log
+
+# ── 화면 점검용 스크린샷 ──
+audit/
+
+# ── 에디터·OS ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
