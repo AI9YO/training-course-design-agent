@@ -38,3 +38,15 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# ── AI 코딩 도구 설정·메모 (저장소에 넣지 않음) ──
+CLAUDE.md
+CLAUDE.local.md
+**/CLAUDE.md
+AGENTS.md
+**/AGENTS.md
+.claude/
+.cursor/
+.cursorrules
+.windsurfrules
+.github/copilot-instructions.md
