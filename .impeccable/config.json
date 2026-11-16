@@ -7,7 +7,10 @@
         "rule": "flat-type-hierarchy",
         "value": "*",
         "files": [
-          "web/landing.html"
+          "web/landing.html",
+          "web/guide/rules.html",
+          "web/guide/project30.html",
+          "web/guide/check-needed.html"
         ],
         "createdAt": "2026-11-16T11:40:19.916Z",
         "reason": "Claude: detector could not read /static/ stylesheets so every role resolved to 16px; rendered sizes measured in headless Chrome are h1 52px, scene h2 26px, body 16px"
@@ -16,7 +19,10 @@
         "rule": "design-system-color",
         "value": "rgb(0, 0, 0)",
         "files": [
-          "web/landing.html"
+          "web/landing.html",
+          "web/guide/rules.html",
+          "web/guide/project30.html",
+          "web/guide/check-needed.html"
         ],
         "createdAt": "2026-11-16T11:59:18.554Z",
         "reason": "Claude: skip link is styled by components.css (.skip: accent background, --text-on-accent); detector cannot read /static/ stylesheets so it falls back to default black"

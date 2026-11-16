@@ -22,6 +22,7 @@ export const sceneAt = (p) => SCENE_START.reduce((k, s, i) => (p >= s ? i : k), 
 export function stageAt(p, intro = 0) {
   const s = clamp((p - 4.12) / 0.24);
   const v = {
+    tease: 1 - seg(p, 1.8, 2.2),
     beam: 1 - seg(p, 0.15, 0.5),
     ann: 1 - seg(p, 1.75, 2.25),
     shift: seg(p, 0.55, 1.2),
@@ -128,6 +129,54 @@ function story() {
   draw();
 }
 
+// 발표 모드: '자동으로 보기'를 누르면 장면을 하나씩 대표 순간으로 옮겨 머문다. 휠·터치·키를 누르면 멈춘다.
+// 주소 끝에 #present를 붙이면 열자마자 시작한다(발표용). 동작 줄이기면 미끄러지지 않고 바로 건너뛴다.
+const HOLD = [0.25, 1.45, 2.8, 3.6, 4.5, 5.2];
+function player() {
+  const btn = document.getElementById('play');
+  const sec = document.getElementById('story');
+  if (!btn || !sec) return;
+  const label = btn.querySelector('span');
+  const icon = btn.querySelector('use');
+  const act = sec.querySelector('.story-act');
+  let on = false, raf = 0, timer = 0;
+  const room = () => sec.offsetHeight - innerHeight;
+  const yAt = (p) => sec.offsetTop + room() * clamp(p / 5.4);
+  const pNow = () => clamp(-sec.getBoundingClientRect().top / Math.max(1, room())) * 5.4;
+  const stop = () => {
+    if (!on) return;
+    on = false; cancelAnimationFrame(raf); clearTimeout(timer);
+    btn.classList.remove('on'); label.textContent = '자동으로 보기'; icon.setAttribute('href', '/static/icons.svg#i-play');
+  };
+  const done = () => { stop(); act.classList.add('lp-cue'); setTimeout(() => act.classList.remove('lp-cue'), 2600); };
+  const glide = (to, ms, then) => {
+    if (reduce) { scrollTo(0, to); then(); return; }
+    const from = scrollY, t0 = performance.now();
+    const tick = (now) => {
+      if (!on) return;
+      const t = clamp((now - t0) / ms), e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;   // 천천히 출발해 천천히 멈춘다
+      scrollTo(0, from + (to - from) * e);
+      if (t < 1) raf = requestAnimationFrame(tick); else then();
+    };
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    on = true; btn.classList.add('on'); label.textContent = '멈추기'; icon.setAttribute('href', '/static/icons.svg#i-circle-stop');
+    const now = pNow();
+    let i = HOLD.findIndex((h) => h > now + 0.05);
+    if (i < 0) { scrollTo(0, yAt(0)); i = 1; }   // 이미 끝이면 처음부터 다시
+    const next = () => {
+      if (!on) return;
+      if (i >= HOLD.length) { done(); return; }
+      glide(yAt(HOLD[i]), 1700, () => { i += 1; timer = setTimeout(next, i >= HOLD.length ? 400 : 2300); });
+    };
+    next();
+  };
+  btn.addEventListener('click', () => (on ? stop() : start()));
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, (e) => { if (on && !btn.contains(e.target)) stop(); }, { passive: true }));
+  if (location.hash === '#present') setTimeout(start, 1200);
+}
+
 // 여덟 단계·원칙: 화면에 들어오면 한 번 그어지고 놓인다
 function reveal() {
   const els = ['thread', 'tenets'].map((id) => document.getElementById(id)).filter(Boolean);
@@ -157,6 +206,7 @@ const nav = document.querySelector('.lp-nav');
 addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
 setupThemeButton(document.getElementById('theme'));
 story();
+player();
 reveal();
 finalWeave();
 brand();

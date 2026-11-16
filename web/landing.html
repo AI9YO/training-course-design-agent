@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>훈련과정 설계 에이전트 — 공고 분석부터 편성표 검증·제출 서류까지</title>
   <meta name="description" content="공고를 올리면 규정을 뽑고, 편성표를 짜고, 학습자·심사위원 관점으로 검증해요. 모든 판단에 원문 근거가 붙고, 마지막 결정은 운영자가 해요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="훈련과정 설계 에이전트">
+  <meta property="og:description" content="공고 한 장이 근거 있는 제출 서류가 되기까지. 규정 확인부터 편성표 검증·제출 서류까지.">
+  <!-- 링크 미리보기: 배포 주소가 정해지면 og:image·og:url을 https://<배포 주소>/static/og.png 처럼 절대 주소로 바꿔야 카카오톡·슬랙이 그림을 읽어요 -->
+  <meta property="og:image" content="/static/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <meta name="theme-color" content="#2B55C8">
   <script>try{var t=localStorage.getItem("uca.theme");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -17,7 +25,7 @@
   <header class="lp-nav">
     <a class="brand" href="/intro" id="brand" aria-label="서비스 소개 첫 화면"></a>
     <nav aria-label="소개 목차">
-      <a href="#story">한눈에 보기</a><a href="#flow">여덟 단계</a><a href="#principle">원칙</a><a href="#faq">자주 묻는 질문</a>
+      <a href="#story">한눈에 보기</a><a href="#flow">여덟 단계</a><a href="#principle">원칙</a><a href="#guides">가이드</a><a href="#faq">자주 묻는 질문</a>
     </nav>
     <div class="lp-nav-r">
       <button class="icon-btn" id="theme" type="button" aria-label="테마"></button>
@@ -47,13 +55,18 @@
               <a class="btn lg primary" href="/demo">예시로 끝까지 둘러보기<svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-arrow-right"/></svg></a>
               <a class="btn lg" href="/">내 공고로 시작하기</a>
             </div>
-            <div class="weft-rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="rail-row">
+              <div class="weft-rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <button class="play" id="play" type="button" aria-controls="story"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-play"/></svg><span>자동으로 보기</span></button>
+            </div>
             <p class="fine">가상 공고 예시 · 둘러보기는 AI 비용 없음</p>
           </div>
         </div>
 
         <!-- 무대: 그림은 설명을 돕는 장식이라 화면 읽기 프로그램에는 숨긴다. 좌표 단위는 무대 너비(cqi) -->
         <div class="stage" id="stage" aria-hidden="true">
+          <!-- 첫 화면 예고: 공고 종이 뒤에 세로 실(규정) 4가닥이 미리 걸려 있다가 베틀 장면에서 진짜 실로 이어진다 -->
+          <div class="tease"><i style="--x:33.9"></i><i style="--x:51.3"></i><i style="--x:68.7"></i></div>
           <!-- 장면 0~1: 공고 종이 + 스캔 빛줄기 -->
           <div class="paper ann">
             <i class="beam"></i>
@@ -121,7 +134,7 @@
 
           <!-- 장면 5: 서류 다섯 장이 부채꼴로 날아간다 -->
           <div class="docs">
-            <div class="paper doc" style="--k:0;--d:var(--d0);z-index:3"><b>기관 서식</b><span class="fmt">HWPX</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-file-text"/></svg></span><em>[확인 필요] 1칸</em></div>
+            <div class="paper doc" style="--k:0;--d:var(--d0);z-index:3"><b>기관 서식</b><span class="fmt">HWPX</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-file-text"/></svg></span><em>[확인 필요]</em></div>
             <div class="paper doc" style="--k:1;--d:var(--d1);z-index:4"><b>운영계획서</b><span class="fmt">DOCX</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-book-open"/></svg></span></div>
             <div class="paper doc" style="--k:2;--d:var(--d2);z-index:5"><b>발표 자료</b><span class="fmt">PPTX</span><span class="doc-ic big">23주</span></div>
             <div class="paper doc end" style="--k:3;--d:var(--d3);z-index:4"><b>편성표</b><span class="fmt">XLSX·CSV</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-layout-dashboard"/></svg></span></div>
@@ -146,6 +159,14 @@
           <li style="--n:6"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-book-open"/></svg></span><b>학습 자료</b><span class="d">자료·퀴즈</span></li>
           <li style="--n:7"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg></span><b>제출 서류</b><span class="d">서식 그대로 채우기</span></li>
         </ol>
+        <div class="who" id="who">
+          <h3>누가 하나요</h3>
+          <div class="who-scroll">
+            <div class="who-row"><span class="who-k">지금까지</span><ol><li class="all">여덟 단계 모두 사람이 직접</li></ol></div>
+            <div class="who-row"><span class="who-k">에이전트와</span><ol><li class="ai">AI가 읽기</li><li class="gate">사람 확인</li><li class="mix">미리 채움</li><li class="ai">AI·코드 검사</li><li class="gate">사람 확인</li><li class="gate">사람 확인</li><li class="ai">AI 초안</li><li class="ai">서식 채움</li></ol></div>
+          </div>
+          <p class="fine">관문 세 곳은 사람이 확인해야 넘어가요. 나머지는 AI와 코드가 초안을 만들거나 공고에서 읽은 값으로 미리 채워요.</p>
+        </div>
       </div>
     </section>
 
@@ -160,6 +181,19 @@
           <li style="--n:3"><span class="ti"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-user"/></svg></span><b>결정은 사람이</b><span>누가 언제 정했는지 기록</span></li>
         </ul>
         <p class="fine">2026년 11월 가상 공고 실측: 규정 뽑기 약 1분 · 생성·검증 2~4분 · 환산 비용 약 $0.5(실제 청구액 아님). 사업 프리셋 값은 아직 1차 출처로 검증하지 않았어요.</p>
+      </div>
+    </section>
+
+    <!-- ── 짧게 읽는 가이드: 가상 공고로 따라 하는 읽을거리 ── -->
+    <section class="lp-sec" id="guides" aria-labelledby="guides-h">
+      <div class="lp-wrap">
+        <h2 id="guides-h">짧게 읽는 가이드</h2>
+        <p class="sub"><svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-book-open"/></svg> 가상 공고로 따라 하는 3분 읽을거리</p>
+        <div class="guides">
+          <a class="guide" href="/static/guide/rules.html"><span class="g-art g-rules" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>공고에서 먼저 찾을 규정 4가지</b><span>총 시간·하루 시간·원격·프로젝트 비율</span><em>읽기 3분</em></a>
+          <a class="guide" href="/static/guide/project30.html"><span class="g-art g-bar" aria-hidden="true"><i></i><i></i><i></i><u></u></span><b>프로젝트 30%, 숫자로 확인하기</b><span>920시간이면 몇 시간이 필요할까</span><em>읽기 2분</em></a>
+          <a class="guide" href="/static/guide/check-needed.html"><span class="g-art g-chip" aria-hidden="true"><mark>[확인 필요]</mark></span><b>[확인 필요]가 뜨면</b><span>지어내지 않는 이유와 채우는 법</span><em>읽기 2분</em></a>
+        </div>
       </div>
     </section>
 
