@@ -62,7 +62,7 @@
 /* ── 무대 ──
    정사각 칸. 안쪽 크기는 무대 너비(cqi) 기준이라 화면이 줄어도 비율이 같다.
    장면 값(--enter, --beam, --hl …)은 landing.js가 스크롤 위치로 넣는다. 기본값은 마지막 장면(자바스크립트가 없을 때 보이는 모습). */
-.stage { --tease: 0; --enter: 1; --beam: 0; --ann: 0; --shift: 1; --hl: 1; --chips: 1; --morph: 1; --warp: 0; --weave: 0; --r0: 0; --r1: 0; --r2: 0; --r3: 0; --bar: 0;
+.stage { --tease: 0; --enter: 1; --beam: 0; --ann: 0; --shift: 1; --hl: 1; --chips: 1; --morph: 1; --warp: 0; --weave: 0; --r0: 0; --r1: 0; --r2: 0; --r3: 0; --bar: 0; --loomout: 1;
   --mapin: 0; --fill: 1; --counts: 0; --quote: 0; --flip: 1; --stamp: 0; --stamps: 1; --spark: 1; --mapout: 1; --d0: 1; --d1: 1; --d2: 1; --d3: 1; --d4: 1;
   position: relative; width: 100%; max-width: min(660px, calc(100svh - 150px)); aspect-ratio: 1; justify-self: center; container-type: inline-size; }
 .paper { background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
@@ -91,22 +91,21 @@
 /* 장면 1: 규정 카드. 왼쪽에서 튀어나와 쌓이고, 장면 2에 세로 실 머리 쪽으로 날아가며 사라진다 */
 .chips { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
 .chips li { --o: clamp(0, calc((var(--chips) - var(--i) * .16) * 2.6), 1);
-  --dx: calc(-48.1cqi + var(--i) * 17.4cqi); --dy: calc(-1cqi - var(--i) * 15.5cqi);
   position: absolute; left: 65%; top: calc(10% + var(--i) * 15.5%); width: 34%; display: grid; gap: 1cqi; padding: 2.4cqi 2.8cqi; border-radius: var(--radius-lg);
   background: var(--surface-1); border: 1px solid var(--border-subtle); box-shadow: 0 16px 32px -16px rgba(17, 21, 29, .35);
-  opacity: calc(var(--o) * (1 - var(--morph)));
-  transform: translate(calc((1 - var(--o)) * -26cqi + var(--morph) * var(--dx)), calc(var(--morph) * var(--dy))) scale(calc(.55 + var(--o) * .45 - var(--morph) * .5)) rotate(calc((1 - var(--o)) * -8deg)); }
+  opacity: calc(var(--o) * clamp(0, 1 - var(--morph) * 2.5, 1));   /* 날아가는 도중 종이를 덮지 않게 빨리 걷힌다 */
+  transform: translate(calc((1 - var(--o)) * -26cqi), 0) scale(calc(.55 + var(--o) * .45 - var(--morph) * .2)) rotate(calc((1 - var(--o)) * -8deg)); }
 .chips li b { font-size: 3.2cqi; color: var(--text-strong); letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
 .chips li .src { justify-self: start; font-size: 1.9cqi; padding: .4cqi 1cqi; }
 .chips li.gate { --o: clamp(0, calc((var(--chips) - .7) * 3.4), 1); top: 76%; display: flex; align-items: center; gap: 1.4cqi; width: auto; font-size: 2.8cqi; font-weight: 800;
-  color: var(--clue-ink); background: var(--clue-soft); border-color: transparent; transform: scale(calc(.6 + var(--o) * .4)); opacity: calc(var(--o) * (1 - var(--morph))); }
+  color: var(--clue-ink); background: var(--clue-soft); border-color: transparent; transform: scale(calc(.6 + var(--o) * .4)); opacity: calc(var(--o) * clamp(0, 1 - var(--morph) * 2.5, 1)); }
 .chips li.gate .ic { width: 3.4cqi; height: 3.4cqi; }
 
 /* 장면 2: 베틀. 실 머리(규정)·학습자 이름·실·북(셔틀)·시간 막대 */
-.loom { position: absolute; inset: 0; opacity: calc(1 - var(--mapin)); }
+.loom { position: absolute; inset: 0; opacity: calc(1 - var(--loomout)); }
 .warp-h, .map .cols { position: absolute; left: 26%; width: 68%; top: 12%; height: 6%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6cqi; align-items: end; text-align: center; }
 .learners, .map .rows { position: absolute; left: 1%; width: 24%; top: 20%; height: 62%; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.6cqi; align-items: center; }
-.warp-h { opacity: var(--morph); }
+.warp-h { opacity: var(--warp); }
 .warp-h span { font-size: 2.4cqi; font-weight: 800; color: var(--accent-strong); }
 .learners span { --o: clamp(0, calc((var(--weave) - var(--r) * .14) * 3), 1); display: flex; align-items: center; gap: 1.2cqi; font-size: 2.6cqi; font-weight: 800; color: var(--text-strong);
   opacity: var(--o); transform: translateX(calc((1 - var(--o)) * -6cqi)); }

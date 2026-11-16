@@ -22,28 +22,29 @@ export const sceneAt = (p) => SCENE_START.reduce((k, s, i) => (p >= s ? i : k), 
 export function stageAt(p, intro = 0) {
   const s = clamp((p - 4.12) / 0.24);
   const v = {
-    tease: 1 - seg(p, 1.8, 2.2),
+    tease: 1 - seg(p, 0.55, 0.9),   // 첫 화면에서만. 규정 칩이 나오면 걷힌다
     beam: 1 - seg(p, 0.15, 0.5),
-    ann: 1 - seg(p, 1.75, 2.25),
+    ann: 1 - seg(p, 1.6, 1.9),
     shift: seg(p, 0.55, 1.2),
     hl: Math.max(seg(p, 0.25, 0.8), intro),
     chips: seg(p, 0.6, 1.5),
-    morph: seg(p, 1.7, 2.2),
-    warp: seg(p, 1.85, 2.25),
-    weave: seg(p, 1.95, 2.35),
-    bar: seg(p, 2.4, 2.85),
-    mapin: seg(p, 2.85, 3.15),
-    fill: seg(p, 2.95, 3.5),
+    morph: seg(p, 1.6, 1.9),
+    warp: seg(p, 1.95, 2.3),
+    weave: seg(p, 2.05, 2.4),
+    bar: seg(p, 2.4, 2.7),
+    loomout: seg(p, 2.8, 2.95),
+    mapin: seg(p, 2.95, 3.2),
+    fill: seg(p, 3.0, 3.5),
     counts: seg(p, 3.2, 3.4),
     quote: seg(p, 3.35, 3.6) * (1 - seg(p, 3.85, 4.05)),
     flip: seg(p, 3.95, 4.2),
     stamp: seg(p, 4.12, 4.2),
     stamps: s > 0 ? 2.6 - 1.6 * backOut(s) : 2.6,
     spark: seg(p, 4.3, 4.65),
-    mapout: seg(p, 4.55, 4.85),
+    mapout: seg(p, 4.5, 4.68),
   };
-  for (let r = 0; r < 4; r++) v[`r${r}`] = seg(p, 2.05 + r * 0.13, 2.38 + r * 0.13);
-  for (let k = 0; k < 5; k++) v[`d${k}`] = seg(p, 4.6 + k * 0.07, 5.0 + k * 0.07);
+  for (let r = 0; r < 4; r++) v[`r${r}`] = seg(p, 2.1 + r * 0.12, 2.4 + r * 0.12);
+  for (let k = 0; k < 5; k++) v[`d${k}`] = seg(p, 4.7 + k * 0.06, 5.0 + k * 0.06);
   return v;
 }
 
@@ -131,7 +132,7 @@ function story() {
 
 // 발표 모드: '자동으로 보기'를 누르면 장면을 하나씩 대표 순간으로 옮겨 머문다. 휠·터치·키를 누르면 멈춘다.
 // 주소 끝에 #present를 붙이면 열자마자 시작한다(발표용). 동작 줄이기면 미끄러지지 않고 바로 건너뛴다.
-const HOLD = [0.25, 1.45, 2.8, 3.6, 4.5, 5.2];
+const HOLD = [0.25, 1.45, 2.75, 3.6, 4.42, 5.3];
 function player() {
   const btn = document.getElementById('play');
   const sec = document.getElementById('story');
