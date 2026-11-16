@@ -60,27 +60,115 @@ def aggregate_persona(pid: str, name: str, runs: list[dict]) -> PersonaResult:
     )
 
 
+_UNDERSTANDING = {"상": 5, "중": 3, "하": 1}
+_LEVEL = {"상": "high", "중": "mid", "하": "low"}
+_COMP_KO = {"가능": "ok", "위험": "risk", "불가": "no"}
+_GAP_SEVERITY = {"높음": "critical", "중간": "major", "낮음": "minor"}
+JOURNAL_NO, JOURNAL_RISK = 0.6, 0.3      # 일지 '하' 비율이 이보다 크면 수료 불가 / 위험
+
+
+def journal_completion(journal: list[dict]) -> str:
+    n = max(len(journal), 1)
+    low = sum(e["understanding"] == "하" for e in journal) / n
+    return "no" if low > JOURNAL_NO else "risk" if low > JOURNAL_RISK else "ok"
+
+
+def aggregate_learner(pid: str, name: str, runs: list[dict]) -> PersonaResult | None:
+    """학생 에이전트 실행 결과 → PersonaResult (Content_Agent judge.aggregate + 일지 재계산).
+
+    학생 점수 = (AI 5개 항목 평균 + 일지 이해도 점수[상 5·중 3·하 1]) ÷ 2.
+    수료 = AI 답과 일지 기준 중 나쁜 쪽. 충실도에서 빠졌거나 끝내지 못한 실행은 쓰지 않는다(전부 빠지면 None).
+    """
+    valid = [r for r in runs if r.get("finished") and not r.get("fidelity", {}).get("excluded")]
+    if not valid:
+        return None
+    scores = {k: round(statistics.mean(r["scores"][k] for r in valid), 2) for k in CRITERIA}
+    per_run, comps = [], []
+    for r in valid:
+        ai = statistics.mean(r["scores"][k] for k in CRITERIA)
+        jr = statistics.mean(_UNDERSTANDING[e["understanding"]] for e in r["journal"]) if r["journal"] else ai
+        per_run.append((ai + jr) / 2)
+        comps.append(max(_COMP_KO[r["completion"]], journal_completion(r["journal"]), key=lambda c: _COMPLETION[c]))
+    top = Counter(comps).most_common()
+    completion = max((c for c, k in top if k == top[0][1]), key=lambda c: _COMPLETION[c])   # 동률이면 나쁜 쪽
+    levels: dict[str, str] = {}
+    for title in dict.fromkeys(e["title"] for r in valid for e in r["journal"]):
+        vals = sorted((_LEVEL[e["understanding"]] for r in valid for e in r["journal"] if e["title"] == title),
+                      key=lambda v: _ORDER[v])
+        levels[title] = vals[len(vals) // 2]
+    issues, seen = [], set()
+    for r in valid:
+        for g in r["gaps"]:
+            key = (g["title"], g["issue"])
+            if key not in seen:
+                seen.add(key)
+                issues.append({"severity": _GAP_SEVERITY.get(g["severity"], "major"),
+                               "problem": f"[{g['title']}] {g['issue']}" + (f" ({g['reason']})" if g.get("reason") else ""),
+                               "suggestion": g["suggestion"], "subject": g["title"],
+                               # 위치는 학생이 고른 교과 id를 코드가 교과명으로 바꾼 것이라 편성표에 그대로 있다
+                               "cite": {"quote": g["title"], "matched": True}})
+    return PersonaResult(
+        persona_id=pid, name=name, runs=len(valid), scores=scores, avg=round(statistics.mean(per_run), 3),
+        score_reasons={k: valid[-1].get("summary", "") for k in CRITERIA}, completion=completion, levels=levels,
+        blockers=list(dict.fromkeys(f"{e['title']}: {e['blocked_reason']}" for r in valid for e in r["journal"]
+                                    if e.get("blocked_reason"))),
+        issues=issues, portfolio_level=valid[-1].get("summary", ""),
+        spread=round(max(per_run) - min(per_run), 2) if len(per_run) > 1 else 0.0,
+    )
+
+
+def learner_weights(groups: dict[str, str], non_major_ratio: float | None) -> dict[str, float]:
+    """비전공자 비율 가중치 (Content_Agent judge._weights). groups: persona_id → major | non_major."""
+    r = 50.0 if non_major_ratio is None else float(non_major_ratio)
+    major = [p for p, g in groups.items() if g == "major"]
+    non = [p for p, g in groups.items() if g != "major"]
+    w = {p: ((100 - r) / len(major) if non else 100 / len(major)) for p in major}
+    w |= {p: (r / len(non) if major else 100 / len(non)) for p in non}
+    total = sum(w.values()) or 1
+    return {k: v / total for k, v in w.items()}
+
+
+def hard_subjects(personas: list[PersonaResult], min_people: int = 3) -> dict[str, list[str]]:
+    """학생 min_people명 이상이 이해도 '하'인 교과 → 그 학생들."""
+    out: dict[str, list[str]] = {}
+    for p in personas:
+        for title, lv in p.levels.items():
+            if lv == "low":
+                out.setdefault(title, []).append(p.name)
+    return {t: names for t, names in out.items() if len(names) >= min_people}
+
+
 def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
-          review: ReviewResult | None, threshold: float = DEFAULT_THRESHOLD) -> DesignVerdict:
+          review: ReviewResult | None, threshold: float = DEFAULT_THRESHOLD, *,
+          weights: dict[str, float] | None = None, insufficient: list[str] = (),
+          extra_rule_fails: list[str] = ()) -> DesignVerdict:
+    """weights가 있으면 학습자 평균을 비전공자 비율 가중 평균으로 낸다(에이전트 파이프라인).
+    insufficient: 충실도 검사에서 모든 실행이 빠진 학생. extra_rule_fails: check_sequence·check_coverage FAIL."""
     rule_fail = [f"{r.course} · {r.item}: {r.actual}" for c in checks.courses for r in c.results if r.status == "fail"]
     integrity = [f"{c.course} · {i}" for c in checks.courses for i in c.integrity_issues]
     sched_fail = [f"{r.item}: {r.actual}" for r in schedule if r.status == "fail"]
-    rule_reasons = rule_fail + integrity + sched_fail
+    rule_reasons = list(dict.fromkeys(rule_fail + integrity + sched_fail + list(extra_rule_fails)))
     rules_axis = VerdictAxis(name="규정", passed=not rule_reasons,
                              reasons=rule_reasons or [(f"규정 {sum(len(c.results) for c in checks.courses)}건 · "
                                                        f"편성 검사 {len(schedule)}건 위반 없음")])
 
-    avg = round(statistics.mean(p.avg for p in personas), 3) if personas else 0.0
+    label = "평균"
+    if weights and personas:
+        total_w = sum(weights.get(p.persona_id, 0) for p in personas) or 1
+        avg = round(sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / total_w, 3)
+        label = "가중 평균"
+    else:
+        avg = round(statistics.mean(p.avg for p in personas), 3) if personas else 0.0
     impossible = [p.name for p in personas if p.completion == "no"]
     reasons = []
     if not personas:
-        reasons.append("평가 명단이 비어 있어요")
+        reasons.append("평가 명단이 비어 있어요" if not insufficient else "판정 근거 부족 (모든 학생 결과가 충실도 검사에서 빠짐)")
     if personas and avg < threshold:
-        reasons.append(f"평균 {avg:.2f}점 < 기준 {threshold}")
+        reasons.append(f"{label} {avg:.2f}점 < 기준 {threshold}")
     if impossible:
         reasons.append("수료 불가: " + ", ".join(impossible))
     learners_axis = VerdictAxis(name="학습자", passed=not reasons,
-                                reasons=reasons or [f"평균 {avg:.2f}점 ≥ 기준 {threshold}, 수료 불가 없음"])
+                                reasons=reasons or [f"{label} {avg:.2f}점 ≥ 기준 {threshold}, 수료 불가 없음"])
 
     warnings = [f"{p.name} 평균 {p.avg:.2f}점 — 기준 {threshold} 미만 (합격 유지, 경고)" for p in personas
                 if p.avg < threshold and learners_axis.passed]
@@ -91,6 +179,10 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
     warn_rules = [f"{r.course} · {r.item}" for c in checks.courses for r in c.results if r.status == "warn"]
     if warn_rules:
         warnings.append("주의 규정(조건부·미검증): " + ", ".join(warn_rules))
+    if insufficient and personas:
+        warnings.append("설정과 다른 답이 많아 판정에서 뺀 학생: " + ", ".join(insufficient))
+    for title, names in hard_subjects(personas).items():
+        warnings.append(f"{title}: 학생 {len(names)}명이 이해도 '하' ({', '.join(names)})")
     unstable = [f"{p.name}(차이 {p.spread:g})" for p in personas if p.spread >= 0.5]
     if unstable:
         warnings.append("반복 평가 점수 차이가 큼: " + ", ".join(unstable))

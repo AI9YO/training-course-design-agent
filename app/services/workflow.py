@@ -18,6 +18,7 @@ from datetime import datetime
 from pathlib import Path
 
 from app import config
+from app.agents.agentic.pipeline import AgentInputs, Policies, run_generate, run_validate
 from app.agents.debate_agents import dump, moderate, speak
 from app.agents.design import (
     check_eligibility,
@@ -35,6 +36,7 @@ from app.agents.notice_rules import extract_rules
 from app.agents.prefill import find_fields
 from app.agents.student import study
 from app.agents.writers import PLACEHOLDER, write_blocks
+from app.core import agent_checks
 from app.core.debate import (
     MAX_ROUNDS,
     MIN_ROUNDS,
@@ -58,6 +60,7 @@ from app.core.models import (
     AutoFix,
     Conditions,
     Curriculum,
+    Finding,
     GateRecord,
     Instruction,
     PersonaSpec,
@@ -82,6 +85,7 @@ from app.core.verdict import (
     objective_feedback,
 )
 from app.docio.forms import docx_slots, fill_docx, fill_hwpx, hwpx_slots
+from app.docio.regulations import builtin_articles, split_articles
 from app.docio.regulations import search as search_regulations
 from app.docio.split import find_parts
 from app.docio.split import split as split_text
@@ -117,7 +121,7 @@ def load_domain(domain_id: str) -> dict | None:
 
 def base_roster(domain_id: str) -> list[PersonaSpec]:
     d = load_domain(domain_id) or {}
-    return [PersonaSpec(id=p["id"], name=p["name"], profile=p["profile"], origin="base") for p in d.get("personas", [])]
+    return [PersonaSpec.model_validate({**p, "origin": "base"}) for p in d.get("personas", [])]
 
 
 def rules_of(project: dict) -> list[Rule]:
@@ -125,9 +129,17 @@ def rules_of(project: dict) -> list[Rule]:
 
 
 class Workflow:
-    def __init__(self, store: Store, provider_for: Callable[[str], Provider]):
+    def __init__(self, store: Store, provider_for: Callable[[str], Provider], pipeline: str = "quick",
+                 policies: Policies | None = None):
+        """pipeline: 'agent'(도구를 쓰는 생성·검증 에이전트) | 'quick'(단발 호출 워크플로). 과정 data.pipeline이 있으면 그쪽이 우선.
+        policies: 시연·테스트 공급자에서 에이전트 대신 도구를 부르는 정책 (live에서는 쓰지 않음)."""
         self.store = store
         self.provider_for = provider_for
+        self.pipeline = pipeline
+        self.policies = policies
+
+    def pipeline_of(self, project: dict) -> str:
+        return project["data"].get("pipeline") or self.pipeline
 
     def _provider(self, project: dict) -> Provider:
         return self.provider_for(project["mode"])
@@ -364,17 +376,29 @@ class Workflow:
         roster = [p for p in project["data"].get("roster", []) if p.get("status") == "active"]
         runs = project["data"].get("runs", DEFAULT_RUNS)
         intent = bool((project["data"].get("conditions") or {}).get("design_intent", "").strip())
-        calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "intent": int(intent), "instruct": 1}
+        if self.pipeline_of(project) == "agent":
+            # 학생 에이전트는 1인 1회가 기본(기준 근처면 회차를 늘림). 반려 1회까지 고려해 1.5배로 잡는다
+            calls = {"agent:generator": 1, "agent:validator": 1, "agent:student": len(roster), "intent": int(intent),
+                     "instruct": 1}
+            default = {"agent:generator": 1.2, "agent:validator": 0.4, "agent:student": 0.25, "intent": 0.04, "instruct": 0.05}
+            factor = {"agent:generator": 1.5, "agent:validator": 1.5, "agent:student": 1.5}
+        else:
+            calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "intent": int(intent), "instruct": 1}
+            default = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "intent": 0.04, "instruct": 0.05}
+            factor = {}
         cost = 0.0
         known = True
         for step, n in calls.items():
             if not n:
                 continue
-            med = ledger.estimate(step=step) if step != "persona" else ledger.estimate_prefix("persona:")
+            if step in ("persona", "agent:student"):
+                med = ledger.estimate_prefix(f"{step}:")
+            else:
+                med = ledger.estimate(step=step)
             if med is None:
                 known = False
-                med = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "intent": 0.04, "instruct": 0.05}[step]
-            cost += med * n
+                med = default[step]
+            cost += med * n * factor.get(step, 1)
         return {"calls": calls, "total_calls": sum(calls.values()), "cost_usd": round(cost, 3),
                 "basis": "지난 실행 중앙값" if known else "기본 추정치(실행 기록이 쌓이면 정확해져요)"}
 
@@ -400,9 +424,18 @@ class Workflow:
             progress("심사위원 관점 검토 중")
             criteria = project["data"].get("notice", {}).get("criteria", [])
             v.review = review(provider, v.curriculum, rules, criteria, c, self._ctx(project["id"], jid, "review"))
+        return self._judge(project, v)
+
+    def _judge(self, project: dict, v: Version, weights: dict | None = None, insufficient: list[str] = (),
+               extra_rule_fails: list[str] = ()) -> Version:
+        """2축 판정 + 지적 정리 (코드). 에이전트 파이프라인은 가중치·충실도·check_* FAIL을 함께 넘긴다."""
+        rules = rules_of(project)
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
-        v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold)
+        v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold, weights=weights,
+                          insufficient=list(insufficient), extra_rule_fails=list(extra_rule_fails))
         fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        fs += [Finding(source="rule", nature="objective", severity="critical", problem=f"코드 점검: {x}",
+                       suggestion="생성 에이전트 수정 모드에서 고치기") for x in extra_rule_fails]
         regs = project["data"].get("regulations")
         fs += crosscheck(v.curriculum, v.checks, rules, [a["article"] for a in regs] if regs is not None else None)
         subjects = [s.name for c_ in v.curriculum.courses for s in c_.subjects]
@@ -424,6 +457,8 @@ class Workflow:
 
     def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
                feedback: list[str], locks: list[str] | None = None) -> Version:
+        if self.pipeline_of(project) == "agent":
+            return self._build_agent(project, jid, progress, origin, parent, feedback, locks)
         pid = project["id"]
         provider = self._provider(project)
         c = Conditions.model_validate(project["data"]["conditions"])
@@ -471,11 +506,71 @@ class Workflow:
         v.operator_review += list(dict.fromkeys(lock_log))
         return self._finish(provider, project, v, jid, progress)
 
-    def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress) -> Version:
-        """학습자 평가 → 의도 대조 → 수정 지시 → 저장. 생성본과 가져온 편성표가 함께 쓴다."""
+    # ── 에이전트 파이프라인 (설계안: 생성 에이전트 → 완료 관문 → 검증·학생 에이전트 → 반려 1회) ──
+    def _agent_inputs(self, project: dict, parent: Version | None = None, feedback: list[str] = (),
+                      locks: list[str] = ()) -> AgentInputs:
+        docs = self.store.docs(project["id"])
+        articles = builtin_articles() + [a for d in docs if d["kind"] == "regulation"
+                                         for a in split_articles(d["text"], d["filename"])]
+        notice = project["data"].get("notice") or {}
+        return AgentInputs(
+            conditions=Conditions.model_validate(project["data"]["conditions"]), rules=rules_of(project),
+            roster=[PersonaSpec.model_validate(p) for p in project["data"].get("roster", []) if p.get("status") == "active"],
+            threshold=project["data"].get("threshold", DEFAULT_THRESHOLD), notice_summary=notice.get("summary"),
+            criteria=notice.get("criteria", []), domain=load_domain(project["domain_id"]), articles=articles,
+            announcement="\n\n".join(d["text"] for d in docs if d["kind"] in ("announcement", "criteria") and d.get("text")),
+            parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks))
+
+    def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
+                     feedback: list[str], locks: list[str] | None = None) -> Version:
+        pid = project["id"]
+        provider = self._provider(project)
+        c = Conditions.model_validate(project["data"]["conditions"])
+        regs = self.regulation_search(project, c)          # 조문 목록을 과정에 남겨 crosscheck 기준으로 쓴다
+        progress(f"운영 규정 조문 {len(regs)}개 찾음")
+        locks = [x for x in (locks or []) if parent and any(s.name == x for c_ in parent.curriculum.courses for s in c_.subjects)]
+        inp = self._agent_inputs(project, parent, feedback, locks)
+        out = run_generate(provider, inp, lambda step: self._ctx(pid, jid, step), progress, self.policies,
+                           {"project": pid, "job": jid, "mode": project["mode"], "origin": origin})
+        cur, lock_log = out.curriculum, []
+        if locks:
+            cur, lock_log = enforce_locks(cur, parent.curriculum, locks)
+        if out.searched_articles:                          # 생성기가 직접 검색한 조문도 인용 허용 목록에 넣는다
+            known = project["data"].get("regulations") or []
+            extra = [{"article": a, "source": "생성 에이전트 검색", "score": 0, "excerpt": ""} for a in out.searched_articles
+                     if a not in {k["article"] for k in known}]
+            if extra:
+                self.store.update_project(pid, data={"regulations": known + extra})
+                project["data"]["regulations"] = known + extra
+        v = Version(project_id=pid, no=self.store.next_version_no(pid), origin=origin, parent=parent.no if parent else None,
+                    curriculum=cur, change_summary=out.change_summary, round=1 + len(out.rejections), locks=locks,
+                    diff=diff_versions(parent.curriculum, cur) if parent else None, pipeline="agent",
+                    agent_trace=out.trace, journals=out.validation.journals, rejections=out.rejections,
+                    operator_review=out.notes + list(dict.fromkeys(lock_log)))
+        v = self._apply_agent_validation(project, v, out.validation)
+        return self._finish(provider, project, v, jid, progress, evaluate=False)
+
+    def _apply_agent_validation(self, project: dict, v: Version, val) -> Version:
+        """검증 에이전트·학생 에이전트 결과를 버전에 넣고 2축 판정을 낸다 (판정은 코드)."""
+        c = Conditions.model_validate(project["data"]["conditions"])
+        rules = rules_of(project)
+        v.pipeline = "agent"
+        v.checks = check(rules, v.curriculum)
+        v.schedule_checks = check_schedule(v.curriculum, c, project_ratio_floor(c, rules))
+        v.agent_checks = val.check_report
+        v.roster = [p.id for p in self._agent_inputs(project).roster]
+        v.persona_results, v.review = val.personas, val.review
+        # 순서·빠진 것 FAIL은 생성 에이전트가 만든 편성표(계획이 있는 것)에만 규정 축으로 묻는다. 가져온 편성표는 퀴즈·숙련목표가 없다
+        extra = agent_checks.blocking_fails(val.check_report, ("check_sequence", "check_coverage")) if v.curriculum.plan else []
+        return self._judge(project, v, weights=val.weights, insufficient=val.insufficient, extra_rule_fails=extra)
+
+    def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress, evaluate: bool = True) -> Version:
+        """학습자 평가 → 의도 대조 → 수정 지시 → 저장. 생성본과 가져온 편성표가 함께 쓴다.
+        evaluate=False: 에이전트 파이프라인이 검증을 이미 끝낸 경우."""
         pid = project["id"]
         self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
-        v = self._validate(provider, project, v, jid, progress, with_learners=True)
+        if evaluate:
+            v = self._validate(provider, project, v, jid, progress, with_learners=True)
         if c_intent := Conditions.model_validate(project["data"]["conditions"]).design_intent.strip():
             progress("설계 의도 대조 중 (블라인드 검증 뒤)")
             amb = [f.model_dump(mode="json") for f in v.findings if f.nature == "ambiguous" and not f.merged_into][:20]
@@ -505,6 +600,13 @@ class Workflow:
             p_ = self._project(pid)
             v = Version(project_id=pid, no=self.store.next_version_no(pid), origin="manual", curriculum=cur,
                         change_summary=f"가져온 편성표: {filename}")
+            if self.pipeline_of(p_) == "agent":
+                prov = self._provider(p_)
+                val, trace = run_validate(prov, self._agent_inputs(p_), cur, lambda step: self._ctx(pid, jid, step), progress,
+                                          self.policies, {"project": pid, "job": jid, "mode": p_["mode"]})
+                v.agent_trace, v.journals = trace, val.journals
+                v = self._finish(prov, p_, self._apply_agent_validation(p_, v, val), jid, progress, evaluate=False)
+                return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
             progress("규정·편성 검사 중 (코드)")
             v = self._validate(self._provider(p_), p_, v, jid, progress, with_learners=False)
             v = self._finish(self._provider(p_), p_, v, jid, progress)

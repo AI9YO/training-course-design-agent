@@ -86,6 +86,25 @@ python3 -m venv .venv
   | 에이전트 토론 1건 | 78초 | 8 | $0.01 |
   | 학습 시뮬레이션 (2교과 × 4명) | 75초 | 12 | $0.10 |
 
+## 4단계 생성·검증 에이전트
+
+4단계는 기본으로 **도구를 쓰는 에이전트 3종**이 돈다(`UCA_PIPELINE=agent`). 판정은 그대로 코드가 한다.
+
+```
+① 생성 에이전트 (도구 24개)  자료 보기 → 계획 → 교과 쓰기 → 시간 배분(코드 계산) → 숙련목표·퀴즈 → check_* ⇄ 고치기 → finish
+② 완료 관문 (코드)          check_hours·check_sequence·check_coverage에 FAIL이 있으면 finish 거부
+③ 검증 (동시에, 블라인드)    검증 에이전트(전문가·심사위원, 도구 9개) + 학생 에이전트 ×N(도구 10개)
+④ 반려 판단 (코드)          수료 불가 · 학생 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회
+⑤ 마무리                   의도 대조 → 2축 판정(학생 점수 = AI 점수와 일지 점수의 평균, 비전공자 비율 가중 평균) → 수정 지시
+```
+
+- 실행: Claude Agent SDK가 Claude Code 로그인으로 돈다(API 키 없음, `app/llm/claude_noenv.sh`가 키 변수를 지운다). 도구는 프로세스 안 MCP 서버로 붙이고 내장 도구(Bash·파일)는 끈다.
+- 시연(`/demo`)·테스트: `app/agents/agentic/policies.py`의 정해진 도구 호출 순서로 같은 경로를 돈다(AI 호출 없음).
+- 기록: 도구 호출·이유(`why`)·결과가 버전의 `agent_trace`에, 학생 수강 일지가 `journals`에 남는다.
+- **LangSmith**로 도구 선택 흐름을 보려면 서버를 띄우기 전에 `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, (선택) `LANGSMITH_PROJECT`를 설정한다. 켜면 편성표·도구 입출력이 LangSmith로 전송된다.
+- 단발 호출 방식으로 돌리려면 `UCA_PIPELINE=quick`.
+- 코드: `app/agents/agentic/`(runtime·generator·validator·learner·pipeline·policies·tracing), `app/core/agent_checks.py`, `prompts/*_agent.md`. 설계 배경은 설계안 문서 참고.
+
 ## 환경 변수
 
 모두 선택 항목입니다. 예시는 [`.env.example`](.env.example)에 있습니다(앱이 `.env`를 자동으로 읽지는 않으니 셸에서 설정하세요).
@@ -98,6 +117,8 @@ python3 -m venv .venv
 | `UCA_RUN_BUDGET` | `5` | 작업 1회 상한 (USD). 넘으면 그때까지의 결과를 저장하고 '중단됨' |
 | `UCA_MAX_CONCURRENCY` | `4` | 동시에 띄우는 `claude -p` 수 (모든 과정 합산) |
 | `UCA_BASIC_AUTH` | (없음) | `아이디:비밀번호`. 설정하면 모든 화면·API에 기본 인증 |
+| `UCA_PIPELINE` | `agent` | 4단계 방식. `agent` = 생성·검증·학생 에이전트, `quick` = 단발 호출 워크플로 |
+| `LANGSMITH_TRACING` / `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` | (없음) | 설정하면 에이전트 도구 호출을 LangSmith에 기록 |
 | `UCA_BRAND_NAME` / `UCA_BRAND_TAGLINE` | 훈련과정 설계 에이전트 / … | 화면에 보이는 서비스 이름·한 줄 소개 |
 
 ## 운영 시 주의
@@ -130,6 +151,7 @@ app/
   core/          LLM 없는 순수 로직 — 모델, 규칙 엔진, 병합, 근거 대조, 편성 검사, 판정, 토론 기반
     rules/presets/  사업 프리셋 7종 (모두 미검증)
   agents/        AI 호출 단위 — 규정 추출, 편성표 생성, 페르소나 평가, 심사, 수정 지시, 의도 대조
+    agentic/     4단계 에이전트 — 실행기(Agent SDK), 생성·검증·학생 도구, 파이프라인, 시연 정책, LangSmith 기록
   llm/           Provider 인터페이스, claude_cli(헤드리스), mock, 비용 원장
   services/      과정 흐름·관문·백그라운드 작업 (workflow.py)
   store/         SQLite 저장소
@@ -150,7 +172,7 @@ tests/           pytest (AI 호출 없이 mock으로 전 구간)
 |---|---|
 | 백엔드 | FastAPI · Pydantic · SQLite |
 | 프런트엔드 | 빌드 단계 없는 바닐라 ES 모듈, CSS 토큰 |
-| AI | Claude Code 헤드리스 (`claude -p`) |
+| AI | Claude Code 헤드리스 (`claude -p`) · Claude Agent SDK (4단계 에이전트) |
 | 문서 | pypdf · python-docx · python-pptx · openpyxl · HWP/HWPX 처리 |
 
 ## 문서

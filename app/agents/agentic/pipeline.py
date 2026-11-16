@@ -1,0 +1,272 @@
+"""4단계 생성·검증 에이전트 파이프라인 (설계안 '전체 흐름').
+
+① 생성 에이전트가 도구로 편성표를 만들고 check_*로 스스로 점검 → finish
+② 완료 관문: finish 도구 안에서 check_* FAIL이면 거부 (코드)
+③ 검증 에이전트 1명 + 학생 에이전트 N명이 동시에, 블라인드 보기로 검토
+④ 반려 판단(코드): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄
+⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from app import config
+from app.agents.agentic.generator import GeneratorToolbox
+from app.agents.agentic.learner import LearnerToolbox
+from app.agents.agentic.runtime import Policy, Recorder, open_session
+from app.agents.agentic.tracing import Tracer
+from app.agents.agentic.validator import ValidatorToolbox
+from app.agents.design import _prompt
+from app.core import agent_checks as ac
+from app.core.models import Conditions, Curriculum, PersonaResult, PersonaSpec, ReviewResult, Rule
+from app.core.verdict import aggregate_learner, hard_subjects, learner_weights
+from app.llm.base import CallContext, Provider
+
+MAX_REJECTIONS = 1
+BORDERLINE = 0.3          # 가중 평균이 기준 ±0.3 안쪽이면 학생 평가를 한 번 더
+MAX_ROUNDS = 3
+GEN_MAX_TURNS = 90
+STUDENT_MAX_TURNS = 60
+VALIDATOR_MAX_TURNS = 40
+
+
+@dataclass
+class Policies:
+    """시연·테스트용 도구 호출 정책 (live에서는 쓰지 않음)."""
+
+    generator: Callable[[GeneratorToolbox], Policy] | None = None
+    student: Callable[[LearnerToolbox], Policy] | None = None
+    validator: Callable[[ValidatorToolbox], Policy] | None = None
+
+
+@dataclass
+class AgentInputs:
+    conditions: Conditions
+    rules: list[Rule]
+    roster: list[PersonaSpec]
+    threshold: float
+    notice_summary: dict | None = None
+    criteria: list[dict] = field(default_factory=list)
+    domain: dict | None = None
+    articles: list[dict] = field(default_factory=list)
+    announcement: str = ""
+    parent: Curriculum | None = None
+    feedback: list[str] = field(default_factory=list)
+    locks: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Validation:
+    check_report: dict
+    personas: list[PersonaResult]
+    insufficient: list[str]
+    weights: dict[str, float]
+    review: ReviewResult | None
+    journals: list[dict]
+    blocking_review: list[dict]
+
+
+@dataclass
+class AgentOutcome:
+    curriculum: Curriculum
+    validation: Validation
+    change_summary: str = ""
+    trace: list[dict] = field(default_factory=list)
+    rejections: list[dict] = field(default_factory=list)
+    searched_articles: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)       # 운영자 검토로 넘길 문장 (멈춘 이유 등)
+
+
+class Pipeline:
+    def __init__(self, provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext],
+                 progress: Callable[[str], None], policies: Policies | None = None, tracer: Tracer | None = None):
+        self.provider, self.inp, self.ctx, self.progress = provider, inp, ctx, progress
+        self.policies = policies or Policies()
+        self.tracer = tracer or Tracer()
+        self.recorders: list[Recorder] = []
+        self.sem = asyncio.Semaphore(max(config.MAX_CONCURRENCY, 1))
+
+    def _recorder(self, agent: str, parent: Tracer) -> Recorder:
+        def on_step(step: dict) -> None:
+            self.progress(f"{agent} · {step['tool']}")
+
+        r = Recorder(agent, parent.child(agent, "chain"), on_step)
+        self.recorders.append(r)
+        return r
+
+    def trace(self) -> list[dict]:
+        return [s for r in self.recorders for s in r.steps]
+
+    # ── ①~④ ──
+    async def generate(self) -> AgentOutcome:
+        i = self.inp
+        gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
+                               domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
+                               feedback=i.feedback, locks=i.locks)
+        rec = self._recorder("생성 에이전트", self.tracer)
+        policy = self.policies.generator(gen) if self.policies.generator else None
+        notes, rejections = [], []
+        async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=_prompt("generator_agent"),
+                                tier="default", max_turns=GEN_MAX_TURNS, policy=policy) as s:
+            self.progress("① 생성 에이전트 작업 중")
+            await s.send(self._kickoff(gen))
+            if not gen.finished:
+                notes.append(f"생성 에이전트가 완료하지 못함({s.stop_reason}) — 그때까지의 편성표로 검증했어요.")
+            v = await self.validate(gen.cur, gen.report())
+            while len(rejections) < MAX_REJECTIONS and gen.finished:
+                items, must_fix, reasons = self._reject_items(gen.cur, v)
+                if not reasons:
+                    break
+                rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
+                self.progress("④ 반려 → 생성 에이전트가 수정 중")
+                gen.reject(items, must_fix)
+                await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "
+                             "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons))
+                if not gen.finished:
+                    notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
+                v = await self.validate(gen.cur, gen.report())
+        if gen.unresolved:
+            notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
+        change = "; ".join(dict.fromkeys(f"{c['target']} {c['action']}: {c['reason']}" for c in gen.changes))[:500] if i.parent else ""
+        return AgentOutcome(curriculum=gen.cur, validation=v, change_summary=change, trace=self.trace(),
+                            rejections=rejections, searched_articles=gen.searched, notes=notes)
+
+    def _kickoff(self, gen: GeneratorToolbox) -> str:
+        if not gen.revise:
+            return "생성 모드입니다. get_brief로 과정 조건과 설계 의도를 확인하고 편성표를 만들어 주세요."
+        lines = ["수정 모드입니다. 기존 편성표가 작업 공간에 있습니다. 요청한 부분만 고치고 나머지는 그대로 두세요."]
+        if self.inp.feedback:
+            lines.append("[운영자 수정 요청]\n" + "\n".join(f"- {f}" for f in self.inp.feedback))
+        if self.inp.locks:
+            lines.append(f"[잠금] 다음 교과는 바꾸지 마세요: {', '.join(self.inp.locks)}")
+        return "\n\n".join(lines)
+
+    def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
+        ids = {s.name: s.id for c in cur.courses for s in c.subjects}
+        items, must_fix, reasons = [], {}, []
+        impossible = [p for p in v.personas if p.completion == "no"]
+        if impossible:
+            reasons.append("수료 불가 학생: " + ", ".join(p.name for p in impossible))
+            for p in impossible:
+                for g in p.issues:
+                    if g["severity"] == "critical" and g["subject"] in ids:
+                        must_fix.setdefault(ids[g["subject"]], f"{p.name} 수료 불가 원인")
+                items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]} for g in p.issues]
+        for title, names in hard_subjects(v.personas).items():
+            reasons.append(f"{title}: 학생 {len(names)}명이 이해도 '하'")
+            if title in ids:
+                must_fix.setdefault(ids[title], f"학생 {len(names)}명 이해도 '하'")
+            items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
+                      for p in v.personas for g in p.issues if g["subject"] == title]
+        for b in v.blocking_review:
+            reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
+            if b["subject"] in ids:
+                must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
+            items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        seen, uniq = set(), []
+        for it in items:
+            if it["problem"] not in seen:
+                seen.add(it["problem"])
+                uniq.append(it)
+        return uniq, must_fix, reasons
+
+    # ── ③ 검증 ──
+    async def validate(self, cur: Curriculum, report: dict | None = None) -> Validation:
+        i = self.inp
+        report = report or ac.run_all(cur, i.conditions, i.rules)
+        self.progress("③ 검증 에이전트·학생 에이전트 동시 검토 중")
+        review_task = asyncio.create_task(self._validator(cur, report))
+        personas, insufficient, journals, weights = await self._students(cur)
+        review, blocking = await review_task
+        return Validation(check_report=report, personas=personas, insufficient=insufficient, weights=weights,
+                          review=review, journals=journals, blocking_review=blocking)
+
+    async def _validator(self, cur: Curriculum, report: dict) -> tuple[ReviewResult | None, list[dict]]:
+        i = self.inp
+        tb = ValidatorToolbox(cur, i.conditions, i.rules, i.criteria, report, i.articles, i.announcement)
+        rec = self._recorder("검증 에이전트", self.tracer)
+        policy = self.policies.validator(tb) if self.policies.validator else None
+        session = open_session(self.provider, tb, rec, self.ctx("agent:validator"), system=_prompt("validator_agent"),
+                               tier="default", max_turns=VALIDATOR_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("검토를 시작하세요. get_criteria와 get_check_results부터 보세요.")
+        return tb.review_result(), tb.blocking()
+
+    async def _student_run(self, cur: Curriculum, p: PersonaSpec, n: int) -> dict:
+        tb = LearnerToolbox(cur, self.inp.conditions, p)
+        rec = self._recorder(f"학생 에이전트 · {p.name}" + (f" #{n}" if n > 1 else ""), self.tracer)
+        policy = self.policies.student(tb) if self.policies.student else None
+        session = open_session(self.provider, tb, rec, self.ctx(f"agent:student:{p.id}"), system=_prompt("student_agent"),
+                               tier="quick", max_turns=STUDENT_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("수강을 시작하세요. 내 프로필부터 확인하세요.")
+        return tb.run_result()
+
+    async def _students(self, cur: Curriculum):
+        roster = self.inp.roster
+        runs: dict[str, list[dict]] = {p.id: [] for p in roster}
+        weights = learner_weights({p.id: p.group for p in roster}, self.inp.conditions.non_major_ratio)
+
+        async def round_(people: list[PersonaSpec]) -> None:
+            results = await asyncio.gather(*(self._student_run(cur, p, len(runs[p.id]) + 1) for p in people))
+            for p, r in zip(people, results, strict=True):
+                runs[p.id].append(r)
+
+        def aggregate():
+            out = [(p, aggregate_learner(p.id, p.name, runs[p.id])) for p in roster]
+            return [r for _, r in out if r], [p.name for p, r in out if r is None]
+
+        await round_(roster)
+        personas, insufficient = aggregate()
+        retry = [p for p in roster if p.name in insufficient]          # 충실도에서 모두 빠진 학생은 한 번 다시
+        if retry:
+            await round_(retry)
+            personas, insufficient = aggregate()
+        rounds = 1
+        while rounds < MAX_ROUNDS and personas:
+            tw = sum(weights.get(p.persona_id, 0) for p in personas) or 1
+            avg = sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / tw
+            if abs(avg - self.inp.threshold) > BORDERLINE:
+                break
+            self.progress(f"③ 기준 근처({avg:.2f}) — 학생 평가 {rounds + 1}회차")
+            await round_(roster)
+            personas, insufficient = aggregate()
+            rounds += 1
+        journals = [{"persona_id": pid, "run": n + 1, **{k: r[k] for k in ("finished", "journal", "gaps", "fidelity")},
+                     "scores": r.get("scores"), "completion": r.get("completion"), "summary": r.get("summary", "")}
+                    for pid, rs in runs.items() for n, r in enumerate(rs)]
+        return personas, insufficient, journals, weights
+
+
+def run_generate(provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext], progress: Callable[[str], None],
+                 policies: Policies | None = None, trace_meta: dict | None = None) -> AgentOutcome:
+    tracer = Tracer.root("4단계 생성·검증 (에이전트)", {"mode": "수정" if inp.parent else "생성",
+                                                   "course": inp.conditions.course_name, "feedback": inp.feedback},
+                         trace_meta, tags=["generate"])
+    pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
+    try:
+        out = asyncio.run(pipe.generate())
+    except BaseException as e:
+        tracer.end(error=f"{type(e).__name__}: {e}")
+        raise
+    tracer.end({"subjects": [s.name for c in out.curriculum.courses for s in c.subjects],
+                "rejections": out.rejections, "notes": out.notes})
+    return out
+
+
+def run_validate(provider: Provider, inp: AgentInputs, cur: Curriculum, ctx: Callable[[str], CallContext],
+                 progress: Callable[[str], None], policies: Policies | None = None,
+                 trace_meta: dict | None = None) -> tuple[Validation, list[dict]]:
+    """가져온 편성표처럼 생성 없이 검증만 (③)."""
+    tracer = Tracer.root("4단계 검증만 (에이전트)", {"course": inp.conditions.course_name}, trace_meta, tags=["validate"])
+    pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
+    try:
+        v = asyncio.run(pipe.validate(cur))
+    except BaseException as e:
+        tracer.end(error=f"{type(e).__name__}: {e}")
+        raise
+    tracer.end({"personas": [p.name for p in v.personas]})
+    return v, pipe.trace()

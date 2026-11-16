@@ -19,3 +19,5 @@ MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")
 WORKSPACE = Path(os.environ.get("UCA_WORKSPACE", ROOT / "workspace"))   # 업로드 원본·채운 서식 파일
+# 4단계 생성·검증 방식: agent = 도구를 쓰는 생성·검증·학생 에이전트(기본), quick = 단발 호출 워크플로(빠르고 싸다)
+PIPELINE = os.environ.get("UCA_PIPELINE", "agent")
