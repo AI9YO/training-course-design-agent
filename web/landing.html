@@ -17,188 +17,166 @@
   <header class="lp-nav">
     <a class="brand" href="/intro" id="brand" aria-label="서비스 소개 첫 화면"></a>
     <nav aria-label="소개 목차">
-      <a href="#flow">흐름</a><a href="#promise">약속</a><a href="#principle">원칙</a><a href="#faq">자주 묻는 질문</a>
+      <a href="#story">한눈에 보기</a><a href="#flow">여덟 단계</a><a href="#principle">원칙</a><a href="#faq">자주 묻는 질문</a>
     </nav>
     <div class="lp-nav-r">
       <button class="icon-btn" id="theme" type="button" aria-label="테마"></button>
-      <a class="btn sm" href="/demo">둘러보기</a>
-      <a class="btn sm primary" href="/">시작하기</a>
+      <a class="btn sm" href="/">내 공고로 시작</a>
+      <a class="btn sm primary" href="/demo">둘러보기</a>
     </div>
   </header>
 
   <main id="top" tabindex="-1">
-    <!-- ── 첫 화면 ── -->
-    <section class="lp-hero">
-      <div class="lp-wrap hero-grid">
-        <div class="hero-copy">
-          <p class="kicker">직업훈련기관 운영 담당자를 위한 훈련과정 설계 도구</p>
-          <h1>공고에서 제출까지,<br><span class="hl">근거</span>로 짜는 훈련과정</h1>
-          <p class="lead">공고를 올리면 규정을 뽑고, 편성표를 짜고, 학습자와 심사위원 관점으로 검증해요.
-            모든 판단에는 원문 근거가 붙고, 마지막 결정은 운영자가 해요.</p>
-          <div class="cta">
-            <a class="btn lg primary" href="/demo">예시로 끝까지 둘러보기<svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-arrow-right"/></svg></a>
-            <a class="btn lg" href="/">내 공고로 시작하기</a>
+    <!-- ── 스크롤 장면: 화면을 고정하고 스크롤 위치로 장면을 진행한다. 글은 장면마다 숫자 하나·제목 한 줄 ── -->
+    <section class="story" id="story" aria-labelledby="story-h">
+      <div class="story-pin">
+        <div class="story-copy">
+          <h1 id="story-h">공고 한 장이 <em class="hl">제출 서류</em>가 되기까지</h1>
+
+          <ol class="scenes">
+            <li class="scene on" data-scene="0"><p class="big"><b data-to="1">1</b><small>장</small></p><h2>공고를 올리면</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-arrow-down"/></svg>내려 보세요. 3분 뒤 모습이에요</p></li>
+            <li class="scene" data-scene="1"><p class="big"><b data-to="4">4</b><small>개</small></p><h2>규정을 찾아 원문과 맞춰요</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-user-check"/></svg>운영자가 확인하는 관문</p></li>
+            <li class="scene" data-scene="2"><p class="big"><b data-to="920">920</b><small>시간</small></p><h2>규정 × 학습자로 짜요</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-calculator"/></svg>프로젝트 39.1% · 기준 30%</p></li>
+            <li class="scene" data-scene="3"><p class="big"><b data-to="16">16</b><small>칸</small></p><h2>칸마다 검증해요</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-quote"/></svg>노란 칸엔 공고 원문 근거</p></li>
+            <li class="scene" data-scene="4"><p class="big"><small>v</small><b data-to="2">2</b></p><h2>사람이 승인해요</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-badge-check"/></svg>주의 1칸 고침 · 운영자 도장</p></li>
+            <li class="scene" data-scene="5"><p class="big"><b data-to="5">5</b><small>종</small></p><h2>제출 서류 완성</h2><p class="sub"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg>HWPX · DOCX · PPTX · XLSX · CSV</p></li>
+          </ol>
+
+          <div class="story-act">
+            <div class="cta">
+              <a class="btn lg primary" href="/demo">예시로 끝까지 둘러보기<svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-arrow-right"/></svg></a>
+              <a class="btn lg" href="/">내 공고로 시작하기</a>
+            </div>
+            <div class="weft-rail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="fine">가상 공고 예시 · 둘러보기는 AI 비용 없음</p>
           </div>
-          <p class="small muted">둘러보기는 저장해 둔 응답으로 움직여서 AI 비용이 들지 않아요.</p>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg class="loom" viewBox="0 0 360 360" id="loom"></svg>
-          <div class="float f1"><span class="fi"><svg class="ic"><use href="/static/icons.svg#i-lock"/></svg></span>
-            <div><b>v1이 판정을 통과했어요</b><span>내용을 확인하고 승인해 주세요</span></div></div>
-          <div class="float f2"><span class="src calc"><svg class="ic"><use href="/static/icons.svg#i-calculator"/></svg>계산</span>
-            <b class="num">920<small>시간</small></b><span>프로젝트 39.1% · 기준 30% 이상</span></div>
-          <div class="float f3"><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>공고 원문</span>
-            <q>프로젝트 시간은 총 훈련시간의 100분의 30 이상</q></div>
+
+        <!-- 무대: 그림은 설명을 돕는 장식이라 화면 읽기 프로그램에는 숨긴다. 좌표 단위는 무대 너비(cqi) -->
+        <div class="stage" id="stage" aria-hidden="true">
+          <!-- 장면 0~1: 공고 종이 + 스캔 빛줄기 -->
+          <div class="paper ann">
+            <i class="beam"></i>
+            <p class="doc-kind">가상 공고 제2026-가상-01호</p>
+            <p class="doc-title">2027 게임산업 디지털<br>실무인재 양성훈련 공모</p>
+            <p class="doc-h">Ⅲ. 훈련과정 편성 기준</p>
+            <p class="doc-line"><mark class="rule-hl">총 훈련시간: 800시간 이상</mark></p>
+            <p class="doc-line"><mark class="rule-hl">1일 훈련시간은 8시간 이내</mark></p>
+            <p class="doc-line"><mark class="rule-hl">비실시간 원격은 인정하지 않음</mark></p>
+            <p class="doc-line"><mark class="rule-hl">프로젝트는 100분의 30 이상</mark></p>
+          </div>
+
+          <!-- 장면 1: 형광펜 문장에서 규정 카드 4장이 튀어나온다 → 장면 2에 세로 실 머리로 날아간다 -->
+          <ul class="chips">
+            <li style="--i:0"><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>원문</span><b>800시간 이상</b></li>
+            <li style="--i:1"><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>원문</span><b>하루 8시간 이내</b></li>
+            <li style="--i:2"><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>원문</span><b>녹화 불인정</b></li>
+            <li style="--i:3"><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>원문</span><b>프로젝트 30% 이상</b></li>
+            <li class="gate"><svg class="ic"><use href="/static/icons.svg#i-user-check"/></svg>운영자 확인</li>
+          </ul>
+
+          <!-- 장면 2: 베틀. 세로 실 = 규정, 가로 실 = 학습자. 북(셔틀)이 줄마다 지나가며 짠다 -->
+          <div class="loom">
+            <div class="warp-h"><span>800시간</span><span>하루 8시간</span><span>녹화 불인정</span><span>프로젝트 30%</span></div>
+            <div class="learners">
+              <span style="--r:0"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>비전공</span>
+              <span style="--r:1"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>전공</span>
+              <span style="--r:2"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>독학</span>
+              <span style="--r:3"><svg class="ic"><use href="/static/icons.svg#i-user"/></svg>전환</span>
+            </div>
+            <svg class="threads" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <g class="weft"></g><g class="warp"></g><g class="over"></g>
+            </svg>
+            <i class="lp-shuttle" style="--r:0"></i><i class="lp-shuttle" style="--r:1"></i><i class="lp-shuttle" style="--r:2"></i><i class="lp-shuttle" style="--r:3"></i>
+            <div class="hours">
+              <div class="hbar"><i class="t" style="--w:20"></i><i class="p" style="--w:40.9"></i><i class="j" style="--w:39.1"></i><em class="tick"><span>프로젝트 30% 이상</span></em></div>
+              <div class="hleg"><span><i class="t"></i>이론 184</span><span><i class="p"></i>실습 376</span><span><i class="j"></i>프로젝트 360</span></div>
+            </div>
+          </div>
+
+          <!-- 장면 3~4: 문제 지도. 칸이 물결처럼 켜지고, 주의 칸이 뒤집혀 통과가 되고, 도장이 찍힌다 -->
+          <div class="map">
+            <div class="counts">
+              <span class="c-pass"><svg class="ic"><use href="/static/icons.svg#i-circle-check"/></svg>통과 <b data-pass>14</b></span>
+              <span class="c-warn"><svg class="ic"><use href="/static/icons.svg#i-triangle-alert"/></svg>주의 <b data-warn>1</b></span>
+              <span class="c-clue"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>근거 1</span>
+            </div>
+            <div class="cols"><span>규정 검사</span><span>비전공</span><span>전공</span><span>심사위원</span></div>
+            <div class="rows"><span>C# 기초</span><span>Unity</span><span>팀 프로젝트</span><span>포트폴리오</span></div>
+            <div class="cells">
+              <i class="p" style="--t:0"></i><i class="p" style="--t:.06"></i><i class="p" style="--t:.12"></i><i class="p" style="--t:.18"></i>
+              <i class="p" style="--t:.06"></i><i class="w" style="--t:.12"><b class="f"></b><b class="b"></b></i><i class="p" style="--t:.18"></i><i class="p" style="--t:.24"></i>
+              <i class="c" style="--t:.12"></i><i class="p" style="--t:.18"></i><i class="p" style="--t:.24"></i><i class="p" style="--t:.3"></i>
+              <i class="p" style="--t:.18"></i><i class="p" style="--t:.24"></i><i class="p" style="--t:.3"></i><i class="p" style="--t:.36"></i>
+            </div>
+            <i class="clue-line"></i>
+            <div class="quote">
+              <b><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>공고 원문</b>
+              <q>프로젝트 시간은 총 훈련시간의 <mark>100분의 30 이상</mark></q>
+              <span><span class="src calc"><svg class="ic"><use href="/static/icons.svg#i-calculator"/></svg>계산</span> 39.1% 충족</span>
+            </div>
+            <div class="stamp"><span>승인</span><small>운영자 · v2</small></div>
+            <i class="spark"></i>
+          </div>
+
+          <!-- 장면 5: 서류 다섯 장이 부채꼴로 날아간다 -->
+          <div class="docs">
+            <div class="paper doc" style="--k:0;--d:var(--d0);z-index:3"><b>기관 서식</b><span class="fmt">HWPX</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-file-text"/></svg></span><em>[확인 필요] 1칸</em></div>
+            <div class="paper doc" style="--k:1;--d:var(--d1);z-index:4"><b>운영계획서</b><span class="fmt">DOCX</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-book-open"/></svg></span></div>
+            <div class="paper doc" style="--k:2;--d:var(--d2);z-index:5"><b>발표 자료</b><span class="fmt">PPTX</span><span class="doc-ic big">23주</span></div>
+            <div class="paper doc end" style="--k:3;--d:var(--d3);z-index:4"><b>편성표</b><span class="fmt">XLSX·CSV</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-layout-dashboard"/></svg></span></div>
+            <div class="paper doc end" style="--k:4;--d:var(--d4);z-index:3"><b>퀴즈</b><span class="fmt">학습자</span><span class="doc-ic"><svg class="ic"><use href="/static/icons.svg#i-list-checks"/></svg></span></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ── 문제 ── -->
-    <section class="lp-sec" aria-labelledby="pain-h">
+    <!-- ── 여덟 단계: 실 한 가닥 위의 점 여덟 개. 자물쇠 칸은 사람이 확인하는 관문 ── -->
+    <section class="lp-sec" id="flow" aria-labelledby="flow-h">
       <div class="lp-wrap">
-        <h2 id="pain-h" class="reveal">공고가 나온 날부터 마감까지, 이런 일이 반복돼요</h2>
-        <div class="pain">
-          <article class="reveal"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-file-text"/></svg>
-            <h3>흩어진 서류</h3><p>공고문·운영 규정·서식이 한 파일에 섞여 오거나 여러 곳에 흩어져 있어요. 어디에 무슨 조건이 있는지 찾는 데 하루가 가요.</p></article>
-          <article class="reveal"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-calculator"/></svg>
-            <h3>숫자 하나의 무게</h3><p>총 훈련시간, 프로젝트 비율, 주당 시간. 하나만 어긋나도 서류 심사에서 떨어질 수 있어요.</p></article>
-          <article class="reveal"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-users"/></svg>
-            <h3>보이지 않는 학습자</h3><p>짠 과정이 비전공자에게 너무 빠른지, 전공자에게 지루한지 개강 전에는 알기 어려워요.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 흐름 ── -->
-    <section class="lp-sec alt" id="flow" aria-labelledby="flow-h">
-      <div class="lp-wrap">
-        <p class="eyebrow reveal">흐름</p>
-        <h2 id="flow-h" class="reveal">여덟 단계, 사람이 확인하는 관문 세 곳</h2>
-        <p class="sub reveal">AI가 초안을 만들고 코드가 검사해요. <svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-user-check"/></svg> 표시된 단계는 운영자가 확인해야 다음으로 넘어가요.</p>
-        <ol class="flow">
-          <li class="reveal"><span class="ph">읽기</span><b>1. 서류</b><span>공고·서식을 올리면 글자를 뽑고, 합본은 서류별로 나눠요. 입력할 값은 미리 채워요.</span></li>
-          <li class="reveal gate"><span class="ph">읽기</span><b>2. 규정 확인 <svg class="ic sm" aria-label="관문" role="img"><use href="/static/icons.svg#i-user-check"/></svg></b><span>AI가 뽑은 규정을 사업 프리셋과 맞춰 보고, 원문 인용으로 확인해요.</span></li>
-          <li class="reveal"><span class="ph">짜기</span><b>3. 조건·의도</b><span>과정 조건과 설계 의도, 평가할 학습자 명단을 정해요. 실행 전에 예상 비용을 보여 줘요.</span></li>
-          <li class="reveal"><span class="ph">짜기</span><b>4. 생성·검증</b><span>편성표를 만들고 규정 검사·학습자 평가·심사위원 검토로 판정해요.</span></li>
-          <li class="reveal gate"><span class="ph">다듬기</span><b>5. 수정 <svg class="ic sm" aria-label="관문" role="img"><use href="/static/icons.svg#i-user-check"/></svg></b><span>객관 위반은 자동으로 고치고, 애매한 지적은 운영자가 골라요.</span></li>
-          <li class="reveal gate"><span class="ph">다듬기</span><b>6. 승인 <svg class="ic sm" aria-label="관문" role="img"><use href="/static/icons.svg#i-user-check"/></svg></b><span>확인 목록을 보고 버전을 확정해요. 누가 언제 승인했는지 남아요.</span></li>
-          <li class="reveal"><span class="ph">내기</span><b>7. 학습 자료</b><span>교과별 자료와 퀴즈를 만들고, 학생 에이전트로 미리 배워 봐요.</span></li>
-          <li class="reveal"><span class="ph">내기</span><b>8. 제출 서류</b><span>기관 서식(DOCX·HWPX)을 원래 모양대로 채우고 운영계획서·발표 자료를 만들어요.</span></li>
+        <h2 id="flow-h">여덟 단계, 관문 세 곳</h2>
+        <p class="sub"><svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-lock"/></svg> 표시는 사람이 확인해야 넘어가요</p>
+        <ol class="lp-thread" id="thread">
+          <li style="--n:0"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-upload"/></svg></span><b>서류</b><span class="d">공고 올리기</span></li>
+          <li class="gate" style="--n:1"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-user-check"/></svg><em class="lock"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-lock"/></svg></em></span><b>규정 확인</b><span class="d">AI가 뽑고 사람이 확인</span></li>
+          <li style="--n:2"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-sliders-horizontal"/></svg></span><b>조건·의도</b><span class="d">조건·학습자 정하기</span></li>
+          <li style="--n:3"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-list-checks"/></svg></span><b>생성·검증</b><span class="d">짜고 바로 검사</span></li>
+          <li class="gate" style="--n:4"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-pencil-line"/></svg><em class="lock"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-lock"/></svg></em></span><b>수정</b><span class="d">고칠 것 고르기</span></li>
+          <li class="gate" style="--n:5"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-badge-check"/></svg><em class="lock"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-lock"/></svg></em></span><b>승인</b><span class="d">버전 확정·기록</span></li>
+          <li style="--n:6"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-book-open"/></svg></span><b>학습 자료</b><span class="d">자료·퀴즈</span></li>
+          <li style="--n:7"><span class="lp-dot"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-download"/></svg></span><b>제출 서류</b><span class="d">서식 그대로 채우기</span></li>
         </ol>
       </div>
     </section>
 
-    <!-- ── 약속 ── -->
-    <section class="lp-sec" id="promise" aria-labelledby="promise-h">
+    <!-- ── 원칙: 아이콘 네 개 ── -->
+    <section class="lp-sec paper-sec" id="principle" aria-labelledby="principle-h">
       <div class="lp-wrap">
-        <p class="eyebrow reveal">세 가지 약속</p>
-        <h2 id="promise-h" class="reveal">빠른 것보다 믿을 수 있는 것을 먼저</h2>
-
-        <div class="promise reveal">
-          <div class="p-copy"><span class="pn">01</span><h3>근거 있는 자신감</h3>
-            <p>"이 숫자 어디서 나왔지?"에 바로 답할 수 있어요. 규정 값은 공고 원문 인용과, AI의 지적은 편성표 문구와 코드가 대조해요.
-              대조가 안 되면 '근거 미확인'으로 표시해요.</p>
-            <ul class="tags"><li><span class="src calc"><svg class="ic"><use href="/static/icons.svg#i-calculator"/></svg>계산</span> 코드가 계산한 값</li>
-              <li><span class="src ai"><svg class="ic"><use href="/static/icons.svg#i-sparkles"/></svg>AI 판단</span> AI가 판단한 값</li>
-              <li><span class="src notice"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg>공고 원문</span> 원문에서 옮긴 값</li></ul></div>
-          <figure class="p-fig"><div class="p-mock mock-drawer" aria-hidden="true">
-            <div class="mh"><svg class="ic"><use href="/static/icons.svg#i-quote"/></svg><b>근거</b></div>
-            <p class="mt">프로젝트 비율 규정 <span class="b pass">원문 일치</span></p>
-            <blockquote>프로젝트 중심으로 편성하며, 프로젝트 시간은 총 훈련시간의 100분의 30 이상이어야 함</blockquote>
-            <p class="small muted">공고 Ⅲ. 훈련과정 편성 기준 · 가상 공고 예시</p>
-            <div class="mrow"><span class="src calc"><svg class="ic"><use href="/static/icons.svg#i-calculator"/></svg>계산</span> 현재 39.1% — 기준 충족</div>
-          </div><figcaption>화면 예시 · 둘러보기 과정</figcaption></figure>
-        </div>
-
-        <div class="promise rev reveal">
-          <div class="p-copy"><span class="pn">02</span><h3>기다려도 불안하지 않게</h3>
-            <p>편성표 생성·검증은 몇 분이 걸려요. 지금 어느 단계인지, 보통 얼마나 걸리는지 보여 주고, 언제든 취소할 수 있어요.
-              화면을 떠나도 계속되고, 끝나면 알려 드려요.</p></div>
-          <figure class="p-fig"><div class="p-mock mock-job" aria-hidden="true">
-            <div class="mh"><span class="spinner"></span><b>편성표 생성·검증</b><span class="eta">1분 12초 지남 · 보통 2분 40초</span></div>
-            <div class="mbar"><i></i></div>
-            <ol><li><svg class="ic"><use href="/static/icons.svg#i-circle-check"/></svg>운영 규정 조문 9개 찾음</li>
-              <li><svg class="ic"><use href="/static/icons.svg#i-circle-check"/></svg>편성표 생성 중</li>
-              <li><svg class="ic"><use href="/static/icons.svg#i-circle-check"/></svg>규정·편성 검사 중 (코드)</li>
-              <li class="now"><svg class="ic"><use href="/static/icons.svg#i-circle-dot"/></svg>페르소나 4명이 읽는 중 (2/4)</li></ol>
-          </div><figcaption>화면 예시 · 시간은 설명용</figcaption></figure>
-        </div>
-
-        <div class="promise reveal">
-          <div class="p-copy"><span class="pn">03</span><h3>공고부터 제출까지 한 곳에서</h3>
-            <p>합본 공고를 나누는 일부터 기관 서식의 빈칸을 채우는 일까지 이어져요. 모르는 사실은 지어내지 않고
-              <mark>[확인 필요]</mark>로 남겨, 제출 전에 한 번에 확인해요.</p></div>
-          <figure class="p-fig"><div class="p-mock mock-check" aria-hidden="true">
-            <div class="mh"><svg class="ic"><use href="/static/icons.svg#i-triangle-alert"/></svg><b>제출 전 확인 3건</b></div>
-            <ul><li><span class="box"></span><mark>확인 필요</mark> 교사 이름·경력·자격</li>
-              <li><span class="box on"><svg class="ic"><use href="/static/icons.svg#i-check"/></svg></span><mark>확인 필요</mark> 협약 기업 이름과 과제 내용</li>
-              <li><span class="box"></span><mark>확인 필요</mark> 사업자등록번호</li></ul>
-            <div class="fmt"><span>HWPX</span><span>DOCX</span><span>PPTX</span><span>XLSX</span><span>CSV</span></div>
-          </div><figcaption>화면 예시</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 원칙 ── -->
-    <section class="lp-sec alt" id="principle" aria-labelledby="principle-h">
-      <div class="lp-wrap">
-        <p class="eyebrow reveal">원칙</p>
-        <h2 id="principle-h" class="reveal">AI에게 맡기지 않는 네 가지</h2>
-        <div class="principles">
-          <article class="reveal"><span class="pi"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-calculator"/></svg></span>
-            <h3>숫자는 코드가 계산해요</h3><p>시간 합계, 비율, 주차 같은 숫자는 AI가 아니라 프로그램이 계산하고 검사해요.</p></article>
-          <article class="reveal"><span class="pi clue"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-circle-help"/></svg></span>
-            <h3>모르면 빈칸으로 남겨요</h3><p>공고나 기관 정보에 없는 사실은 지어내지 않고 [확인 필요]로 표시해요.</p></article>
-          <article class="reveal"><span class="pi"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-eye"/></svg></span>
-            <h3>검증은 의도를 모른 채</h3><p>평가하는 쪽은 설계 의도를 보지 않고 편성표만 읽어요. 듣고 싶은 말만 나오지 않게요.</p></article>
-          <article class="reveal"><span class="pi"><svg class="ic lg" aria-hidden="true"><use href="/static/icons.svg#i-user"/></svg></span>
-            <h3>결정은 사람이 해요</h3><p>규정 확인, 수정 선택, 승인은 운영자가 해요. 누가 언제 정했는지 기록이 남아요.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── 숫자 ── -->
-    <section class="lp-sec" aria-labelledby="num-h">
-      <div class="lp-wrap">
-        <p class="eyebrow reveal">실측</p>
-        <h2 id="num-h" class="reveal">가상 공고 한 건으로 재 본 시간과 비용</h2>
-        <div class="nums">
-          <div class="reveal"><b>약 1<small>분</small></b><span>공고에서 규정 뽑기</span></div>
-          <div class="reveal"><b>2~4<small>분</small></b><span>편성표 생성·검증 1회차</span></div>
-          <div class="reveal"><b>약 $0.5</b><span>1회차 AI 호출 환산 비용</span></div>
-          <div class="reveal"><b>7<small>종</small></b><span>사업 유형 프리셋</span></div>
-        </div>
-        <p class="small muted note reveal">2026년 11월, 가상 공고로 잰 값이에요. 비용은 AI 사용량을 금액으로 바꾼 환산값이고 실제 청구액이 아니에요.
-          실제 공고는 길이와 조건에 따라 달라요. 사업 프리셋 값은 1차 출처로 아직 검증하지 않았어요.</p>
-      </div>
-    </section>
-
-    <!-- ── 넣고 받는 것 ── -->
-    <section class="lp-sec alt" aria-labelledby="io-h">
-      <div class="lp-wrap io">
-        <div class="reveal"><p class="eyebrow">넣는 것</p><h2 id="io-h">가지고 있는 서류 그대로</h2>
-          <ul class="chips"><li>HWP</li><li>HWPX</li><li>PDF</li><li>DOCX</li><li>TXT·MD</li></ul>
-          <p class="small muted">공고문·심사기준·운영 지침·기관 서식·기관 정보. 합본 공고는 서류별로 나눠요.</p></div>
-        <div class="reveal"><p class="eyebrow">받는 것</p><h2>제출하고 가르칠 것까지</h2>
-          <ul class="chips out"><li>채운 기관 서식 HWPX·DOCX</li><li>운영계획서 초안</li><li>발표 자료 PPTX</li><li>편성표·검사 결과 XLSX</li><li>학습 자료·퀴즈</li><li>학습자 화면</li></ul>
-          <p class="small muted">한글(HWP) 서식은 한글에서 HWPX로 저장해 올리면 표 칸까지 채워요.</p></div>
+        <h2 id="principle-h">AI에게 맡기지 않는 네 가지</h2>
+        <ul class="tenets" id="tenets">
+          <li style="--n:0"><span class="ti"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-calculator"/></svg></span><b>숫자는 코드가</b><span>시간·비율은 프로그램이 계산</span></li>
+          <li style="--n:1"><span class="ti clue"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-circle-help"/></svg></span><b>모르면 빈칸</b><span>지어내지 않고 [확인 필요]</span></li>
+          <li style="--n:2"><span class="ti"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-eye"/></svg></span><b>검증은 의도 없이</b><span>편성표만 보고 평가</span></li>
+          <li style="--n:3"><span class="ti"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-user"/></svg></span><b>결정은 사람이</b><span>누가 언제 정했는지 기록</span></li>
+        </ul>
+        <p class="fine">2026년 11월 가상 공고 실측: 규정 뽑기 약 1분 · 생성·검증 2~4분 · 환산 비용 약 $0.5(실제 청구액 아님). 사업 프리셋 값은 아직 1차 출처로 검증하지 않았어요.</p>
       </div>
     </section>
 
     <!-- ── 자주 묻는 질문 ── -->
     <section class="lp-sec" id="faq" aria-labelledby="faq-h">
       <div class="lp-wrap narrow">
-        <p class="eyebrow reveal">자주 묻는 질문</p>
-        <h2 id="faq-h" class="reveal">도입 전에 궁금한 것</h2>
+        <h2 id="faq-h">도입 전에 궁금한 것</h2>
         <div class="faq">
-          <details class="sec reveal"><summary>AI는 무엇을 쓰나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
+          <details class="sec"><summary>AI는 무엇을 쓰나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
             <div class="sec-body"><p>서버에 설치·로그인된 Claude Code를 헤드리스로 불러요. 화면이나 브라우저에는 어떤 AI 열쇠(API 키)도 가지 않아요.</p></div></details>
-          <details class="sec reveal"><summary>비용은 어떻게 관리하나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
+          <details class="sec"><summary>비용은 어떻게 관리하나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
             <div class="sec-body"><p>호출마다 사용량을 기록하고, 과정별·실행별 상한(기본 $20·$5)에 닿으면 멈춰요. 멈춰도 그때까지 결과는 남아요. 실행 전에 예상 비용을 보여 줘요.</p></div></details>
-          <details class="sec reveal"><summary>올린 문서는 어디로 가나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
+          <details class="sec"><summary>올린 문서는 어디로 가나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
             <div class="sec-body"><p>원본은 이 서버에 저장되고, 공고·서식 본문은 AI 처리를 위해 AI 서비스로 전송돼요. 기관 내부 문서를 올려도 되는지는 기관의 정보 보호 정책을 먼저 확인해 주세요.</p></div></details>
-          <details class="sec reveal"><summary>AI 판정을 그대로 믿어도 되나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
+          <details class="sec"><summary>AI 판정을 그대로 믿어도 되나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
             <div class="sec-body"><p>아니요. 규정 검사는 코드가 하지만, 학습자 평가와 심사 예상 점수는 AI 판단이라 참고용이에요. 실제 심사 점수와의 관계는 아직 검증하지 않았어요. 그래서 근거를 함께 보여 주고, 결정은 운영자가 해요.</p></div></details>
-          <details class="sec reveal"><summary>먼저 써 볼 수 있나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
+          <details class="sec"><summary>먼저 써 볼 수 있나요?<svg class="ic chev" aria-hidden="true"><use href="/static/icons.svg#i-chevron-down"/></svg></summary>
             <div class="sec-body"><p>둘러보기에서 가상 공고 한 건으로 1단계부터 8단계까지 따라가 볼 수 있어요. 저장된 응답이라 AI 비용이 들지 않아요.</p></div></details>
         </div>
       </div>
@@ -206,8 +184,8 @@
 
     <!-- ── 마지막 권유 ── -->
     <section class="lp-final">
+      <svg class="final-weave" viewBox="0 0 600 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="finalWeave"></svg>
       <div class="lp-wrap">
-        <svg class="final-weave" viewBox="0 0 600 200" aria-hidden="true" id="finalWeave"></svg>
         <h2>다음 공고부터 바로 시작해 보세요</h2>
         <p>공고 한 건을 올리면 첫 편성표와 판정까지 몇 분이면 나와요.</p>
         <div class="cta"><a class="btn lg light" href="/demo">예시로 둘러보기</a><a class="btn lg ghost" href="/">내 공고로 시작하기</a></div>
