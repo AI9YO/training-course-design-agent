@@ -66,3 +66,12 @@ def test_implied_python_one_way(fx):
     assert direct["python"]["depth"] == "practice"  # 직접 나오면 딸림으로 깎이지 않는다
     only_py = rows(["Python 프로그래밍"])
     assert only_py["pytorch"]["match"] == "none"  # Python만으로 PyTorch를 인정하지 않는다
+
+
+def test_quiz_not_counted(fx):
+    """퀴즈는 커리큘럼이 아니라서 '평가 연결' 근거로 쓰지 않는다."""
+    tax = Taxonomy.load(EVAL_DIR / "ai_engineer" / "skills.json")
+    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["all"]
+    subj = [fx.subj(1, "배포 실습", "track", 10, 30, 0, ["Docker 컨테이너"], ["배포한다"], "", quiz_topics=["Docker"])]
+    rows = {r["skill"]: r for r in score(fx.curriculum("t", subj), w, tax)["skills"]}
+    assert rows["docker"]["depth"] == "practice"

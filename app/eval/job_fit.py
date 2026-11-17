@@ -4,7 +4,7 @@
 
 기술 s의 점수 = 매칭 단계 × 깊이
   매칭 단계: 그 기술 자체 1.0 | 대체 기술(같은 alt 묶음, 예: PyTorch↔TensorFlow)만 있음 0.5 | 없음 0
-  깊이: 언급 0.3 (교과 내용·목표에만) | 실습 0.7 (실습·프로젝트 시간이 있는 교과) | 평가 연결 1.0 (실습 + 평가·퀴즈·숙련목표에도 나옴)
+  깊이: 언급 0.3 (교과 내용·목표에만) | 실습 0.7 (실습·프로젝트 시간이 있는 교과) | 평가 연결 1.0 (실습 + 교과 평가 방법·숙련목표에도 나옴. 퀴즈는 보지 않음)
 직무 적합도 = Σ(가중치 × 기술 점수) / Σ 가중치 × 100   (핵심·일반 등급 기술만, 드문 기술 제외)
 딸려 오는 기술: skills.json의 implied_by_patterns 도구가 나오면 그 기술을 '언급' 수준으로 인정 (한 방향만, 지금은 Python만)
 """
@@ -52,9 +52,7 @@ def _taught_text(s: Subject) -> str:
 
 
 def _assessed_text(s: Subject, cur: Curriculum) -> str:
-    parts = [s.assessment]
-    for q in s.quiz:
-        parts += [q.question, *q.choices, q.explanation]
+    parts = [s.assessment]  # 퀴즈는 커리큘럼이 아니라 학습자용 부가 자료라서 보지 않는다
     parts += [t.text for t in cur.skill_targets if s.id in t.subject_ids or t.id in s.skill_target_ids]
     return " \n".join(p for p in parts if p)
 
