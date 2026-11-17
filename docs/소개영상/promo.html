@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>24초 서비스 소개</title>
+<!-- 24초 서비스 소개 모션그래픽(1920×1080). seek(t)로 어느 순간이든 그릴 수 있어 프레임마다 찍어 영상으로 만든다.
+     색은 브랜드(쪽빛·먹·명주·실마리 노랑, 노랑은 근거·확인 필요에만), 숫자는 모두 저장소의 가상 공고·예시 편성표 값. -->
+<link rel="stylesheet" href="../../web/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+  :root { --ink:#11151D; --paper:#F7F5F0; --indigo:#2B55C8; --indigo2:#A9BCEB; --indigo7:#1D3A8C; --clue:#FFE27A; --clue-soft:#FFF4C7; --clue-ink:#6B4E00;
+    --sub:#5B6170; --line:#E3E0D8; --pass:#E3F3E8; --pass-b:#9ED2AE; --pass-ink:#1E6B3A; }
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); color:var(--ink);
+    font-family:"Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; word-break:keep-all; }
+  .abs { position:absolute; }
+  /* 왼쪽 자막: 장면마다 한 줄 */
+  #cap { left:140px; top:0; width:700px; height:1080px; display:grid; align-content:center; }
+  .cap { grid-area:1/1; }
+  .cap small { display:block; font-size:30px; font-weight:800; color:var(--indigo); letter-spacing:-.01em; margin-bottom:22px; font-variant-numeric:tabular-nums; }
+  .cap b { display:block; font-size:84px; line-height:1.14; font-weight:800; letter-spacing:-.045em; }
+  .cap b em { font-style:normal; color:var(--indigo); }
+  /* 아래 진행 실 6칸 */
+  #rail { left:140px; bottom:96px; display:flex; gap:10px; }
+  #rail i { width:64px; height:6px; border-radius:6px; background:var(--line); overflow:hidden; }
+  #rail i::after { content:""; display:block; height:100%; width:calc(var(--f,0) * 100%); background:var(--indigo); }
+  /* 공고 종이 */
+  #paper { left:960px; top:170px; width:560px; height:700px; background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line), 0 30px 60px -20px rgba(17,21,29,.25); padding:56px 52px; box-sizing:border-box; }
+  #paper .no { font-size:22px; color:var(--sub); }
+  #paper h3 { margin:16px 0 0; font-size:38px; line-height:1.25; letter-spacing:-.03em; }
+  #paper hr { border:0; border-top:2px solid var(--line); margin:32px 0 26px; }
+  #paper .sec { font-size:24px; font-weight:800; }
+  #paper p { position:relative; margin:22px 0 0; font-size:27px; font-weight:600; }
+  #paper p span { position:relative; z-index:1; }
+  #paper p i { position:absolute; left:-6px; top:2px; height:36px; width:calc(var(--w,0) * (100% + 12px)); background:var(--clue); border-radius:5px; }
+  /* 규정 칩 */
+  .chip { left:1560px; width:300px; padding:22px 26px; box-sizing:border-box; background:#fff; border-radius:16px; box-shadow:0 0 0 1px var(--line), 0 14px 30px -14px rgba(17,21,29,.25); }
+  .chip u { text-decoration:none; display:inline-block; font-size:18px; font-weight:800; color:var(--clue-ink); background:var(--clue-soft); padding:3px 10px; border-radius:6px; }
+  .chip b { display:block; margin-top:10px; font-size:30px; letter-spacing:-.02em; }
+  #gate { left:1560px; top:840px; padding:16px 26px; border-radius:999px; background:var(--clue-soft); color:var(--clue-ink); font-size:26px; font-weight:800; }
+  /* 920시간 막대 */
+  #hours { left:960px; top:300px; width:820px; }
+  #hours .num { font-size:200px; font-weight:800; letter-spacing:-.06em; line-height:1; font-variant-numeric:tabular-nums; }
+  #hours .num small { font-size:60px; color:var(--indigo); letter-spacing:-.02em; margin-left:12px; }
+  #bar { position:relative; height:64px; margin-top:170px; }
+  #fill { display:flex; height:100%; }
+  #fill i { height:100%; }
+  #bar .t { background:var(--indigo2); border-radius:10px 0 0 10px; } #bar .p { background:var(--indigo); } #bar .j { background:var(--indigo7); border-radius:0 10px 10px 0; }
+  #tick { position:absolute; left:70%; right:0; top:-30px; bottom:-14px; font-style:normal; }
+  #tick::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; margin-left:-2px; background:var(--ink); }
+  #tick::after { content:""; position:absolute; left:0; right:0; top:0; height:16px; border-top:5px solid var(--ink); border-right:5px solid var(--ink); border-radius:0 6px 0 0; box-sizing:border-box; }
+  #tick span { position:absolute; bottom:calc(100% + 12px); left:50%; transform:translateX(-50%); white-space:nowrap; font-size:26px; font-weight:800; }
+  #leg { display:flex; gap:34px; margin-top:44px; font-size:26px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums; }
+  #leg i { display:inline-block; width:20px; height:20px; border-radius:5px; margin-right:10px; vertical-align:-2px; }
+  /* 16칸 검증 지도 */
+  #map { left:1000px; top:190px; }
+  #counts { display:flex; gap:16px; font-size:26px; font-weight:800; }
+  #counts span { padding:8px 18px; border-radius:999px; background:#fff; box-shadow:0 0 0 1px var(--line); font-variant-numeric:tabular-nums; }
+  #counts .ev { background:var(--clue-soft); color:var(--clue-ink); box-shadow:none; }
+  #cells { display:grid; grid-template-columns:repeat(4, 150px); gap:18px; margin-top:40px; }
+  #cells i { height:120px; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 2px var(--line); }
+  #cells i.on { background:var(--pass); box-shadow:inset 0 0 0 2px var(--pass-b); }
+  #cells i.warn { background:#FFF6E0; box-shadow:inset 0 0 0 2px #F2C26B; }
+  #cells i.ev { background:var(--clue); box-shadow:inset 0 0 0 3px var(--ink); }
+  #quote { margin-top:34px; width:654px; padding:20px 26px; box-sizing:border-box; border-radius:14px; background:#fff; box-shadow:0 0 0 1px var(--line); font-size:24px; font-weight:600; }
+  #quote mark { background:var(--clue); padding:0 4px; border-radius:4px; }
+  #stamp { left:1320px; top:420px; width:300px; height:170px; border:9px solid #C8322F; border-radius:22px; color:#C8322F; display:grid; place-items:center; align-content:center;
+    font-size:84px; font-weight:900; letter-spacing:.1em; background:rgba(255,255,255,.55); }
+  #stamp small { font-size:24px; letter-spacing:0; font-weight:800; margin-top:-6px; }
+  /* 서류 다섯 장 */
+  .doc { left:1150px; top:300px; width:300px; height:400px; background:#fff; border-radius:18px; box-shadow:0 0 0 1px var(--line), 0 24px 50px -20px rgba(17,21,29,.3);
+    padding:30px; box-sizing:border-box; transform-origin:50% 120%; }
+  .doc b { display:block; font-size:34px; letter-spacing:-.02em; }
+  .doc span { display:inline-block; margin-top:14px; font-size:20px; font-weight:800; color:#fff; background:var(--ink); padding:5px 12px; border-radius:7px; }
+  .doc em { position:absolute; left:30px; bottom:30px; font-style:normal; font-size:20px; font-weight:800; background:var(--clue); padding:4px 10px; border-radius:6px; }
+  .doc .art { position:absolute; left:30px; right:30px; top:150px; display:grid; gap:14px; }
+  .doc .art i { height:12px; border-radius:12px; background:#ECEAE4; } .doc .art i:nth-child(2) { width:70%; } .doc .art i:nth-child(3) { width:85%; }
+  /* 끝 화면 */
+  #end { left:0; top:0; width:1920px; height:1080px; display:grid; place-items:center; align-content:center; text-align:center; background:var(--paper); }
+  #end .name { font-size:40px; font-weight:800; color:var(--indigo); }
+  #end h1 { margin:30px 0 0; font-size:104px; line-height:1.15; letter-spacing:-.05em; }
+  #end h1 em { font-style:normal; color:var(--indigo); text-decoration:underline; text-decoration-thickness:.09em; text-underline-offset:.18em; text-decoration-color:rgba(43,85,200,.35); }
+  #end p { margin:44px 0 0; font-size:32px; font-weight:700; color:var(--sub); }
+  #end svg { margin-bottom:40px; }
+</style></head>
+<body>
+  <div id="cap" class="abs">
+    <div class="cap" data-s="0"><small>가상 공고 한 장</small><b>공고를 올리면</b></div>
+    <div class="cap" data-s="1"><small>규정 4개</small><b>원문에서<br>규정을 찾고</b></div>
+    <div class="cap" data-s="2"><small>규정 × 학습자</small><b>920시간<br><em>편성표</em>를 짜고</b></div>
+    <div class="cap" data-s="3"><small>16칸</small><b>칸마다<br>코드로 검증해요</b></div>
+    <div class="cap" data-s="4"><small>관문 3곳</small><b>사람이 확인하고<br>승인하면</b></div>
+    <div class="cap" data-s="5"><small>HWPX · DOCX · PPTX · XLSX · CSV</small><b>제출 서류<br><em>5종</em> 완성</b></div>
+  </div>
+  <div id="rail" class="abs"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div id="paper" class="abs">
+    <div class="no">가상 공고 제2026-가상-01호</div>
+    <h3>2027 게임산업 디지털<br>실무인재 양성훈련 공모</h3>
+    <hr><div class="sec">Ⅲ. 훈련과정 편성 기준</div>
+    <p><i></i><span>총 훈련시간: 800시간 이상</span></p>
+    <p><i></i><span>1일 훈련시간은 8시간 이내</span></p>
+    <p><i></i><span>비실시간 원격은 인정하지 않음</span></p>
+    <p><i></i><span>프로젝트는 100분의 30 이상</span></p>
+  </div>
+  <div class="chip abs" style="top:190px"><u>원문</u><b>800시간 이상</b></div>
+  <div class="chip abs" style="top:350px"><u>원문</u><b>하루 8시간 이내</b></div>
+  <div class="chip abs" style="top:510px"><u>원문</u><b>녹화 불인정</b></div>
+  <div class="chip abs" style="top:670px"><u>원문</u><b>프로젝트 30% 이상</b></div>
+  <div id="gate" class="abs">운영자 확인</div>
+
+  <div id="hours" class="abs">
+    <div class="num"><span id="n920">0</span><small>시간</small></div>
+    <div id="bar"><div id="fill"><i class="t" style="width:20%"></i><i class="p" style="width:40.9%"></i><i class="j" style="width:39.1%"></i></div><em id="tick"><span>최소 30% = 276시간</span></em></div>
+    <div id="leg"><span><i style="background:var(--indigo2)"></i>이론 184</span><span><i style="background:var(--indigo)"></i>실습 376</span><span><i style="background:var(--indigo7)"></i>프로젝트 360 · 39.1%</span></div>
+  </div>
+
+  <div id="map" class="abs">
+    <div id="counts"><span>통과 <b id="cPass">0</b></span><span>주의 <b id="cWarn">0</b></span><span class="ev">근거 1</span></div>
+    <div id="cells"></div>
+    <div id="quote">공고 원문 · 프로젝트 시간은 총 훈련시간의 <mark>100분의 30 이상</mark></div>
+  </div>
+  <div id="stamp" class="abs">승인<small>운영자 · v2</small></div>
+
+  <div class="doc abs"><b>기관 서식</b><span>HWPX</span><div class="art"><i></i><i></i><i></i></div><em>[확인 필요]</em></div>
+  <div class="doc abs"><b>운영계획서</b><span>DOCX</span><div class="art"><i></i><i></i><i></i></div></div>
+  <div class="doc abs"><b>발표 자료</b><span>PPTX</span><div class="art"><i></i><i></i><i></i></div></div>
+  <div class="doc abs"><b>편성표</b><span>XLSX·CSV</span><div class="art"><i></i><i></i><i></i></div></div>
+  <div class="doc abs"><b>퀴즈</b><span>학습자</span><div class="art"><i></i><i></i><i></i></div></div>
+
+  <div id="end" class="abs">
+    <svg width="220" height="110" viewBox="0 0 220 110" aria-hidden="true">
+      <g stroke="#2B55C8" stroke-width="10" stroke-linecap="round"><line x1="40" y1="8" x2="40" y2="102"/><line x1="90" y1="8" x2="90" y2="102"/><line x1="140" y1="8" x2="140" y2="102"/><line x1="190" y1="8" x2="190" y2="102"/></g>
+      <g stroke="#11151D" stroke-width="10" stroke-linecap="round"><line x1="12" y1="38" x2="208" y2="38"/><line x1="12" y1="74" x2="208" y2="74"/></g>
+      <g stroke="#F7F5F0" stroke-width="22"><line x1="40" y1="31" x2="40" y2="45"/><line x1="140" y1="31" x2="140" y2="45"/><line x1="90" y1="67" x2="90" y2="81"/><line x1="190" y1="67" x2="190" y2="81"/></g>
+      <g stroke="#2B55C8" stroke-width="10"><line x1="40" y1="31" x2="40" y2="45"/><line x1="140" y1="31" x2="140" y2="45"/><line x1="90" y1="67" x2="90" y2="81"/><line x1="190" y1="67" x2="190" y2="81"/></g>
+    </svg>
+    <div class="name">훈련과정 설계 에이전트</div>
+    <h1>공고 한 장이<br><em>제출 서류</em>가 되기까지</h1>
+    <p>가상 공고 예시로 끝까지 둘러보기 · AI 비용 없음</p>
+  </div>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };       // a~b초를 0~1로, 부드럽게
+const back = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };     // 살짝 넘쳤다 돌아옴(도장)
+// 장면 시작 시각(초). 마지막은 끝 화면
+const S = [0, 3.4, 7.0, 11.0, 14.6, 17.6, 21.2, 24.0];
+const inout = (t, a, b, f = 0.45) => seg(t, a, a + f) * (1 - seg(t, b - f, b));                   // a에 들어와 b에 나간다(겹치지 않게)
+const set = (el, o, tx = 0, ty = 0, sc = 1, rot = 0) => { el.style.opacity = o; el.style.transform = `translate(${tx}px,${ty}px) scale(${sc}) rotate(${rot}deg)`; };
+
+const cells = $('#cells');
+for (let i = 0; i < 16; i++) cells.appendChild(document.createElement('i'));
+
+window.seek = (t) => {
+  // 자막: 장면마다 하나, 아래에서 올라와 위로 빠진다
+  $$('.cap').forEach((c, i) => { const a = S[i], b = S[i + 1]; const o = inout(t, a, b, 0.4); set(c, o, 0, (1 - seg(t, a, a + 0.5)) * 40 - seg(t, b - 0.4, b) * 30); });
+  $$('#rail i').forEach((r, i) => r.style.setProperty('--f', clamp((t - S[i]) / (S[i + 1] - S[i])).toFixed(3)));
+  $('#rail').style.opacity = 1 - seg(t, S[6] - 0.4, S[6]);
+
+  // 0~2: 공고 종이 → 형광펜 네 줄 → 규정 칩
+  const paperO = seg(t, 0.1, 0.7) * (1 - seg(t, S[2] - 0.5, S[2] - 0.1));
+  set($('#paper'), paperO, -seg(t, S[1], S[1] + 0.6) * 60, (1 - seg(t, 0.1, 0.9)) * 120, 1 - seg(t, S[1], S[1] + 0.6) * 0.06, (1 - seg(t, 0.1, 0.9)) * -4);
+  $$('#paper p i').forEach((h, i) => h.style.setProperty('--w', seg(t, 1.0 + i * 0.45, 1.5 + i * 0.45).toFixed(3)));
+  $$('.chip').forEach((c, i) => { const o = seg(t, S[1] + 0.2 + i * 0.3, S[1] + 0.7 + i * 0.3) * (1 - seg(t, S[2] - 0.5, S[2] - 0.1)); set(c, o, (1 - o) * -80, 0, 0.9 + o * 0.1); });
+  { const o = seg(t, S[1] + 1.7, S[1] + 2.1) * (1 - seg(t, S[2] - 0.5, S[2] - 0.1)); set($('#gate'), o, 0, 0, 0.8 + 0.2 * o); }
+
+  // 2: 920시간 숫자 세기 + 막대
+  { const o = seg(t, S[2], S[2] + 0.4) * (1 - seg(t, S[3] - 0.5, S[3] - 0.1)); set($('#hours'), o, 0, (1 - o) * 30);
+    $('#n920').textContent = Math.round(920 * seg(t, S[2] + 0.1, S[2] + 1.5));
+    $('#fill').style.clipPath = `inset(0 ${(100 - 100 * seg(t, S[2] + 0.1, S[2] + 1.5)).toFixed(2)}% 0 0 round 10px)`;   // 숫자 세기와 같은 곡선: 막대 길이 = 지금 숫자 / 920
+    $('#tick').style.opacity = seg(t, S[2] + 2.0, S[2] + 2.4); $('#leg').style.opacity = seg(t, S[2] + 2.2, S[2] + 2.6); }
+
+  // 3~4: 16칸 검증 지도 → 주의 칸 고침 → 승인 도장
+  { const o = seg(t, S[3], S[3] + 0.4) * (1 - seg(t, S[5] - 0.5, S[5] - 0.1)); set($('#map'), o, 0, (1 - o) * 30);
+    let pass = 0, warn = 0;
+    const fixed = t > S[4] + 0.9;
+    $$('#cells i').forEach((c, i) => {
+      const on = t > S[3] + 0.4 + (i % 4 + Math.floor(i / 4)) * 0.18;
+      c.className = !on ? '' : i === 8 ? 'ev' : i === 5 && !fixed ? 'warn' : 'on';
+      if (on && c.className === 'on') pass++; if (c.className === 'warn') warn++;
+    });
+    $('#cPass').textContent = pass; $('#cWarn').textContent = warn;
+    $('#quote').style.opacity = seg(t, S[3] + 1.9, S[3] + 2.3); }
+  { const x = clamp((t - (S[4] + 1.3)) / 0.35); const o = (x > 0 ? 1 : 0) * (1 - seg(t, S[5] - 0.5, S[5] - 0.1)); set($('#stamp'), o, 0, 0, 2.4 - 1.4 * back(x), -8); }
+
+  // 5: 서류 다섯 장이 부채꼴로
+  $$('.doc').forEach((d, k) => { const p = seg(t, S[5] + 0.1 + k * 0.12, S[5] + 0.8 + k * 0.12); const o = p * (1 - seg(t, S[6] - 0.5, S[6] - 0.1));
+    set(d, o, (k - 2) * 150 * p, (1 - p) * 140 + Math.abs(k - 2) * 26 * p, 1, (k - 2) * 9 * p); d.style.zIndex = 10 - Math.abs(k - 2); });
+
+  // 끝 화면
+  { const o = seg(t, S[6], S[6] + 0.5); $('#end').style.opacity = o; $('#end').style.transform = `translateY(${(1 - o) * 30}px)`; }
+};
+seek(+(location.hash.slice(1) || 0));
+</script>
+</body></html>

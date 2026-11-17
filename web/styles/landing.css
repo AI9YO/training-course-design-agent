@@ -27,8 +27,12 @@
 .js .story-pin { position: sticky; top: 64px; height: calc(100vh - 64px); height: calc(100svh - 64px); }
 
 .story-copy { display: grid; gap: 28px; align-content: center; }
-.story h1 { font-size: 1.25rem; line-height: 1.35; letter-spacing: -0.03em; font-weight: 800; color: var(--text-default); text-wrap: balance; }
-.hl { font-style: normal; color: var(--accent); white-space: nowrap; }  /* 강조는 쪽빛. 노랑은 근거 표시에만 쓴다 */
+/* 첫 장면(그리고 스크립트 없을 때)에는 이 문장이 첫 화면의 주인공. 장면 1부터는 작은 머리글로 물러난다 */
+.story h1 { font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.2; letter-spacing: -0.035em; font-weight: 800; color: var(--text-strong); text-wrap: balance;
+  transition: font-size var(--dur-slow) var(--ease), color var(--dur-slow) var(--ease); }
+.story[data-scene]:not([data-scene="0"]) h1 { font-size: 1.25rem; line-height: 1.35; letter-spacing: -0.03em; color: var(--text-default); }
+.hl { font-style: normal; color: var(--accent); white-space: nowrap; text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .2em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); }  /* 강조는 쪽빛 밑줄. 노랑은 근거 표시에만 쓴다 */
 
 .scenes { list-style: none; margin: 0; padding: 0; display: grid; }
 .scene { display: grid; gap: 10px; }
@@ -39,6 +43,7 @@
 .scene .sub .ic { color: var(--accent); width: 18px; height: 18px; }
 /* 자바스크립트가 있으면 장면 설명을 한 칸에 겹쳐 두고 지금 장면만 보인다 */
 .js .scene { grid-area: 1 / 1; opacity: 0; transform: translateY(24px); transition: opacity 420ms var(--ease), transform 520ms var(--ease); pointer-events: none; }
+.js .scene[data-scene="0"] { align-self: start; }   /* 첫 장면은 제목 바로 아래에 안내 한 줄만 */
 .js .scene.on { opacity: 1; transform: none; pointer-events: auto; }
 .js .scene.past { transform: translateY(-24px); }
 .lp:not(.js) .scenes { gap: 36px; }
@@ -48,7 +53,7 @@
 /* 진행 막대 = 씨실 6가닥. 지난 장면은 쪽빛으로 채워진다 */
 .rail-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .weft-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 360px; flex: 1 1 200px; }
-.play { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-full); border: 1px solid var(--border-default);
+.play { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-full); border: 1px solid transparent;
   background: var(--surface-1); color: var(--text-strong); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer; }
 .play:hover { border-color: var(--accent); color: var(--accent); }
 .play.on { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
@@ -219,14 +224,30 @@
 .who li.gate { background: var(--clue-soft); color: var(--clue-ink); border-color: var(--clue-400); }
 
 /* 짧게 읽는 가이드: 글마다 다른 작은 그림으로 고른다 */
-.guides { margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.guide { display: grid; align-content: start; gap: 8px; padding: 0 0 4px; color: inherit; text-decoration: none; }
+/* 잡지 목차처럼: 왼쪽에 대표 글 하나를 크게, 오른쪽에 나머지를 번호 붙은 목록으로. 같은 카드 반복은 피한다 */
+.guides { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 56px; align-items: start; }
+.guide { --gp: 26px; display: grid; align-content: start; gap: 8px; color: inherit; text-decoration: none; }
+.guide.lead { grid-row: 1 / span 2; }
+.guide:not(.lead) { grid-template-columns: 132px minmax(0, 1fr); grid-template-areas: "art no" "art title" "art desc" "art meta"; column-gap: 20px; row-gap: 4px;
+  padding: 24px 0; border-top: 1px solid var(--border-default); --gp: 14px; }
+.guide:not(.lead):last-child { border-bottom: 1px solid var(--border-default); }
+.guide:not(.lead) .g-art { grid-area: art; height: 96px; margin: 0; align-self: center; }
+.guide:not(.lead) .g-no { grid-area: no; }
+.guide:not(.lead) b { grid-area: title; }
+.guide:not(.lead) .g-desc { grid-area: desc; }
+.guide:not(.lead) em { grid-area: meta; }
+.g-no { font-size: var(--fs-cap); font-weight: 800; letter-spacing: .04em; color: var(--accent); font-variant-numeric: tabular-nums; }
 .guide b { font-size: var(--fs-title2); letter-spacing: -0.02em; color: var(--text-strong); line-height: 1.35; }
-.guide span:not(.g-art) { color: var(--text-default); font-size: var(--fs-sm); }
-.guide em { font-style: normal; font-size: var(--fs-cap); font-weight: 700; color: var(--accent); }
+.guide.lead b { font-size: var(--fs-display); letter-spacing: -0.035em; line-height: 1.22; margin-top: 4px; }
+.g-desc { color: var(--text-default); font-size: var(--fs-sm); }
+.guide.lead .g-desc { font-size: var(--fs-body); }
+.guide em { font-style: normal; font-size: var(--fs-cap); font-weight: 700; color: var(--text-subtle); }
 .guide:hover b { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
-.g-art { display: grid; align-content: center; gap: 10px; height: 140px; padding: 22px 26px; margin-bottom: 10px; border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--border-subtle);
+.g-art { display: grid; align-content: center; gap: 10px; height: 280px; padding: 22px var(--gp); margin-bottom: 18px; border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--border-subtle);
   transition: transform var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease); }
+.guide.lead { --gp: 48px; }
+.guide.lead .g-art { gap: 18px; padding: 40px var(--gp); }
+.guide.lead .g-rules i { height: 16px; }
 .guide:hover .g-art { border-color: var(--accent); transform: translateY(-3px); }
 .g-rules i { display: block; height: 10px; border-radius: var(--radius-full); background: var(--surface-3); }
 .g-rules i:nth-child(2) { width: 70%; background: linear-gradient(90deg, var(--clue) 55%, var(--surface-3) 55%); }
@@ -234,7 +255,7 @@
 .g-bar { position: relative; grid-template-columns: 20fr 40.9fr 39.1fr; gap: 0; align-content: center; }
 .g-bar i { height: 22px; } .g-bar i:nth-child(1) { background: var(--indigo-200); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
 .g-bar i:nth-child(2) { background: var(--accent); } .g-bar i:nth-child(3) { background: var(--indigo-700); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.g-bar u { position: absolute; left: calc(26px + (100% - 52px) * .7); top: 46px; bottom: 46px; width: 3px; background: var(--text-strong); }
+.g-bar u { position: absolute; left: calc(var(--gp) + (100% - 2 * var(--gp)) * .7); top: 50%; height: 40px; transform: translateY(-50%); width: 3px; background: var(--text-strong); }
 .g-chip { place-items: center; } .g-chip mark { background: var(--clue); color: var(--gray-1000); font-weight: 800; font-size: var(--fs-title3); padding: 6px 12px; border-radius: var(--radius-sm); }
 
 /* 원칙: 아이콘 넷 */
@@ -283,7 +304,9 @@
   .lp-nav nav { display: none; }
   .lp-thread { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 36px; } .lp-thread::before { display: none; }
   .tenets { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; row-gap: 56px; }
-  .guides { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .guides { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+  .guide.lead { grid-row: auto; padding-bottom: 32px; --gp: 32px; }
+  .guide.lead .g-art { height: 200px; padding: 28px var(--gp); }
   /* 좁은 화면: 이름은 위로, 8칸은 4칸씩 두 줄로 */
   .who ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .tenets::before { display: none; } .tenets li::before { top: -28px; height: 28px; }
@@ -294,7 +317,8 @@
   .story-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; gap: 12px; padding-top: 8px; padding-bottom: 12px; }
   .stage { order: -1; max-width: min(100%, 48svh); }
   .story-copy { gap: 12px; }
-  .story h1 { font-size: var(--fs-sm); }
+  .story h1 { font-size: var(--fs-title1); }
+  .story[data-scene]:not([data-scene="0"]) h1 { font-size: var(--fs-sm); }
 
   .scene h2 { font-size: var(--fs-title1); }
   .scene .sub { font-size: var(--fs-sm); }
@@ -319,6 +343,7 @@
   .lp-foot .lp-wrap { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .story h1 { transition: none; }
   .js .scene { transition: opacity 200ms linear; transform: none; filter: none; }
   .ann { transform: translate(-10cqi, 0) scale(.84); }
   .chips li, .chips li.gate, .learners span, .counts, .quote, .map, .cells i, .hbar, .clue-line { transform: none; }

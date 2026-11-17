@@ -44,7 +44,7 @@ export function stageAt(p, intro = 0) {
     mapout: seg(p, 4.5, 4.68),
   };
   for (let r = 0; r < 4; r++) v[`r${r}`] = seg(p, 2.1 + r * 0.12, 2.4 + r * 0.12);
-  for (let k = 0; k < 5; k++) v[`d${k}`] = seg(p, 4.7 + k * 0.06, 5.0 + k * 0.06);
+  for (let k = 0; k < 5; k++) v[`d${k}`] = seg(p, 4.7 + k * 0.05, 5.0 + k * 0.05);
   return v;
 }
 
@@ -106,6 +106,7 @@ function story() {
       t.style.setProperty('--f', clamp((p - a) / (b - a)).toFixed(3));
     });
     if (idx !== last) {
+      sec.dataset.scene = idx;
       scenes.forEach((s, i) => { s.classList.toggle('on', i === idx); s.classList.toggle('past', i < idx); });
       scenes[idx].querySelectorAll('[data-to]').forEach(countUp);
       last = idx;
@@ -132,7 +133,7 @@ function story() {
 
 // 발표 모드: '자동으로 보기'를 누르면 장면을 하나씩 대표 순간으로 옮겨 머문다. 휠·터치·키를 누르면 멈춘다.
 // 주소 끝에 #present를 붙이면 열자마자 시작한다(발표용). 동작 줄이기면 미끄러지지 않고 바로 건너뛴다.
-const HOLD = [0.25, 1.45, 2.75, 3.6, 4.42, 5.3];
+const HOLD = [0.25, 1.45, 2.75, 3.6, 4.42, 5.2];
 function player() {
   const btn = document.getElementById('play');
   const sec = document.getElementById('story');
