@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Literal
 
 from app import config
+from app.core.rules import catalog
 from app.demo import demo_provider
 from app.llm import ClaudeCLIProvider, Ledger, Provider
 from app.services.workflow import Workflow
 from app.store.db import Store
+from app.store.templates import TemplateStore
 
 Mode = Literal["live", "demo"]
 
@@ -23,3 +25,7 @@ def provider(mode: str) -> Provider:
 
 
 workflow = Workflow(store, provider)
+
+# 템플릿(사업 프리셋): 화면에서 고친 판이 있으면 그 판을, 없으면 기본 제공 파일을 읽는다
+templates = TemplateStore(config.DB_PATH)
+catalog.set_overlay(templates.overlay_get, templates.ids)

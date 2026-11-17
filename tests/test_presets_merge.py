@@ -6,7 +6,8 @@ EXPECTED = {"ai_campus", "card_general", "kdc", "kdt_regular", "kdt_short", "san
 
 
 def test_seven_presets_load_and_are_unverified():
-    assert set(list_presets()) == EXPECTED
+    # knewdeal은 공고 원문을 직접 인용해 규칙별 확인 표시가 있다(test_templates에서 따로 검사)
+    assert set(list_presets()) == EXPECTED | {"knewdeal"}
     for pid in EXPECTED:
         p = load_preset(pid)
         assert p.rules and not p.verified

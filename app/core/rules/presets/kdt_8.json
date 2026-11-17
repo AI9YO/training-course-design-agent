@@ -1,124 +1,154 @@
 {
-  "id": "kdt_8",
-  "name": "K-디지털 트레이닝 (2025~ 첨단산업·디지털 핵심 실무인재 양성훈련)",
-  "as_of": "2026-10-26",
-  "verified": false,
-  "source_note": "이익준 data/rules_kdt.json 변환",
-  "rules": [
+ "id": "kdt_8",
+ "name": "K-디지털 트레이닝 (2025~ 첨단산업·디지털 핵심 실무인재 양성훈련)",
+ "as_of": "2026-10-26",
+ "verified": false,
+ "source_note": "이익준 data/rules_kdt.json 변환",
+ "sources": [
+  {
+   "id": "work24_kdt_course",
+   "title": "고용24 KDT 과정 안내",
+   "kind": "안내",
+   "grade": "2차",
+   "issuer": "고용노동부(고용24)",
+   "number": "",
+   "issued": "",
+   "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6",
+   "file": "",
+   "checked_at": "",
+   "note": ""
+  },
+  {
+   "id": "work24_kdt_guide",
+   "title": "고용24 KDT 제도 안내",
+   "kind": "안내",
+   "grade": "2차",
+   "issuer": "고용노동부(고용24)",
+   "number": "",
+   "issued": "",
+   "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197",
+   "file": "",
+   "checked_at": "",
+   "note": ""
+  }
+ ],
+ "rules": [
+  {
+   "id": "kdt_8-01",
+   "item": "일반·고성과 과정 총 훈련시간 350시간 이상",
+   "grade": "required",
+   "method": "compute",
+   "condition": {
+    "metric": "total_hours",
+    "op": ">=",
+    "value": 350,
+    "unit": "시간"
+   },
+   "description": "출처 등급: 확인(고용24)",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
     {
-      "id": "kdt_8-01",
-      "item": "일반·고성과 과정 총 훈련시간 350시간 이상",
-      "grade": "required",
-      "method": "compute",
-      "condition": {
-        "metric": "total_hours",
-        "op": ">=",
-        "value": 350,
-        "unit": "시간"
-      },
-      "description": "출처 등급: 확인(고용24)",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [
-        {
-          "location": "확인(고용24)",
-          "quote": "고용24 KDT 과정 안내",
-          "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6"
-        }
-      ],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-02",
-      "item": "기업 실전 프로젝트(PBL) 전체의 30% 이상",
-      "grade": "required",
-      "method": "compute",
-      "condition": {
-        "metric": "project_ratio",
-        "op": ">=",
-        "value": 0.3,
-        "unit": "비율(0~1)"
-      },
-      "description": "출처 등급: 확인(고용24)",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [
-        {
-          "location": "확인(고용24)",
-          "quote": "고용24 KDT 제도 안내",
-          "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197"
-        }
-      ],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-03",
-      "item": "[미확인] 이론·실습 비율",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-04",
-      "item": "[미확인] 집체·원격 혼합 허용 비율",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-05",
-      "item": "[미확인] 1일 훈련시간 상한",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-06",
-      "item": "[미확인] 수료 기준 출석률",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-07",
-      "item": "[미확인] 사업 신청서 항목",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
+     "location": "확인(고용24)",
+     "quote": "고용24 KDT 과정 안내",
+     "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6",
+     "source_id": "work24_kdt_course"
     }
-  ]
+   ],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-02",
+   "item": "기업 실전 프로젝트(PBL) 전체의 30% 이상",
+   "grade": "required",
+   "method": "compute",
+   "condition": {
+    "metric": "project_ratio",
+    "op": ">=",
+    "value": 0.3,
+    "unit": "비율(0~1)"
+   },
+   "description": "출처 등급: 확인(고용24)",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "확인(고용24)",
+     "quote": "고용24 KDT 제도 안내",
+     "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197",
+     "source_id": "work24_kdt_guide"
+    }
+   ],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-03",
+   "item": "[미확인] 이론·실습 비율",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-04",
+   "item": "[미확인] 집체·원격 혼합 허용 비율",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-05",
+   "item": "[미확인] 1일 훈련시간 상한",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-06",
+   "item": "[미확인] 수료 기준 출석률",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-07",
+   "item": "[미확인] 사업 신청서 항목",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [],
+   "confidence": 0.5,
+   "verified": false,
+   "origin": "preset"
+  }
+ ]
 }
