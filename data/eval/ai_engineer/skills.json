@@ -27,6 +27,28 @@
       "curriculum_patterns": [
         "python",
         "파이썬"
+      ],
+      "implied_by_patterns": [
+        "pytorch",
+        "파이토치",
+        "tensorflow",
+        "텐서플로",
+        "keras",
+        "\\bjax\\b",
+        "pandas",
+        "판다스",
+        "numpy",
+        "넘파이",
+        "scikit-learn",
+        "sklearn",
+        "사이킷런",
+        "hugging ?face",
+        "허깅 ?페이스",
+        "fastapi",
+        "django",
+        "flask",
+        "matplotlib",
+        "seaborn"
       ]
     },
     "cpp": {
@@ -192,7 +214,9 @@
         "랜덤 ?포레스트",
         "svm",
         "k-means",
-        "군집"
+        "군집",
+        "\\bml 알고리즘",
+        "머신러닝의? (핵심 )?알고리즘"
       ]
     },
     "statistics": {
@@ -393,7 +417,8 @@
         "backprop",
         "경사 ?하강",
         "활성화 함수",
-        "옵티마이저"
+        "옵티마이저",
+        "딥러닝[·/,]"
       ]
     },
     "transformer": {
@@ -446,7 +471,11 @@
         "이미지 처리",
         "opencv",
         "yolo",
-        "세그멘테이션"
+        "세그멘테이션",
+        "이미지 데이터",
+        "resnet",
+        "vgg",
+        "이미지[·/,] ?자연어"
       ]
     },
     "nlp": {
@@ -631,7 +660,8 @@
         "gemini api",
         "llm 활용",
         "생성형 ai (활용|api)",
-        "챗봇"
+        "챗봇",
+        "llm 애플리케이션"
       ]
     },
     "prompt_engineering": {
@@ -1050,7 +1080,8 @@
         "flask",
         "rest",
         "웹 api",
-        "api 서버"
+        "api 서버",
+        "django"
       ]
     },
     "backend_frameworks": {
@@ -1093,6 +1124,9 @@
         "프로덕션",
         "large-scale 프로덕션",
         "확장성, 가용성"
+      ],
+      "curriculum_patterns": [
+        "부하 ?테스트"
       ]
     }
   },
@@ -1105,5 +1139,6 @@
       "else": "gpu_kernel"
     }
   ],
-  "_skip_lines": "(학위|degree|\\bBS in\\b|\\bMS or\\b|ph\\.?d|전공 (학사|석사)|석사 이상|박사|논문|conference|학회|저널|journal)"
+  "_skip_lines": "(학위|degree|\\bBS in\\b|\\bMS or\\b|ph\\.?d|전공 (학사|석사)|석사 이상|박사|논문|conference|학회|저널|journal)",
+  "_doc_implied": "implied_by_patterns: 이 도구가 나오면 그 기술도 쓴 것으로 보고 '언급' 수준으로만 인정한다. 한 방향만(Pandas → Python 인정, Python → Pandas 인정 안 함). 지금은 Python만 둔다."
 }

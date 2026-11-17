@@ -52,3 +52,17 @@ def test_alternative_line_credit():
     c = bw.line_credit({"pytorch", "jax", "python"}, "Python 및 PyTorch 또는 JAX 경험", group)
     assert c == {"pytorch": 0.5, "jax": 0.5, "python": 1.0}
     assert bw.line_credit({"pytorch", "tensorflow"}, "PyTorch, TensorFlow 경험", group) == {"pytorch": 1.0, "tensorflow": 1.0}
+
+
+def test_implied_python_one_way(fx):
+    """Pandas·PyTorch가 나오면 Python을 '언급'으로 인정, 직접 나온 Python은 그대로, 반대 방향은 없음."""
+    tax = Taxonomy.load(EVAL_DIR / "ai_engineer" / "skills.json")
+    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["all"]
+    rows = lambda topics: {r["skill"]: r for r in score(fx.curriculum("t", [
+        fx.subj(1, "실습", "track", 10, 30, 0, topics, ["실습한다"], "")]), w, tax)["skills"]}
+    by_tool = rows(["Pandas 데이터 처리", "PyTorch 모델 학습"])
+    assert by_tool["python"]["depth"] == "implied" and by_tool["python"]["credit"] == pytest.approx(0.3)
+    direct = rows(["Python 프로그래밍", "Pandas 데이터 처리"])
+    assert direct["python"]["depth"] == "practice"  # 직접 나오면 딸림으로 깎이지 않는다
+    only_py = rows(["Python 프로그래밍"])
+    assert only_py["pytorch"]["match"] == "none"  # Python만으로 PyTorch를 인정하지 않는다

@@ -6,6 +6,7 @@
   매칭 단계: 그 기술 자체 1.0 | 대체 기술(같은 alt 묶음, 예: PyTorch↔TensorFlow)만 있음 0.5 | 없음 0
   깊이: 언급 0.3 (교과 내용·목표에만) | 실습 0.7 (실습·프로젝트 시간이 있는 교과) | 평가 연결 1.0 (실습 + 평가·퀴즈·숙련목표에도 나옴)
 직무 적합도 = Σ(가중치 × 기술 점수) / Σ 가중치 × 100   (핵심·일반 등급 기술만, 드문 기술 제외)
+딸려 오는 기술: skills.json의 implied_by_patterns 도구가 나오면 그 기술을 '언급' 수준으로 인정 (한 방향만, 지금은 Python만)
 """
 
 from __future__ import annotations
@@ -18,9 +19,9 @@ from pathlib import Path
 from app.core.models import Curriculum, Subject
 
 EVAL_DIR = Path(__file__).resolve().parents[2] / "data" / "eval"
-DEPTH = {"none": 0.0, "mention": 0.3, "practice": 0.7, "assessed": 1.0}
+DEPTH = {"none": 0.0, "mention": 0.3, "implied": 0.3, "practice": 0.7, "assessed": 1.0}
 SIBLING = 0.5
-DEPTH_KO = {"none": "없음", "mention": "언급", "practice": "실습", "assessed": "평가 연결"}
+DEPTH_KO = {"none": "없음", "mention": "언급", "implied": "딸림", "practice": "실습", "assessed": "평가 연결"}
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Taxonomy:
     skills: dict
     groups: dict
     patterns: dict[str, list[re.Pattern]]
+    implied: dict[str, list[re.Pattern]]
 
     @classmethod
     def load(cls, path: Path) -> Taxonomy:
@@ -37,7 +39,9 @@ class Taxonomy:
             ps = [re.compile(p, re.IGNORECASE) for p in s.get("patterns", []) + s.get("curriculum_patterns", [])]
             ps += [re.compile(p) for p in s.get("patterns_cs", [])]
             pats[sid] = ps
-        return cls(t["skills"], t["_groups"], pats)
+        implied = {sid: [re.compile(p, re.IGNORECASE) for p in s["implied_by_patterns"]]
+                   for sid, s in t["skills"].items() if s.get("implied_by_patterns")}
+        return cls(t["skills"], t["_groups"], pats, implied)
 
     def find(self, text: str) -> set[str]:
         return {sid for sid, ps in self.patterns.items() if any(p.search(text) for p in ps)}
@@ -75,6 +79,10 @@ def subject_depths(cur: Curriculum, tax: Taxonomy) -> dict[str, dict[str, str]]:
                 prev = out.setdefault(sk, {}).get(s.name, "none")
                 if DEPTH[d] > DEPTH[prev]:
                     out[sk][s.name] = d
+            text = _taught_text(s)
+            for sk, ps in tax.implied.items():  # 딸려 오는 기술: 직접 안 나왔을 때만 '언급'으로
+                if sk not in taught and sk not in assessed and any(p.search(text) for p in ps):
+                    out.setdefault(sk, {}).setdefault(s.name, "implied")
     return out
 
 
