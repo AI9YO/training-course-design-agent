@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS template_revisions (
     summary TEXT NOT NULL DEFAULT '',   -- 직전 판 대비 요약(코드 계산)
     archived INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
+    file_sha TEXT NOT NULL DEFAULT '',  -- 저장 당시 저장소 기본판 파일(presets/<id>.json) 해시. 파일이 나중에 바뀌면 알린다
     PRIMARY KEY (template_id, rev)
 );
 """
@@ -40,6 +41,9 @@ class TemplateStore:
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with closing(self._c()) as c, c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(template_revisions)").fetchall()}
+            if "file_sha" not in cols:
+                c.execute("ALTER TABLE template_revisions ADD COLUMN file_sha TEXT NOT NULL DEFAULT ''")
 
     def _c(self) -> sqlite3.Connection:
         c = sqlite3.connect(self.path, timeout=30)
@@ -73,7 +77,7 @@ class TemplateStore:
             return [r[0] for r in c.execute("SELECT DISTINCT template_id FROM template_revisions").fetchall()]
 
     def save(self, tid: str, body: str, *, base_rev: int, author: str, note: str, summary: str,
-             archived: bool = False) -> int:
+             archived: bool = False, file_sha: str = "") -> int:
         """base_rev가 지금 최신 판이 아니면 RevisionConflict(동시 편집으로 덮어쓰지 않게)."""
         with closing(self._c()) as c, c:
             c.execute("BEGIN IMMEDIATE")
@@ -81,9 +85,10 @@ class TemplateStore:
             if cur != base_rev:
                 raise RevisionConflict(cur)
             rev = cur + 1
-            c.execute("INSERT INTO template_revisions VALUES (?,?,?,?,?,?,?,?)",
+            c.execute("INSERT INTO template_revisions (template_id, rev, body, author, note, summary, archived, created_at, "
+                      "file_sha) VALUES (?,?,?,?,?,?,?,?,?)",
                       (tid, rev, body, author, note, summary, int(archived),
-                       datetime.now().isoformat(timespec="seconds")))
+                       datetime.now().isoformat(timespec="seconds"), file_sha))
         return rev
 
     # catalog 덮어쓰기용

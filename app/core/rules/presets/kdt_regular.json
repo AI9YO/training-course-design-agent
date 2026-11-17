@@ -1,7 +1,7 @@
 {
  "id": "kdt_regular",
  "name": "K-디지털 트레이닝 정식",
- "as_of": "2026-10-23",
+ "as_of": "2026-11-17",
  "verified": false,
  "source_note": "joupark data/profiles 변환 · 근거 보강 2026-11-17(1차 원문 인용)",
  "sources": [
@@ -22,14 +22,14 @@
    "id": "card_reg_38_40_mix",
    "title": "국민내일배움카드 운영규정 제38 · 40조(1차) · 고용24 공시 산식 · 정책브리핑 2022-12-27(2차)",
    "kind": "고시",
-   "grade": "1차",
+   "grade": "2차",
    "issuer": "고용노동부",
    "number": "",
    "issued": "",
    "url": "https://www.lawnb.com/Info/ContentView?sid=L00670330",
    "file": "",
    "checked_at": "",
-   "note": "1차(운영규정 제38·40조)와 2차(고용24 공시 산식·정책브리핑)가 섞인 근거"
+   "note": "1차(운영규정 제38·40조)와 2차(고용24 공시 산식·정책브리핑)가 섞인 근거 — 1차·2차가 섞여 있어 2차로 표시. 성과지표 원문은 확인 필요"
   },
   {
    "id": "field_reg_2026_32",

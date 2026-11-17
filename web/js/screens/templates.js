@@ -1,7 +1,7 @@
 // 템플릿(사업 프리셋) 관리: 목록 · 규칙 편집 · 근거 문서 · 변경 기록 · 사용 중인 과정
 // 주소: #/templates · #/templates/<id>[/<탭>]
 import { api } from '../api.js';
-import { $, $$, badge, busy, closeDrawer, emptyState, esc, evidencePanel, fmtTime, icon, screenHead, share, toast } from '../ui.js';
+import { $, $$, badge, busy, closeDrawer, emptyState, esc, evidencePanel, fmtTime, icon, safeUrl, screenHead, share, toast } from '../ui.js';
 
 const TABS = [['rules', '규칙', 'list-checks'], ['sources', '근거 문서', 'file-text'], ['history', '변경 기록', 'git-compare'],
   ['usage', '사용 중인 과정', 'users'], ['info', '기본 정보', 'info']];
@@ -22,16 +22,23 @@ const condText = (c) => (c ? `${metricLabel(c.metric)} ${c.op} ${Array.isArray(c
 export async function renderTemplates(el, r) {
   meta = meta || await api('/api/templates/meta');
   if (!r.tid) return renderList(el);
-  if (!ed || ed.id !== r.tid) {
-    if (ed && ed.dirty) toast(`${ed.draft.name}의 저장하지 않은 변경을 버렸어요.`, 'bad');
-    await load(r.tid);
-  }
+  if (ed && ed.dirty && ed.id !== r.tid) return renderLeaveGuard(el, r);
+  if (!ed || ed.id !== r.tid || !ed.dirty) await load(r.tid);     // 고치는 중이 아니면 늘 최신 판을 다시 읽는다
   renderDetail(el, r.tab || 'rules');
 }
 
 async function load(tid) {
   const d = await api(`/api/templates/${encodeURIComponent(tid)}`);
   ed = { id: tid, saved: d, draft: clone(d.template), dirty: false };
+}
+
+// 다른 템플릿으로 가려는데 고치던 내용이 있으면 먼저 묻는다(브라우저 대화상자 대신 화면 안에서)
+function renderLeaveGuard(el, r) {
+  el.innerHTML = `<section class="card"><div class="empty-state"><h3>${esc(ed.draft.name)}에 저장하지 않은 변경이 있어요</h3>
+    <p>다른 템플릿을 열면 고친 내용이 사라져요.</p>
+    <div class="row"><a class="btn primary" href="#/templates/${esc(ed.id)}">${esc(ed.draft.name)}로 돌아가기</a>
+      <button class="btn" type="button" id="t-leave">변경 버리고 열기</button></div></div></section>`;
+  $(el, '#t-leave').onclick = () => { ed = null; renderTemplates(el, r); };
 }
 
 // ── 목록 ──
@@ -98,6 +105,8 @@ function renderDetail(el, tab) {
       <span>규칙 확인 ${t.rules.filter((r) => r.verified).length}/${t.rules.length}</span>
       <span>근거 문서 ${t.sources.length} (1차 ${t.sources.filter((x) => x.grade === '1차').length})</span>
       ${b.updated_at ? `<span>마지막 저장 ${esc(b.updated_by || '이름 없음')} · ${fmtTime(b.updated_at)}</span>` : ''}</div>
+    ${b.file_changed ? `<div class="tpending small">${icon('triangle-alert', 'sm')} 저장소의 기본판 파일(presets/${esc(t.id)}.json)이 rev ${b.rev} 저장 이후 바뀌었어요.
+      지금 쓰이는 건 화면에서 저장한 rev ${b.rev}이고, 새 파일 내용은 가려져 있어요. <button class="btn link sm" type="button" id="t-filediff">파일 판과 비교</button></div>` : ''}
     ${checkBox(s.check)}
     <div class="tabs mt" role="group" aria-label="템플릿 보기">${TABS.map(([k, n, ic]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#/templates/${esc(t.id)}/${k}" ${k === tab ? 'aria-current="page"' : ''}>
       ${icon(ic, 'sm')} ${n}${counts[k] != null ? ` <span class="muted">${counts[k]}</span>` : ''}</a>`).join('')}</div>
@@ -146,9 +155,9 @@ function sourcesTab() {
         ${s.number ? `<div><dt>번호</dt><dd>${esc(s.number)}</dd></div>` : ''}${s.issuer ? `<div><dt>발행</dt><dd>${esc(s.issuer)}</dd></div>` : ''}
         ${s.issued ? `<div><dt>발행·시행일</dt><dd>${esc(s.issued)}</dd></div>` : ''}
         <div><dt>원문 확인</dt><dd>${s.checked_at ? esc(s.checked_at) : '<span class="err">기록 없음</span>'}</dd></div>
-        <div><dt>원문</dt><dd>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">링크 ${icon('external-link', 'sm')}</a>` : ''}
+        <div><dt>원문</dt><dd>${safeUrl(s.url) ? `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">링크 ${icon('external-link', 'sm')}</a>` : ''}
           ${s.file ? ` <a href="/api/templates/files/${encodeURIComponent(s.file)}" target="_blank" rel="noopener">보관 파일 ${icon('file-text', 'sm')}</a>` : ''}
-          ${!s.url && !s.file ? '<span class="err">없음</span>' : ''}</dd></div></dl>
+          ${!safeUrl(s.url) && !s.file ? '<span class="err">없음</span>' : ''}</dd></div></dl>
       ${s.note ? `<p class="small muted">${esc(s.note)}</p>` : ''}
       <details class="more" ${by[s.id].length ? '' : 'open'}><summary>이 문서를 인용하는 규칙 ${by[s.id].length}</summary>
         ${by[s.id].length ? `<ul class="plain small">${by[s.id].map(({ r, e }) => `<li><a href="#" data-goto-rule="${esc(r.id)}">${esc(r.item)}</a>
@@ -181,7 +190,7 @@ function infoTab() {
   const t = ed.draft;
   return `<section class="card"><form id="t-info"><div class="grid2">
     <label class="fl"><span>이름</span><input name="name" required maxlength="80" value="${esc(t.name)}"></label>
-    <label class="fl"><span>기준일 <em class="unit">근거 공고·고시 날짜</em></span><input name="as_of" type="date" value="${esc(t.as_of || '')}"></label></div>
+    <label class="fl"><span>기준일 <em class="unit">규칙을 원문과 마지막으로 맞춘 날</em></span><input name="as_of" type="date" value="${esc(t.as_of || '')}"></label></div>
     <label class="fl mt"><span>설명</span><textarea name="description" rows="3">${esc(t.description || '')}</textarea></label>
     <label class="fl mt"><span>출처 메모</span><textarea name="source_note" rows="2">${esc(t.source_note || '')}</textarea></label>
     <label class="row mt small"><input type="checkbox" name="verified" ${t.verified ? 'checked' : ''}> 템플릿 전체를 1차 출처로 확인함</label>
@@ -224,7 +233,7 @@ function openRule(i) {
       ${isNew ? '' : '<button class="btn quiet" type="button" id="rule-del">이 규칙 삭제</button>'}</div></form>`, isNew ? '새 규칙' : '규칙 고치기');
   const f = document.getElementById('rule-form');
   const condBox = $(f, '#cond-box');
-  const syncCond = () => { condBox.hidden = f.method.value !== 'compute'; };
+  const syncCond = () => { const on = f.method.value === 'compute'; condBox.hidden = !on; f.value.required = on; };
   f.method.onchange = syncCond; syncCond();
   const wireEv = () => $$(f, '[data-ev-del]').forEach((b) => { b.onclick = () => b.closest('.evrow').remove(); });
   $(f, '#ev-add').onclick = () => { $(f, '#ev-list').insertAdjacentHTML('beforeend', evRow({}, t.sources)); wireEv(); };
@@ -321,7 +330,10 @@ function wire(el, tab) {
   $$(el, '[data-edit-src]').forEach((b) => { b.onclick = () => openSource(+b.dataset.editSrc); });
   $$(el, '[data-goto-rule]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); openRule(ed.draft.rules.findIndex((r) => r.id === a.dataset.gotoRule)); }; });
   $$(el, '[data-diff]').forEach((b) => { b.onclick = () => busy(b, () => showDiff(+b.dataset.diff, +b.dataset.prev)); });
+  const fd = $(el, '#t-filediff');
+  if (fd) fd.onclick = () => busy(fd, () => showDiff(ed.saved.brief.rev, 0));
   $$(el, '[data-restore]').forEach((b) => { b.onclick = () => busy(b, async () => {
+    if (ed.dirty) { toast('저장하지 않은 변경이 있어요. 먼저 저장하거나 버린 뒤 되돌려 주세요.', 'bad'); return; }
     const body = await api(`/api/templates/${encodeURIComponent(ed.id)}/revisions/${b.dataset.restore}`);
     ed.draft = body; ed.dirty = true;
     renderDetail(el, 'rules');
@@ -336,7 +348,7 @@ function wire(el, tab) {
   };
   const save = $(el, '#t-save');
   if (save) {
-    $(save, '#t-discard').onclick = () => { ed.draft = clone(ed.saved.template); ed.dirty = false; renderDetail(el, tab); };
+    $(save, '#t-discard').onclick = () => busy(null, async () => { ed.dirty = false; await load(ed.id); renderDetail(el, tab); });
     save.onsubmit = (e) => {
       e.preventDefault();
       busy(e.submitter, async () => {
@@ -346,6 +358,16 @@ function wire(el, tab) {
           await load(ed.id);
           renderDetail(el, tab);
         } catch (err) {
+          if (err.status === 409) {
+            // 다른 사람이 먼저 저장: 내 변경은 그대로 두고 기준 판만 최신으로 바꾼 뒤, 그사이 바뀐 것을 보여 준다
+            const from = ed.saved.brief.rev;
+            const latest = await api(`/api/templates/${encodeURIComponent(ed.id)}`);
+            ed.saved = latest;
+            renderDetail(el, tab);
+            await showDiff(latest.brief.rev, from);
+            toast(`다른 사람이 rev ${latest.brief.rev}를 먼저 저장했어요. 오른쪽에서 바뀐 것을 확인한 뒤 다시 저장하면 내 변경이 그 위에 올라가요.`, 'bad');
+            return;
+          }
           if (err.status === 422 && err.detail?.errors) {
             evidencePanel(`<p class="err small">저장하지 못했어요. 아래를 고쳐 주세요.</p><ul class="small">${err.detail.errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`, '저장 오류');
             return;

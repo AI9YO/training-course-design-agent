@@ -1,7 +1,7 @@
 {
  "id": "ai_campus",
  "name": "KDT AI 캠퍼스",
- "as_of": "2026-10-23",
+ "as_of": "2026-11-17",
  "verified": false,
  "source_note": "joupark data/profiles 변환 · 근거 보강 2026-11-17(1차 원문 인용)",
  "sources": [
@@ -34,11 +34,11 @@
   {
    "id": "ksqa_aicampus_2026",
    "issuer": "한국직업능력심사평가원",
-   "number": "공고 번호 확인 필요(1쪽 스캔)",
+   "number": "",
    "issued": "2026-01-08",
    "url": "https://www.ksqa.or.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000000134907&fileSn=1",
    "file": "ksqa_2026_aicampus_plan.txt",
-   "note": "추가 선정 공고 제2026-43호(2026-07-13)도 같은 기준",
+   "note": "공고 번호는 1쪽이 스캔 이미지라 판독 못 함 — 확인 필요. 추가 선정 공고 제2026-43호(2026-07-13)도 같은 기준",
    "title": "2026년도 KDT AI 캠퍼스 심사평가 계획 공고",
    "kind": "공고",
    "grade": "1차",

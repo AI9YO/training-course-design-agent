@@ -7,12 +7,20 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
 from app.core.models import RulePreset
 
 PRESETS = Path(__file__).with_name("presets")
+_SAFE_ID = re.compile(r"^[a-z][a-z0-9_]{0,40}$")      # 파일 경로로 쓰이므로 경로 문자를 막는다
+
+
+def _path(pid: str) -> Path:
+    if not _SAFE_ID.match(pid or ""):
+        raise KeyError(f"잘못된 템플릿 id: {pid!r}")
+    return PRESETS / f"{pid}.json"
 
 # (id) -> 최신 저장판 JSON 또는 None, () -> 저장소에만 있는 id들
 _overlay_get: Callable[[str], str | None] | None = None
@@ -29,10 +37,21 @@ def builtin_ids() -> list[str]:
 
 
 def load_builtin(pid: str) -> RulePreset:
-    path = PRESETS / f"{pid}.json"
+    path = _path(pid)
     if not path.exists():
         raise KeyError(f"없는 기본 프리셋: {pid}")
     return RulePreset.model_validate_json(path.read_text(encoding="utf-8"))
+
+
+def builtin_sha(pid: str) -> str:
+    """저장소 기본판 파일 내용 해시(없으면 빈 문자열)."""
+    import hashlib
+
+    try:
+        path = _path(pid)
+    except KeyError:
+        return ""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16] if path.exists() else ""
 
 
 def list_presets() -> list[str]:
@@ -43,11 +62,11 @@ def list_presets() -> list[str]:
 
 
 def load_preset(pid: str) -> RulePreset:
+    path = _path(pid)
     if _overlay_get:
         body = _overlay_get(pid)
         if body is not None:
             return RulePreset.model_validate_json(body)
-    path = PRESETS / f"{pid}.json"
     if not path.exists():
         raise KeyError(f"없는 사업 프리셋: {pid} (가능: {', '.join(list_presets())})")
     return RulePreset.model_validate_json(path.read_text(encoding="utf-8"))

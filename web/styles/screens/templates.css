@@ -62,3 +62,14 @@
 .tabs a.tab { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
 #t-body > .card > .row > .btn, #t-body > .row > .btn { margin-left: auto; }
 #t-body .spacer, .scard .spacer, .thist .spacer { flex: 1; }
+
+/* 좁은 화면: 규칙 표를 행마다 카드로 쌓는다 */
+@media (max-width: 768px) {
+  .scroll table.ttable { min-width: 0; }
+  .ttable thead { display: none; }
+  .ttable, .ttable tbody, .ttable tr, .ttable td { display: block; width: auto; }
+  .ttable tr { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); }
+  .ttable td { border: 0; padding: 3px 0; min-width: 0 !important; }
+  .ttable td:nth-child(3):not(:empty)::before { content: "조건 "; color: var(--text-subtle); font-size: var(--fs-xs); font-weight: 600; }
+  .echip { white-space: normal; }
+}

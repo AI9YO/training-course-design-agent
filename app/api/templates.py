@@ -12,9 +12,9 @@ from pydantic import BaseModel, Field, ValidationError
 
 from app import config, deps
 from app.core.models import LABELS, RulePreset
-from app.core.rules.catalog import builtin_ids, list_presets, load_builtin, load_preset
+from app.core.rules.catalog import builtin_ids, builtin_sha, list_presets, load_builtin, load_preset
 from app.core.rules.engine import METRICS
-from app.core.rules.template_ops import ID_RE, check_template, diff_templates, summarize, trace
+from app.core.rules.template_ops import ID_RE, RESERVED_IDS, check_template, diff_templates, summarize, trace
 from app.store.templates import RevisionConflict
 
 router = APIRouter(prefix="/api/templates")
@@ -75,6 +75,9 @@ def _brief(t: RulePreset) -> dict:
             "sources_primary": sum(s.grade == "1차" for s in t.sources),
             "linked": sum(any(e.source_id for e in r.evidence) for r in t.rules),
             "rev": row["rev"] if row else 0, "builtin": tid in builtin_ids(),
+            # 화면에서 저장한 뒤 저장소 기본판 파일이 바뀌었는지(git pull 등). 바뀌었으면 저장판이 새 파일 내용을 가린다
+            "file_changed": bool(row and row["rev"] and tid in builtin_ids() and row.get("file_sha")
+                                 and row["file_sha"] != builtin_sha(tid)),
             "archived": bool(row and row["archived"]), "updated_at": row["created_at"] if row else None,
             "updated_by": row["author"] if row else "", "warnings": len(chk["warnings"]), "usage": len(_usage(tid))}
 
@@ -150,7 +153,7 @@ def _save(tid: str, t: RulePreset, base_rev: int, note: str, author: str, *, arc
     d = diff_templates(prev, t)
     try:
         rev = deps.templates.save(tid, t.model_dump_json(), base_rev=base_rev, author=author.strip(),
-                                  note=note.strip(), summary=summarize(d), archived=archived)
+                                  note=note.strip(), summary=summarize(d), archived=archived, file_sha=builtin_sha(tid))
     except RevisionConflict as e:
         raise HTTPException(409, str(e)) from e
     return {"id": tid, "rev": rev, "check": chk, "summary": summarize(d)}
@@ -172,13 +175,19 @@ class NewTemplate(BaseModel):
 
 @router.post("", status_code=201)
 def create_template(body: NewTemplate) -> dict:
+    if body.id in RESERVED_IDS:
+        raise HTTPException(422, {"errors": [f"'{body.id}'는 예약된 이름이에요."]})
     if not ID_RE.match(body.id):
         raise HTTPException(422, {"errors": ["id는 영문 소문자로 시작하고 영문 소문자·숫자·_만 쓸 수 있어요(2~41자)."]})
     if body.id in list_presets():
         raise HTTPException(409, f"이미 있는 id예요: {body.id}")
     if body.copy_from:
+        if body.copy_from not in list_presets():
+            raise HTTPException(404, f"없는 템플릿: {body.copy_from}")
         src = _load(body.copy_from)
-        rules = [r.model_copy(update={"id": r.id.replace(src.id, body.id, 1)}) for r in src.rules]
+        pre = f"{src.id}-"
+        rules = [r.model_copy(update={"id": f"{body.id}-{r.id[len(pre):]}" if r.id.startswith(pre) else r.id})
+                 for r in src.rules]
         t = src.model_copy(update={"id": body.id, "name": body.name, "rules": rules, "verified": False})
         note = body.note or f"{src.name}(rev {_rev_of(src.id)})에서 복사"
     else:

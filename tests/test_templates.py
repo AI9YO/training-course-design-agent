@@ -32,6 +32,14 @@ def test_check_catches_bad_metric_and_dangling_source():
     assert any("missing" in e for e in errs)
 
 
+def test_check_rejects_script_urls():
+    t = load_builtin("knewdeal").model_copy(deep=True)
+    t.sources[0].url = "javascript:alert(1)"
+    t.rules[0].evidence[0].url = " JavaScript:alert(1)"
+    errs = check_template(t)["errors"]
+    assert sum("http" in e for e in errs) == 2
+
+
 def test_diff_and_trace():
     a = load_builtin("knewdeal")
     b = a.model_copy(deep=True)
@@ -119,3 +127,40 @@ def test_builtin_quotes_match_archived_source_text():
                 assert norm(e.quote) in body, (pid, r.id, e.quote)
                 checked += 1
     assert checked >= 60
+
+
+def test_check_rejects_bad_condition_values():
+    t = load_builtin("knewdeal").model_copy(deep=True)
+    t.rules[0].condition.value = ""                       # 숫자 아님
+    t.rules[1].condition.op, t.rules[1].condition.value = "between", [3]
+    errs = check_template(t)["errors"]
+    assert any("knewdeal-01" in e and "숫자" in e for e in errs)
+    assert any("knewdeal-02" in e and "between" in e for e in errs)
+
+
+def test_engine_compare_never_raises():
+    from app.core.rules.engine import compare
+    assert compare(400, ">=", "") is None and compare(400, "between", [400]) is None
+
+
+def test_api_guards(client):
+    import json as _json
+
+    from app.core.rules.catalog import builtin_sha
+    assert client.post("/api/templates", json={"id": "meta", "name": "x"}).status_code == 422
+    assert client.post("/api/templates", json={"id": "evil_copy", "name": "x",
+                                               "copy_from": "../../../../etc/x"}).status_code == 404
+    t = client.get("/api/templates/knewdeal").json()["template"]
+    t["rules"][0]["condition"]["value"] = ""
+    assert client.put("/api/templates/knewdeal", json={"template": t, "base_rev": 0, "note": "빈 값"}).status_code == 422
+    # 저장 때 기본판 파일 해시를 남기고, 파일이 그대로면 '파일 바뀜'이 아니다
+    t["rules"][0]["condition"]["value"] = 410
+    assert client.put("/api/templates/knewdeal", json={"template": t, "base_rev": 0, "note": "정상"}).status_code == 200
+    import app.deps
+    row = app.deps.templates.latest("knewdeal")
+    assert row["file_sha"] == builtin_sha("knewdeal")
+    assert client.get("/api/templates/knewdeal").json()["brief"]["file_changed"] is False
+    with app.deps.templates._c() as c:                    # 파일이 바뀐 상황을 흉내 낸다
+        c.execute("UPDATE template_revisions SET file_sha='old' WHERE template_id='knewdeal'")
+    assert client.get("/api/templates/knewdeal").json()["brief"]["file_changed"] is True
+    assert _json.loads(row["body"])["id"] == "knewdeal"
