@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
 import { STEP_ICON } from '../palette.js';
+import { applyLocks } from '../auth.js';
 import { STEPS, state } from '../state.js';
 import { badge, esc, icon, toast } from '../ui.js';
 import { renderDocuments } from './documents.js';
@@ -75,6 +76,7 @@ function renderRail(rail, p, step) {
   del.className = 'btn link sm del';
   del.type = 'button';
   del.innerHTML = `${icon('trash-2', 'sm')} 과정 삭제`;
+  del.dataset.perm = 'work';
   let armed = false;
   del.onclick = async () => {
     // 되돌릴 수 없는 동작: 브라우저 대화상자 대신 같은 자리에서 한 번 더 확인
@@ -129,10 +131,12 @@ export async function renderProject(r, main, rail) {
   if (!['done', 'ready'].includes(st)) {
     main.innerHTML = `${head}<section class="card"><div class="empty-state">${icon('lock', 'lg')}<h3>${esc(s.t)} 단계는 아직 열리지 않았어요</h3>
       <p>${esc(st)}.</p></div></section>`;
+    applyLocks(main);
     return watchJob(p);
   }
   main.innerHTML = head + '<div id="screen"></div>';
   await SCREENS[r.step](main.querySelector('#screen'), p, r);
+  applyLocks(main, r.step);   // 지금 계정이 할 수 없는 버튼 잠금
   arrive(main, p);
   watchJob(p);
 }
@@ -156,7 +160,7 @@ function jobCard(p) {
       <div class="jh">${shuttle()}<div class="jtitle"><b>${esc(KIND[p.job.kind] || p.job.kind)}</b>
         <span class="jnow" id="job-now">${esc(p.job.progress || '대기 중')}</span></div>
         <span class="eta" id="job-eta"></span>
-        <button class="btn sm danger" type="button" id="job-cancel">${icon('circle-stop', 'sm')}작업 취소</button></div>
+        <button class="btn sm danger" type="button" id="job-cancel" data-perm="work">${icon('circle-stop', 'sm')}작업 취소</button></div>
       <div class="bar indet" id="job-bar"><i></i></div>
       <ol class="tl" id="job-tl"><li class="now">${icon('circle-dot')}<span>${esc(p.job.progress || '대기 중')}</span><time></time></li></ol>
       <p class="small muted mt-2">${p.mode === 'live' ? '이 화면을 떠나도 작업은 계속돼요. 끝나면 알려 드려요.' : '둘러보기 화면은 저장된 응답이라 금방 끝나요.'}
