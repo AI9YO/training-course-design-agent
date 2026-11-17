@@ -17,7 +17,7 @@ const SCREENS = {
   revise: renderRevise, approve: renderApprove, experience: renderMaterials, exports: renderExports,
 };
 const STATUS = {
-  draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
+  draft: ['규정 확인 전', 'gate'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
   in_review: ['검토 중', 'calc'], approved: ['승인됨', 'pass'],
 };
 const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성',
@@ -137,7 +137,7 @@ export async function renderProject(r, main, rail) {
   watchJob(p);
 }
 
-/** 작업이 막 끝났으면 새 결과 자리(판정 → 첫 카드)에 노란 빛을 한 번 지나가게 한다 */
+/** 작업이 막 끝났으면 새 결과 자리(판정 → 첫 카드)에 쪽빛을 한 번 지나가게 한다 */
 function arrive(main, p) {
   let flag = '';
   try { flag = sessionStorage.getItem(`uca.arrive.${p.id}`) || ''; sessionStorage.removeItem(`uca.arrive.${p.id}`); } catch { return; }

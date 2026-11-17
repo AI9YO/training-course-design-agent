@@ -103,7 +103,7 @@
 .chips li b { font-size: 3.2cqi; color: var(--text-strong); letter-spacing: -0.03em; line-height: 1.15; white-space: nowrap; }
 .chips li .src { justify-self: start; font-size: 1.9cqi; padding: .4cqi 1cqi; }
 .chips li.gate { --o: clamp(0, calc((var(--chips) - .7) * 3.4), 1); top: 76%; display: flex; align-items: center; gap: 1.4cqi; width: auto; font-size: 2.8cqi; font-weight: 800;
-  color: var(--clue-ink); background: var(--clue-soft); border-color: transparent; transform: scale(calc(.6 + var(--o) * .4)); opacity: calc(var(--o) * clamp(0, 1 - var(--morph) * 2.5, 1)); }
+  color: var(--accent); background: var(--accent-soft); border-color: transparent; transform: scale(calc(.6 + var(--o) * .4)); opacity: calc(var(--o) * clamp(0, 1 - var(--morph) * 2.5, 1)); }
 .chips li.gate .ic { width: 3.4cqi; height: 3.4cqi; }
 
 /* 장면 2: 베틀. 실 머리(규정)·학습자 이름·실·북(셔틀)·시간 막대 */
@@ -204,7 +204,7 @@
 .lp-thread .lp-dot { width: 68px; height: 68px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--surface-1); color: var(--accent);
   border: 3px solid var(--accent); box-shadow: 0 10px 24px -12px rgba(17, 21, 29, .4); position: relative; }
 .lp-thread .lp-dot .ic { width: 28px; height: 28px; }
-.lp-thread .gate .lp-dot { border-color: var(--clue-400); background: var(--clue-soft); color: var(--clue-ink); }
+.lp-thread .gate .lp-dot { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .lp-thread .lock { position: absolute; right: -6px; top: -6px; width: 26px; height: 26px; border-radius: var(--radius-full); display: grid; place-items: center; background: var(--text-strong); color: var(--surface-1); }
 .lp-thread .lock .ic { width: 14px; height: 14px; }
 .lp-thread b { font-size: var(--fs-title3); color: var(--text-strong); }
@@ -221,7 +221,7 @@
 .who li.all { grid-column: 1 / -1; }
 .who li.ai { background: var(--accent-soft); color: var(--accent-strong); border-color: transparent; }
 .who li.mix { background: var(--accent-softer); color: var(--accent-strong); border: 1.5px dashed var(--accent); }
-.who li.gate { background: var(--clue-soft); color: var(--clue-ink); border-color: var(--clue-400); }
+.who li.gate { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
 /* 짧게 읽는 가이드: 글마다 다른 작은 그림으로 고른다 */
 /* 잡지 목차처럼: 왼쪽에 대표 글 하나를 크게, 오른쪽에 나머지를 번호 붙은 목록으로. 같은 카드 반복은 피한다 */
