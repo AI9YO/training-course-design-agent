@@ -26,6 +26,15 @@
         ],
         "createdAt": "2026-11-16T11:59:18.554Z",
         "reason": "Claude: skip link is styled by components.css (.skip: accent background, --text-on-accent); detector cannot read /static/ stylesheets so it falls back to default black"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/소개영상/promo.html"
+        ],
+        "createdAt": "2026-11-17T04:27:13.325Z",
+        "reason": "Claude: 배경 #F7F5F0은 팀 브랜딩 계획(docs/브랜딩_계획.md)의 명주색으로 정한 브랜드 바탕이며 습관적 크림색이 아님"
       }
     ]
   }
