@@ -84,3 +84,38 @@ def test_api_save_history_diff_conflict_archive_usage(client):
                        json={"archived": True, "note": "시험 끝"}).status_code == 200
     assert "knewdeal_2027" not in [p["id"] for p in client.get("/api/presets").json()]
     assert client.get("/api/templates/knewdeal/export").json()["id"] == "knewdeal"
+
+
+def test_builtin_quotes_match_archived_source_text():
+    """근거 문서에 보관 파일(data/regulations/)이 있으면, 그 문서를 인용한 문장이 원문에 그대로 있어야 한다(공백 무시)."""
+    import re
+    from functools import cache
+
+    from pypdf import PdfReader
+
+    from app.config import DATA
+
+    norm = lambda s: re.sub(r"\s+", "", s)
+
+    @cache
+    def text(name: str) -> str:
+        p = DATA / "regulations" / name
+        if p.suffix == ".pdf":
+            return norm("".join(pg.extract_text() or "" for pg in PdfReader(p).pages))
+        return norm(p.read_text(encoding="utf-8"))
+
+    checked = 0
+    for pid in builtin_ids():
+        t = load_builtin(pid)
+        files = {s.id: s.file for s in t.sources if s.file}
+        for r in t.rules:
+            for e in r.evidence:
+                name = files.get(e.source_id)
+                if not name or e.quote == next(s.title for s in t.sources if s.id == e.source_id):
+                    continue
+                body = text(name)
+                if e.source_id == "card_reg_2026_39":          # 별표는 법제처 전문 텍스트에 있다
+                    body += text("card_reg_2026_39_fulltext.txt")
+                assert norm(e.quote) in body, (pid, r.id, e.quote)
+                checked += 1
+    assert checked >= 60
