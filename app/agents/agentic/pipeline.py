@@ -3,7 +3,8 @@
 ① 생성 에이전트가 도구로 편성표를 만들고 check_*로 스스로 점검 → finish
 ② 완료 관문: finish 도구 안에서 check_* FAIL이면 거부 (코드)
 ③ 검증 에이전트 1명 + 학생 에이전트 N명이 동시에, 블라인드 보기로 검토
-④ 반려 판단(코드): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄
+④ 반려 판단(코드): 수료 불가 · 가중 평균 기준 미달 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반
+   → ①로 1회 돌려보냄. 반려 뒤 결과가 더 나쁘면 반려 전 편성표를 쓴다.
 ⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
 """
 
@@ -22,12 +23,13 @@ from app.agents.agentic.validator import ValidatorToolbox
 from app.agents.design import _prompt
 from app.core import agent_checks as ac
 from app.core.models import Conditions, Curriculum, PersonaResult, PersonaSpec, ReviewResult, Rule
-from app.core.verdict import aggregate_learner, hard_subjects, learner_weights
+from app.core.verdict import aggregate_learner, hard_subjects, learner_avg, learner_weights
 from app.llm.base import CallContext, Provider
 
 MAX_REJECTIONS = 1
 BORDERLINE = 0.3          # 가중 평균이 기준 ±0.3 안쪽이면 학생 평가를 한 번 더
 MAX_ROUNDS = 3
+MAX_MUST_FIX_LOW = 3   # 평균 미달 반려에서 '반드시 고칠 교과'로 지정하는 최대 수
 GEN_MAX_TURNS = 90
 STUDENT_MAX_TURNS = 60
 VALIDATOR_MAX_TURNS = 40
@@ -116,8 +118,9 @@ class Pipeline:
             if not gen.finished:
                 notes.append(f"생성 에이전트가 완료하지 못함({s.stop_reason}) — 그때까지의 편성표로 검증했어요.")
             v = await self.validate(gen.cur, gen.report())
+            items, must_fix, reasons = self._reject_items(gen.cur, v)
+            best = (self._rank(v, reasons), gen.cur.model_copy(deep=True), v)
             while len(rejections) < MAX_REJECTIONS and gen.finished:
-                items, must_fix, reasons = self._reject_items(gen.cur, v)
                 if not reasons:
                     break
                 rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
@@ -128,6 +131,12 @@ class Pipeline:
                 if not gen.finished:
                     notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
                 v = await self.validate(gen.cur, gen.report())
+                items, must_fix, reasons = self._reject_items(gen.cur, v)
+                if (rank := self._rank(v, reasons)) > best[0]:
+                    best = (rank, gen.cur.model_copy(deep=True), v)
+            if best[2] is not v:
+                notes.append("반려 뒤 수정본이 반려 전보다 나빠서(반려 사유·가중 평균 기준) 반려 전 편성표와 검증 결과를 썼어요.")
+                gen.cur, v = best[1], best[2]
         if gen.unresolved:
             notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
         change = "; ".join(dict.fromkeys(f"{c['target']} {c['action']}: {c['reason']}" for c in gen.changes))[:500] if i.parent else ""
@@ -144,9 +153,27 @@ class Pipeline:
             lines.append(f"[잠금] 다음 교과는 바꾸지 마세요: {', '.join(self.inp.locks)}")
         return "\n\n".join(lines)
 
+    def _rank(self, v: Validation, reasons: list[str]) -> tuple:
+        """검증 결과 비교용 (클수록 좋음): 반려 사유 없음 → 사유 적음 → 가중 평균 높음."""
+        return (not reasons, -len(reasons), learner_avg(v.personas, v.weights))
+
     def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
         ids = {s.name: s.id for c in cur.courses for s in c.subjects}
         items, must_fix, reasons = [], {}, []
+        # 판정(verdict.judge)의 학습자 축과 같은 기준: 가중 평균이 기준 미만이면 반려
+        avg = learner_avg(v.personas, v.weights)
+        if v.personas and avg < self.inp.threshold:
+            low = sorted((p for p in v.personas if p.avg < self.inp.threshold),
+                         key=lambda p: (-v.weights.get(p.persona_id, 0), p.avg))
+            reasons.append(f"학습자 가중 평균 {avg:.2f}점 < 기준 {self.inp.threshold} "
+                           f"(기준 미만: {', '.join(f'{p.name} {p.avg:.2f}' for p in low)})")
+            # 비중 큰 학생이 '하'로 본 교과부터 반드시 고칠 교과로
+            for p in low:
+                for title, lv in p.levels.items():
+                    if lv == "low" and title in ids and len(must_fix) < MAX_MUST_FIX_LOW:
+                        must_fix.setdefault(ids[title], f"{p.name} 이해도 '하' (평균 미달)")
+            items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
+                      for p in low for g in p.issues if g["severity"] in ("critical", "major")]
         impossible = [p for p in v.personas if p.completion == "no"]
         if impossible:
             reasons.append("수료 불가 학생: " + ", ".join(p.name for p in impossible))

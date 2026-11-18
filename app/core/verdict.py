@@ -138,6 +138,16 @@ def hard_subjects(personas: list[PersonaResult], min_people: int = 3) -> dict[st
     return {t: names for t, names in out.items() if len(names) >= min_people}
 
 
+def learner_avg(personas: list[PersonaResult], weights: dict[str, float] | None = None) -> float:
+    """학습자 축 점수: weights가 있으면 비전공자 비율 가중 평균, 없으면 단순 평균. 판정과 반려가 같은 값을 쓴다."""
+    if not personas:
+        return 0.0
+    if weights:
+        total_w = sum(weights.get(p.persona_id, 0) for p in personas) or 1
+        return round(sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / total_w, 3)
+    return round(statistics.mean(p.avg for p in personas), 3)
+
+
 def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
           review: ReviewResult | None, threshold: float = DEFAULT_THRESHOLD, *,
           weights: dict[str, float] | None = None, insufficient: list[str] = (),
@@ -152,13 +162,8 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
                              reasons=rule_reasons or [(f"규정 {sum(len(c.results) for c in checks.courses)}건 · "
                                                        f"편성 검사 {len(schedule)}건 위반 없음")])
 
-    label = "평균"
-    if weights and personas:
-        total_w = sum(weights.get(p.persona_id, 0) for p in personas) or 1
-        avg = round(sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / total_w, 3)
-        label = "가중 평균"
-    else:
-        avg = round(statistics.mean(p.avg for p in personas), 3) if personas else 0.0
+    label = "가중 평균" if weights and personas else "평균"
+    avg = learner_avg(personas, weights)
     impossible = [p.name for p in personas if p.completion == "no"]
     reasons = []
     if not personas:

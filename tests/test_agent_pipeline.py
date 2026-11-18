@@ -229,3 +229,55 @@ def test_tracer_is_noop_without_key(monkeypatch):
     assert t.run is None
     t.child("y").log("z", "tool", {}, {})
     t.end({})
+
+
+# ── 반려 기준을 판정과 맞춤 ──
+
+def _scored_student(before: int, after: int, who=("nonmajor", "beginner", "career_change")):
+    """보충(SUPPLEMENT) 전후로 who(비전공 학생) 점수가 before → after. 전공자는 늘 4점·이해도 '상'."""
+    def make(tb):
+        def run(message, act):
+            act("get_my_profile", why="프로필")
+            fixed = any(pol.SUPPLEMENT in s["topics"] for s in tb.view)
+            score = ((after if fixed else before) if tb.p.id in who else 4)
+            level = "하" if score <= 2 else "중" if score == 3 else "상"
+            for sid in tb.order:
+                s = act("view_subject", why="수강", subject_id=sid)
+                args = {"subject_id": sid, "understanding": level, "workload": "적정"}
+                if s["quiz_questions"]:
+                    act("view_quiz", why="퀴즈", subject_id=sid)
+                    args["quiz_fit"] = "적절"
+                act("write_journal", why="일지", **args)
+                if level == "하" and sid == tb.order[2]:
+                    act("report_gap", why="막힘", subject_id=sid, issue="진도가 빠름", reason="기초 없음",
+                        severity="중간", suggestion="실습 8시간 추가")
+            act("finish", why="끝", scores={k: score for k in ("difficulty", "workload", "flow", "career", "motivation")},
+                completion="가능", summary="-")
+        return run
+    return make
+
+
+def test_rejection_when_weighted_average_below_threshold(tmp_path):
+    """회귀: 판정은 '가중 평균 미달'로 떨어지는데 반려 조건에 없어 고칠 기회 없이 끝나던 문제."""
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=_scored_student(2, 4),
+                                       validator=pol.validator_policy))
+    j = wait(wf.store, wf.start_generation(pid))
+    assert j["status"] == "done", j
+    v = wf.store.version(pid, 1)
+    assert len(v.rejections) == 1 and "가중 평균" in v.rejections[0]["reasons"][0]
+    assert v.rejections[0]["must_fix"]                                  # 비중 큰 학생이 '하'로 본 교과
+    assert v.verdict.learners.passed, v.verdict.learners.reasons
+    assert not any("반려 전 편성표" in n for n in v.operator_review)
+
+
+def test_worse_revision_after_rejection_is_not_kept(tmp_path):
+    """반려 뒤 수정본이 더 나쁘면 반려 전 편성표·검증 결과를 쓴다."""
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=_scored_student(2, 1),
+                                       validator=pol.validator_policy))
+    # 비전공 2점(가중 평균 2.7)이라 반려, 수정본은 1점(2.4)으로 더 나쁨
+    j = wait(wf.store, wf.start_generation(pid))
+    assert j["status"] == "done", j
+    v = wf.store.version(pid, 1)
+    assert len(v.rejections) == 1
+    assert not any(pol.SUPPLEMENT in s.topics for c in v.curriculum.courses for s in c.subjects)
+    assert v.verdict.avg == 2.7 and any("반려 전 편성표" in n for n in v.operator_review)
