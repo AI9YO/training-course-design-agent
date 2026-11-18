@@ -93,7 +93,8 @@ export async function renderResults(el, p, r) {
     return;
   }
   const no = pickVersion(p, r);
-  const v = await api(`/api/projects/${p.id}/versions/${no}`);
+  const [v, tt] = await Promise.all([api(`/api/projects/${p.id}/versions/${no}`),
+    api(`/api/projects/${p.id}/versions/${no}/timetable`).catch(() => null)]);
   versionTabs(p, no, 'generate');
   const personas = v.persona_results;
   const subjects = v.curriculum.courses.flatMap((c) => c.subjects);
@@ -111,6 +112,7 @@ export async function renderResults(el, p, r) {
     ${vd ? verdictHtml(vd, p.versions, v.no) : ''}
     ${diagnosisHtml(v, p)}
     ${summaryBento(v, live, p.versions.find((x) => x.no === v.parent)?.avg)}
+    ${calendarEntry(p, no, tt)}
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card inset"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>${icon('list-checks', 'sm')}상세화 (4단계 상세 설계)</button>
       <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : '')}
@@ -145,6 +147,20 @@ export async function renderResults(el, p, r) {
     await api(`/api/projects/${p.id}/versions/${no}/detail/resolve`, { choice: b.dataset.resolve });
     refresh();
   }); });
+}
+
+/** 일차별 편성표(달력 배치)로 가는 카드: 수료일·훈련일·공휴일 요약 */
+function calendarEntry(p, no, tt) {
+  const c = tt?.courses?.[0];
+  if (!c) return '';
+  const md = (iso) => (iso ? `${Number(iso.slice(5, 7))}/${Number(iso.slice(8, 10))}` : '—');
+  const bad = c.issues.filter((x) => x.level === 'fail').length;
+  return `<section class="card inset tt-entry">${icon('calendar-days', 'lg')}
+    <div class="tt-mini"><div><span class="small muted">개강 → 수료${c.provisional_start ? ' (개강일 임시)' : ''}</span><b>${md(c.start_date)} → ${md(c.end_date)}</b></div>
+      <div><span class="small muted">훈련일</span><b>${c.totals.train_days}일</b></div>
+      <div><span class="small muted">빠지는 공휴일</span><b>${c.totals.holiday_days}일</b></div>
+      ${bad ? `<div><span class="small muted">배치 점검</span><b class="t-fail">${bad}건</b></div>` : ''}</div>
+    <a class="btn" href="#/p/${p.id}/calendar/v${no}">${icon('calendar-days', 'sm')}일차별 편성표 보기</a></section>`;
 }
 
 /**

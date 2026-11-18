@@ -129,7 +129,7 @@ def test_full_design_loop_demo(quick_client):
     assert csv.status_code == 200 and "교과" in csv.content.decode("utf-8-sig")
     xl = client.get(f"/api/projects/{pid}/versions/2/export.xlsx")
     wb = load_workbook(io.BytesIO(xl.content))
-    assert wb.sheetnames == ["편성표", "규정 검사", "페르소나 평가", "판정", "지적"]
+    assert wb.sheetnames == ["편성표", "일차별 편성표", "훈련일 목록", "규정 검사", "페르소나 평가", "판정", "지적"]
 
     # ⑧ 제출 서류 초안 + 제출 전 확인 목록 + DOCX
     j = wait(client, client.post(f"/api/projects/{pid}/versions/2/documents").json())

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from app import config, deps
 from app.api.projects import router as projects_router
+from app.api.timetable import router as timetable_router
 from app.core.models import LABELS, Curriculum
 from app.core.rules.adapters import curriculum_from_f3
 from app.core.rules.catalog import list_presets, load_preset
@@ -57,6 +58,7 @@ async def basic_auth(request: Request, call_next):
 
 
 app.include_router(projects_router)
+app.include_router(timetable_router)
 ledger = deps.ledger
 
 
