@@ -54,6 +54,7 @@ from app.core.debate import (
 )
 from app.core.detail_gate import fit_units, schedule_from_units
 from app.core.detail_gate import gate as detail_gate
+from app.core.diagnosis import conditions_key, diagnose
 from app.core.diff import diff_versions, enforce_locks
 from app.core.learning import compare, fidelity, grade, learning_verdict, matrix
 from app.core.models import (
@@ -453,6 +454,7 @@ class Workflow:
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold, weights=weights,
                           insufficient=list(insufficient), extra_rule_fails=list(extra_rule_fails),
                           roster=roster_of(project))
+        v.diagnosis = diagnose(v, roster_of(project), Conditions.model_validate(project["data"]["conditions"]))
         fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
         fs += [Finding(source="rule", nature="objective", severity="critical", problem=f"코드 점검: {x}",
                        suggestion="생성 에이전트 수정 모드에서 고치기") for x in extra_rule_fails]
@@ -476,9 +478,10 @@ class Workflow:
         return v
 
     def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
-               feedback: list[str], locks: list[str] | None = None) -> Version:
+               feedback: list[str], locks: list[str] | None = None, must_fix: dict[str, str] | None = None,
+               max_rejections: int | None = None) -> Version:
         if self.pipeline_of(project) == "agent":
-            return self._build_agent(project, jid, progress, origin, parent, feedback, locks)
+            return self._build_agent(project, jid, progress, origin, parent, feedback, locks, must_fix, max_rejections)
         pid = project["id"]
         provider = self._provider(project)
         c = Conditions.model_validate(project["data"]["conditions"])
@@ -528,7 +531,8 @@ class Workflow:
 
     # ── 에이전트 파이프라인 (설계안: 생성 에이전트 → 완료 관문 → 검증·학생 에이전트 → 반려 1회) ──
     def _agent_inputs(self, project: dict, parent: Version | None = None, feedback: list[str] = (),
-                      locks: list[str] = ()) -> AgentInputs:
+                      locks: list[str] = (), must_fix: dict[str, str] | None = None,
+                      max_rejections: int | None = None) -> AgentInputs:
         docs = self.store.docs(project["id"])
         articles = builtin_articles() + [a for d in docs if d["kind"] == "regulation"
                                          for a in split_articles(d["text"], d["filename"])]
@@ -539,17 +543,19 @@ class Workflow:
             threshold=project["data"].get("threshold", DEFAULT_THRESHOLD), notice_summary=notice.get("summary"),
             criteria=notice.get("criteria", []), domain=load_domain(project["domain_id"]), articles=articles,
             announcement="\n\n".join(d["text"] for d in docs if d["kind"] in ("announcement", "criteria") and d.get("text")),
-            parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks))
+            parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks),
+            must_fix=dict(must_fix or {}), max_rejections=max_rejections)
 
     def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
-                     feedback: list[str], locks: list[str] | None = None) -> Version:
+                     feedback: list[str], locks: list[str] | None = None, must_fix: dict[str, str] | None = None,
+                     max_rejections: int | None = None) -> Version:
         pid = project["id"]
         provider = self._provider(project)
         c = Conditions.model_validate(project["data"]["conditions"])
         regs = self.regulation_search(project, c)          # 조문 목록을 과정에 남겨 crosscheck 기준으로 쓴다
         progress(f"운영 규정 조문 {len(regs)}개 찾음")
         locks = [x for x in (locks or []) if parent and any(s.name == x for c_ in parent.curriculum.courses for s in c_.subjects)]
-        inp = self._agent_inputs(project, parent, feedback, locks)
+        inp = self._agent_inputs(project, parent, feedback, locks, must_fix, max_rejections)
         out = run_generate(provider, inp, lambda step: self._ctx(pid, jid, step), progress, self.policies,
                            {"project": pid, "job": jid, "mode": project["mode"], "origin": origin})
         cur, lock_log = out.curriculum, []
@@ -633,6 +639,72 @@ class Workflow:
             return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
 
         return self.start_job(pid, "import", fn)
+
+    # ── 2회차: 실패 진단에 맞춘 경로 (docs/설계_커버리지_판정.md §7) ──
+    SECOND_ATTEMPT_REJECTIONS = 3
+
+    def start_second_attempt(self, pid: str, no: int, by: str) -> dict:
+        """1회차 실패 진단(v.diagnosis)에 따라 2회차를 돌린다.
+
+        revise = 막힌 교과 표적 수정(반드시 고칠 교과 지정, 자동 반려 3회) · revalidate = 같은 편성표 학생 평가만 다시 ·
+        conditions = 3단계 조건이 바뀌었을 때만 새로 생성 (안 바뀌었으면 막고 바꿀 것을 알려 준다).
+        """
+        project = self._project(pid)
+        v = self.store.version(pid, no)
+        if v is None:
+            raise KeyError(f"없는 버전: v{no}")
+        if project["status"] == "approved":
+            raise FlowError("승인된 과정이에요. 2회차를 돌리려면 승인을 취소해 주세요.")
+        diag = v.diagnosis or diagnose(v, roster_of(project), Conditions.model_validate(project["data"]["conditions"]))
+        if diag.get("passed"):
+            raise FlowError(f"v{no}은(는) 이미 판정을 통과했어요.")
+        route = diag.get("next")
+        if route == "conditions":
+            if conditions_key(project["data"]["conditions"]) == diag.get("conditions_key"):
+                need = [f"{x['persona']}: " + " / ".join(o["label"] + (f" ({', '.join(o['add'])})" if o["add"] else "")
+                                                         for o in x["options"]) for x in diag["causes"] if x["kind"] == "capacity"]
+                raise FlowError("교과 수정만으로는 같은 실패가 반복돼요. 3단계 조건을 먼저 바꿔 주세요 — " + " | ".join(need))
+            self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{no} 2회차: 조건 변경 후 새로 생성"))
+            return self.start_generation(pid)
+        if route == "revalidate":
+            self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by, note=f"v{no} 2회차: 학생 평가 다시"))
+            return self._start_revalidate(pid, v)
+        must_fix = {t: f"1회차 진단: {x['persona']} 수료 불가" for x in diag["causes"] if x["kind"] == "subjects"
+                    for t in x.get("targets", [])}
+        texts = [f for x in diag["causes"] if x["kind"] == "subjects" for f in x.get("feedback", [])]
+        texts += [f"[규정] {r}" for x in diag["causes"] if x["kind"] == "rules" for r in x["detail"]]
+        texts += objective_feedback(v.findings)
+        if not texts and not must_fix:
+            texts = [f"1회차 판정 실패 원인: {'; '.join(map(str, diag['causes'][0]['detail']))}"]
+        self.store.record_gate(pid, GateRecord(gate="revision_requested", by=by,
+                                               note=f"v{no} 2회차: 표적 수정 (반드시 고칠 교과 {len(must_fix)}개)"))
+
+        def fn(progress, jid):
+            nv = self._build(self._project(pid), jid, progress, "revised", v, texts, list(v.locks), must_fix,
+                             self.SECOND_ATTEMPT_REJECTIONS)
+            return {"version": nv.no, "passed": nv.verdict.passed if nv.verdict else None}
+
+        return self.start_job(pid, "revise", fn)
+
+    def _start_revalidate(self, pid: str, base: Version) -> dict:
+        cur = base.curriculum.model_copy(deep=True)
+
+        def fn(progress, jid):
+            p_ = self._project(pid)
+            v = Version(project_id=pid, no=self.store.next_version_no(pid), origin="revised", parent=base.no,
+                        curriculum=cur, change_summary=f"v{base.no}과 같은 편성표 — 수료 판정이 갈려 학생 평가만 다시 함 (2회차)")
+            if self.pipeline_of(p_) == "agent":
+                prov = self._provider(p_)
+                val, trace = run_validate(prov, self._agent_inputs(p_), cur, lambda step: self._ctx(pid, jid, step), progress,
+                                          self.policies, {"project": pid, "job": jid, "mode": p_["mode"]})
+                v.agent_trace, v.journals = trace, val.journals
+                v = self._finish(prov, p_, self._apply_agent_validation(p_, v, val), jid, progress, evaluate=False)
+            else:
+                v = self._validate(self._provider(p_), p_, v, jid, progress)
+                v = self._finish(self._provider(p_), p_, v, jid, progress)
+            return {"version": v.no, "passed": v.verdict.passed if v.verdict else None}
+
+        return self.start_job(pid, "revise", fn)
 
     def start_generation(self, pid: str) -> dict:
         project = self._project(pid)

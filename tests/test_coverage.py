@@ -103,3 +103,25 @@ def test_generator_brief_designs_for_weakest_covered_learner():
     gen2 = GeneratorToolbox(c, [], roster=roster(nonmajor="support"))
     sup = gen2.get_brief()["coverage"]["support"][0]
     assert sup["name"] == "완전 비전공자" and "변수" in sup["knows"]          # 입과 준비 반영
+
+
+def test_covered_learner_near_cutoff_is_sent_back_for_margin():
+    """수료는 가능해도 '하'가 경계(50% 이상)면 반려해 1회차 여유를 만든다. 판정은 통과 그대로."""
+    from app.agents.agentic.pipeline import AgentInputs, Pipeline, Validation
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+
+    names = [f"교과{i}" for i in range(10)]
+    cur = Curriculum(courses=[Course(name="c", subjects=[Subject(id=f"S{i}", name=n, hours=HourSplit(theory=8, onsite=8))
+                                                         for i, n in enumerate(names)])])
+    edge = PersonaResult(persona_id="beginner", name="입문", runs=1, scores={}, avg=2.8, completion="risk",
+                         levels={n: ("low" if i < 6 else "mid") for i, n in enumerate(names)})
+    safe = PersonaResult(persona_id="csmajor", name="전공", runs=1, scores={}, avg=3.6, completion="ok",
+                         levels={n: "mid" for n in names})
+    pipe = Pipeline.__new__(Pipeline)
+    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=roster(nonmajor="exclude"), threshold=3.1)
+    v = Validation(check_report={}, personas=[edge, safe], insufficient=[], weights={"beginner": 0.5, "csmajor": 0.5},
+                   review=None, journals=[], blocking_review=[])
+    _, must_fix, reasons = pipe._reject_items(cur, v)
+    assert reasons[0].startswith("커버 대상 수료 경계") and "60%" in reasons[0]
+    assert len(must_fix) == 3
+    assert learners([edge, safe], roster(nonmajor="exclude")).learners.passed

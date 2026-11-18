@@ -58,6 +58,8 @@ class AgentInputs:
     parent: Curriculum | None = None
     feedback: list[str] = field(default_factory=list)
     locks: list[str] = field(default_factory=list)
+    must_fix: dict[str, str] = field(default_factory=dict)   # 2회차 표적 수정: 교과 id → 이유 (진단에서)
+    max_rejections: int | None = None                         # None = MAX_REJECTIONS
 
 
 @dataclass
@@ -107,7 +109,7 @@ class Pipeline:
         i = self.inp
         gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
                                domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
-                               feedback=i.feedback, locks=i.locks, roster=i.roster)
+                               feedback=i.feedback, locks=i.locks, roster=i.roster, must_fix=i.must_fix)
         rec = self._recorder("생성 에이전트", self.tracer)
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
@@ -120,7 +122,7 @@ class Pipeline:
             v = await self.validate(gen.cur, gen.report())
             items, must_fix, reasons = self._reject_items(gen.cur, v)
             best = (self._rank(v, reasons), gen.cur.model_copy(deep=True), v)
-            while len(rejections) < MAX_REJECTIONS and gen.finished:
+            while len(rejections) < (i.max_rejections or MAX_REJECTIONS) and gen.finished:
                 if not reasons:
                     break
                 rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
@@ -135,7 +137,7 @@ class Pipeline:
                 if (rank := self._rank(v, reasons)) > best[0]:
                     best = (rank, gen.cur.model_copy(deep=True), v)
             if best[2] is not v:
-                notes.append("반려 뒤 수정본이 반려 전보다 나빠서(반려 사유·가중 평균 기준) 반려 전 편성표와 검증 결과를 썼어요.")
+                notes.append("마지막 반려 뒤 수정본이 더 나빠서(커버 판정·반려 사유 기준) 앞선 더 나은 편성표와 검증 결과를 썼어요.")
                 gen.cur, v = best[1], best[2]
         if gen.unresolved:
             notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
@@ -159,10 +161,18 @@ class Pipeline:
     def _covered(self, v: Validation) -> list[PersonaResult]:
         return [p for p in v.personas if self._scope(p.persona_id) == "cover"]
 
+    @staticmethod
+    def _low_share(p: PersonaResult) -> float:
+        return sum(lv == "low" for lv in p.levels.values()) / max(len(p.levels), 1)
+
+    def _edge(self, v: Validation) -> list[PersonaResult]:
+        """수료는 가능하지만 '하' 비율이 경계(JOURNAL_NO - BORDERLINE) 이상인 커버 대상 — 1회차 여유를 위해 한 번 더 다듬는다."""
+        return [p for p in self._covered(v) if p.completion != "no" and self._low_share(p) >= JOURNAL_NO - BORDERLINE]
+
     def _rank(self, v: Validation, reasons: list[str]) -> tuple:
-        """검증 결과 비교용 (클수록 좋음): 반려 사유 없음 → 커버 대상 수료 불가 적음 → 사유 적음 → 가중 평균 높음."""
+        """검증 결과 비교용 (클수록 좋음): 반려 사유 없음 → 커버 대상 수료 불가 적음 → 경계 학생 적음 → 사유 적음 → 가중 평균."""
         uncovered = sum(p.completion == "no" for p in self._covered(v))
-        return (not reasons, -uncovered, -len(reasons), learner_avg(v.personas, v.weights))
+        return (not reasons, -uncovered, -len(self._edge(v)), -len(reasons), learner_avg(v.personas, v.weights))
 
     def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
         """반려 사유는 판정(verdict.judge)의 학습자 축과 같은 기준: 커버 대상 전원이 수료 가능해야 한다."""
@@ -175,8 +185,13 @@ class Pipeline:
 
         covered = self._covered(v)
         uncovered = [p for p in covered if p.completion == "no"]
+        edge = self._edge(v)
+        if edge:
+            reasons.append("커버 대상 수료 경계(여유 부족): " + ", ".join(f"{p.name} '하' {self._low_share(p):.0%}" for p in edge))
+        uncovered = uncovered + edge          # 아래 반드시 고칠 교과·지적은 경계 학생도 함께 본다
         if uncovered:
-            reasons.append("커버 대상 수료 불가: " + ", ".join(p.name for p in uncovered))
+            if uncovered != edge:
+                reasons.insert(0, "커버 대상 수료 불가: " + ", ".join(p.name for p in uncovered if p not in edge))
             for p in uncovered:
                 for g in p.issues:
                     if g["severity"] == "critical" and g["subject"] in ids:
@@ -190,7 +205,7 @@ class Pipeline:
                         votes.setdefault(title, []).append(p)
             ranked = sorted(votes.items(), key=lambda kv: -sum(v.weights.get(p.persona_id, 0) for p in kv[1]))
             for title, ps in ranked[:MAX_MUST_FIX_LOW]:
-                must_fix.setdefault(ids[title], f"이해도 '하' (수료 불가): {', '.join(p.name for p in ps)}")
+                must_fix.setdefault(ids[title], f"이해도 '하' (수료 불가·경계): {', '.join(p.name for p in ps)}")
             items += gap_items(uncovered)
         for title, names in hard_subjects(covered).items():
             reasons.append(f"{title}: 커버 대상 {len(names)}명이 이해도 '하'")

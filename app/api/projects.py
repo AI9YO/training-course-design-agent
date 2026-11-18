@@ -384,6 +384,13 @@ def revise(pid: str, no: int, body: ReviseBody, x_operator: Annotated[str | None
     return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator), body.locks)
 
 
+@router.post("/projects/{pid}/versions/{no}/second-attempt", status_code=202)
+def second_attempt(pid: str, no: int, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    """1회차 실패 진단에 따라 2회차 실행 (표적 수정 · 학생 평가 다시 · 조건 변경 후 새로 생성)."""
+    _need(pid)
+    return _wrap(deps.workflow.start_second_attempt, pid, no, _by(x_operator))
+
+
 class ApproveBody(BaseModel):
     note: str = Field(default="", max_length=1000)
 

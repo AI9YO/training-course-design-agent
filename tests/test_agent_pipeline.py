@@ -268,7 +268,7 @@ def test_rejection_when_covered_learner_cannot_complete(tmp_path):
     assert v.rejections[0]["must_fix"]
     assert v.verdict.learners.passed, v.verdict.learners.reasons
     assert v.verdict.coverage["uncovered"] == [] and len(v.verdict.coverage["covered"]) >= 3   # 전부 "상"인 완전 비전공자는 충실도에서 빠질 수 있음
-    assert not any("반려 전 편성표" in n for n in v.operator_review)
+    assert not any("더 나은 편성표" in n for n in v.operator_review)
 
 
 def test_worse_revision_after_rejection_is_not_kept(tmp_path):
@@ -280,7 +280,7 @@ def test_worse_revision_after_rejection_is_not_kept(tmp_path):
     v = wf.store.version(pid, 1)
     assert len(v.rejections) == 2                                   # 최대 2회
     assert not any(pol.SUPPLEMENT in s.topics for c in v.curriculum.courses for s in c.subjects)
-    assert v.verdict.avg == 2.7 and any("반려 전 편성표" in n for n in v.operator_review)
+    assert v.verdict.avg == 2.7 and any("더 나은 편성표" in n for n in v.operator_review)
     assert not v.verdict.learners.passed
 
 

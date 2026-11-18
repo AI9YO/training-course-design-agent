@@ -109,6 +109,7 @@ export async function renderResults(el, p, r) {
     ${screenHead('4단계 · 생성·검증', v.curriculum.title || '편성표', `${meta}${v.status !== 'validated' ? ` ${badge('warn', v.status === 'validating' ? '검증 중이거나 중단됨' : v.status)}` : ''}`,
       `<button class="btn sm" id="regen" ${p.job || p.status === 'approved' ? 'disabled' : ''}>${icon('refresh-cw', 'sm')}처음부터 새로 생성</button>${importBtn(p)}`)}
     ${vd ? verdictHtml(vd, p.versions, v.no) : ''}
+    ${diagnosisHtml(v, p)}
     ${summaryBento(v, live, p.versions.find((x) => x.no === v.parent)?.avg)}
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card inset"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>${icon('list-checks', 'sm')}상세화 (4단계 상세 설계)</button>
@@ -135,6 +136,8 @@ export async function renderResults(el, p, r) {
   $$(el, '[data-sid]').forEach((b) => { b.onclick = (e) => { e.stopPropagation(); showSubject(subjects.find((s) => s.id === b.dataset.sid), personas, v.findings); }; });
   $$(el, 'tr[data-row]').forEach((tr) => { tr.onclick = () => tr.querySelector('[data-sid]')?.click(); });
   $(el, '#regen').onclick = (e) => busy(e.target, async () => { await api(`/api/projects/${p.id}/generate`, {}); refresh(); });
+  const second = el.querySelector('#second');
+  if (second) second.onclick = (e) => busy(e.currentTarget, async () => { await api(`/api/projects/${p.id}/versions/${no}/second-attempt`, {}); refresh(); });
   bindImport(el, p);
   const d = el.querySelector('#detail');
   if (d) d.onclick = () => busy(d, async () => { await api(`/api/projects/${p.id}/versions/${no}/detail`, {}); refresh(); });
@@ -182,6 +185,33 @@ function verdictMap(vd, versions, current) {
       <text class="vm-ax" transform="translate(12 ${(T0 + B0) / 2}) rotate(-90)" text-anchor="middle">학습자 평균 (씨실) →</text>
       ${path}${dots}</svg>
     <figcaption class="small muted">${pts.length > 1 ? '흐린 점은 지난 버전이에요. 선을 따라 어떻게 나아졌는지 볼 수 있어요.' : '수정본을 만들면 버전마다 점이 늘어나요.'}</figcaption></figure>`;
+}
+
+const DIAG_KIND = { subjects: '교과 문제', capacity: '수준·분량 문제', unstable: '평가 흔들림', rules: '규정 위반', unknown: '원인 미분류' };
+const DIAG_NEXT = {
+  revise: ['막힌 교과 표적 수정으로 2회차 실행', '반드시 고칠 교과를 지정하고, 자동 반려를 더 넉넉하게(3회) 허용해요.'],
+  revalidate: ['같은 편성표로 학생 평가만 다시', '편성표는 그대로 두고 수료 판정을 다시 해요.'],
+  conditions: ['3단계 조건을 바꾼 뒤 2회차 실행', '교과 수정만으로는 같은 실패가 반복돼요. 아래 중 하나를 바꾸고 다시 오세요.'],
+};
+
+/** 1회차 실패 진단 → 2회차 경로 (코드 진단, AI 호출 없음) */
+function diagnosisHtml(v, p) {
+  const d = v.diagnosis;
+  if (!d || d.passed !== false) return '';
+  const [title, hint] = DIAG_NEXT[d.next] || ['2회차 실행', ''];
+  const cause = (c) => `<li><b>${esc(DIAG_KIND[c.kind] || c.kind)}</b>${c.persona ? ` · ${esc(c.persona)}` : ''}
+    <span class="small block">${esc(Array.isArray(c.detail) ? c.detail.join(' / ') : c.detail)}</span>
+    ${c.target_names ? `<span class="small block">반드시 고칠 교과: ${c.target_names.map(esc).join(', ')}</span>` : ''}
+    ${c.options ? `<ul class="small">${c.options.map((o) => `<li>${esc(o.label)}${o.add.length ? `: ${o.add.map(esc).join(', ')}` : ''}</li>`).join('')}</ul>` : ''}</li>`;
+  return `<section class="card diagnosis" aria-label="실패 진단">
+    <h2>${icon('list-checks')}실패 진단 ${src('calc')}</h2>
+    <ul class="plain">${d.causes.map(cause).join('')}</ul>
+    <div class="row">${d.next === 'conditions'
+      ? `<a class="btn" href="#/p/${p.id}/conditions">${icon('sliders-horizontal', 'sm')}3단계 조건 바꾸기</a>
+         <button class="btn primary" type="button" id="second">${icon('play', 'sm')}${esc(title)}</button>`
+      : `<button class="btn primary" type="button" id="second">${icon('play', 'sm')}${esc(title)}</button>`}
+      <span class="small muted">${esc(hint)}</span></div>
+  </section>`;
 }
 
 function verdictHtml(vd, versions = [], current = null) {

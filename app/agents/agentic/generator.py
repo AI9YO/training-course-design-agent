@@ -70,7 +70,7 @@ class GeneratorToolbox(Toolbox):
     def __init__(self, c: Conditions, rules: list[Rule], *, notice_summary: dict | None = None,
                  criteria: list[dict] | None = None, domain: dict | None = None, articles: list[dict] = (),
                  announcement: str = "", parent: Curriculum | None = None, feedback: list[str] = (),
-                 locks: list[str] = (), roster: list[PersonaSpec] = ()):
+                 locks: list[str] = (), roster: list[PersonaSpec] = (), must_fix: dict[str, str] | None = None):
         super().__init__()
         self.c, self.rules = c, rules
         self.roster = [p for p in roster if p.status == "active"]
@@ -91,7 +91,9 @@ class GeneratorToolbox(Toolbox):
             self.cur = parent.model_copy(deep=True)
             for s in self.subs:
                 s.predicted, s.observed = {}, None
-        else:
+        if must_fix:
+            self.must_fix = dict(must_fix)             # 2회차 표적 수정: check_coverage가 손대지 않으면 FAIL
+        if parent is None:
             self.cur = Curriculum(title=c.course_name or c.target_job, courses=[Course(
                 name=c.course_name or c.target_job or "과정", job_code=c.job_code, start_date=c.start_date,
                 end_date=end_date(c), days_per_week=c.days_per_week, daily_hours=c.daily_hours,

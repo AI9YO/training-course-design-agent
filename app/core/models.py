@@ -294,6 +294,7 @@ class Version(BaseModel):
     agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
     journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
     rejections: list[dict] = Field(default_factory=list)     # 검증 결과로 생성 에이전트에 돌려보낸 기록
+    diagnosis: dict | None = None                            # 실패 진단과 2회차 경로 (app/core/diagnosis.py)
     approved: GateRecord | None = None
     status: Literal["validating", "validated", "stopped", "failed"] = "validating"
     created_at: datetime = Field(default_factory=datetime.now)
