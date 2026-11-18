@@ -17,8 +17,8 @@ from pydantic import BaseModel
 
 from app import config, deps
 from app.api.projects import router as projects_router
-from app.api.timetable import router as timetable_router
 from app.api.templates import router as templates_router
+from app.api.timetable import router as timetable_router
 from app.core.models import LABELS, Curriculum
 from app.core.rules.adapters import curriculum_from_f3
 from app.core.rules.catalog import list_presets, load_preset

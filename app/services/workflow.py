@@ -107,6 +107,28 @@ def original_path(pid: str, did: str, filename: str) -> Path:
     return config.WORKSPACE / pid / "uploads" / f"{did}{ext}"
 
 
+def debate_participants(debate: dict, findings: list, roster: list[dict]) -> tuple[list[dict], list[str]]:
+    """방향 충돌 토론의 양쪽 참여자와 근거 묶음. 지적 끝 괄호의 학생 이름이 그 쪽 참여자가 된다."""
+    by_id = {f.id: f for f in findings}
+    by_name = {p["name"]: p for p in roster}
+    participants: list[dict] = []
+    pool: list[str] = []
+    for side, ids in (("늘리기·앞당기기", debate["up"]), ("줄이기·미루기", debate["down"])):
+        for fid in ids:
+            f = by_id[fid]
+            pool += [f.problem, f.suggestion]
+            names = re.findall(r"\(([^()]+)\)\s*$", f.problem)
+            for n in (names[0].split(", ") if names else [f"{side} 검증원"]):
+                if n not in [x["name"] for x in participants]:
+                    prof = by_name.get(n, {}).get("profile", "검증 지적을 낸 쪽")
+                    participants.append({"id": by_name.get(n, {}).get("id", n), "name": n, "profile": prof, "side": side})
+        # 반복 평가에서 같은 학생이 양쪽 지적을 모두 냈으면 앞쪽에만 앉는다 → 빈 쪽은 지적을 대변하는 검증원이 맡는다
+        if ids and side not in {x["side"] for x in participants}:
+            participants.append({"id": f"advocate_{len(participants)}", "name": f"{side} 검증원",
+                                 "profile": "이 쪽 지적을 대변하는 검증원", "side": side})
+    return participants, pool
+
+
 class JobCancelled(Exception):
     """운영자가 작업 취소를 눌렀다. 다음 진행 지점에서 멈추고 그때까지 결과는 남긴다."""
 
@@ -880,19 +902,8 @@ class Workflow:
         debate = next((d for d in v.debates if d["id"] == debate_id), None)
         if debate is None or debate.get("trigger") != "direction":
             raise KeyError(f"토론할 수 있는 쟁점이 아니에요: {debate_id}")
-        by_id = {f.id: f for f in v.findings}
-        roster = {p["name"]: p for p in project["data"].get("roster", [])}
-        participants, pool = [], []
-        for side, ids in (("늘리기·앞당기기", debate["up"]), ("줄이기·미루기", debate["down"])):
-            for fid in ids:
-                f = by_id[fid]
-                pool += [f.problem, f.suggestion]
-                names = re.findall(r"\(([^()]+)\)\s*$", f.problem)
-                for n in (names[0].split(", ") if names else [f"{side} 검증원"]):
-                    if n not in [x["name"] for x in participants]:
-                        prof = roster.get(n, {}).get("profile", "검증 지적을 낸 쪽")
-                        participants.append({"id": roster.get(n, {}).get("id", n), "name": n, "profile": prof, "side": side})
-        subj = next((s for c_ in v.curriculum.courses for s in c_.subjects if s.name == debate["subject"]), None)
+        participants, pool = debate_participants(debate, v.findings, project["data"].get("roster", []))
+        subj =next((s for c_ in v.curriculum.courses for s in c_.subjects if s.name == debate["subject"]), None)
         if subj:
             pool.append(f"{subj.name}: {subj.week_start}~{subj.week_end}주차, 이론 {subj.hours.theory:g} · 실습 "
                         f"{subj.hours.practice:g} · 프로젝트 {subj.hours.project:g}시간")
