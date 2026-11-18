@@ -141,7 +141,7 @@ def hard_subjects(personas: list[PersonaResult], min_people: int = 3) -> dict[st
 def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
           review: ReviewResult | None, threshold: float = DEFAULT_THRESHOLD, *,
           weights: dict[str, float] | None = None, insufficient: list[str] = (),
-          extra_rule_fails: list[str] = ()) -> DesignVerdict:
+          extra_rule_fails: list[str] = (), soft_completion: list[str] = ()) -> DesignVerdict:
     """weights가 있으면 학습자 평균을 비전공자 비율 가중 평균으로 낸다(에이전트 파이프라인).
     insufficient: 충실도 검사에서 모든 실행이 빠진 학생. extra_rule_fails: check_sequence·check_coverage FAIL."""
     rule_fail = [f"{r.course} · {r.item}: {r.actual}" for c in checks.courses for r in c.results if r.status == "fail"]
@@ -159,7 +159,9 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
         label = "가중 평균"
     else:
         avg = round(statistics.mean(p.avg for p in personas), 3) if personas else 0.0
-    impossible = [p.name for p in personas if p.completion == "no"]
+    # soft_completion: 현업 우선 모드에서 '수료 불가'를 불합격 대신 경고로 보는 비전공자 학생 이름
+    impossible = [p.name for p in personas if p.completion == "no" and p.name not in soft_completion]
+    soft = [p.name for p in personas if p.completion == "no" and p.name in soft_completion]
     reasons = []
     if not personas:
         reasons.append("평가 명단이 비어 있어요" if not insufficient else "판정 근거 부족 (모든 학생 결과가 충실도 검사에서 빠짐)")
@@ -173,6 +175,7 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
     warnings = [f"{p.name} 평균 {p.avg:.2f}점 — 기준 {threshold} 미만 (합격 유지, 경고)" for p in personas
                 if p.avg < threshold and learners_axis.passed]
     warnings += [f"수료 위험: {p.name}" for p in personas if p.completion == "risk"]
+    warnings += [f"수료 불가: {n} (비전공자 비율이 낮아 현업 우선 — 합격 유지, 경고)" for n in soft]
     low = [f"{p.name} {CRITERIA[k]} {v:g}점" for p in personas for k, v in p.scores.items() if v <= 2]
     if low:
         warnings.append("2점 이하 칸: " + ", ".join(low))
@@ -204,7 +207,7 @@ def _cite(issue: dict) -> list[Evidence]:
 
 
 def findings(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
-             review: ReviewResult | None, rules_by_id: dict) -> list[Finding]:
+             review: ReviewResult | None, rules_by_id: dict, practitioner: dict | None = None) -> list[Finding]:
     """[F] 객관 4조건(코드 판정 · 확정 규정 · 재검사 가능 · 교과로 해결 가능) → objective, 나머지 ambiguous."""
     out: list[Finding] = []
 
@@ -247,6 +250,10 @@ def findings(checks: CheckReport, schedule: list[RuleResult], personas: list[Per
         for i in review.issues:
             add(source="reviewer", nature="ambiguous", severity=i.get("severity", "major"), problem=i["problem"],
                 suggestion=i.get("suggestion", ""), evidence=_cite(i))
+    if practitioner:
+        for i in practitioner.get("issues", []):
+            add(source="practitioner", nature="ambiguous", severity=i.get("severity", "major"), problem=i["problem"],
+                suggestion=i.get("suggestion", ""), evidence=_cite(i), target=Location(subject_id=i.get("subject") or None))
     return out
 
 

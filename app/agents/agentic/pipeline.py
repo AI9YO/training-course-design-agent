@@ -5,6 +5,10 @@
 ③ 검증 에이전트 1명 + 학생 에이전트 N명이 동시에, 블라인드 보기로 검토
 ④ 반려 판단(코드): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄
 ⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
+
+현업 모드(AgentInputs.practitioner): ③에 현업 에이전트가 함께 돌고, 현업 지적(근거 있는 치명적 + 개선권장)이 있으면
+생성 에이전트가 1회 고친다(현업 피드백 반영 라운드, 자동 반려와 같은 1회).
+비전공자 비율이 config.STUDENT_PRIORITY_RATIO 미만이면 학생 사유(수료 불가·3명 이상 '하')는 반려하지 않고 경고로 넘긴다.
 """
 
 from __future__ import annotations
@@ -16,6 +20,7 @@ from dataclasses import dataclass, field
 from app import config
 from app.agents.agentic.generator import GeneratorToolbox
 from app.agents.agentic.learner import LearnerToolbox
+from app.agents.agentic.practitioner import PractitionerToolbox
 from app.agents.agentic.runtime import Policy, Recorder, open_session
 from app.agents.agentic.tracing import Tracer
 from app.agents.agentic.validator import ValidatorToolbox
@@ -31,6 +36,7 @@ MAX_ROUNDS = 3
 GEN_MAX_TURNS = 90
 STUDENT_MAX_TURNS = 60
 VALIDATOR_MAX_TURNS = 40
+PRACTITIONER_MAX_TURNS = 40
 
 
 @dataclass
@@ -40,6 +46,7 @@ class Policies:
     generator: Callable[[GeneratorToolbox], Policy] | None = None
     student: Callable[[LearnerToolbox], Policy] | None = None
     validator: Callable[[ValidatorToolbox], Policy] | None = None
+    practitioner: Callable[[PractitionerToolbox], Policy] | None = None
 
 
 @dataclass
@@ -56,6 +63,15 @@ class AgentInputs:
     parent: Curriculum | None = None
     feedback: list[str] = field(default_factory=list)
     locks: list[str] = field(default_factory=list)
+    practitioner: bool = False          # 현업 에이전트 모드 (pipeline == "agent_practitioner")
+
+    @property
+    def student_priority(self) -> bool:
+        """비전공자 비율이 기준 이상이면 학생 의견을 우선한다. 현업 모드가 아니면 항상 학생 사유로 반려(기존 동작)."""
+        if not self.practitioner:
+            return True
+        r = self.conditions.non_major_ratio
+        return r is not None and float(r) >= config.STUDENT_PRIORITY_RATIO
 
 
 @dataclass
@@ -67,6 +83,10 @@ class Validation:
     review: ReviewResult | None
     journals: list[dict]
     blocking_review: list[dict]
+    practitioner: dict | None = None                     # 현업 에이전트 결과 (현업 모드만)
+    blocking_practitioner: list[dict] = field(default_factory=list)
+    practitioner_feedback: list[dict] = field(default_factory=list)   # 반영 라운드로 보낼 현업 지적(치명적·개선권장)
+    student_warnings: list[str] = field(default_factory=list)   # 현업 우선이라 반려하지 않은 학생 사유
 
 
 @dataclass
@@ -124,12 +144,13 @@ class Pipeline:
                 self.progress("④ 반려 → 생성 에이전트가 수정 중")
                 gen.reject(items, must_fix)
                 await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "
-                             "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons))
+                             "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons) + self._priority_note())
                 if not gen.finished:
                     notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
                 v = await self.validate(gen.cur, gen.report())
         if gen.unresolved:
             notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
+        notes += v.student_warnings
         change = "; ".join(dict.fromkeys(f"{c['target']} {c['action']}: {c['reason']}" for c in gen.changes))[:500] if i.parent else ""
         return AgentOutcome(curriculum=gen.cur, validation=v, change_summary=change, trace=self.trace(),
                             rejections=rejections, searched_articles=gen.searched, notes=notes)
@@ -144,9 +165,20 @@ class Pipeline:
             lines.append(f"[잠금] 다음 교과는 바꾸지 마세요: {', '.join(self.inp.locks)}")
         return "\n\n".join(lines)
 
+    def _priority_note(self) -> str:
+        if not self.inp.practitioner:
+            return ""
+        if self.inp.student_priority:
+            return ("\n\n[우선순위] 비전공자 비율이 높은 과정이에요. 학생이 따라올 수 있게 하는 것이 먼저이고, "
+                    "현업 지적은 난이도를 올리지 않는 방식(같은 시간 안에서 실습을 실무에 가깝게 바꾸기)으로 반영하세요.")
+        return ("\n\n[우선순위] 현업 지적을 먼저 반영하세요. 학생이 어려워하는 부분은 내용을 빼지 말고 "
+                "보충 수업·기초 자료·수준별 지원(set_proficiency_methods)으로 해결하세요.")
+
     def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
         ids = {s.name: s.id for c in cur.courses for s in c.subjects}
         items, must_fix, reasons = [], {}, []
+        if not self.inp.student_priority:      # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
+            return self._practitioner_reject(ids, v, items, must_fix, reasons)
         impossible = [p for p in v.personas if p.completion == "no"]
         if impossible:
             reasons.append("수료 불가 학생: " + ", ".join(p.name for p in impossible))
@@ -166,23 +198,63 @@ class Pipeline:
             if b["subject"] in ids:
                 must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
             items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        if self.inp.practitioner:
+            return self._practitioner_reject(ids, v, items, must_fix, reasons)
+        return self._dedupe(items), must_fix, reasons
+
+    def _practitioner_reject(self, ids: dict, v: Validation, items: list, must_fix: dict, reasons: list):
+        if not self.inp.student_priority:      # 학생 사유를 건너뛴 경우에도 검증 에이전트 치명적 위반은 반려
+            for b in v.blocking_review:
+                reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
+                if b["subject"] in ids:
+                    must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
+                items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        # 현업 피드백 반영 라운드: 근거 있는 치명적 + 개선권장 지적이 있으면 1회 고친다 (사소함은 운영자에게만)
+        for b in v.practitioner_feedback:
+            label = "현업 치명적 지적" if b in v.blocking_practitioner else "현업 피드백"
+            reasons.append(f"{label}: {b['kind']} — {b['problem']}")
+            if b["subject"] in ids:
+                must_fix.setdefault(ids[b["subject"]], label)
+            items.append({"source": "현업 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        return self._dedupe(items), must_fix, reasons
+
+    @staticmethod
+    def _dedupe(items: list[dict]) -> list[dict]:
         seen, uniq = set(), []
         for it in items:
             if it["problem"] not in seen:
                 seen.add(it["problem"])
                 uniq.append(it)
-        return uniq, must_fix, reasons
+        return uniq
 
     # ── ③ 검증 ──
     async def validate(self, cur: Curriculum, report: dict | None = None) -> Validation:
         i = self.inp
         report = report or ac.run_all(cur, i.conditions, i.rules)
-        self.progress("③ 검증 에이전트·학생 에이전트 동시 검토 중")
+        self.progress("③ 검증·학생" + ("·현업" if i.practitioner else "") + " 에이전트 동시 검토 중")
         review_task = asyncio.create_task(self._validator(cur, report))
+        prac_task = asyncio.create_task(self._practitioner(cur, report)) if i.practitioner else None
         personas, insufficient, journals, weights = await self._students(cur)
         review, blocking = await review_task
+        prac, prac_block, prac_fb = await prac_task if prac_task else (None, [], [])
+        warnings = []
+        if i.practitioner and not i.student_priority:
+            warnings = [f"수료 불가 학생: {p.name} (비전공자 {i.conditions.non_major_ratio}% — 현업 우선이라 반려하지 않음)"
+                        for p in personas if p.completion == "no"]
+            warnings += [f"{t}: 학생 {len(n)}명이 이해도 '하' (현업 우선이라 반려하지 않음)" for t, n in hard_subjects(personas).items()]
         return Validation(check_report=report, personas=personas, insufficient=insufficient, weights=weights,
-                          review=review, journals=journals, blocking_review=blocking)
+                          review=review, journals=journals, blocking_review=blocking, practitioner=prac,
+                          blocking_practitioner=prac_block, practitioner_feedback=prac_fb, student_warnings=warnings)
+
+    async def _practitioner(self, cur: Curriculum, report: dict) -> tuple[dict, list[dict], list[dict]]:
+        tb = PractitionerToolbox(cur, self.inp.conditions, report)
+        rec = self._recorder("현업 에이전트", self.tracer)
+        policy = self.policies.practitioner(tb) if self.policies.practitioner else None
+        session = open_session(self.provider, tb, rec, self.ctx("agent:practitioner"), system=_prompt("practitioner_agent"),
+                               tier="default", max_turns=PRACTITIONER_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("검토를 시작하세요. get_brief와 get_check_results부터 보세요.")
+        return tb.result(), tb.blocking(), tb.feedback()
 
     async def _validator(self, cur: Curriculum, report: dict) -> tuple[ReviewResult | None, list[dict]]:
         i = self.inp

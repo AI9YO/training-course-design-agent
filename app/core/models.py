@@ -237,7 +237,7 @@ class Finding(BaseModel):
     """모든 검증 지적의 공통형."""
 
     id: str = ""
-    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration"]
+    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration", "practitioner"]
     nature: Literal["objective", "ambiguous"]               # [F]
     consistency: str | None = None
     merged_into: str | None = None                          # §4.3 병합·기각돼도 보존
@@ -289,7 +289,8 @@ class Version(BaseModel):
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)
     # 에이전트 파이프라인 기록 (pipeline == "agent"일 때만 채움)
-    pipeline: Literal["quick", "agent"] = "quick"
+    pipeline: Literal["quick", "agent", "agent_practitioner"] = "quick"
+    practitioner: dict | None = None                        # 현업 에이전트 결과 (agent_practitioner만)
     agent_checks: dict | None = None                         # check_* 5개 결과 (코드)
     agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
     journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
