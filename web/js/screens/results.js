@@ -80,7 +80,9 @@ export async function renderResults(el, p, r) {
     el.innerHTML = `${screenHead('4단계 · 생성·검증', '편성표 만들고 검증하기', 'AI가 편성표를 만들고, 코드가 규정·편성을 검사해요. 객관적인 위반은 최대 2번 자동으로 다시 고쳐요. 그다음 평가 명단 전원이 읽고 평가하고, 심사위원 관점 검토와 수정 지시까지 정리해요.')}
       <section class="card"><div class="bento">
         <div class="kpi w4"><span class="k">${icon('sparkles', 'sm')}예상 AI 호출</span><span class="v">${est.total_calls}<small>회</small></span>
-          <span class="small muted">생성 1 · 페르소나 ${est.calls.persona} · 심사 1 · 지시 1</span></div>
+          <span class="small muted">${est.calls['agent:student'] != null
+            ? `생성 에이전트 1 · 학생 에이전트 ${est.calls['agent:student']}명 · 검증 에이전트 1 · 지시 1 (에이전트는 도구를 여러 번 불러요)`
+            : `생성 1 · 페르소나 ${est.calls.persona} · 심사 1 · 지시 1`}</span></div>
         <div class="kpi w4"><span class="k">${icon('calculator', 'sm')}예상 비용</span><span class="v">$${esc(est.cost_usd)}</span><span class="small muted">${esc(est.basis)}</span></div>
         <div class="kpi w4"><span class="k">${icon('clock', 'sm')}걸리는 시간</span><span class="v">2~4<small>분</small></span><span class="small muted">화면을 떠나도 계속돼요</span></div>
       </div>
