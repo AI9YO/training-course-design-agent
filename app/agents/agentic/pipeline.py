@@ -167,11 +167,16 @@ class Pipeline:
                          key=lambda p: (-v.weights.get(p.persona_id, 0), p.avg))
             reasons.append(f"학습자 가중 평균 {avg:.2f}점 < 기준 {self.inp.threshold} "
                            f"(기준 미만: {', '.join(f'{p.name} {p.avg:.2f}' for p in low)})")
-            # 비중 큰 학생이 '하'로 본 교과부터 반드시 고칠 교과로
+            # '하'로 본 학생들의 가중치 합이 큰 교과부터 반드시 고칠 교과로.
+            # (학생 한 명 순서로 고르면 전공자 1명이 비전공자 3명보다 가중치가 커서 전공자 기준 교과가 먼저 뽑힌다)
+            votes: dict[str, list[PersonaResult]] = {}
             for p in low:
                 for title, lv in p.levels.items():
-                    if lv == "low" and title in ids and len(must_fix) < MAX_MUST_FIX_LOW:
-                        must_fix.setdefault(ids[title], f"{p.name} 이해도 '하' (평균 미달)")
+                    if lv == "low" and title in ids:
+                        votes.setdefault(title, []).append(p)
+            ranked = sorted(votes.items(), key=lambda kv: -sum(v.weights.get(p.persona_id, 0) for p in kv[1]))
+            for title, ps in ranked[:MAX_MUST_FIX_LOW]:
+                must_fix.setdefault(ids[title], f"이해도 '하' (평균 미달): {', '.join(p.name for p in ps)}")
             items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
                       for p in low for g in p.issues if g["severity"] in ("critical", "major")]
         impossible = [p for p in v.personas if p.completion == "no"]

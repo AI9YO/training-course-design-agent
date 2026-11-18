@@ -281,3 +281,29 @@ def test_worse_revision_after_rejection_is_not_kept(tmp_path):
     assert len(v.rejections) == 1
     assert not any(pol.SUPPLEMENT in s.topics for c in v.curriculum.courses for s in c.subjects)
     assert v.verdict.avg == 2.7 and any("반려 전 편성표" in n for n in v.operator_review)
+
+
+def test_must_fix_prefers_subjects_most_weighted_learners_find_hard():
+    """회귀(K-뉴딜 실측): 전공자 1명(가중치 0.4)이 '하'로 본 교과가 비전공자 3명(합 0.6)이 '하'로 본 교과보다 먼저 뽑히던 문제."""
+    from app.agents.agentic.pipeline import AgentInputs, Pipeline, Validation
+    from app.core.models import Course, Curriculum, HourSplit, PersonaResult, Subject
+
+    names = ["A", "B", "C", "D", "E"]
+    cur = Curriculum(courses=[Course(name="c", subjects=[Subject(id=f"S{i}", name=n, hours=HourSplit(theory=8, onsite=8))
+                                                         for i, n in enumerate(names)])])
+
+    def person(pid, avg, low):
+        return PersonaResult(persona_id=pid, name=pid, runs=1, scores={}, avg=avg, completion="risk",
+                             levels={n: ("low" if n in low else "mid") for n in names})
+
+    personas = [person("cs", 3.0, {"A", "B", "C"}), person("n1", 2.0, {"D", "E"}),
+                person("n2", 2.0, {"D", "E"}), person("n3", 2.0, {"E"})]
+    weights = learner_weights({"cs": "major", "n1": "non_major", "n2": "non_major", "n3": "non_major"}, 60)
+    pipe = Pipeline.__new__(Pipeline)
+    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=[], threshold=3.1)
+    v = Validation(check_report={}, personas=personas, insufficient=[], weights=weights, review=None,
+                   journals=[], blocking_review=[])
+    _, must_fix, reasons = pipe._reject_items(cur, v)
+    assert "가중 평균" in reasons[0]
+    assert list(must_fix)[0] == "S4"                   # E: 비전공자 3명(합 0.6)이 전공자 1명 교과(0.4)보다 먼저
+    assert len(must_fix) == 3                          # 최대 3개
