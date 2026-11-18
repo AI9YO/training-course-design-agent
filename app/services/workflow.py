@@ -619,8 +619,16 @@ class Workflow:
         if project["status"] in ("draft", "rules_confirmed"):
             raise FlowError("3단계 조건을 먼저 저장해 주세요." if project["status"] == "rules_confirmed"
                             else "2단계 규정 확인 관문을 먼저 통과해 주세요.")
-        if any(x["level"] == "fail" for x in project["data"].get("preflight", [])):
-            raise FlowError("실행 전 점검에 '불가' 항목이 있어요. 3단계 조건을 고쳐 주세요.")
+        stored = project["data"].get("preflight", [])
+        if c := project["data"].get("conditions"):
+            # 점검 규칙이 늘었거나 규정을 다시 확정했을 수 있어 저장값 대신 지금 다시 계산한다
+            fresh = preflight(Conditions(**c), rules_of(project))
+            stored = fresh + [x for x in stored if x["item"] == "평가 명단 대상 요건"]
+            project = self.store.update_project(pid, data={"preflight": stored})
+        fails = [x for x in stored if x["level"] == "fail"]
+        if fails:
+            raise FlowError("실행 전 점검에 '불가' 항목이 있어요. 3단계 조건을 고쳐 주세요: "
+                            + ", ".join(x["item"] for x in fails))
 
         def fn(progress, jid):
             v = self._build(self._project(pid), jid, progress, "generated", None, [])
