@@ -150,20 +150,21 @@ export async function renderResults(el, p, r) {
 /**
  * 판정 교차 그림: 가로 = 규정 축(날실), 세로 = 학습자 축(씨실). 오른쪽 위 칸이 통과.
  * 지난 버전은 흐린 점과 선으로 남겨 v1 → v2 → … 로 옮겨 간 길을 보여 준다.
- * 가로 위치는 규정 축 통과 여부와 필수 위반 수로만 정한다(점수 아님). 세로는 학습자 평균 점수.
+ * 가로 위치는 규정 축 통과 여부와 필수 위반 수로만 정한다(점수 아님).
+ * 세로: 커버 판정이 있으면 학습자 축 통과 여부와 수료 불가 커버 대상 수(판정과 같은 기준), 없으면(예전 버전) 학습자 평균 점수.
  */
 function verdictMap(vd, versions, current) {
   const W = 300; const H = 220; const L0 = 48; const R0 = 288; const T0 = 12; const B0 = 182;
   const th = vd.threshold;
+  const cov = !!vd.coverage;
   const pts = versions.filter((x) => x.avg != null && x.rules_ok != null).sort((a, b) => a.no - b.no);
   if (!pts.length) return '';
-  const xOf = (x, i) => {
-    const f = x.rules_ok ? 0.76 : Math.max(0.1, 0.3 - 0.04 * Math.max(0, (x.req || 1) - 1));
-    return L0 + (f + ((i % 3) - 1) * 0.06) * (R0 - L0);
-  };
-  const yOf = (avg) => B0 - ((Math.max(1, Math.min(5, avg)) - 1) / 4) * (B0 - T0);   // 1~5점
-  const mx = L0 + 0.5 * (R0 - L0); const my = yOf(th);
-  const xy = pts.map((x, i) => [xOf(x, i), yOf(x.avg), x]);
+  const axisF = (ok, bad) => (ok ? 0.76 : Math.max(0.1, 0.3 - 0.04 * Math.max(0, (bad || 1) - 1)));
+  const xOf = (x, i) => L0 + (axisF(x.rules_ok, x.req) + ((i % 3) - 1) * 0.06) * (R0 - L0);
+  const yAvg = (avg) => B0 - ((Math.max(1, Math.min(5, avg)) - 1) / 4) * (B0 - T0);   // 1~5점
+  const yOf = (x) => (cov ? B0 - axisF(x.learners_ok ?? x.avg >= th, x.uncovered) * (B0 - T0) : yAvg(x.avg));
+  const mx = L0 + 0.5 * (R0 - L0); const my = cov ? (T0 + B0) / 2 : yAvg(th);
+  const xy = pts.map((x, i) => [xOf(x, i), yOf(x), x]);
   const path = xy.length > 1 ? `<polyline class="vm-path" points="${xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}"/>` : '';
   const dots = xy.map(([x, y, ver]) => {
     const cur = ver.no === current;
@@ -171,7 +172,10 @@ function verdictMap(vd, versions, current) {
       <text x="${(cur ? x + 11 : x).toFixed(1)}" y="${(cur ? y + 4 : y - 9).toFixed(1)}" ${cur ? '' : 'text-anchor="middle"'}>v${ver.no}${ver.approved ? ' ✓' : ''}</text></g>`;
   }).join('');
   const me = pts.find((x) => x.no === current);
-  const label = me ? `v${me.no}: 규정 축 ${me.rules_ok ? '통과' : `미통과(필수 위반 ${me.req}건)`}, 학습자 평균 ${me.avg.toFixed(2)}점(기준 ${th}점)` : '';
+  const learner = (x) => (cov
+    ? `학습자 축 ${x.learners_ok ? '통과' : `미통과(수료 불가 커버 대상 ${x.uncovered ?? '?'}명)`}`
+    : `학습자 평균 ${x.avg.toFixed(2)}점(기준 ${th}점)`);
+  const label = me ? `v${me.no}: 규정 축 ${me.rules_ok ? '통과' : `미통과(필수 위반 ${me.req}건)`}, ${learner(me)}` : '';
   return `<figure class="vmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="판정 교차 그림. ${esc(label)}">
       <rect class="vm-q pass" x="${mx}" y="${T0}" width="${R0 - mx}" height="${my - T0}"/>
       <rect class="vm-frame" x="${L0}" y="${T0}" width="${R0 - L0}" height="${B0 - T0}"/>
@@ -180,9 +184,9 @@ function verdictMap(vd, versions, current) {
       <text class="vm-ql" x="${L0 + 6}" y="${T0 + 14}">규정 보완</text>
       <text class="vm-ql" x="${R0 - 6}" y="${B0 - 8}" text-anchor="end">학습자 보완</text>
       <text class="vm-ql" x="${L0 + 6}" y="${B0 - 8}">둘 다 보완</text>
-      <text class="vm-th" x="${L0 - 6}" y="${my + 4}" text-anchor="end">${th}</text>
+      ${cov ? '' : `<text class="vm-th" x="${L0 - 6}" y="${my + 4}" text-anchor="end">${th}</text>`}
       <text class="vm-ax" x="${(L0 + R0) / 2}" y="${H - 14}" text-anchor="middle">규정 축 (날실) →</text>
-      <text class="vm-ax" transform="translate(12 ${(T0 + B0) / 2}) rotate(-90)" text-anchor="middle">학습자 평균 (씨실) →</text>
+      <text class="vm-ax" transform="translate(12 ${(T0 + B0) / 2}) rotate(-90)" text-anchor="middle">${cov ? '커버 대상 수료 (씨실) →' : '학습자 평균 (씨실) →'}</text>
       ${path}${dots}</svg>
     <figcaption class="small muted">${pts.length > 1 ? '흐린 점은 지난 버전이에요. 선을 따라 어떻게 나아졌는지 볼 수 있어요.' : '수정본을 만들면 버전마다 점이 늘어나요.'}</figcaption></figure>`;
 }

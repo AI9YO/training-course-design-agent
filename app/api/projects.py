@@ -70,6 +70,8 @@ def _version_brief(v) -> dict:
             "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
             "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes),
             "rules_ok": v.verdict.rules.passed if v.verdict else None, "threshold": v.verdict.threshold if v.verdict else None,
+            "learners_ok": v.verdict.learners.passed if v.verdict else None,
+            "uncovered": len(v.verdict.coverage["uncovered"]) if v.verdict and v.verdict.coverage else None,
             "req": ((v.checks.required_violations if v.checks else 0)
                     + sum(1 for r in v.schedule_checks if r.status == "fail")) if v.verdict else None}
 
