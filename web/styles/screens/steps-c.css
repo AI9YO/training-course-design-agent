@@ -13,7 +13,7 @@ label.field { display: grid; gap: 8px; margin: 0; }
 label.field .lbl { font-weight: 700; font-size: var(--fs-sm); color: var(--text-strong); }
 label.field .req { color: var(--status-fail); font-weight: 600; }
 textarea.prose { font-family: var(--font-sans); font-size: var(--fs-sm); min-height: 110px; background: var(--surface-1); }
-.record { border-left: 4px solid var(--status-pass); display: grid; gap: 14px; }
+.record { border-color: color-mix(in srgb, var(--status-pass) 35%, var(--border-subtle)); display: grid; gap: 14px; }
 .record .rec { display: flex; gap: 14px; align-items: flex-start; }
 .record .rec > .ic { color: var(--status-pass); width: 32px; height: 32px; flex: none; }
 .record h2 { margin-bottom: 2px; }
@@ -51,7 +51,7 @@ textarea.prose { font-family: var(--font-sans); font-size: var(--fs-sm); min-hei
 .simmeta { margin-top: 6px; }
 
 /* ── ⑧ 제출 서류 ── */
-.needcard.has { border-left: 4px solid var(--clue); }
+.needcard.has { border-color: var(--clue-400); }
 .needcard h2 .ic { color: var(--status-pass); } .needcard.has h2 .ic { color: var(--clue-ink); }
 .needlist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .needlist li { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-radius: var(--radius-md); }
@@ -62,7 +62,7 @@ textarea.prose { font-family: var(--font-sans); font-size: var(--fs-sm); min-hei
 .needlist .needwrap { flex-basis: 100%; }
 .formgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3); margin-top: 12px; }
 .fcard { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 16px; display: grid; gap: 8px; align-content: start; background: var(--surface-1); }
-.fcard.need { border-color: var(--clue-400); box-shadow: inset 4px 0 0 var(--clue); }
+.fcard.need { border-color: var(--clue-400); }
 .fcard .fh { display: flex; gap: 10px; align-items: flex-start; }
 .fcard .fh > .ic { color: var(--accent); margin-top: 2px; }
 .fcard .fh > div { flex: 1; min-width: 0; display: grid; }
@@ -74,7 +74,7 @@ mark.ph.flash { animation: clue-flash 1.2s var(--ease) 2; }
 @keyframes clue-flash { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--clue) 60%, transparent); } }
 .fpform { display: grid; gap: 10px; }
 .fprow { display: grid; gap: 6px; padding: 10px; border-radius: var(--radius-md); background: var(--surface-2); }
-.fprow.need { background: color-mix(in srgb, var(--clue) 20%, var(--surface-1)); box-shadow: inset 3px 0 0 var(--clue); }
+.fprow.need { background: color-mix(in srgb, var(--clue) 20%, var(--surface-1)); }
 .fprow label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
 .fprow textarea { min-height: 40px; font-family: var(--font-sans); font-size: var(--fs-sm); background: var(--surface-1); }
 .fpfoot { position: sticky; bottom: 0; background: var(--surface-1); padding: 10px 0 2px; }

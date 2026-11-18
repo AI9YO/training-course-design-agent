@@ -35,6 +35,24 @@
         ],
         "createdAt": "2026-11-17T04:27:13.325Z",
         "reason": "Claude: 배경 #F7F5F0은 팀 브랜딩 계획(docs/브랜딩_계획.md)의 명주색으로 정한 브랜드 바탕이며 습관적 크림색이 아님"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "web/styles/components.css"
+        ],
+        "createdAt": "2026-11-18T12:34:34.825Z",
+        "reason": "숫자 칸(.kpis .kpi) 위쪽 선은 border-radius: 0인 평평한 구분선이라 둥근 카드가 아님"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/styles/screens/steps-c.css"
+        ],
+        "createdAt": "2026-11-18T12:34:35.276Z",
+        "reason": "관문 기록(.gatelog)의 2px 회색 선은 카드 강조가 아니라 시간 순서 타임라인의 축"
       }
     ]
   }
