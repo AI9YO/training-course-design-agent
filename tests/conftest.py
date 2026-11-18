@@ -55,3 +55,11 @@ def _client(tmp_path, monkeypatch):
     for m in (app.config, app.deps, app.api.projects, app.main):
         importlib.reload(m)
     return TestClient(app.main.app)
+
+
+@pytest.fixture(autouse=True)
+def _reset_template_overlay():
+    """client 픽스처가 catalog에 연결한 템플릿 저장소(임시 DB)가 다음 테스트로 새지 않게 끊는다."""
+    yield
+    from app.core.rules import catalog
+    catalog.set_overlay(None, None)

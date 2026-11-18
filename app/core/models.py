@@ -48,6 +48,7 @@ class Evidence(BaseModel):
     quote: str
     matched: bool | None = None      # 공고 원문 대조 결과 (None = 대조 전)
     url: str | None = None
+    source_id: str | None = None     # 템플릿 근거 문서(RulePreset.sources) 연결
 
 
 class Condition(BaseModel):
@@ -77,12 +78,30 @@ class Rule(BaseModel):
     decision_note: str = ""
 
 
+class TemplateSource(BaseModel):
+    """템플릿(사업 프리셋)을 이루는 근거 문서. 규칙의 근거(Evidence.source_id)가 이 id를 가리킨다."""
+
+    id: str
+    title: str
+    kind: Literal["법령", "고시", "공고", "지침", "안내", "보도", "기타"] = "기타"
+    grade: Literal["1차", "2차"] = "2차"     # 1차 = 법령·고시·공고 원문, 2차 = 안내·보도·전재
+    issuer: str = ""                          # 발행 기관
+    number: str = ""                          # 고시·공고 번호
+    issued: str = ""                          # 발행·시행일 (YYYY-MM-DD)
+    url: str = ""
+    file: str = ""                            # data/regulations/ 아래 원문 파일 이름
+    checked_at: str = ""                      # 마지막으로 원문을 확인한 날
+    note: str = ""
+
+
 class RulePreset(BaseModel):
     id: str
     name: str
     as_of: str | None = None
     verified: bool = False
     source_note: str = ""
+    description: str = ""                     # 어떤 사업인지 한두 문장
+    sources: list[TemplateSource] = Field(default_factory=list)
     rules: list[Rule]
 
 

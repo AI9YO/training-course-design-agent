@@ -79,9 +79,16 @@ def integrity_issues(course: Course, metrics: dict[str, Any]) -> list[str]:
 
 
 def compare(actual: Any, op: str, value: Any) -> bool | None:
-    """None = 값이 없어 검사 불가."""
+    """None = 값이 없거나 규칙 값 모양이 잘못돼 검사 불가(템플릿 오류로 전체 검사가 멈추지 않게)."""
     if actual is None:
         return None
+    try:
+        return _compare(actual, op, value)
+    except (TypeError, ValueError, KeyError):
+        return None
+
+
+def _compare(actual: Any, op: str, value: Any) -> bool | None:
     if op == "in":
         return actual in value
     if op == "between":
