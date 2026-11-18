@@ -1,0 +1,28 @@
+{
+  "name": "피지컬 AI 로봇 SW",
+  "description": "피지컬 AI(로봇·자율 시스템) 분야 신입 로봇 소프트웨어·현장 통합 엔지니어 취업을 목표로 하는 훈련. Linux·Python·ROS 2 기초부터 로봇 인식·제어, 시뮬레이션 기반 검증, 현장 설치·시운전까지 다룬다. (주의: 이 파일은 운영자가 아는 일반 수준으로만 적는다. 채용공고 분석 결과를 여기에 옮기지 않는다.)",
+  "track_label": "직무 트랙",
+  "tracks": {
+    "로봇 SW·현장 통합": {
+      "core_skills": ["Linux·Python 프로그래밍", "ROS 2", "로봇 기구학·좌표계", "센서 인식(카메라·라이다)", "모션 플래닝·제어", "시뮬레이션·합성데이터", "모방학습·VLA 모델 활용", "현장 설치·시운전·장애 대응", "Git 협업"],
+      "reference_courses": [{"name": "일반적인 로봇 SW 과정 구성 (특정 기관 과정 아님)", "structure": "Linux·Python → ROS 2 기초 → 기구학·제어 → 인식 → 시뮬레이션·학습 → 실제 로봇 통합 프로젝트"}]
+    }
+  },
+  "personas": [
+    {"id": "nonmajor", "level": 1, "name": "완전 비전공자", "profile": "인문계 졸업, 코딩·하드웨어 경험 없음. 로봇 뉴스를 보고 진로를 바꾸려 함.", "group": "non_major",
+     "knows": [], "doesnt_know": ["프로그래밍 전반", "변수", "함수", "Linux", "수학(선형대수·삼각함수)", "좌표계", "Git"],
+     "review_hours": 3, "cares_about": "수학·코딩·하드웨어를 한꺼번에 처음 배워도 따라갈 수 있는지"},
+    {"id": "beginner", "level": 2, "name": "타 전공 + 코딩 입문", "profile": "산업공학 전공, Python 기초 강의를 들어 봄. 자동화·로봇 직무에 관심.", "group": "non_major",
+     "knows": ["변수", "조건문", "반복문", "함수", "Python 기초"], "doesnt_know": ["Linux", "객체지향", "선형대수", "좌표 변환", "ROS", "Git"],
+     "review_hours": 2, "cares_about": "이론보다 로봇을 직접 움직이며 이해할 수 있는지"},
+    {"id": "mech_elec", "level": 3, "name": "기계·전자 전공 비개발자", "profile": "기계공학 졸업, CAD·역학·기초 회로는 익숙하지만 코딩은 수업 과제 수준.", "group": "non_major",
+     "knows": ["선형대수", "삼각함수", "좌표계", "역학", "기초 회로", "CAD", "Python 기초"], "doesnt_know": ["Linux", "객체지향", "ROS", "딥러닝", "Git"],
+     "review_hours": 2, "cares_about": "전공(기구·제어) 지식을 소프트웨어 실력으로 연결할 수 있는지"},
+    {"id": "career_change", "level": 3, "name": "생산설비 현장 전직자", "profile": "제조 공장 설비 보전 4년 경력. PLC·산업용 로봇 티칭은 해 봤지만 프로그래밍 언어는 낯섦.", "group": "non_major",
+     "knows": ["PLC", "산업용 로봇 티칭", "설비 보전", "안전 수칙", "센서 배선"], "doesnt_know": ["Python", "Linux", "ROS", "선형대수", "딥러닝", "Git"],
+     "review_hours": 1, "cares_about": "현장 경험을 살려 로봇 SI·시운전 엔지니어로 옮길 수 있는지, 일과 병행 가능한 분량인지"},
+    {"id": "csmajor", "level": 4, "name": "컴퓨터공학 전공자", "profile": "자료구조·알고리즘·Python·Linux는 익숙하지만 로봇·제어는 처음. 피지컬 AI 포트폴리오가 목표.", "group": "major",
+     "knows": ["프로그래밍 기초", "Python", "C++ 기초", "자료구조", "알고리즘", "선형대수", "Linux", "Git", "딥러닝 기초"], "doesnt_know": ["로봇 기구학", "제어", "ROS 2", "센서 하드웨어"],
+     "review_hours": 1, "cares_about": "아는 소프트웨어 기초가 길게 반복되지 않는지, 실제 로봇 프로젝트 깊이"}
+  ]
+}
