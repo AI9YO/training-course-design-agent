@@ -96,7 +96,7 @@ def meta() -> dict:
             "ops": [">=", "<=", ">", "<", "==", "between", "in"],
             "scopes": ["course", "institution", "submission"],
             "source_kinds": ["법령", "고시", "공고", "지침", "안내", "보도", "기타"],
-            "files": sorted(p.name for p in REGULATIONS.glob("*") if p.is_file()) if REGULATIONS.exists() else [],
+            "files": sorted(p.name for p in REGULATIONS.glob("*") if p.is_file() and not p.name.startswith(".")) if REGULATIONS.exists() else [],
             "labels": {k: LABELS[k] for k in ("required", "conditional", "recommended", "human_check", "compute",
                                               "judge", "statement") if k in LABELS}}
 
@@ -221,7 +221,7 @@ def export(tid: str) -> Response:
 @router.get("/files/{name}")
 def source_file(name: str) -> FileResponse:
     """근거 문서 원문 파일(data/regulations/). 목록에 있는 이름만 연다."""
-    files = {p.name: p for p in REGULATIONS.glob("*") if p.is_file()} if REGULATIONS.exists() else {}
+    files = {p.name: p for p in REGULATIONS.glob("*") if p.is_file() and not p.name.startswith(".")} if REGULATIONS.exists() else {}
     if name not in files:
         raise HTTPException(404, "원문 파일이 없어요.")
     p: Path = files[name]
