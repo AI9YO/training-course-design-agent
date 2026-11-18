@@ -28,7 +28,15 @@ from app.docio.pptx_writer import to_pptx
 from app.docio.split import find_parts
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
-from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
+from app.services.workflow import (
+    DEFAULT_RUNS,
+    FlowError,
+    base_roster,
+    load_domain,
+    original_path,
+    roster_of,
+    rules_of,
+)
 
 router = APIRouter(prefix="/api")
 DocKind = Literal["announcement", "criteria", "form", "regulation", "institution", "other"]
@@ -274,7 +282,7 @@ def condition_defaults(pid: str) -> dict:
     d = p["data"]
     prefill = (d.get("prefill") or {}).get("fields", {})
     cond = d.get("conditions") or prefill_apply(demo_conditions().model_dump() if p["mode"] == "demo" else {}, prefill) or None
-    return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
+    return {"conditions": cond, "roster": [x.model_dump() for x in (roster_of(p, active_only=False) if d.get("roster") else base_roster(p["domain_id"]))],
             "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
             "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys()),
             "prefill": prefill, "prefill_at": (d.get("prefill") or {}).get("at"),

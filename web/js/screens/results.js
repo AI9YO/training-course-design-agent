@@ -189,7 +189,9 @@ function verdictHtml(vd, versions = [], current = null) {
     <ul class="plain small">${a.reasons.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const failed = [vd.rules, vd.learners].filter((a) => !a.passed).map((a) => a.name);
   const reason = vd.passed
-    ? `규정 축과 학습자 축을 모두 통과했어요. 학습자 평균 ${vd.avg.toFixed(2)}점이 기준 ${vd.threshold}점을 넘었어요.`
+    ? (vd.coverage
+      ? `규정 축과 학습자 축을 모두 통과했어요. 커버 대상 ${vd.coverage.covered.length}명이 모두 수료할 수 있어요${vd.coverage.weakest ? ` (가장 약한 대상: ${vd.coverage.weakest})` : ''}.`
+      : `규정 축과 학습자 축을 모두 통과했어요. 학습자 평균 ${vd.avg.toFixed(2)}점이 기준 ${vd.threshold}점을 넘었어요.`)
     : `${failed.join('·')} 축을 통과하지 못했어요. 5단계 수정에서 고칠 지적을 골라 다음 버전을 만들어 주세요.`;
   return `<section class="card verdict ${vd.passed ? 'ok' : 'bad'}" aria-live="polite">
     <div class="vhead"><span class="vicon">${icon(vd.passed ? 'circle-check' : 'circle-x', 'lg')}</span>
@@ -225,10 +227,19 @@ function summaryBento(v, live, parentAvg = null) {
   const rv = v.review;
   const tiles = [];
   if (vd) {
-    tiles.push(`<div class="kpi w4 ${vd.avg >= vd.threshold ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}학습 가능성 ${src('calc')}</span>
-      <span class="v"><span data-count="${vd.avg.toFixed(2)}" ${parentAvg != null ? `data-from="${parentAvg.toFixed(2)}"` : ''}>${vd.avg.toFixed(2)}</span><small>/ 5 · 기준 ${vd.threshold}</small>${
-        parentAvg != null && Math.abs(vd.avg - parentAvg) >= 0.005 ? `<span class="delta ${vd.avg > parentAvg ? 'up' : 'down'}">${vd.avg > parentAvg ? '+' : '−'}${Math.abs(vd.avg - parentAvg).toFixed(2)}</span>` : ''}</span>${meterSvg(vd.avg, 5, vd.threshold, vd.avg >= vd.threshold ? 'ok' : 'bad')}
-      <span class="small muted">페르소나 ${v.persona_results.length}명 평균</span></div>`);
+    if (vd.coverage) {
+      const cv = vd.coverage;
+      const total = cv.covered.length + cv.uncovered.length;
+      tiles.push(`<div class="kpi w4 ${vd.learners.passed ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}수료 커버 ${src('calc')}</span>
+      <span class="v">${cv.covered.length}<small>/ ${total}명 수료 가능</small></span>
+      <span class="small muted">${cv.uncovered.length ? `수료 불가: ${esc(cv.uncovered.join(', '))}` : `가장 약한 대상: ${esc(cv.weakest || '-')}`}${
+        cv.excluded.length ? ` · 선발 제외 ${cv.excluded.length}명` : ''}${cv.support.length ? ` · 불가피 포함 ${cv.support.length}명` : ''} · 참고 평균 ${vd.avg.toFixed(2)}</span></div>`);
+    } else {
+      tiles.push(`<div class="kpi w4 ${vd.avg >= vd.threshold ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}학습 가능성 ${src('calc')}</span>
+        <span class="v"><span data-count="${vd.avg.toFixed(2)}" ${parentAvg != null ? `data-from="${parentAvg.toFixed(2)}"` : ''}>${vd.avg.toFixed(2)}</span><small>/ 5 · 기준 ${vd.threshold}</small>${
+          parentAvg != null && Math.abs(vd.avg - parentAvg) >= 0.005 ? `<span class="delta ${vd.avg > parentAvg ? 'up' : 'down'}">${vd.avg > parentAvg ? '+' : '−'}${Math.abs(vd.avg - parentAvg).toFixed(2)}</span>` : ''}</span>${meterSvg(vd.avg, 5, vd.threshold, vd.avg >= vd.threshold ? 'ok' : 'bad')}
+        <span class="small muted">페르소나 ${v.persona_results.length}명 평균</span></div>`);
+    }
   }
   if (rv && rv.max_total) {
     tiles.push(`<div class="kpi w4"><span class="k">${icon('scale', 'sm')}선정 가능성 ${src('ai')}</span>

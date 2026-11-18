@@ -69,7 +69,7 @@ from app.core.models import (
     Version,
 )
 from app.core.prefill import verify
-from app.core.preflight import preflight, project_ratio_floor
+from app.core.preflight import coverage_checks, preflight, project_ratio_floor
 from app.core.rules.catalog import load_preset
 from app.core.rules.crosscheck import crosscheck
 from app.core.rules.engine import check
@@ -122,6 +122,24 @@ def load_domain(domain_id: str) -> dict | None:
 def base_roster(domain_id: str) -> list[PersonaSpec]:
     d = load_domain(domain_id) or {}
     return [PersonaSpec.model_validate({**p, "origin": "base"}) for p in d.get("personas", [])]
+
+
+# 학생 에이전트·커버 판정용 칸. 예전에 저장된 명단에는 없어서 기본값(group=non_major 등)으로 채워지면 틀린다.
+AGENT_PERSONA_FIELDS = ("group", "knows", "doesnt_know", "review_hours", "cares_about", "level")
+
+
+def hydrate_persona(p: PersonaSpec, domain_id: str) -> PersonaSpec:
+    """저장되지 않은 에이전트용 칸을 같은 id의 도메인 기본 페르소나 값으로 채운다 (운영자가 정한 값은 그대로)."""
+    base = {b.id: b for b in base_roster(domain_id)}.get(p.id)
+    if base is None:
+        return p
+    missing = {k: getattr(base, k) for k in AGENT_PERSONA_FIELDS if k not in p.model_fields_set}
+    return p.model_copy(update=missing) if missing else p
+
+
+def roster_of(project: dict, active_only: bool = True) -> list[PersonaSpec]:
+    return [hydrate_persona(PersonaSpec.model_validate(p), project.get("domain_id", "game_dev"))
+            for p in project["data"].get("roster", []) if not active_only or p.get("status") == "active"]
 
 
 def rules_of(project: dict) -> list[Rule]:
@@ -284,7 +302,8 @@ class Workflow:
             raise FlowError("2단계 규정 확인 관문을 먼저 통과해 주세요.")
         if not [p for p in roster if p.status == "active"]:
             raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
-        checks = preflight(conditions, rules_of(project))
+        roster = [hydrate_persona(p, project.get("domain_id", "game_dev")) for p in roster]
+        checks = preflight(conditions, rules_of(project)) + coverage_checks(conditions, roster)
         out_of_scope = [p.name for p in roster if p.status == "active" and p.eligible is False]
         if out_of_scope:
             checks.append({"level": "warn", "item": "평가 명단 대상 요건",
@@ -301,7 +320,8 @@ class Workflow:
         out = suggest_personas(self._provider(project), conditions, roster, CallContext(project=pid, step="persona_suggest"))
         stamp = len(roster)
         return [PersonaSpec(id=f"sg_{stamp}_{i}", name=x["name"], profile=f"{x['profile']} (추천 이유: {x['reason']})",
-                            origin="condition", status="suggested").model_dump() for i, x in enumerate(out)]
+                            origin="condition", status="suggested", level=x.get("level", 2),
+                            group="major" if x.get("level", 2) >= 4 else "non_major").model_dump() for i, x in enumerate(out)]
 
     def split_preview(self, pid: str, did: str) -> list[dict]:
         doc = self.store.doc(did)
@@ -415,8 +435,7 @@ class Workflow:
         v.checks = check(rules, v.curriculum)
         v.schedule_checks = check_schedule(v.curriculum, c, project_ratio_floor(c, rules))
         if with_learners:
-            roster = [PersonaSpec.model_validate(p) for p in project["data"].get("roster", [])
-                      if p.get("status") == "active"]
+            roster = [p for p in roster_of(project) if p.scope != "exclude"]     # 선발에서 제외한 학생은 평가하지 않는다
             v.roster = [p.id for p in roster]
             raw = evaluate_roster(provider, v.curriculum, roster, c, project["data"].get("runs", DEFAULT_RUNS),
                                   self._ctx(project["id"], jid, "persona"), progress)
@@ -432,7 +451,8 @@ class Workflow:
         rules = rules_of(project)
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold, weights=weights,
-                          insufficient=list(insufficient), extra_rule_fails=list(extra_rule_fails))
+                          insufficient=list(insufficient), extra_rule_fails=list(extra_rule_fails),
+                          roster=roster_of(project))
         fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
         fs += [Finding(source="rule", nature="objective", severity="critical", problem=f"코드 점검: {x}",
                        suggestion="생성 에이전트 수정 모드에서 고치기") for x in extra_rule_fails]
@@ -515,7 +535,7 @@ class Workflow:
         notice = project["data"].get("notice") or {}
         return AgentInputs(
             conditions=Conditions.model_validate(project["data"]["conditions"]), rules=rules_of(project),
-            roster=[PersonaSpec.model_validate(p) for p in project["data"].get("roster", []) if p.get("status") == "active"],
+            roster=roster_of(project),
             threshold=project["data"].get("threshold", DEFAULT_THRESHOLD), notice_summary=notice.get("summary"),
             criteria=notice.get("criteria", []), domain=load_domain(project["domain_id"]), articles=articles,
             announcement="\n\n".join(d["text"] for d in docs if d["kind"] in ("announcement", "criteria") and d.get("text")),
@@ -622,7 +642,7 @@ class Workflow:
         stored = project["data"].get("preflight", [])
         if c := project["data"].get("conditions"):
             # 점검 규칙이 늘었거나 규정을 다시 확정했을 수 있어 저장값 대신 지금 다시 계산한다
-            fresh = preflight(Conditions(**c), rules_of(project))
+            fresh = preflight(Conditions(**c), rules_of(project)) + coverage_checks(Conditions(**c), roster_of(project))
             stored = fresh + [x for x in stored if x["item"] == "평가 명단 대상 요건"]
             project = self.store.update_project(pid, data={"preflight": stored})
         fails = [x for x in stored if x["level"] == "fail"]
@@ -935,7 +955,7 @@ class Workflow:
             raise KeyError(f"없는 버전: v{no}")
         if not v.persona_results:
             raise FlowError("페르소나 평가가 끝난 버전만 시뮬레이션할 수 있어요(예측과 비교해야 해요).")
-        roster = [PersonaSpec.model_validate(x) for x in project["data"].get("roster", []) if x.get("status") == "active"]
+        roster = roster_of(project)
         subjects = sorted([s_ for c_ in v.curriculum.courses for s_ in c_.subjects],
                           key=lambda s_: (s_.week_start or 0, s_.week_end or 0))[: max(1, min(n_subjects, 4))]
 

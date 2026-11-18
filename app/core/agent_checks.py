@@ -197,7 +197,7 @@ def check_balance(cur: Curriculum) -> dict:
 def run_all(cur: Curriculum, c: Conditions, rules: list[Rule], *, must_fix: dict[str, str] | None = None,
             touched: set[str] | None = None, stale_quiz: set[str] | None = None,
             sequence_only: set[str] | None = None) -> dict:
-    results = [check_hours(cur, c, rules), check_sequence(cur, only=sequence_only),
+    results = [check_hours(cur, c, rules), check_sequence(cur, c.entry_knowledge, only=sequence_only),
                check_coverage(cur, c, must_fix, touched, stale_quiz), check_week_load(cur, c), check_balance(cur)]
     fails = [i for r in results for i in r["issues"] if i["level"] == "FAIL"]
     return {"pass": not fails, "fail_count": len(fails), "results": {r["check"]: r for r in results}}

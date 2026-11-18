@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from datetime import date, timedelta
 
-from app.core.models import Conditions, Rule
+from app.core.models import Conditions, PersonaSpec, Rule
 from app.core.rules.engine import compare, effective
 
 
@@ -107,3 +107,28 @@ def project_ratio_floor(c: Conditions, rules: list[Rule]) -> float:
         and isinstance(r.condition.value, (int, float))
     ]
     return max(floors)
+
+
+def coverage_checks(c: Conditions, roster: list[PersonaSpec]) -> list[dict]:
+    """커버 범위 점검 (docs/설계_커버리지_판정.md §2). fail이 있으면 생성하지 않는다."""
+    active = [p for p in roster if p.status == "active"]
+    by = {s: [p.name for p in active if p.scope == s] for s in ("cover", "support", "exclude")}
+    out = []
+    if active and not by["cover"]:
+        out.append({"level": "fail", "item": "커버 대상",
+                    "detail": "수료시켜야 할 페르소나(커버)가 없어요. 명단에서 한 명 이상을 '커버'로 두세요."})
+    if by["support"] and not c.support_plan.strip():
+        out.append({"level": "fail", "item": "불가피 포함 대책",
+                    "detail": f"불가피하게 포함한 페르소나({', '.join(by['support'])})가 있는데 학습 관리·중도이탈 방지 계획이 비었어요. "
+                              "최소한의 대책을 적어야 생성할 수 있어요."})
+    if by["exclude"] and not c.selection.strip():
+        out.append({"level": "warn", "item": "선발 기준",
+                    "detail": f"선발에서 제외할 페르소나({', '.join(by['exclude'])})가 있는데 모집·선발 계획이 비었어요. "
+                              "어떻게 거를지(진단평가·사전과정 등)를 적어 두세요."})
+    if by["cover"]:
+        weakest = min((p for p in active if p.scope == "cover"), key=lambda p: p.level)
+        out.append({"level": "info", "item": "커버 범위",
+                    "detail": f"수료시킬 대상 {len(by['cover'])}명, 가장 약한 대상: {weakest.name}(준비도 {weakest.level})"
+                              + (f" · 불가피 포함 {len(by['support'])}명" if by["support"] else "")
+                              + (f" · 선발 제외 {len(by['exclude'])}명" if by["exclude"] else "")})
+    return out
