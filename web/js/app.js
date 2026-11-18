@@ -8,6 +8,7 @@ import { renderConsole } from './screens/console.js';
 import { renderLibrary } from './screens/library.js';
 import { renderProject } from './screens/project.js';
 import { renderTemplates } from './screens/templates.js';
+import { tourNote } from './tour.js';
 
 // 주소: #/console · #/library · #/templates[/<id>[/<탭>]] · #/p/<과정 id>/<단계>[/v<번호>]
 function parse() {
@@ -49,6 +50,10 @@ async function render() {
       if (r.view === 'library') await renderLibrary(main);
       else if (r.view === 'templates') await renderTemplates(main, r);
       else await renderConsole(main);
+    }
+    if (MODE === 'demo' && r.view !== 'console') {
+      const note = await tourNote(location.hash);    // 둘러보기 안내 과정이면 그 단계 해설을 화면 위에
+      if (note) main.insertAdjacentHTML('afterbegin', note);
     }
   } catch (e) {
     main.innerHTML = `<section class="card"><div class="empty-state"><h3>화면을 불러오지 못했어요</h3><p class="err">${esc(e.message)}</p>

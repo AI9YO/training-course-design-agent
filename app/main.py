@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app import config, deps
+from app import config, deps, tour
 from app.api.projects import router as projects_router
 from app.api.templates import router as templates_router
 from app.api.timetable import router as timetable_router
@@ -110,6 +110,12 @@ def preset(pid: str):
         return load_preset(pid)
     except KeyError as e:
         raise HTTPException(404, str(e)) from e
+
+
+@app.get("/api/tour")
+def tour_stages() -> dict:
+    """둘러보기 안내: 단계별 해설과 열 화면 (data/tour/stages.json)."""
+    return tour.view()
 
 
 @app.get("/api/samples/demo")
