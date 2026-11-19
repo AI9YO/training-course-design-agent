@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { applyLocks, roleList, session, setCatalog, signIn, signOut } from './auth.js';
 import { DEFAULT_NAME, wordmark } from './brand.js';
 import { setupKeys } from './palette.js';
 import { setupThemeButton } from './theme.js';
@@ -54,6 +55,8 @@ async function render() {
       <a class="btn" href="#/console">운영자 콘솔로</a></div></section>`;
   }
   clearTimeout(sk);
+  if (r.view !== 'project') applyLocks(main);   // 과정 화면은 project.js가 단계에 맞춰 잠근다
+  applyLocks(rail);
   if (fresh) enter(main);
   if (key !== lastKey) {
     lastKey = key;
@@ -85,30 +88,52 @@ document.addEventListener('invalid', (e) => {
 window.addEventListener('hashchange', render);
 window.addEventListener('uca:refresh', render);
 
+// 계정 버튼: 로그인한 이름·역할을 보여 주고, 눌러서 다른 계정으로 바꾼다
+function drawOperator() {
+  const s = session();
+  const btn = document.getElementById('op-btn');
+  document.getElementById('op-av').textContent = s.name ? s.name.slice(0, 1) : '?';
+  document.getElementById('op-nm').textContent = s.role ? `${s.name} · ${s.label}` : '로그인';
+  btn.classList.toggle('empty', !s.role);
+  btn.setAttribute('aria-label', s.role ? `로그인한 계정: ${s.name}, ${s.label} (바꾸기)` : '로그인');
+  document.getElementById('op-name').textContent = s.name;
+  document.getElementById('op-role').textContent = s.label;
+  document.getElementById('op-can').textContent = roleList().find((r) => r.id === s.role)?.desc || '';
+}
+
 function setupOperator() {
-  const input = document.getElementById('operator');
   const btn = document.getElementById('op-btn');
   const pop = document.getElementById('op-pop');
-  const draw = () => {
-    const n = input.value.trim();
-    document.getElementById('op-av').textContent = n ? n.slice(0, 1) : '?';
-    document.getElementById('op-nm').textContent = n || '운영자 이름 입력';
-    btn.classList.toggle('empty', !n);
-    btn.setAttribute('aria-label', n ? `운영자: ${n} (바꾸기)` : '운영자 이름 입력 — 관문 기록에 남아요');
-  };
-  try { input.value = localStorage.getItem('uca.operator') || ''; } catch { /* 저장 불가 환경 */ }
-  draw();
+  drawOperator();
   btn.onclick = () => {
+    if (!session().role) { openLogin(); return; }
     pop.hidden = !pop.hidden;
     btn.setAttribute('aria-expanded', String(!pop.hidden));
-    if (!pop.hidden) input.focus();
   };
-  input.addEventListener('input', () => {
-    try { localStorage.setItem('uca.operator', input.value.trim()); } catch { /* 무시 */ }
-    draw();
-  });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { pop.hidden = true; btn.focus(); } });
+  document.getElementById('op-switch').onclick = () => { pop.hidden = true; signOut(); drawOperator(); openLogin(); };
   document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) pop.hidden = true; });
+}
+
+/** 로그인 화면: 이름과 역할(실무자·검토자·승인권자)을 고른다. 고르기 전에는 닫히지 않는다. */
+function openLogin() {
+  const dlg = document.getElementById('login');
+  const cur = session();
+  document.getElementById('login-name').value = cur.name;
+  document.getElementById('login-roles').innerHTML = roleList().map((r, i) => `<label class="role"><input type="radio" name="role" value="${esc(r.id)}" required ${i === 0 ? 'checked' : ''}>
+    <span><b>${esc(r.label)}</b><span class="small muted">${esc(r.desc)}</span></span></label>`).join('');
+  dlg.oncancel = (e) => e.preventDefault();
+  document.getElementById('login-form').onsubmit = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const name = String(f.get('name') || '').trim();
+    if (!name) { document.getElementById('login-name').focus(); return; }
+    signIn(name, String(f.get('role')));
+    dlg.close();
+    drawOperator();
+    render();
+  };
+  if (!dlg.open) dlg.showModal();
+  document.getElementById('login-name').focus();
 }
 
 function setAi(text, kind) {
@@ -132,8 +157,9 @@ async function boot() {
   setupKeys();
   let brand = { name: DEFAULT_NAME, tagline: '' };
   try {
-    const [h, labels] = await Promise.all([api('/api/health'), api('/api/labels')]);
+    const [h, labels, roles] = await Promise.all([api('/api/health'), api('/api/labels'), api('/api/roles').catch(() => null)]);
     state.labels = labels;
+    setCatalog(roles);
     state.claude = h.claude;
     brand = h.brand || brand;
     if (MODE === 'live') {
@@ -149,6 +175,7 @@ async function boot() {
   }
   state.brand = brand;
   document.getElementById('brand').innerHTML = `${wordmark(esc(brand.name))}<span class="tag">${esc(brand.tagline)}</span>`;
-  render();
+  drawOperator();
+  if (session().role) render(); else openLogin();   // 역할을 고른 뒤에 화면을 그린다
 }
 boot();
