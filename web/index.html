@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/static/styles/screens/steps-b.css">
   <link rel="stylesheet" href="/static/styles/screens/steps-c.css">
   <link rel="stylesheet" href="/static/styles/screens/calendar.css">
+  <link rel="stylesheet" href="/static/styles/screens/templates.css">
 </head>
 <body>
   <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -22,6 +23,7 @@
     <nav class="gnav" aria-label="주 메뉴">
       <a href="#/console" data-view="console"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-layout-dashboard"/></svg><span>운영자 콘솔</span></a>
       <a href="#/library" data-view="library"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-library"/></svg><span>나의 자료실</span></a>
+      <a href="#/templates" data-view="templates"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-scale"/></svg><span>사업 템플릿</span></a>
     </nav>
     <button class="cmdk" id="cmdk" type="button" aria-label="이동·검색 열기 (Ctrl+K)">
       <svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-search"/></svg><span class="lbl">과정·단계로 이동</span><kbd id="cmdk-key">⌘K</kbd>
@@ -71,7 +73,7 @@
       <dt><kbd>⌘</kbd>/<kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>과정·단계로 이동</dd>
       <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>이전·다음 단계</dd>
       <dt><kbd>E</kbd></dt><dd>근거 서랍 닫기·다시 열기</dd>
-      <dt><kbd>G</kbd> 다음 <kbd>C</kbd> / <kbd>L</kbd></dt><dd>운영자 콘솔 / 나의 자료실</dd>
+      <dt><kbd>G</kbd> 다음 <kbd>C</kbd> / <kbd>L</kbd> / <kbd>T</kbd></dt><dd>운영자 콘솔 / 나의 자료실 / 사업 템플릿</dd>
       <dt><kbd>?</kbd></dt><dd>이 도움말</dd>
     </dl>
     <div class="row"><label class="row small"><input type="checkbox" id="keys-off"> 한 글자 단축키 끄기</label>

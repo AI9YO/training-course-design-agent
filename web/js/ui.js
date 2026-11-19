@@ -20,6 +20,9 @@ export const quote = (text, matched, meta = '') => `<blockquote class="q ${match
 /** 비율 막대(장식 아님: 숫자와 함께 읽힘). 전체가 0이면 빈 막대 */
 export const share = (n, total) => `<span class="share" aria-hidden="true"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></span>`;
 
+/** 저장된 링크는 http(s)만 href로 쓴다(javascript: 같은 주소로 스크립트가 돌지 않게) */
+export const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
+
 /** 화면 머리: 작은 단계 이름 + 제목 + 설명 */
 export const screenHead = (eyebrow, title, desc = '', right = '') => `<header class="screen-head"><div><span class="eyebrow">${esc(eyebrow)}</span>
   <h1>${esc(title)}</h1>${desc ? `<p>${desc}</p>` : ''}</div>${right ? `<div class="row">${right}</div>` : ''}</header>`;

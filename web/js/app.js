@@ -8,14 +8,16 @@ import { clearPanel, esc } from './ui.js';
 import { renderConsole } from './screens/console.js';
 import { renderLibrary } from './screens/library.js';
 import { renderProject } from './screens/project.js';
+import { renderTemplates } from './screens/templates.js';
 
-// 주소: #/console · #/library · #/p/<과정 id>/<단계>[/v<번호>]
+// 주소: #/console · #/library · #/templates[/<id>[/<탭>]] · #/p/<과정 id>/<단계>[/v<번호>]
 function parse() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   if (parts[0] === 'p' && parts[1]) {
     const v = (parts[3] || '').match(/^v(\d+)$/);
     return { view: 'project', pid: parts[1], step: parts[2] || 'documents', version: v ? Number(v[1]) : null };
   }
+  if (parts[0] === 'templates') return { view: 'templates', tid: parts[1] ? decodeURIComponent(parts[1]) : null, tab: parts[2] || null };
   return { view: parts[0] === 'library' ? 'library' : 'console' };
 }
 
@@ -32,12 +34,12 @@ async function render() {
   const rail = document.getElementById('rail');
   document.getElementById('shell').classList.toggle('wide', r.view !== 'project');
   document.getElementById('shell').classList.toggle('cal', r.view === 'project' && r.step === 'calendar');   // 넓은 표: 단계 줄을 접는다
-  const key = `${r.view}/${r.pid || ''}/${r.step || ''}`;
+  const key = `${r.view}/${r.pid || r.tid || ''}/${r.step || r.tab || ''}`;
   if (key !== lastKey) clearPanel();        // 같은 화면 새로 그리기(작업 완료 등)에는 서랍을 그대로 둔다
   if (r.view !== 'project') {
     document.getElementById('projectbar').hidden = true;
     state.project = null;
-    document.title = `${r.view === 'library' ? '나의 자료실' : '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
+    document.title = `${{ library: '나의 자료실', templates: '사업 템플릿' }[r.view] || '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
   }
   const fresh = key !== lastKey;
   const sk = fresh ? setTimeout(() => { main.innerHTML = skeleton(r.view); }, 120) : null;
@@ -46,6 +48,7 @@ async function render() {
     else {
       rail.innerHTML = '';
       if (r.view === 'library') await renderLibrary(main);
+      else if (r.view === 'templates') await renderTemplates(main, r);
       else await renderConsole(main);
     }
   } catch (e) {

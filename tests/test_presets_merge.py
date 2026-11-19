@@ -5,12 +5,14 @@ from app.core.rules.merge import gate_blockers, groups, merge
 EXPECTED = {"ai_campus", "card_general", "kdc", "kdt_regular", "kdt_short", "sandaetuk", "kdt_8"}
 
 
-def test_seven_presets_load_and_are_unverified():
-    assert set(list_presets()) == EXPECTED
+def test_presets_load_template_level_unverified():
+    # 2026-11-17 근거 보강으로 규칙 단위 '확인됨'은 생겼지만, 템플릿 전체 확인 표시는 아직 없다
+    assert set(list_presets()) == EXPECTED | {"knewdeal"}
     for pid in EXPECTED:
         p = load_preset(pid)
         assert p.rules and not p.verified
-        assert all(not r.verified and r.origin == "preset" for r in p.rules)
+        assert all(r.origin == "preset" for r in p.rules)
+        assert any(not r.verified for r in p.rules)          # 확인 필요 규칙이 남아 있다
 
 
 def _r(i, metric, op, value, origin="notice", grade="required"):

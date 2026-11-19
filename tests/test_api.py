@@ -17,7 +17,7 @@ def test_health_reports_claude(client, monkeypatch):
 
 def test_presets(client):
     ids = {p["id"] for p in client.get("/api/presets").json()}
-    assert len(ids) == 7 and "kdt_8" in ids
+    assert len(ids) == 8 and {"kdt_8", "knewdeal"} <= ids
     assert client.get("/api/presets/none").status_code == 404
 
 
