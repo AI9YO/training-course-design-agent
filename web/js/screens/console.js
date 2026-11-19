@@ -1,5 +1,6 @@
 import { api, modeQ } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
+import { inboxCard } from '../inbox.js';
 import { MODE, STEPS, state } from '../state.js';
 import { $, badge, busy, emptyState, esc, fmtTime, icon, share } from '../ui.js';
 import { tourList } from '../tour.js';
@@ -43,6 +44,7 @@ export async function renderConsole(el) {
           <p class="small muted">과정 이름과 사업 유형을 정하면 공고를 올리는 1단계로 가요.</p>${newForm}</div>
       </div>` : newForm}
     </section>
+    ${inboxCard(projects)}
     ${tour}
     ${first ? `<section class="card steps8-card" aria-labelledby="s8-h">
       <div class="row"><h2 id="s8-h">공고 한 장이 제출 서류가 되기까지</h2><a class="small" href="/intro">서비스 소개 보기</a></div>

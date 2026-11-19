@@ -1,13 +1,10 @@
+import { stored } from './auth.js';
 import { MODE } from './state.js';
 
-function stored(k) {
-  try { return localStorage.getItem(k) || ''; } catch { return ''; }
-}
-
 export async function api(path, body, method) {
-  const headers = { 'X-Operator': encodeURIComponent(stored('uca.operator')) };
-  const role = stored('uca.role');
-  if (role) headers['X-Role'] = role;   // 담당자별 권한: 서버가 역할로 요청을 검사한다
+  const me = stored();
+  const headers = { 'X-Operator': encodeURIComponent(me.name) };
+  if (me.role) headers['X-Role'] = me.role;   // 담당자별 권한: 서버가 역할로 요청을 검사한다
   const opts = { method: method || (body === undefined ? 'GET' : 'POST'), headers };
   if (body instanceof FormData) opts.body = body;
   else if (body !== undefined) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }

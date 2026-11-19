@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 
 from app import config, deps
+from app.api.auth import RULES
 from app.core.models import LABELS, RulePreset
 from app.core.rules.catalog import builtin_ids, builtin_sha, list_presets, load_builtin, load_preset
 from app.core.rules.engine import METRICS
@@ -159,7 +160,7 @@ def _save(tid: str, t: RulePreset, base_rev: int, note: str, author: str, *, arc
     return {"id": tid, "rev": rev, "check": chk, "summary": summarize(d)}
 
 
-@router.put("/{tid}")
+@router.put("/{tid}", dependencies=RULES)
 def save_template(tid: str, body: SaveBody) -> dict:
     _load(tid)
     return _save(tid, _parse(body.template, tid), body.base_rev, body.note, body.author, archived=_archived(tid))
@@ -173,7 +174,7 @@ class NewTemplate(BaseModel):
     author: str = Field(default="", max_length=60)
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, dependencies=RULES)
 def create_template(body: NewTemplate) -> dict:
     if body.id in RESERVED_IDS:
         raise HTTPException(422, {"errors": [f"'{body.id}'는 예약된 이름이에요."]})
@@ -202,7 +203,7 @@ class ArchiveBody(BaseModel):
     author: str = Field(default="", max_length=60)
 
 
-@router.post("/{tid}/archive")
+@router.post("/{tid}/archive", dependencies=RULES)
 def archive(tid: str, body: ArchiveBody) -> dict:
     """보관하면 새 과정 목록에서만 빠진다. 이미 쓰는 과정은 그대로 읽는다."""
     t = _load(tid)

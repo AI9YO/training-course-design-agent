@@ -33,7 +33,7 @@
       <span class="chip" id="ai" role="status"><span class="led" aria-hidden="true"></span><span class="tx">AI 확인 중…</span></span>
       <button class="icon-btn" id="theme" type="button" aria-label="테마"></button>
       <button class="icon-btn" id="help-btn" type="button" aria-label="단축키 도움말"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-keyboard"/></svg></button>
-      <button class="op-btn" id="op-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="op-av">?</span><span class="nm" id="op-nm">운영자 이름</span></button>
+      <button class="op-btn" id="op-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="op-av">?</span><span class="nm" id="op-nm">운영자 이름</span><span class="op-count" id="op-count" hidden></span></button>
       <a class="mode-link" id="mode-link" href="/demo">둘러보기</a>
     </div>
   </header>
@@ -65,6 +65,7 @@
         <input id="login-name" name="name" maxlength="40" required placeholder="예: 신예은" autocomplete="name"></label>
       <fieldset class="roles"><legend>역할</legend><div id="login-roles"></div></fieldset>
       <button class="btn primary lg" type="submit">시작하기</button>
+      <button class="btn link" type="button" id="login-skip" hidden>역할 없이 둘러보기</button>
     </form>
   </dialog>
   <dialog class="help" id="help" aria-labelledby="help-title">

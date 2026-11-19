@@ -1,5 +1,6 @@
 import { api } from './api.js';
-import { applyLocks, roleList, session, setCatalog, signIn, signOut } from './auth.js';
+import { applyLocks, loginRequired, roleList, session, setCatalog, signIn, signOut } from './auth.js';
+import { announce, refreshBadge } from './inbox.js';
 import { DEFAULT_NAME, wordmark } from './brand.js';
 import { setupKeys } from './palette.js';
 import { setupThemeButton } from './theme.js';
@@ -43,7 +44,10 @@ async function render() {
     document.title = `${{ library: '나의 자료실', templates: '사업 템플릿' }[r.view] || '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
   }
   const fresh = key !== lastKey;
-  const sk = fresh ? setTimeout(() => { main.innerHTML = skeleton(r.view); }, 120) : null;
+  // 뼈대는 아직 새 화면이 그려지지 않았을 때만 보여 준다. 과정 화면은 단계 틀을 먼저 그리고 버전을 불러오는데,
+  // 그 사이에 뼈대가 틀을 덮으면 불러온 내용이 화면에 붙지 못하고 뼈대만 남는다(버전이 큰 과정에서 실제로 생김).
+  const before = main.firstChild;
+  const sk = fresh ? setTimeout(() => { if (main.firstChild === before) main.innerHTML = skeleton(r.view); }, 120) : null;
   try {
     if (r.view === 'project') await renderProject(r, main, rail);
     else {
@@ -61,7 +65,9 @@ async function render() {
       <a class="btn" href="#/console">운영자 콘솔로</a></div></section>`;
   }
   clearTimeout(sk);
-  if (r.view !== 'project') applyLocks(main);   // 과정 화면은 project.js가 단계에 맞춰 잠근다
+  // 과정 화면은 project.js가 단계에 맞춰 잠근다. 사업 템플릿은 규정을 책임지는 검토자가 고친다
+  if (r.view !== 'project') applyLocks(main, r.view === 'templates' ? 'templates' : '', r.view === 'templates' ? 'rules' : 'work');
+  if (r.view !== 'console') refreshBadge();     // 콘솔은 '내 차례' 목록을 그리며 배지도 갱신한다
   applyLocks(rail);
   if (fresh) enter(main);
   if (key !== lastKey) {
@@ -99,7 +105,7 @@ function drawOperator() {
   const s = session();
   const btn = document.getElementById('op-btn');
   document.getElementById('op-av').textContent = s.name ? s.name.slice(0, 1) : '?';
-  document.getElementById('op-nm').textContent = s.role ? `${s.name} · ${s.label}` : '로그인';
+  document.getElementById('op-nm').textContent = s.role ? `${s.name} · ${s.label}` : (MODE === 'demo' ? '역할 체험' : '로그인');
   btn.classList.toggle('empty', !s.role);
   btn.setAttribute('aria-label', s.role ? `로그인한 계정: ${s.name}, ${s.label} (바꾸기)` : '로그인');
   document.getElementById('op-name').textContent = s.name;
@@ -116,7 +122,7 @@ function setupOperator() {
     pop.hidden = !pop.hidden;
     btn.setAttribute('aria-expanded', String(!pop.hidden));
   };
-  document.getElementById('op-switch').onclick = () => { pop.hidden = true; signOut(); drawOperator(); openLogin(); };
+  document.getElementById('op-switch').onclick = () => { pop.hidden = true; signOut(); drawOperator(); openLogin(); if (!loginRequired()) render(); };
   document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn.contains(e.target)) pop.hidden = true; });
 }
 
@@ -127,7 +133,7 @@ function openLogin() {
   document.getElementById('login-name').value = cur.name;
   document.getElementById('login-roles').innerHTML = roleList().map((r, i) => `<label class="role"><input type="radio" name="role" value="${esc(r.id)}" required ${i === 0 ? 'checked' : ''}>
     <span><b>${esc(r.label)}</b><span class="small muted">${esc(r.desc)}</span></span></label>`).join('');
-  dlg.oncancel = (e) => e.preventDefault();
+  dlg.oncancel = (e) => { if (loginRequired()) e.preventDefault(); };   // 실제 화면은 고르기 전에 닫히지 않는다
   document.getElementById('login-form').onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -137,7 +143,11 @@ function openLogin() {
     dlg.close();
     drawOperator();
     render();
+    announce();          // 내 차례인 과정이 있으면 알림으로
   };
+  const skip = document.getElementById('login-skip');
+  skip.hidden = loginRequired();        // 둘러보기에서만: 역할을 고르지 않고 닫기
+  skip.onclick = () => dlg.close();
   if (!dlg.open) dlg.showModal();
   document.getElementById('login-name').focus();
 }
@@ -182,6 +192,6 @@ async function boot() {
   state.brand = brand;
   document.getElementById('brand').innerHTML = `${wordmark(esc(brand.name))}<span class="tag">${esc(brand.tagline)}</span>`;
   drawOperator();
-  if (session().role) render(); else openLogin();   // 역할을 고른 뒤에 화면을 그린다
+  if (loginRequired()) openLogin(); else render();   // 실제 화면은 역할을 고른 뒤에 그린다. 둘러보기는 바로 시작한다
 }
 boot();

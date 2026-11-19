@@ -60,3 +60,32 @@ def test_gate_record_keeps_role(client):
     ok = client.post(f"/api/projects/{pid}/rules/confirm", headers=H("reviewer"))
     if ok.status_code == 200:      # 남은 결정이 없을 때만 관문이 열린다
         assert ok.json()["gates"][-1]["by"] == "신예은 (검토자)"
+
+
+def test_turn_tells_whose_turn_it_is():
+    assert roles.turn({"step": "rules", "tone": "gate"}) == "rules"          # 규정 확인 관문 → 검토자
+    assert roles.turn({"step": "rules", "tone": "act"}) == "work"            # 규정 뽑기 → 실무자
+    assert roles.turn({"step": "approve", "tone": "gate"}) == "approve"      # 승인 → 승인권자
+    assert roles.turn({"step": "revise", "tone": "gate"}) == "work"          # 수정 → 실무자
+    assert roles.turn({"step": None, "tone": "wait"}) is None
+    assert roles.turn({"step": "exports", "tone": "done"}) is None
+
+
+def test_project_list_carries_turn(client):
+    client.post("/api/projects", json={"mode": "live", "title": "차례 시험", "preset_id": "kdt_regular"}, headers=H("staff"))
+    rows = [r for r in client.get("/api/projects?mode=live").json() if r["title"] == "차례 시험"]
+    assert rows and rows[0]["next_action"]["perm"] == "work"                 # 공고 올리기는 실무자 차례
+
+
+def test_templates_and_timetable_follow_roles(client):
+    # 사업 템플릿은 검토자만 고친다(권한 검사가 내용 검사보다 먼저다)
+    new = {"id": "role_probe", "name": "권한 시험"}
+    for role in ("staff", "approver"):
+        no = client.post("/api/templates", json=new, headers=H(role))
+        assert no.status_code == 403 and "검토자" in no.json()["detail"]
+    assert client.post("/api/templates", json=new, headers=H("reviewer")).status_code != 403
+    assert client.get("/api/templates", headers=H("staff")).status_code == 200      # 보기는 누구나
+    # 일차별 편성표는 실무자만 고친다
+    for role in ("reviewer", "approver"):
+        assert client.put("/api/projects/none/versions/1/timetable", json={}, headers=H(role)).status_code == 403
+    assert client.put("/api/projects/none/versions/1/timetable", json={}, headers=H("staff")).status_code != 403
