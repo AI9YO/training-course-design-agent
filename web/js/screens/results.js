@@ -4,7 +4,7 @@ import { refresh, setVersionBar } from './project.js';
 
 const CRIT = { difficulty: '난이도', workload: '분량', flow: '흐름', career: '취업 연계', motivation: '동기' };
 const LV = { high: ['상', 'lv-high'], mid: ['중', 'lv-mid'], low: ['하', 'lv-low'] };
-const SOURCE = { persona: '페르소나', reviewer: '심사위원', rule: '규정 검사', crosscheck: '교차 검사', intent: '의도 대조', student: '학생 시뮬레이션', calibration: '보정' };
+const SOURCE = { persona: '페르소나', reviewer: '심사위원', rule: '규정 검사', crosscheck: '교차 검사', intent: '의도 대조', student: '학생 시뮬레이션', calibration: '보정', practitioner: '현업' };
 const SEV = { critical: ['fail', '치명적'], major: ['warn', '중요'], minor: ['info', '개선 권장'] };
 const AI_SOURCES = new Set(['persona', 'reviewer', 'intent', 'student']);
 
@@ -121,6 +121,7 @@ export async function renderResults(el, p, r) {
       body: `<p class="small muted">누르면 근거 서랍에 인용된 근거와 출처가 나와요. 고칠 지적은 5단계 수정에서 골라요.</p>${findingList(live)}` })}
     ${personas.length ? sec('personas', '페르소나 평가', { ic: 'users', tag: src('ai'), body: `<div class="pgrid">${personas.map(personaCard).join('')}</div>` }) : ''}
     ${v.review ? sec('review', '심사위원 관점 검토', { ic: 'scale', tag: `${src('ai')}<span class="b info">참고용</span>`, body: reviewHtml(v.review) }) : ''}
+    ${v.practitioner ? sec('practitioner', '현업 관점 검토', { ic: 'user-check', tag: `${src('ai')}<span class="b info">참고용</span>`, body: practitionerHtml(v.practitioner) }) : ''}
     ${v.intent_check ? sec('intent', '의도 대조', { ic: 'eye', tag: `${intentBadge(v.intent_check)}${src('ai')}`, body: intentHtml(v.intent_check, v.findings) }) : ''}
     ${sec('checks', '규정·편성 검사', { ic: 'calculator', tag: src('calc'), body: checksHtml(v) })}
     ${regulationHtml(v, p)}
@@ -189,7 +190,7 @@ function verdictMap(vd, versions, current) {
   }).join('');
   const me = pts.find((x) => x.no === current);
   const learner = (x) => (cov
-    ? `학습자 축 ${x.learners_ok ? '통과' : `미통과(수료 불가 커버 대상 ${x.uncovered ?? '?'}명)`}`
+    ? `학습자 축 ${x.learners_ok ? '통과' : `미통과(${x.uncovered ? `수료 불가 커버 대상 ${x.uncovered}명` : `평균 ${x.avg?.toFixed(2)} < ${th}`})`}`
     : `학습자 평균 ${x.avg.toFixed(2)}점(기준 ${th}점)`);
   const label = me ? `v${me.no}: 규정 축 ${me.rules_ok ? '통과' : `미통과(필수 위반 ${me.req}건)`}, ${learner(me)}` : '';
   return `<figure class="vmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="판정 교차 그림. ${esc(label)}">
@@ -283,7 +284,7 @@ function summaryBento(v, live, parentAvg = null) {
       tiles.push(`<div class="kpi w4 ${vd.learners.passed ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}수료 커버 ${src('calc')}</span>
       <span class="v">${cv.covered.length}<small>/ ${total}명 수료 가능</small></span>
       <span class="small muted">${cv.uncovered.length ? `수료 불가: ${esc(cv.uncovered.join(', '))}` : `가장 약한 대상: ${esc(cv.weakest || '-')}`}${
-        cv.excluded.length ? ` · 선발 제외 ${cv.excluded.length}명` : ''}${cv.support.length ? ` · 불가피 포함 ${cv.support.length}명` : ''} · 참고 평균 ${vd.avg.toFixed(2)}</span></div>`);
+        cv.excluded.length ? ` · 선발 제외 ${cv.excluded.length}명` : ''}${cv.support.length ? ` · 불가피 포함 ${cv.support.length}명` : ''} · 평균 ${vd.avg.toFixed(2)} (기준 ${vd.threshold})</span></div>`);
     } else {
       tiles.push(`<div class="kpi w4 ${vd.avg >= vd.threshold ? 'pass' : 'fail'}"><span class="k">${icon('users', 'sm')}학습 가능성 ${src('calc')}</span>
         <span class="v"><span data-count="${vd.avg.toFixed(2)}" ${parentAvg != null ? `data-from="${parentAvg.toFixed(2)}"` : ''}>${vd.avg.toFixed(2)}</span><small>/ 5 · 기준 ${vd.threshold}</small>${
@@ -342,6 +343,16 @@ function reviewHtml(rv) {
       ${rv.items.map((i) => `<tr><td class="small">${esc(i.item)}</td><td class="num mono">${i.points}</td><td class="num mono">${i.expected}</td><td class="small">${esc(i.reason)}</td></tr>`).join('')}
       <tr class="total"><td><b>합계</b></td><td class="num mono">${rv.max_total}</td><td class="num mono"><b>${rv.expected_total}</b></td><td class="small muted">실제 심사와의 상관은 검증되지 않았어요</td></tr>
     </tbody></table></div>` : '<p class="small muted">공고에 심사채점표가 없어 항목별 점수는 내지 않았어요.</p>'}`;
+}
+
+function practitionerHtml(pr) {
+  const sevLabel = { critical: '치명적', major: '개선권장', minor: '사소함' };
+  return `<p class="small">${esc(pr.summary)}</p>
+    ${pr.portfolio_score ? `<p class="small">포트폴리오 경쟁력 <b>${esc(pr.portfolio_score)}</b> / 5 <span class="muted">(현업 에이전트 판단, 참고용)</span></p>` : ''}
+    ${pr.issues.length ? `<div class="scroll"><table><thead><tr><th>심각도</th><th>관점</th><th>문제</th><th>제안</th></tr></thead><tbody>
+      ${pr.issues.map((i) => `<tr><td>${badge(i.severity === 'critical' ? 'fail' : i.severity === 'major' ? 'warn' : 'info', sevLabel[i.severity] || i.severity)}</td>
+        <td class="small">${esc(i.kind)}</td><td class="small">${esc(i.problem)}</td><td class="small">${esc(i.suggestion)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="small muted">현업 지적이 없어요.</p>'}`;
 }
 
 function checksHtml(v) {

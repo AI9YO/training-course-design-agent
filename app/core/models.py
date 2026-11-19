@@ -256,7 +256,7 @@ class Finding(BaseModel):
     """모든 검증 지적의 공통형."""
 
     id: str = ""
-    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration"]
+    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration", "practitioner"]
     nature: Literal["objective", "ambiguous"]               # [F]
     consistency: str | None = None
     merged_into: str | None = None                          # §4.3 병합·기각돼도 보존
@@ -308,7 +308,8 @@ class Version(BaseModel):
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)
     # 에이전트 파이프라인 기록 (pipeline == "agent"일 때만 채움)
-    pipeline: Literal["quick", "agent"] = "quick"
+    pipeline: Literal["quick", "agent", "agent_practitioner"] = "quick"
+    practitioner: dict | None = None                        # 현업 에이전트 결과 (agent_practitioner만)
     agent_checks: dict | None = None                         # check_* 5개 결과 (코드)
     agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
     journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
@@ -417,7 +418,7 @@ class DesignVerdict(BaseModel):
     rules: VerdictAxis
     learners: VerdictAxis
     warnings: list[str] = Field(default_factory=list)
-    threshold: float = 3.1                   # 참고 기준 (평균). 합격 여부는 커버 판정으로 정한다
+    threshold: float = 3.0                   # 학습자 평균 합격 기준 (커버 대상 수료 가능과 함께 본다)
     avg: float = 0.0
     review_score: str | None = None
     # 커버 판정: {"covered": [...], "uncovered": [...], "support": [{"name", "completion"}], "excluded": [...], "weakest": 이름}

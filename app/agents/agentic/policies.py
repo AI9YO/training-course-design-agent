@@ -10,6 +10,7 @@ import hashlib
 from app.agents.agentic.generator import GeneratorToolbox
 from app.agents.agentic.learner import LearnerToolbox
 from app.agents.agentic.pipeline import Policies
+from app.agents.agentic.practitioner import PractitionerToolbox
 from app.agents.agentic.validator import ValidatorToolbox
 
 SUPPLEMENT = "비전공자 보충 실습"
@@ -147,4 +148,22 @@ def validator_policy(tb: ValidatorToolbox):
     return run
 
 
-DEMO = Policies(generator=generator_policy, student=student_policy, validator=validator_policy)
+def practitioner_policy(tb: PractitionerToolbox):
+    """시연용 현업 에이전트: 프로젝트 교과에 개선권장 1건(치명적은 내지 않아 반려를 일으키지 않음)."""
+    def run(message: str, act) -> None:
+        act("get_brief", why="목표 직무와 대상 확인")
+        act("get_check_results", why="숫자는 코드 결과를 근거로")
+        course = act("view_course", why="교과와 프로젝트 구성 확인")
+        subs = course["subjects"]
+        cap = next((s for s in subs if s["category"] == "capstone"), subs[-1] if subs else None)
+        if cap:
+            act("view_subject", why="프로젝트가 실무에 가까운지 확인", subject_id=cap["id"])
+            act("report_issue", why="포트폴리오 차별점 지적", kind="포트폴리오", subject_id=cap["id"],
+                problem="프로젝트에 배포 뒤 운영(모니터링·개선) 단계가 드러나지 않음", severity="개선권장",
+                suggestion="프로젝트 마지막 1주를 배포 뒤 사용자 피드백 반영·모니터링으로 배정", quote=cap["title"])
+        act("finish", why="검토 완료", overall="시연용 현업 총평", portfolio_score=3)
+    return run
+
+
+DEMO = Policies(generator=generator_policy, student=student_policy, validator=validator_policy,
+                practitioner=practitioner_policy)

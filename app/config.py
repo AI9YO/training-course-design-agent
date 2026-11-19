@@ -21,5 +21,8 @@ MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")
 WORKSPACE = Path(os.environ.get("UCA_WORKSPACE", ROOT / "workspace"))   # 업로드 원본·채운 서식 파일
-# 4단계 생성·검증 방식: agent = 도구를 쓰는 생성·검증·학생 에이전트(기본), quick = 단발 호출 워크플로(빠르고 싸다)
-PIPELINE = os.environ.get("UCA_PIPELINE", "agent")
+# 4단계 생성·검증 방식: agent_practitioner = 생성·검증·학생 + 현업 에이전트(기본, 현업 지적도 1회 반영),
+# agent = 생성·검증·학생 에이전트(비교용), quick = 단발 호출 워크플로(빠르고 싸다)
+PIPELINE = os.environ.get("UCA_PIPELINE", "agent_practitioner")
+# 현업 모드에서 비전공자 비율(%)이 이 값 이상이면 학생 의견을 우선한다. 미만이면 학생 사유(수료 불가 등)는 반려·불합격 대신 경고
+STUDENT_PRIORITY_RATIO = float(os.environ.get("UCA_STUDENT_PRIORITY_RATIO", "80"))

@@ -88,13 +88,14 @@ python3 -m venv .venv
 
 ## 4단계 생성·검증 에이전트
 
-4단계는 기본으로 **도구를 쓰는 에이전트 3종**이 돈다(`UCA_PIPELINE=agent`). 판정은 그대로 코드가 한다.
+4단계는 기본으로 **도구를 쓰는 에이전트 4종**(생성·검증·학생·현업)이 돈다(`UCA_PIPELINE=agent_practitioner`). 판정은 그대로 코드가 한다.
 
 ```
 ① 생성 에이전트 (도구 24개)  자료 보기 → 계획 → 교과 쓰기 → 시간 배분(코드 계산) → 숙련목표·퀴즈 → check_* ⇄ 고치기 → finish
 ② 완료 관문 (코드)          check_hours·check_sequence·check_coverage에 FAIL이 있으면 finish 거부
-③ 검증 (동시에, 블라인드)    검증 에이전트(전문가·심사위원, 도구 9개) + 학생 에이전트 ×N(도구 10개)
-④ 반려 판단 (코드)          수료 불가 · 학생 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회
+③ 검증 (동시에, 블라인드)    검증 에이전트(전문가·심사위원, 도구 9개) + 학생 에이전트 ×N(도구 10개) + 현업 에이전트(도구 6개)
+④ 반려 판단 (코드)          수료 불가 · 학생 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 · 현업 지적(치명적·개선권장) → ①로 1회
+                           (비전공자 비율이 80% 미만이면 학생 사유는 반려 대신 경고)
 ⑤ 마무리                   의도 대조 → 2축 판정(학생 점수 = AI 점수와 일지 점수의 평균, 비전공자 비율 가중 평균) → 수정 지시
 ```
 
@@ -102,7 +103,7 @@ python3 -m venv .venv
 - 시연(`/demo`)·테스트: `app/agents/agentic/policies.py`의 정해진 도구 호출 순서로 같은 경로를 돈다(AI 호출 없음).
 - 기록: 도구 호출·이유(`why`)·결과가 버전의 `agent_trace`에, 학생 수강 일지가 `journals`에 남는다.
 - **LangSmith**로 도구 선택 흐름을 보려면 서버를 띄우기 전에 `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, (선택) `LANGSMITH_PROJECT`를 설정한다. 켜면 편성표·도구 입출력이 LangSmith로 전송된다.
-- 단발 호출 방식으로 돌리려면 `UCA_PIPELINE=quick`.
+- 현업 에이전트 없이 돌리려면 `UCA_PIPELINE=agent`, 단발 호출 방식은 `UCA_PIPELINE=quick`.
 - 코드: `app/agents/agentic/`(runtime·generator·validator·learner·pipeline·policies·tracing), `app/core/agent_checks.py`, `prompts/*_agent.md`. 설계 배경은 설계안 문서 참고.
 
 ## 환경 변수
@@ -117,7 +118,7 @@ python3 -m venv .venv
 | `UCA_RUN_BUDGET` | `5` | 작업 1회 상한 (USD). 넘으면 그때까지의 결과를 저장하고 '중단됨' |
 | `UCA_MAX_CONCURRENCY` | `4` | 동시에 띄우는 `claude -p` 수 (모든 과정 합산) |
 | `UCA_BASIC_AUTH` | (없음) | `아이디:비밀번호`. 설정하면 모든 화면·API에 기본 인증 |
-| `UCA_PIPELINE` | `agent` | 4단계 방식. `agent` = 생성·검증·학생 에이전트, `quick` = 단발 호출 워크플로 |
+| `UCA_PIPELINE` | `agent_practitioner` | 4단계 방식. `agent_practitioner` = 생성·검증·학생·현업 에이전트, `agent` = 현업 에이전트 없이, `quick` = 단발 호출 워크플로 |
 | `LANGSMITH_TRACING` / `LANGSMITH_API_KEY` / `LANGSMITH_PROJECT` | (없음) | 설정하면 에이전트 도구 호출을 LangSmith에 기록 |
 | `UCA_BRAND_NAME` / `UCA_BRAND_TAGLINE` | 훈련과정 설계 에이전트 / … | 화면에 보이는 서비스 이름·한 줄 소개 |
 | `UCA_DOC_FONT` | 맑은 고딕 | 내보내는 엑셀·워드·파워포인트 글꼴 |

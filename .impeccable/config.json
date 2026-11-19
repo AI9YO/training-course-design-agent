@@ -53,6 +53,33 @@
         ],
         "createdAt": "2026-11-18T12:34:35.276Z",
         "reason": "관문 기록(.gatelog)의 2px 회색 선은 카드 강조가 아니라 시간 순서 타임라인의 축"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/앱_이번주/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:33.877Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/소개페이지/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:34.079Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/디자인_점검/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:34.257Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
       }
     ]
   }

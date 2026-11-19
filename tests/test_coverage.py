@@ -1,4 +1,4 @@
-"""커버 범위 판정 (docs/설계_커버리지_판정.md): 커버 대상 전원 수료 가능 = 학습자 축 합격.
+"""학습자 축 = 커버 대상 전원 수료 가능 + (가중) 평균 ≥ 기준(기본 3.0) (docs/설계_커버리지_판정.md).
 
 AI를 부르지 않는다.
 """
@@ -22,19 +22,31 @@ def result(pid: str, completion: str, avg: float = 3.0) -> PersonaResult:
     return PersonaResult(persona_id=pid, name=pid, runs=1, scores={}, avg=avg, completion=completion)
 
 
-def learners(personas, r, threshold=3.1):
+def learners(personas, r, threshold=3.0):
     return judge(CHECKS, [], personas, None, threshold, roster=r)
 
 
 # ── 판정 ──
 
-def test_all_covered_can_complete_passes_even_below_old_average():
-    vd = learners([result("csmajor", "ok", 3.0), result("career_change", "risk", 2.6), result("beginner", "risk", 2.5)],
+def test_all_covered_can_complete_and_average_at_threshold_passes():
+    vd = learners([result("csmajor", "ok", 3.4), result("career_change", "risk", 3.0), result("beginner", "risk", 2.9)],
                   roster(nonmajor="exclude"))
     assert vd.learners.passed and vd.passed
     assert vd.coverage["uncovered"] == [] and vd.coverage["weakest"] == "타 전공 + 코딩 입문"
     assert vd.coverage["excluded"] == ["완전 비전공자"]
-    assert any("참고" in w and "합격 여부에는 쓰지 않음" in w for w in vd.warnings)
+
+
+def test_average_below_threshold_fails_even_when_all_covered_can_complete():
+    vd = learners([result("csmajor", "ok", 3.0), result("career_change", "risk", 2.6), result("beginner", "risk", 2.5)],
+                  roster(nonmajor="exclude"))
+    assert not vd.learners.passed and vd.learners.reasons == ["평균 2.70점 < 기준 3.0"]
+    assert vd.coverage["uncovered"] == []
+
+
+def test_soft_completion_from_practitioner_mode_is_a_warning():
+    vd = judge(CHECKS, [], [result("csmajor", "ok", 3.4), result("beginner", "no", 3.0)], None, 3.0,
+               roster=roster(nonmajor="exclude", career_change="exclude"), soft_completion=["beginner"])
+    assert vd.learners.passed and any("현업 우선" in w for w in vd.warnings)
 
 
 def test_covered_learner_who_cannot_complete_fails():
@@ -118,7 +130,7 @@ def test_covered_learner_near_cutoff_is_sent_back_for_margin():
     safe = PersonaResult(persona_id="csmajor", name="전공", runs=1, scores={}, avg=3.6, completion="ok",
                          levels={n: "mid" for n in names})
     pipe = Pipeline.__new__(Pipeline)
-    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=roster(nonmajor="exclude"), threshold=3.1)
+    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=roster(nonmajor="exclude"), threshold=3.0)
     v = Validation(check_report={}, personas=[edge, safe], insufficient=[], weights={"beginner": 0.5, "csmajor": 0.5},
                    review=None, journals=[], blocking_review=[])
     _, must_fix, reasons = pipe._reject_items(cur, v)
