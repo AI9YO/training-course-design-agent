@@ -1,0 +1,374 @@
+{
+ "id": "knewdeal",
+ "name": "K-뉴딜 아카데미 (2026)",
+ "as_of": "2026-11-17",
+ "verified": false,
+ "source_note": "고용노동부 공고 제2026-238호 원문(HWP)에서 직접 인용 · 2026-11-17 확인. 고시·운영규정은 찾지 못함.",
+ "description": "대기업이 직접 설계·운영하는 청년(만 15~34세 미취업) 직업능력개발 프로그램. 고용노동부·산업통상부, 총괄운영기관 한국직업능력연구원. KDT와 별개 사업이라 KDT 규칙(NCS·훈련장려금 등)을 그대로 쓰지 않는다. 1일·주당 시간 상한, 강사 요건, NCS 적용 여부는 공고에 없음 — 확인 필요.",
+ "sources": [
+  {
+   "id": "knd_notice_2026_238",
+   "title": "2026년 K-뉴딜 아카데미사업 운영지원센터 및 참여기업 모집 공고",
+   "kind": "공고",
+   "grade": "1차",
+   "issuer": "고용노동부",
+   "number": "고용노동부 공고 제2026-238호",
+   "issued": "2026-04-22",
+   "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138",
+   "file": "",
+   "checked_at": "2026-11-17",
+   "note": "본문 HWP: https://www.moel.go.kr/common/downloadFile.do?file_seq=20260402105&bbs_seq=20260401138&bbs_id=9&file_ext=hwp"
+  },
+  {
+   "id": "knd_forms_2026_238",
+   "title": "2026년 K-뉴딜 아카데미 신청 서식(서식 1 지정 신청서 · 서식 2 프로그램 운영계획서)",
+   "kind": "공고",
+   "grade": "1차",
+   "issuer": "고용노동부",
+   "number": "고용노동부 공고 제2026-238호 붙임",
+   "issued": "2026-04-22",
+   "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138",
+   "file": "",
+   "checked_at": "2026-11-17",
+   "note": "서식 HWP: https://www.moel.go.kr/common/downloadFile.do?file_seq=20260500158&bbs_seq=20260401138&bbs_id=9&file_ext=hwp"
+  }
+ ],
+ "rules": [
+  {
+   "id": "knewdeal-01",
+   "item": "총 교육시간 400시간 이상",
+   "grade": "conditional",
+   "method": "compute",
+   "description": "공고 본문은 '권장', 심사지표는 '기본 요건'으로 표현이 엇갈림 — 확인 필요. 그래서 조건부 등급.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "아카데미당 3개월 이상, 총 400시간 이상의 교육 시간 확보 권장",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    },
+    {
+     "location": "<별첨2> 참여기업(프로그램) 선정 심사지표 > 프로그램 설계의 우수성(20점)",
+     "quote": "직무분야 50% 이상, 운영기간(3개월) 및 시간(400시간)  등 기본 요건 충족 여부",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": {
+    "metric": "total_hours",
+    "op": ">=",
+    "value": 400,
+    "unit": "시간"
+   }
+  },
+  {
+   "id": "knewdeal-02",
+   "item": "운영기간 3개월 이상",
+   "grade": "conditional",
+   "method": "compute",
+   "description": "1번과 같은 문장. 권장/기본 요건 표현 차이 확인 필요.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "아카데미당 3개월 이상, 총 400시간 이상의 교육 시간 확보 권장",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": {
+    "metric": "duration_months",
+    "op": ">=",
+    "value": 3,
+    "unit": "개월"
+   }
+  },
+  {
+   "id": "knewdeal-03",
+   "item": "직무분야(기업 특화분야 역량) 시간이 전체의 50% 이상",
+   "grade": "required",
+   "method": "judge",
+   "description": "편성표에 '직무분야/자율기획' 구분 칸이 없어 계산하지 못함 — 교과별로 사람이 판단. 나머지는 자율기획(직업공통능력·멘토링·해커톤 등).",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "전체 프로그램 시간의 50% 이상 필수 편성",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-04",
+   "item": "집체형 비대면 실시간 프로그램은 전체 시간의 30% 이하",
+   "grade": "required",
+   "method": "compute",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "전체 프로그램 시간의 30%를 초과할 수 없음",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": {
+    "metric": "remote_realtime_ratio",
+    "op": "<=",
+    "value": 0.3,
+    "unit": "비율(0~1)"
+   }
+  },
+  {
+   "id": "knewdeal-05",
+   "item": "비실시간 원격(녹화 강의 등)은 인정되지 않음",
+   "grade": "required",
+   "method": "compute",
+   "description": "해석 규칙: 원격은 '집체형 비대면 실시간'만 인정하므로 비실시간 시간은 0이어야 한다고 봄 — 확인 필요.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "‘집체형 비대면 실시간 프로그램’에 한하여 인정하되",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.6,
+   "verified": false,
+   "origin": "preset",
+   "condition": {
+    "metric": "nonrealtime_hours",
+    "op": "<=",
+    "value": 0,
+    "unit": "시간"
+   }
+  },
+  {
+   "id": "knewdeal-06",
+   "item": "오프라인 대면 교육이 원칙",
+   "grade": "required",
+   "method": "judge",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "오프라인 대면 교육 운영을 원칙으로 함",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-07",
+   "item": "아카데미당 정원 25명 내외",
+   "grade": "recommended",
+   "method": "judge",
+   "description": "'내외'라 상·하한 수치가 없음. 모집 정원을 사람이 판단.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "아카데미당 25명 내외의 참여 인원으로 운영",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-08",
+   "item": "참여 대상: 만 15~34세 미취업 청년(신청일 고용보험 기준)",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "만 15세 이상 34세 이하의 미취업 청년",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    },
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "취업여부 확인은 참여 신청일 현재 고용보험 피보험자격 기준으로 확인",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-09",
+   "item": "수료 기준: 운영 기간의 80% 이상 출석",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "[서식 2] 프로그램 운영계획서 양식 > 2.3 프로그램 성과지표 > 공통 성과지표",
+     "quote": "수료기준 : 프로그램 운영 기간의 80% 이상 출석",
+     "source_id": "knd_forms_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-10",
+   "item": "기존 자체 훈련과정의 단순 전환 금지(KDT 참여기업은 차별성 확보)",
+   "grade": "required",
+   "method": "judge",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 프로그램 편성기준",
+     "quote": "기존 자체 훈련과정을 지원사업으로 단순 전환하는 것은 불가하며, 특히 KDT 旣 참여기업은 기존 과정과 명확한 차별성을 확보하여 설계",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-11",
+   "item": "참여 청년 재해보험 가입",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "institution",
+   "evidence": [
+    {
+     "location": "Ⅲ. 참여기업(프로그램) 공모 > 아카데미 운영비 지원기준",
+     "quote": "참여 청년의 안전 확보를 위한 재해보험 가입은 필수 의무",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-12",
+   "item": "제출 서류: 신청 공문, 지정 신청서(서식 1), 운영계획서(서식 2), 기관 증명서, 기타 증빙",
+   "grade": "required",
+   "method": "statement",
+   "description": "서식 1은 운영지원센터 없이 참여하면 제출 불요. 신청서·운영계획서는 한글 1개·PDF 1개.",
+   "on_violation": "",
+   "scope": "submission",
+   "evidence": [
+    {
+     "location": "Ⅳ. 신청 및 심사 절차 > 제출서류",
+     "quote": "① 신청 공문 1부",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-13",
+   "item": "운영계획서 본문 50쪽 이내",
+   "grade": "recommended",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "submission",
+   "evidence": [
+    {
+     "location": "[서식 2] 프로그램 운영계획서 양식 > 작성 안내사항",
+     "quote": "본문은 되도록 50p 이내로 작성",
+     "source_id": "knd_forms_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-14",
+   "item": "운영계획서에 프로그램 특성을 반영한 출결 방식 기재",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "submission",
+   "evidence": [
+    {
+     "location": "[서식 2] 프로그램 운영계획서 양식 > 프로그램 운영계획 요약 > 프로그램 관리",
+     "quote": "프로그램 특성을 반영한 출결 방식(필수기재)",
+     "source_id": "knd_forms_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "knewdeal-15",
+   "item": "선정 심사 총점 75점 미만은 선정 제외",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "심사 배점: 이해도 15 · 적격성 15 · 설계 20 · 주도성·자원 20 · 모집·관리 15 · 성과·취업연계 15, 가점 +10 (별첨2).",
+   "on_violation": "",
+   "scope": "submission",
+   "evidence": [
+    {
+     "location": "Ⅳ. 신청 및 심사 절차 > 선정절차",
+     "quote": "평가 총점이 75점 미만인 기업·프로그램은 선정 대상에서 제외",
+     "source_id": "knd_notice_2026_238",
+     "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20260401138"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  }
+ ]
+}

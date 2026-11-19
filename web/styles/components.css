@@ -628,3 +628,7 @@ tr.changed-flash > td { animation: row-flash 1.8s var(--ease-out); }
 .pc-block ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 4px; }
 .pc-block .more summary { cursor: pointer; color: var(--accent); font-weight: 600; margin-top: 6px; list-style: none; }
 .pc-block .more summary::-webkit-details-marker { display: none; }
+
+/* 넓은 화면(콘솔·자료실·템플릿)에는 단계 목록이 없다: 서랍을 열면 본문 | 서랍 두 칸 */
+.shell.wide.drawer-open { grid-template-columns: minmax(0, 1fr) var(--drawer-w); max-width: 1480px; }
+@media (max-width: 1024px) { .shell.wide.drawer-open { grid-template-columns: minmax(0, 1fr); } }
