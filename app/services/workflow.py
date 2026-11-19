@@ -430,6 +430,8 @@ class Workflow:
                      "instruct": 1}
             default = {"agent:generator": 1.2, "agent:validator": 0.4, "agent:student": 0.25, "intent": 0.04, "instruct": 0.05}
             factor = {"agent:generator": 1.5, "agent:validator": 1.5, "agent:student": 1.5}
+            if self.pipeline_of(project) == "agent_practitioner":
+                calls["agent:practitioner"], default["agent:practitioner"], factor["agent:practitioner"] = 1, 0.15, 1.5
         else:
             calls = {"schedule": 1, "persona": len(roster) * runs, "review": 1, "intent": int(intent), "instruct": 1}
             default = {"schedule": 0.15, "persona": 0.02, "review": 0.08, "intent": 0.04, "instruct": 0.05}
@@ -474,15 +476,15 @@ class Workflow:
         return self._judge(project, v)
 
     def _judge(self, project: dict, v: Version, weights: dict | None = None, insufficient: list[str] = (),
-               extra_rule_fails: list[str] = ()) -> Version:
+               extra_rule_fails: list[str] = (), soft_completion: list[str] = ()) -> Version:
         """2축 판정 + 지적 정리 (코드). 에이전트 파이프라인은 가중치·충실도·check_* FAIL을 함께 넘긴다."""
         rules = rules_of(project)
         threshold = project["data"].get("threshold", DEFAULT_THRESHOLD)
         v.verdict = judge(v.checks, v.schedule_checks, v.persona_results, v.review, threshold, weights=weights,
                           insufficient=list(insufficient), extra_rule_fails=list(extra_rule_fails),
-                          roster=roster_of(project))
+                          soft_completion=list(soft_completion), roster=roster_of(project))
         v.diagnosis = diagnose(v, roster_of(project), Conditions.model_validate(project["data"]["conditions"]))
-        fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules})
+        fs = findings(v.checks, v.schedule_checks, v.persona_results, v.review, {r.id: r for r in rules}, v.practitioner)
         fs += [Finding(source="rule", nature="objective", severity="critical", problem=f"코드 점검: {x}",
                        suggestion="생성 에이전트 수정 모드에서 고치기") for x in extra_rule_fails]
         regs = project["data"].get("regulations")
@@ -571,7 +573,8 @@ class Workflow:
             criteria=notice.get("criteria", []), domain=load_domain(project["domain_id"]), articles=articles,
             announcement="\n\n".join(d["text"] for d in docs if d["kind"] in ("announcement", "criteria") and d.get("text")),
             parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks),
-            must_fix=dict(must_fix or {}), max_rejections=max_rejections)
+            must_fix=dict(must_fix or {}), max_rejections=max_rejections,
+            practitioner=self.pipeline_of(project) == "agent_practitioner")
 
     def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
                      feedback: list[str], locks: list[str] | None = None, must_fix: dict[str, str] | None = None,
@@ -597,7 +600,7 @@ class Workflow:
                 project["data"]["regulations"] = known + extra
         v = Version(project_id=pid, no=self.store.next_version_no(pid), origin=origin, parent=parent.no if parent else None,
                     curriculum=cur, change_summary=out.change_summary, round=1 + len(out.rejections), locks=locks,
-                    diff=diff_versions(parent.curriculum, cur) if parent else None, pipeline="agent",
+                    diff=diff_versions(parent.curriculum, cur) if parent else None, pipeline=self.pipeline_of(project),
                     agent_trace=out.trace, journals=out.validation.journals, rejections=out.rejections,
                     operator_review=out.notes + list(dict.fromkeys(lock_log)))
         v = self._apply_agent_validation(project, v, out.validation)
@@ -607,15 +610,21 @@ class Workflow:
         """검증 에이전트·학생 에이전트 결과를 버전에 넣고 2축 판정을 낸다 (판정은 코드)."""
         c = Conditions.model_validate(project["data"]["conditions"])
         rules = rules_of(project)
-        v.pipeline = "agent"
+        inp = self._agent_inputs(project)
+        v.pipeline = "agent_practitioner" if inp.practitioner else "agent"
+        v.practitioner = val.practitioner
+        v.operator_review = list(dict.fromkeys(v.operator_review + val.student_warnings))
         v.checks = check(rules, v.curriculum)
         v.schedule_checks = check_schedule(v.curriculum, c, project_ratio_floor(c, rules))
         v.agent_checks = val.check_report
-        v.roster = [p.id for p in self._agent_inputs(project).roster]
+        v.roster = [p.id for p in inp.roster]
         v.persona_results, v.review = val.personas, val.review
         # 순서·빠진 것 FAIL은 생성 에이전트가 만든 편성표(계획이 있는 것)에만 규정 축으로 묻는다. 가져온 편성표는 퀴즈·숙련목표가 없다
         extra = agent_checks.blocking_fails(val.check_report, ("check_sequence", "check_coverage")) if v.curriculum.plan else []
-        return self._judge(project, v, weights=val.weights, insufficient=val.insufficient, extra_rule_fails=extra)
+        # 현업 우선(비전공자 비율 < 기준): 비전공자 학생의 '수료 불가'는 불합격 대신 경고
+        soft = [] if inp.student_priority else [p.name for p in inp.roster if p.group != "major"]
+        return self._judge(project, v, weights=val.weights, insufficient=val.insufficient, extra_rule_fails=extra,
+                           soft_completion=soft)
 
     def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress, evaluate: bool = True) -> Version:
         """학습자 평가 → 의도 대조 → 수정 지시 → 저장. 생성본과 가져온 편성표가 함께 쓴다.

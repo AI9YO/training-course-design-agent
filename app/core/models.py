@@ -48,6 +48,7 @@ class Evidence(BaseModel):
     quote: str
     matched: bool | None = None      # 공고 원문 대조 결과 (None = 대조 전)
     url: str | None = None
+    source_id: str | None = None     # 템플릿 근거 문서(RulePreset.sources) 연결
 
 
 class Condition(BaseModel):
@@ -77,12 +78,30 @@ class Rule(BaseModel):
     decision_note: str = ""
 
 
+class TemplateSource(BaseModel):
+    """템플릿(사업 프리셋)을 이루는 근거 문서. 규칙의 근거(Evidence.source_id)가 이 id를 가리킨다."""
+
+    id: str
+    title: str
+    kind: Literal["법령", "고시", "공고", "지침", "안내", "보도", "기타"] = "기타"
+    grade: Literal["1차", "2차"] = "2차"     # 1차 = 법령·고시·공고 원문, 2차 = 안내·보도·전재
+    issuer: str = ""                          # 발행 기관
+    number: str = ""                          # 고시·공고 번호
+    issued: str = ""                          # 발행·시행일 (YYYY-MM-DD)
+    url: str = ""
+    file: str = ""                            # data/regulations/ 아래 원문 파일 이름
+    checked_at: str = ""                      # 마지막으로 원문을 확인한 날
+    note: str = ""
+
+
 class RulePreset(BaseModel):
     id: str
     name: str
     as_of: str | None = None
     verified: bool = False
     source_note: str = ""
+    description: str = ""                     # 어떤 사업인지 한두 문장
+    sources: list[TemplateSource] = Field(default_factory=list)
     rules: list[Rule]
 
 
@@ -237,7 +256,7 @@ class Finding(BaseModel):
     """모든 검증 지적의 공통형."""
 
     id: str = ""
-    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration"]
+    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration", "practitioner"]
     nature: Literal["objective", "ambiguous"]               # [F]
     consistency: str | None = None
     merged_into: str | None = None                          # §4.3 병합·기각돼도 보존
@@ -289,7 +308,8 @@ class Version(BaseModel):
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)
     # 에이전트 파이프라인 기록 (pipeline == "agent"일 때만 채움)
-    pipeline: Literal["quick", "agent"] = "quick"
+    pipeline: Literal["quick", "agent", "agent_practitioner"] = "quick"
+    practitioner: dict | None = None                        # 현업 에이전트 결과 (agent_practitioner만)
     agent_checks: dict | None = None                         # check_* 5개 결과 (코드)
     agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
     journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
@@ -398,7 +418,7 @@ class DesignVerdict(BaseModel):
     rules: VerdictAxis
     learners: VerdictAxis
     warnings: list[str] = Field(default_factory=list)
-    threshold: float = 3.1                   # 참고 기준 (평균). 합격 여부는 커버 판정으로 정한다
+    threshold: float = 3.0                   # 학습자 평균 합격 기준 (커버 대상 수료 가능과 함께 본다)
     avg: float = 0.0
     review_score: str | None = None
     # 커버 판정: {"covered": [...], "uncovered": [...], "support": [{"name", "completion"}], "excluded": [...], "weakest": 이름}

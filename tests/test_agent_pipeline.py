@@ -39,7 +39,7 @@ def setup(tmp_path, policies=pol.DEMO):
         if r.get("merge_flag") == "missing_suspect":
             wf.decide_rule(p["id"], r["id"], "apply", "op")
     wf.confirm_rules(p["id"], "op")
-    wf.set_conditions(p["id"], demo_conditions(), base_roster("game_dev"), runs=1, threshold=3.1)
+    wf.set_conditions(p["id"], demo_conditions(), base_roster("game_dev"), runs=1, threshold=3.0)
     return wf, p["id"]
 
 
@@ -278,7 +278,7 @@ def test_worse_revision_after_rejection_is_not_kept(tmp_path):
     j = wait(wf.store, wf.start_generation(pid))
     assert j["status"] == "done", j
     v = wf.store.version(pid, 1)
-    assert len(v.rejections) == 2                                   # 최대 2회
+    assert len(v.rejections) == 1                                   # 최대 1회 (agent-pipeline 기준)
     assert not any(pol.SUPPLEMENT in s.topics for c in v.curriculum.courses for s in c.subjects)
     assert v.verdict.avg == 2.7 and any("더 나은 편성표" in n for n in v.operator_review)
     assert not v.verdict.learners.passed
@@ -302,7 +302,7 @@ def test_must_fix_prefers_subjects_most_weighted_learners_find_hard():
                 person("n2", 2.0, {"D", "E"}), person("n3", 2.0, {"E"})]
     weights = learner_weights({"cs": "major", "n1": "non_major", "n2": "non_major", "n3": "non_major"}, 60)
     pipe = Pipeline.__new__(Pipeline)
-    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=[], threshold=3.1)
+    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=[], threshold=3.0)
     v = Validation(check_report={}, personas=personas, insufficient=[], weights=weights, review=None,
                    journals=[], blocking_review=[])
     _, must_fix, reasons = pipe._reject_items(cur, v)

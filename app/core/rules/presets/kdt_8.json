@@ -1,124 +1,352 @@
 {
-  "id": "kdt_8",
-  "name": "K-디지털 트레이닝 (2025~ 첨단산업·디지털 핵심 실무인재 양성훈련)",
-  "as_of": "2026-10-26",
-  "verified": false,
-  "source_note": "이익준 data/rules_kdt.json 변환",
-  "rules": [
+ "id": "kdt_8",
+ "name": "K-디지털 트레이닝 (2025~ 첨단산업·디지털 핵심 실무인재 양성훈련)",
+ "as_of": "2026-11-17",
+ "verified": false,
+ "source_note": "이익준 data/rules_kdt.json 변환 · 근거 보강 2026-11-17(1차 원문 인용)",
+ "sources": [
+  {
+   "id": "work24_kdt_course",
+   "title": "고용24 KDT 과정 안내",
+   "kind": "안내",
+   "grade": "2차",
+   "issuer": "고용노동부(고용24)",
+   "number": "",
+   "issued": "",
+   "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6",
+   "file": "",
+   "checked_at": "",
+   "note": ""
+  },
+  {
+   "id": "work24_kdt_guide",
+   "title": "고용24 KDT 제도 안내",
+   "kind": "안내",
+   "grade": "2차",
+   "issuer": "고용노동부(고용24)",
+   "number": "",
+   "issued": "",
+   "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197",
+   "file": "",
+   "checked_at": "",
+   "note": ""
+  },
+  {
+   "id": "field_reg_2026_32",
+   "issuer": "고용노동부",
+   "number": "고용노동부 고시 제2026-32호",
+   "issued": "2026-05-11",
+   "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012",
+   "file": "현장 실무인재 양성을 위한 직업능력개발훈련 운영규정(고용노동부고시)….pdf",
+   "note": "제14~23조가 첨단산업 디지털 핵심 실무인재 양성훈련(K-디지털 트레이닝) 요건",
+   "title": "현장 실무인재 양성을 위한 직업능력개발훈련 운영규정",
+   "kind": "고시",
+   "grade": "1차",
+   "checked_at": "2026-11-17"
+  },
+  {
+   "id": "card_reg_2026_39",
+   "issuer": "고용노동부",
+   "number": "고용노동부 고시 제2026-39호",
+   "issued": "2026-05-11",
+   "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=164650521",
+   "file": "국민내일배움카드 운영규정(고용노동부고시)(제2026-39호)(20260511).pdf",
+   "note": "본문은 저장소 PDF, 별표는 법제처 전문(card_reg_2026_39_fulltext.txt)에서 인용",
+   "title": "국민내일배움카드 운영규정",
+   "kind": "고시",
+   "grade": "1차",
+   "checked_at": "2026-11-17"
+  },
+  {
+   "id": "ksqa_kdt_2026_41",
+   "issuer": "한국직업능력심사평가원",
+   "number": "공고 제2026-41호",
+   "issued": "2026-08-03",
+   "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201",
+   "file": "ksqa_2026_kdt_briefing.txt",
+   "note": "공고 본문은 스캔본이라 같은 내용이 글자로 있는 공고 별첨에서 인용",
+   "title": "2026년도 K-디지털 트레이닝 심사평가 계획 공고 — 설명회 자료(공고 별첨)",
+   "kind": "공고",
+   "grade": "1차",
+   "checked_at": "2026-11-17"
+  },
+  {
+   "id": "ksqa_kdt_2026_41_guide",
+   "issuer": "한국직업능력심사평가원",
+   "number": "공고 제2026-41호",
+   "issued": "2026-08-03",
+   "url": "https://www.ksqa.or.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000000139516&fileSn=3",
+   "file": "ksqa_2026_kdt_guide.txt",
+   "note": "공고 본문은 스캔본이라 같은 내용이 글자로 있는 공고 별첨에서 인용",
+   "title": "2026년도 K-디지털 트레이닝 심사평가 계획 공고 — 심사 신청 가이드(공고 별첨)",
+   "kind": "공고",
+   "grade": "1차",
+   "checked_at": "2026-11-17"
+  }
+ ],
+ "rules": [
+  {
+   "id": "kdt_8-01",
+   "item": "일반·고성과 과정 총 훈련시간 350시간 이상",
+   "grade": "required",
+   "method": "compute",
+   "condition": {
+    "metric": "total_hours",
+    "op": ">=",
+    "value": 350,
+    "unit": "시간"
+   },
+   "description": "출처 등급: 확인(고용24)",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
     {
-      "id": "kdt_8-01",
-      "item": "일반·고성과 과정 총 훈련시간 350시간 이상",
-      "grade": "required",
-      "method": "compute",
-      "condition": {
-        "metric": "total_hours",
-        "op": ">=",
-        "value": 350,
-        "unit": "시간"
-      },
-      "description": "출처 등급: 확인(고용24)",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [
-        {
-          "location": "확인(고용24)",
-          "quote": "고용24 KDT 과정 안내",
-          "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6"
-        }
-      ],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
+     "location": "확인(고용24)",
+     "quote": "고용24 KDT 과정 안내",
+     "url": "https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf2.do?pageId=6",
+     "source_id": "work24_kdt_course"
     },
     {
-      "id": "kdt_8-02",
-      "item": "기업 실전 프로젝트(PBL) 전체의 30% 이상",
-      "grade": "required",
-      "method": "compute",
-      "condition": {
-        "metric": "project_ratio",
-        "op": ">=",
-        "value": 0.3,
-        "unit": "비율(0~1)"
-      },
-      "description": "출처 등급: 확인(고용24)",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [
-        {
-          "location": "확인(고용24)",
-          "quote": "고용24 KDT 제도 안내",
-          "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197"
-        }
-      ],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
+     "location": "제14조②",
+     "quote": "훈련기간은 3개월 이상 1년 이하이고, 소정훈련시간은 350시간 이상이어야 한다",
+     "source_id": "field_reg_2026_32",
+     "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012"
     },
     {
-      "id": "kdt_8-03",
-      "item": "[미확인] 이론·실습 비율",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-04",
-      "item": "[미확인] 집체·원격 혼합 허용 비율",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-05",
-      "item": "[미확인] 1일 훈련시간 상한",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-06",
-      "item": "[미확인] 수료 기준 출석률",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
-    },
-    {
-      "id": "kdt_8-07",
-      "item": "[미확인] 사업 신청서 항목",
-      "grade": "human_check",
-      "method": "human_check",
-      "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
-      "on_violation": "",
-      "scope": "course",
-      "evidence": [],
-      "confidence": 0.5,
-      "verified": false,
-      "origin": "preset"
+     "location": "설명회 자료 43쪽",
+     "quote": "총 훈련시간 350시간 이상, 훈련기간 3개월 이상 1년 이하로 편성해야 하며",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
     }
-  ]
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-02",
+   "item": "기업 실전 프로젝트(PBL) 전체의 30% 이상",
+   "grade": "required",
+   "method": "compute",
+   "condition": {
+    "metric": "project_ratio",
+    "op": ">=",
+    "value": 0.3,
+    "unit": "비율(0~1)"
+   },
+   "description": "출처 등급: 확인(고용24)",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "확인(고용24)",
+     "quote": "고용24 KDT 제도 안내",
+     "url": "https://m.work24.go.kr/cm/c/f/1100/selecSystInfo.do?systId=SI00000423&systClId=SC00000197",
+     "source_id": "work24_kdt_guide"
+    },
+    {
+     "location": "제15조⑤4호",
+     "quote": "프로젝트 학습을 전체 훈련시간의 100분의 30 이상 편성할 것",
+     "source_id": "field_reg_2026_32",
+     "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012"
+    },
+    {
+     "location": "설명회 자료 43쪽",
+     "quote": "참여기업의 직무, 생산물, 수요 등을 반영하여 총 훈련시간의 30% 이상 프로젝트 학습 편성",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-03",
+   "item": "[미확인] 이론·실습 비율",
+   "grade": "human_check",
+   "method": "human_check",
+   "description": "편성시간을 이론·실기로 나눠 입력하라는 규정만 있고 비율 기준은 없음.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "심사 신청 가이드 ⑤",
+     "quote": "교과목의 편성시간을 이론과 실기로 구분하여 입력합니다",
+     "source_id": "ksqa_kdt_2026_41_guide",
+     "url": "https://www.ksqa.or.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000000139516&fileSn=3"
+    }
+   ],
+   "confidence": 0.6,
+   "verified": false,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-04",
+   "item": "훈련 방식: 집체(대면) 원칙, 비대면 실시간 100%면 정원 40명 이하",
+   "grade": "required",
+   "method": "judge",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "설명회 자료 '훈련 방법'",
+     "quote": "집체훈련(대면) 편성 원칙",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    },
+    {
+     "location": "설명회 자료 '훈련 방법'",
+     "quote": "비대면 실시간 훈련의 비율이 100%인 경우 훈련 정원은 40명 이하로 제한",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-07",
+   "item": "제출: 훈련운영계획서·참여기업 협약서 등(HRD-Net 신청)",
+   "grade": "required",
+   "method": "statement",
+   "description": "미확인 항목은 강제 규정이 아니며, 공고문·심사 가이드 원문 확인이 필요합니다.",
+   "on_violation": "",
+   "scope": "submission",
+   "evidence": [
+    {
+     "location": "설명회 자료 31쪽",
+     "quote": "훈련운영계획서, 참여기업 협약서,",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset"
+  },
+  {
+   "id": "kdt_8-08",
+   "item": "기업 협약 필수: 참여기업 2개 이상(선도기업 아카데미는 예외)",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "제14조③",
+     "quote": "별지 제7호 서식에 따라 개별 기업과 협약을 체결해야 한다",
+     "source_id": "field_reg_2026_32",
+     "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012"
+    },
+    {
+     "location": "설명회 자료 39쪽",
+     "quote": "훈련 운영 관련 역할을 수행하는 참여기업 2개 이상 확보하고, 훈련기관-참여기업 간 협약 필수",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": null
+  },
+  {
+   "id": "kdt_8-09",
+   "item": "1일 훈련시간 12시간 이하",
+   "grade": "required",
+   "method": "compute",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "제14조②",
+     "quote": "1일 소정훈련시간은 12시간을 초과할 수 없고",
+     "source_id": "field_reg_2026_32",
+     "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012"
+    },
+    {
+     "location": "심사 신청 가이드 ⑬",
+     "quote": "평균 1일 훈련시간 입력은 12시간을 넘을 수 없습니다",
+     "source_id": "ksqa_kdt_2026_41_guide",
+     "url": "https://www.ksqa.or.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000000139516&fileSn=3"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": {
+    "metric": "daily_hours",
+    "op": "<=",
+    "value": 12,
+    "unit": "시간"
+   }
+  },
+  {
+   "id": "kdt_8-10",
+   "item": "훈련기간 3개월 이상 1년 이하",
+   "grade": "required",
+   "method": "compute",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "제14조②",
+     "quote": "훈련기간은 3개월 이상 1년 이하이고, 소정훈련시간은 350시간 이상이어야 한다",
+     "source_id": "field_reg_2026_32",
+     "url": "https://www.law.go.kr/LSW/admRulLsInfoR.do?admRulSeq=2100000279012"
+    },
+    {
+     "location": "설명회 자료 43쪽",
+     "quote": "총 훈련시간 350시간 이상, 훈련기간 3개월 이상 1년 이하로 편성해야 하며",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": {
+    "metric": "duration_months",
+    "op": "between",
+    "value": [
+     3,
+     12
+    ],
+    "unit": "개월"
+   }
+  },
+  {
+   "id": "kdt_8-11",
+   "item": "수료 기준: 소정 훈련일수의 80% 이상 출석",
+   "grade": "required",
+   "method": "statement",
+   "description": "",
+   "on_violation": "",
+   "scope": "course",
+   "evidence": [
+    {
+     "location": "제38조①1호 가목",
+     "quote": "소정훈련일수의 80 퍼센트 이상을 출석한 경우",
+     "source_id": "card_reg_2026_39",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=164650521"
+    },
+    {
+     "location": "설명회 자료 85쪽 '수료율'",
+     "quote": "소정 훈련일수의 80%이상 출석한 훈련생을 수료인원으로 산정",
+     "source_id": "ksqa_kdt_2026_41",
+     "url": "https://www.ksqa.or.kr/?bbsMode=view&bbsId=BBSMSTR_000000000031&nttId=51312&pid=HP010201"
+    }
+   ],
+   "confidence": 0.9,
+   "verified": true,
+   "origin": "preset",
+   "condition": null
+  }
+ ]
 }

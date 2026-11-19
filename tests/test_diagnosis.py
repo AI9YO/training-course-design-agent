@@ -97,7 +97,7 @@ def test_capacity_failure_blocks_second_attempt_until_conditions_change(tmp_path
         wf.start_second_attempt(pid, 1, "op")
     p = wf.store.project(pid)
     c = demo_conditions().model_copy(update={"entry_knowledge": ["상속"], "selection": "사전과정 이수"})
-    wf.set_conditions(pid, c, [x for x in base_roster("game_dev")], runs=1, threshold=3.1)
+    wf.set_conditions(pid, c, [x for x in base_roster("game_dev")], runs=1, threshold=3.0)
     assert p["data"]["conditions"] != wf.store.project(pid)["data"]["conditions"]
     j = wait(wf.store, wf.start_second_attempt(pid, 1, "op"))
     assert j["status"] == "done", j

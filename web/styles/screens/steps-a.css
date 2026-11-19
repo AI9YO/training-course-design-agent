@@ -107,14 +107,14 @@ tr.total td { background: var(--surface-2); }
 .vm-q.pass { fill: var(--status-pass-soft); }
 .vm-warp { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; opacity: .55; }
 .vm-weft { stroke: var(--text-strong); stroke-width: 2; stroke-dasharray: 4 4; opacity: .35; }
-.vm-ql { font-size: 10px; fill: var(--text-subtle); font-weight: 600; }
+.vm-ql { font-size: 12px; fill: var(--text-subtle); font-weight: 600; }
 .vm-ql.pass { fill: var(--status-pass); font-weight: 800; }
-.vm-th { font-size: 10px; fill: var(--text-subtle); font-variant-numeric: tabular-nums; }
-.vm-ax { font-size: 10.5px; fill: var(--text-subtle); font-weight: 600; }
+.vm-th { font-size: 12px; fill: var(--text-subtle); font-variant-numeric: tabular-nums; }
+.vm-ax { font-size: 12px; fill: var(--text-subtle); font-weight: 600; }
 .vm-path { fill: none; stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .vm-pt circle { fill: var(--surface-1); stroke: var(--text-subtle); stroke-width: 1.5; }
-.vm-pt text { font-size: 10.5px; fill: var(--text-subtle); font-weight: 600; }
+.vm-pt text { font-size: 12px; fill: var(--text-subtle); font-weight: 600; }
 .vm-pt.cur circle { fill: var(--accent); stroke: var(--surface-1); stroke-width: 3; }
-.vm-pt.cur text { fill: var(--text-strong); font-weight: 800; font-size: 12px; }
+.vm-pt.cur text { fill: var(--text-strong); font-weight: 800; font-size: 13px; }
 .vm-pt.cur { filter: drop-shadow(0 1px 2px rgb(0 0 0 / .2)); }
 @media (max-width: 1100px) { .vgrid { grid-template-columns: minmax(0, 1fr); } .vmap { max-width: 360px; } }

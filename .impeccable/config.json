@@ -1,0 +1,86 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/landing.html",
+          "web/guide/rules.html",
+          "web/guide/project30.html",
+          "web/guide/check-needed.html"
+        ],
+        "createdAt": "2026-11-16T11:40:19.916Z",
+        "reason": "Claude: detector could not read /static/ stylesheets so every role resolved to 16px; rendered sizes measured in headless Chrome are h1 52px, scene h2 26px, body 16px"
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgb(0, 0, 0)",
+        "files": [
+          "web/landing.html",
+          "web/guide/rules.html",
+          "web/guide/project30.html",
+          "web/guide/check-needed.html"
+        ],
+        "createdAt": "2026-11-16T11:59:18.554Z",
+        "reason": "Claude: skip link is styled by components.css (.skip: accent background, --text-on-accent); detector cannot read /static/ stylesheets so it falls back to default black"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/소개영상/promo.html"
+        ],
+        "createdAt": "2026-11-17T04:27:13.325Z",
+        "reason": "Claude: 배경 #F7F5F0은 팀 브랜딩 계획(docs/브랜딩_계획.md)의 명주색으로 정한 브랜드 바탕이며 습관적 크림색이 아님"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "web/styles/components.css"
+        ],
+        "createdAt": "2026-11-18T12:34:34.825Z",
+        "reason": "숫자 칸(.kpis .kpi) 위쪽 선은 border-radius: 0인 평평한 구분선이라 둥근 카드가 아님"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/styles/screens/steps-c.css"
+        ],
+        "createdAt": "2026-11-18T12:34:35.276Z",
+        "reason": "관문 기록(.gatelog)의 2px 회색 선은 카드 강조가 아니라 시간 순서 타임라인의 축"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/앱_이번주/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:33.877Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/소개페이지/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:34.079Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/디자인_전후/디자인_점검/index.html"
+        ],
+        "createdAt": "2026-11-19T05:14:34.257Z",
+        "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      }
+    ]
+  }
+}

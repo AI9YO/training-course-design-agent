@@ -109,7 +109,7 @@ function formCard(p, sel, d, f) {
   const ext = (d.filename.split('.').pop() || '').toUpperCase();
   return `<div class="fcard ${f && f.needed.length ? 'need' : ''}" id="form-${d.id}">
     <div class="fh">${icon('file-text')}<div><b>${esc(d.filename)}</b><span class="small muted">${esc(ext)}</span></div>
-      ${f ? badge(f.needed.length ? 'warn' : 'pass', f.needed.length ? `확인 필요 ${f.needed.length}` : '채움') : ok ? badge('info', '채우기 전') : badge('unverified', '지원 안 함')}</div>
+      ${f ? badge(f.needed.length ? 'clue' : 'pass', f.needed.length ? `확인 필요 ${f.needed.length}` : '채움') : ok ? badge('info', '채우기 전') : badge('unverified', '지원 안 함')}</div>
     ${!ok ? '<p class="small muted">DOCX·HWPX만 채울 수 있어요. 한글에서 HWPX로 저장해 올려 주세요.</p>'
       : f ? `<div class="meter" aria-hidden="true"><i style="width:${f.slots ? Math.round((f.filled / f.slots) * 100) : 0}%"></i></div>
         <p class="small">칸 ${f.slots}개 중 ${f.filled}개 채움${f.skipped && f.skipped.length ? ` · 건너뜀 ${f.skipped.length}` : ''}</p>

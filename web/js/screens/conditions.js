@@ -79,7 +79,7 @@ export async function renderConditions(el, p) {
           <p class="small muted">추천은 체크하기 전까지 평가에 쓰지 않아요. 요건 검사는 공고 훈련 대상에 드는지 표시만 해요(빼기는 운영자가).</p>
           <div class="grid2">
             <label class="fl"><span>페르소나별 반복 평가 <em class="unit">회</em></span><input name="runs" type="number" min="1" max="5" value="${d.runs}"></label>
-            <label class="fl"><span>참고 평균 기준 <em class="unit">합격에는 쓰지 않음</em></span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
+            <label class="fl"><span>학습자 평균 합격 기준 <em class="unit">점 (기본 3.0)</em></span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
           </div>
         </section>
       </div>
