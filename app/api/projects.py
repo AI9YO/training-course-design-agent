@@ -12,6 +12,8 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import config, deps
+from app.api.timetable import snapshot as timetable_snapshot
+from app.api.timetable import timetables_for
 from app.core.models import Conditions, PersonaSpec
 from app.core.next_action import next_action
 from app.core.prefill import apply as prefill_apply
@@ -401,7 +403,9 @@ class ApproveBody(BaseModel):
 @router.post("/projects/{pid}/versions/{no}/approve")
 def approve(pid: str, no: int, body: ApproveBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.approve, pid, no, _by(x_operator), body.note).model_dump(mode="json")
+    v = _wrap(deps.workflow.approve, pid, no, _by(x_operator), body.note)
+    timetable_snapshot(pid, no)                  # 승인한 순간의 일차별 편성표를 얼린다
+    return v.model_dump(mode="json")
 
 
 @router.post("/projects/{pid}/unapprove")
@@ -420,7 +424,7 @@ def export(pid: str, no: int, fmt: Literal["csv", "xlsx"]) -> Response:
     if fmt == "csv":
         return Response(to_csv(v), media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
-    return Response(to_xlsx(v, p["title"]),
+    return Response(to_xlsx(v, p["title"], timetables_for(p, v)),
                     media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 

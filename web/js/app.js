@@ -32,6 +32,7 @@ async function render() {
   const main = document.getElementById('main');
   const rail = document.getElementById('rail');
   document.getElementById('shell').classList.toggle('wide', r.view !== 'project');
+  document.getElementById('shell').classList.toggle('cal', r.view === 'project' && r.step === 'calendar');   // 넓은 표: 단계 줄을 접는다
   const key = `${r.view}/${r.pid || r.tid || ''}/${r.step || r.tab || ''}`;
   if (key !== lastKey) clearPanel();        // 같은 화면 새로 그리기(작업 완료 등)에는 서랍을 그대로 둔다
   if (r.view !== 'project') {
