@@ -1,0 +1,66 @@
+// 담당자별 권한 분리(화면 쪽). 로그인에서 고른 이름·역할을 이 브라우저에 저장하고,
+// 권한이 없는 버튼은 잠근다. 실제 차단은 서버(app/core/roles.py)가 X-Role 헤더로 한다.
+const KEY_NAME = 'uca.operator';
+const KEY_ROLE = 'uca.role';
+
+// 서버 역할표(/api/roles)를 받기 전·받지 못했을 때 쓰는 기본값
+let catalog = {
+  roles: [
+    { id: 'staff', label: '실무자', desc: '서류·조건 입력, 편성표 생성·수정, 학습 자료와 제출 서류 작성', perms: ['work'] },
+    { id: 'reviewer', label: '검토자', desc: '규정 결정과 규정 확인 관문(2단계)', perms: ['rules'] },
+    { id: 'approver', label: '승인권자', desc: '버전 승인과 승인 취소(6단계)', perms: ['approve'] },
+  ],
+  perms: { work: '작업', rules: '규정 확인', approve: '승인' },
+};
+export function setCatalog(c) { if (c?.roles?.length) catalog = c; }
+export const roleList = () => catalog.roles;
+
+const get = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+export function session() {
+  const role = catalog.roles.find((r) => r.id === get(KEY_ROLE));
+  return { name: get(KEY_NAME), role: role ? role.id : '', label: role ? role.label : '', perms: role ? role.perms : [] };
+}
+export function signIn(name, role) {
+  try { localStorage.setItem(KEY_NAME, name.trim()); localStorage.setItem(KEY_ROLE, role); } catch { /* 저장 불가 환경 */ }
+}
+export function signOut() {
+  try { localStorage.removeItem(KEY_ROLE); } catch { /* 무시 */ }
+}
+export const can = (perm) => session().perms.includes(perm);
+/** 이 권한을 가진 역할 이름들 */
+export const holders = (perm) => catalog.roles.filter((r) => r.perms.includes(perm)).map((r) => r.label).join('·');
+
+// 단계 화면의 기본 권한. 규정·승인 화면은 버튼마다 data-perm으로 따로 표시한다.
+const STEP_PERM = { rules: 'rules', approve: 'approve' };
+// 권한 표시가 없어도 '작업'으로 보는 버튼(보기·이동 버튼은 제외)
+const WORK_SEL = 'button.btn:not(.link):not([data-preview]):not(#next), button.doc-del, button.doc-split, button#sample, button#skip, button[data-del], button[data-add]';
+
+function lock(b, perm) {
+  if (b.dataset.locked) return;
+  b.dataset.locked = perm;
+  b.disabled = true;
+  b.title = `${holders(perm)} 계정만 할 수 있어요`;
+}
+
+/** 화면(root) 안에서 지금 계정이 할 수 없는 버튼을 잠근다. 화면이 다시 그려져도 유지한다. */
+export function applyLocks(root, step = '') {
+  const s = session();
+  if (!s.role) return;
+  const run = () => {
+    root.querySelectorAll('[data-perm]').forEach((b) => { if (!s.perms.includes(b.dataset.perm)) lock(b, b.dataset.perm); });
+    if (!s.perms.includes('work')) root.querySelectorAll(WORK_SEL).forEach((b) => { if (!b.dataset.perm) lock(b, 'work'); });
+  };
+  run();
+  root._locks?.disconnect();
+  root._locks = new MutationObserver(run);
+  root._locks.observe(root, { childList: true, subtree: true });
+  const need = STEP_PERM[step] || (step ? 'work' : '');
+  const target = root.querySelector('#screen') || root;
+  if (need && !s.perms.includes(need) && !target.querySelector(':scope > .perm-note')) {
+    const n = document.createElement('p');
+    n.className = 'perm-note';
+    n.setAttribute('role', 'note');
+    n.innerHTML = `<svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-lock"/></svg><span><b>${s.label}</b> 계정은 이 단계를 볼 수만 있어요. 진행은 <b>${holders(need)}</b> 계정이 해요.</span>`;
+    target.prepend(n);
+  }
+}
