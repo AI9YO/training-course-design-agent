@@ -20,7 +20,8 @@ def wait(client, job, timeout=30):
     raise AssertionError("작업이 끝나지 않음")
 
 
-def test_full_design_loop_demo(client):
+def test_full_design_loop_demo(quick_client):
+    client = quick_client
     p = client.post("/api/projects", json={"mode": "demo", "title": "게임 프로그래머 과정"}).json()
     pid = p["id"]
 

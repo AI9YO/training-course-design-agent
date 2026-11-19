@@ -26,6 +26,6 @@ def learner_view(cur: Curriculum) -> str:
 
 def reviewer_view(cur: Curriculum) -> str:
     """심사위원에게는 심사 대상(편성표·목표·평가)을 보여 주되 생성기의 자기 설명(rationale)은 뺀다."""
-    data = cur.model_dump(exclude={"courses": {"__all__": {"subjects": {"__all__": {
-        "rationale", "compliance_notes", "predicted", "observed", "id"}}}}})
+    data = cur.model_dump(exclude={"plan": True, "courses": {"__all__": {"subjects": {"__all__": {
+        "rationale", "compliance_notes", "predicted", "observed", "id", "quiz", "skill_target_ids"}}}}})
     return json.dumps(data, ensure_ascii=False, indent=1)

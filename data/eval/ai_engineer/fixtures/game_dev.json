@@ -1,0 +1,931 @@
+{
+  "title": "게임 프로그래머 과정",
+  "summary": "비전공자도 따라올 수 있도록 C# 기초, 객체지향, 자료구조·Git을 앞에 두고 Unity 시스템, 3D 게임, Photon 멀티플레이로 심화하는 과정이다. 생성형 AI 활용 교과를 중간에 두고, 이어지는 팀 프로젝트와 최종 포트폴리오 프로젝트에서 AI를 기획·코딩·검증에 실제로 적용한다.",
+  "courses": [
+    {
+      "name": "게임 프로그래머 과정",
+      "job_code": "GM-02",
+      "start_date": "2027-03-02",
+      "end_date": "2027-08-09",
+      "days_per_week": 5,
+      "daily_hours": 8.0,
+      "class_size": 30,
+      "subjects": [
+        {
+          "id": "S01",
+          "name": "프로그래밍 기초와 C# 시작",
+          "track": "common",
+          "week_start": 1,
+          "week_end": 2,
+          "hours": {
+            "theory": 24.0,
+            "practice": 56.0,
+            "project": 0.0,
+            "onsite": 80.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [],
+          "objectives": [
+            "개발 환경을 설치하고 C# 콘솔 프로그램을 실행한다",
+            "변수·조건문·반복문으로 간단한 프로그램을 작성한다",
+            "메서드로 코드를 나눠 구조화한다"
+          ],
+          "assessment": "주차별 코딩 과제와 필기 퀴즈",
+          "topics": [
+            "Visual Studio 설치와 C# 프로젝트",
+            "변수·자료형·연산자",
+            "조건문·반복문",
+            "메서드와 디버깅 기초"
+          ],
+          "rationale": "비전공자가 코딩 문법에 익숙해지도록 맨 앞에 둔다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "변수와 자료형",
+            "조건문",
+            "반복문",
+            "메서드"
+          ],
+          "quiz": [
+            {
+              "question": "정수 값을 저장하는 C# 변수 선언은?",
+              "choices": [
+                "int hp = 100;",
+                "string hp = 100;",
+                "bool hp = 100;",
+                "hp int = 100;"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            },
+            {
+              "question": "정해진 횟수만큼 코드를 반복할 때 가장 알맞은 문장은?",
+              "choices": [
+                "if",
+                "for",
+                "return",
+                "using"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            },
+            {
+              "question": "반복되는 코드를 이름 붙여 재사용하게 하는 구조는?",
+              "choices": [
+                "변수",
+                "주석",
+                "메서드",
+                "연산자"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S02",
+          "name": "C# 객체지향 프로그래밍",
+          "track": "common",
+          "week_start": 3,
+          "week_end": 5,
+          "hours": {
+            "theory": 32.0,
+            "practice": 72.0,
+            "project": 0.0,
+            "onsite": 104.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "변수와 자료형",
+            "조건문",
+            "반복문",
+            "메서드"
+          ],
+          "objectives": [
+            "클래스와 객체를 설계해 구현한다",
+            "상속·다형성·인터페이스를 게임 예제에 적용한다",
+            "컬렉션과 예외 처리를 사용해 프로그램을 작성한다"
+          ],
+          "assessment": "텍스트 RPG 구현 과제와 코드 리뷰",
+          "topics": [
+            "클래스·캡슐화",
+            "상속·다형성·인터페이스",
+            "List·Dictionary 컬렉션",
+            "델리게이트·이벤트·예외 처리"
+          ],
+          "rationale": "Unity 스크립팅의 기반인 C# 객체지향을 먼저 익힌다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "클래스",
+            "상속과 다형성",
+            "컬렉션",
+            "이벤트"
+          ],
+          "quiz": [
+            {
+              "question": "데이터를 숨기고 메서드로만 접근하게 하는 객체지향 개념은?",
+              "choices": [
+                "오버플로",
+                "캡슐화",
+                "직렬화",
+                "박싱"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            },
+            {
+              "question": "부모 타입 참조로 자식 클래스의 재정의 메서드를 호출하는 특징은?",
+              "choices": [
+                "정적 바인딩",
+                "지역 변수",
+                "다형성",
+                "상수"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            },
+            {
+              "question": "키로 값을 찾는 컬렉션은?",
+              "choices": [
+                "List",
+                "Queue",
+                "Array",
+                "Dictionary"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K1"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S03",
+          "name": "자료구조·알고리즘 기초와 Git 협업",
+          "track": "common",
+          "week_start": 5,
+          "week_end": 7,
+          "hours": {
+            "theory": 20.0,
+            "practice": 52.0,
+            "project": 0.0,
+            "onsite": 72.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "클래스",
+            "컬렉션"
+          ],
+          "objectives": [
+            "배열·스택·큐·리스트를 구현하고 쓰임을 설명한다",
+            "탐색·정렬·길찾기 알고리즘을 코드로 작성한다",
+            "Git으로 브랜치·병합·충돌 해결을 수행한다"
+          ],
+          "assessment": "알고리즘 문제 풀이 평가와 Git 협업 실습",
+          "topics": [
+            "스택·큐·연결 리스트·해시",
+            "정렬·탐색·BFS/DFS",
+            "코딩테스트 유형 풀이",
+            "Git·GitHub 브랜치 협업"
+          ],
+          "rationale": "취업 코딩테스트와 팀 협업을 위해 Unity 전에 둔다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "자료구조",
+            "알고리즘",
+            "Git 협업"
+          ],
+          "quiz": [
+            {
+              "question": "먼저 들어온 데이터가 먼저 나가는 자료구조는?",
+              "choices": [
+                "스택",
+                "힙",
+                "큐",
+                "트리"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K2"
+              ]
+            },
+            {
+              "question": "미로에서 최단 거리를 찾기에 알맞은 탐색은?",
+              "choices": [
+                "DFS",
+                "버블 정렬",
+                "이진 탐색",
+                "BFS"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K2"
+              ]
+            },
+            {
+              "question": "Git에서 두 브랜치의 변경이 같은 줄을 수정해 생기는 문제는?",
+              "choices": [
+                "충돌(conflict)",
+                "커밋",
+                "푸시",
+                "클론"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K2"
+              ]
+            },
+            {
+              "question": "팀 프로젝트에서 새 기능을 개발할 때 Git 협업의 올바른 절차는?",
+              "choices": [
+                "main에 바로 푸시",
+                "기능 브랜치 작업 후 풀 리퀘스트와 리뷰를 거쳐 병합",
+                "파일을 메신저로 전달",
+                "각자 로컬에서만 보관"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K6"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K2",
+            "K6"
+          ]
+        },
+        {
+          "id": "S04",
+          "name": "Unity 에디터와 컴포넌트 스크립팅",
+          "track": "common",
+          "week_start": 7,
+          "week_end": 9,
+          "hours": {
+            "theory": 24.0,
+            "practice": 56.0,
+            "project": 0.0,
+            "onsite": 80.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "클래스",
+            "이벤트"
+          ],
+          "objectives": [
+            "Unity 에디터에서 씬·게임오브젝트·프리팹을 구성한다",
+            "MonoBehaviour 생명주기로 C# 스크립트를 작성한다",
+            "입력 처리와 오브젝트 생성·제어를 구현한다"
+          ],
+          "assessment": "2D 미니게임 제작 과제",
+          "topics": [
+            "에디터 구성과 씬·프리팹",
+            "컴포넌트와 MonoBehaviour 생명주기",
+            "Input·Transform 이동",
+            "2D 미니게임 제작"
+          ],
+          "rationale": "C# 기반 위에 Unity 엔진의 기본 구조를 배운다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Unity 에디터",
+            "MonoBehaviour",
+            "프리팹"
+          ],
+          "quiz": [
+            {
+              "question": "매 프레임마다 호출되는 MonoBehaviour 메서드는?",
+              "choices": [
+                "Awake",
+                "OnDestroy",
+                "Start",
+                "Update"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            },
+            {
+              "question": "재사용 가능한 게임오브젝트 템플릿을 무엇이라 하는가?",
+              "choices": [
+                "프리팹",
+                "씬",
+                "머티리얼",
+                "셰이더"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            },
+            {
+              "question": "게임오브젝트의 위치·회전·크기를 담은 컴포넌트는?",
+              "choices": [
+                "Collider",
+                "Transform",
+                "Animator",
+                "Canvas"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K3"
+          ]
+        },
+        {
+          "id": "S05",
+          "name": "Unity 물리·UI·애니메이션 시스템",
+          "track": "track",
+          "week_start": 9,
+          "week_end": 11,
+          "hours": {
+            "theory": 28.0,
+            "practice": 60.0,
+            "project": 0.0,
+            "onsite": 88.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "Unity 에디터",
+            "MonoBehaviour"
+          ],
+          "objectives": [
+            "Rigidbody와 Collider로 충돌·물리 동작을 구현한다",
+            "UGUI로 HUD와 메뉴를 만든다",
+            "Animator로 캐릭터 애니메이션 상태를 제어한다",
+            "사운드와 오브젝트 풀링으로 게임을 완성도 있게 만든다"
+          ],
+          "assessment": "시스템별 구현 과제와 미니게임 시연",
+          "topics": [
+            "물리·충돌·레이캐스트",
+            "UGUI·이벤트 시스템",
+            "Animator·타임라인",
+            "오브젝트 풀링·사운드"
+          ],
+          "rationale": "게임의 핵심 시스템을 단계별로 익힌다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "물리 충돌",
+            "UI",
+            "애니메이션"
+          ],
+          "quiz": [
+            {
+              "question": "물리 시뮬레이션 영향을 받게 하는 컴포넌트는?",
+              "choices": [
+                "Rigidbody",
+                "Canvas",
+                "AudioSource",
+                "Light"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            },
+            {
+              "question": "애니메이션 상태 전환을 관리하는 도구는?",
+              "choices": [
+                "Inspector",
+                "Animator Controller",
+                "Hierarchy",
+                "Profiler"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            },
+            {
+              "question": "오브젝트 풀링을 쓰는 주된 이유는?",
+              "choices": [
+                "색상 향상",
+                "용량 증가",
+                "생성·파괴 비용과 GC 감소",
+                "물리 정확도"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K3"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K3"
+          ]
+        },
+        {
+          "id": "S06",
+          "name": "생성형 AI 활용 게임 개발",
+          "track": "track",
+          "week_start": 11,
+          "week_end": 13,
+          "hours": {
+            "theory": 20.0,
+            "practice": 44.0,
+            "project": 0.0,
+            "onsite": 64.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "MonoBehaviour",
+            "클래스"
+          ],
+          "objectives": [
+            "프롬프트로 C#·Unity 코드를 생성하고 오류를 검증한다",
+            "AI로 디버깅·리팩터링·테스트 코드를 작성한다",
+            "AI로 기획 문서와 이미지·사운드 에셋을 제작하고 저작권·보안 유의점을 설명한다"
+          ],
+          "assessment": "AI 활용 기능 구현 과제와 검증 보고서",
+          "topics": [
+            "프롬프트 작성과 코드 생성",
+            "AI 디버깅·리팩터링",
+            "AI 기획·에셋 제작",
+            "AI 결과 검증과 저작권·보안"
+          ],
+          "rationale": "기초를 다진 뒤 AI를 도구로 쓰며 프로젝트에서 계속 활용한다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "프롬프트 엔지니어링",
+            "AI 코드 검증"
+          ],
+          "quiz": [
+            {
+              "question": "AI가 생성한 코드를 프로젝트에 넣기 전 가장 먼저 할 일은?",
+              "choices": [
+                "그대로 커밋",
+                "읽고 이해해 직접 실행·검증",
+                "주석 삭제",
+                "무시"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K4"
+              ]
+            },
+            {
+              "question": "좋은 프롬프트에 포함되어야 할 것은?",
+              "choices": [
+                "짧은 한 단어",
+                "무작위 문장",
+                "맥락·요구사항·제약 조건",
+                "없음"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K4"
+              ]
+            },
+            {
+              "question": "AI 생성 에셋 사용 시 유의할 점은?",
+              "choices": [
+                "항상 무료",
+                "검토 불필요",
+                "상업 이용 제한 없음",
+                "저작권·라이선스 확인"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K4"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K4"
+          ]
+        },
+        {
+          "id": "S07",
+          "name": "Unity 3D 게임 제작",
+          "track": "track",
+          "week_start": 13,
+          "week_end": 15,
+          "hours": {
+            "theory": 28.0,
+            "practice": 60.0,
+            "project": 0.0,
+            "onsite": 88.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "물리 충돌",
+            "애니메이션",
+            "UI",
+            "프롬프트 엔지니어링"
+          ],
+          "objectives": [
+            "3D 캐릭터 이동·카메라·전투 시스템을 구현한다",
+            "AI 적 행동(NavMesh, 상태머신)을 구현한다",
+            "데이터 저장과 씬 전환으로 게임 흐름을 완성한다"
+          ],
+          "assessment": "3D 게임 구현 과제와 시연",
+          "topics": [
+            "3D 캐릭터 컨트롤러·카메라",
+            "NavMesh·FSM 적 AI",
+            "ScriptableObject·저장·씬 관리",
+            "최적화와 빌드"
+          ],
+          "rationale": "앞서 배운 시스템을 통합해 3D 게임을 만든다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "3D 캐릭터 제어",
+            "NavMesh",
+            "상태머신",
+            "데이터 저장"
+          ],
+          "quiz": [
+            {
+              "question": "적이 장애물을 피해 목표로 이동하게 하는 Unity 기능은?",
+              "choices": [
+                "Skybox",
+                "Terrain",
+                "NavMesh",
+                "Lightmap"
+              ],
+              "answer": 3,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            },
+            {
+              "question": "적의 추적·공격·대기 같은 행동 전환을 구조화하는 방식은?",
+              "choices": [
+                "정렬",
+                "해시",
+                "직렬 포트",
+                "상태머신"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            },
+            {
+              "question": "에셋 형태로 데이터를 보관하는 Unity 기능은?",
+              "choices": [
+                "ScriptableObject",
+                "Prefab Variant",
+                "Gizmo",
+                "Layer"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K5"
+          ]
+        },
+        {
+          "id": "S08",
+          "name": "Photon 멀티플레이 게임",
+          "track": "track",
+          "week_start": 15,
+          "week_end": 16,
+          "hours": {
+            "theory": 20.0,
+            "practice": 44.0,
+            "project": 0.0,
+            "onsite": 64.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "3D 캐릭터 제어",
+            "이벤트"
+          ],
+          "objectives": [
+            "Photon으로 방 생성·접속 로비를 구현한다",
+            "플레이어 동기화와 RPC를 구현한다",
+            "네트워크 지연 문제를 분석해 개선한다"
+          ],
+          "assessment": "멀티플레이 미니게임 시연",
+          "topics": [
+            "네트워크 기초와 Photon 설정",
+            "로비·룸·플레이어 동기화",
+            "RPC·커스텀 프로퍼티",
+            "멀티플레이 미니게임 제작"
+          ],
+          "rationale": "3D 게임 제작 뒤 멀티플레이를 더해 직무 역량을 넓힌다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "네트워크 동기화",
+            "RPC"
+          ],
+          "quiz": [
+            {
+              "question": "Photon에서 같은 방의 플레이어끼리 함수를 호출하는 기능은?",
+              "choices": [
+                "Coroutine",
+                "Invoke",
+                "Singleton",
+                "RPC"
+              ],
+              "answer": 4,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            },
+            {
+              "question": "플레이어 위치를 네트워크로 맞추는 작업은?",
+              "choices": [
+                "동기화",
+                "렌더링",
+                "빌드",
+                "컴파일"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            },
+            {
+              "question": "멀티플레이에서 자기 캐릭터만 조작하게 하려면 확인할 것은?",
+              "choices": [
+                "Time.time",
+                "PhotonView.IsMine",
+                "Screen.width",
+                "Random"
+              ],
+              "answer": 2,
+              "explanation": "",
+              "skill_target_ids": [
+                "K5"
+              ]
+            }
+          ],
+          "skill_target_ids": [
+            "K5"
+          ]
+        },
+        {
+          "id": "S09",
+          "name": "팀 프로젝트 1: AI 활용 게임 프로토타입",
+          "track": "capstone",
+          "week_start": 17,
+          "week_end": 19,
+          "hours": {
+            "theory": 0.0,
+            "practice": 0.0,
+            "project": 120.0,
+            "onsite": 120.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "Git 협업",
+            "상태머신",
+            "프롬프트 엔지니어링"
+          ],
+          "objectives": [
+            "팀이 기획서를 작성하고 AI로 보조해 일정을 계획한다",
+            "Git 협업으로 Unity 프로토타입을 개발한다",
+            "AI 활용 내역과 검증 결과를 문서화해 발표한다"
+          ],
+          "assessment": "프로토타입 시연, 산출물, 동료 평가",
+          "topics": [
+            "기획·역할 분담·스프린트",
+            "AI 활용 구현과 코드 리뷰",
+            "플레이 테스트와 개선",
+            "중간 발표"
+          ],
+          "rationale": "AI 활용을 실제 프로젝트에 묶어 적용한다.",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "팀 개발 프로세스"
+          ],
+          "quiz": [],
+          "skill_target_ids": [
+            "K4",
+            "K6"
+          ]
+        },
+        {
+          "id": "S10",
+          "name": "최종 프로젝트: 포트폴리오 게임과 취업 준비",
+          "track": "capstone",
+          "week_start": 20,
+          "week_end": 23,
+          "hours": {
+            "theory": 0.0,
+            "practice": 0.0,
+            "project": 160.0,
+            "onsite": 160.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "기타",
+          "prerequisites": [
+            "팀 개발 프로세스",
+            "네트워크 동기화"
+          ],
+          "objectives": [
+            "멀티플레이 요소를 포함한 포트폴리오 게임을 완성해 빌드한다",
+            "AI 활용 기록과 기술 문서를 포함한 포트폴리오를 작성한다",
+            "기술 면접과 코딩테스트에 대응한다"
+          ],
+          "assessment": "최종 시연, 포트폴리오 심사, 모의 면접",
+          "topics": [
+            "팀 개발 스프린트와 QA",
+            "빌드·배포",
+            "포트폴리오·이력서",
+            "모의 면접·코딩테스트"
+          ],
+          "rationale": "전 과정을 통합하고 취업 준비로 마무리한다.",
+          "compliance_notes": [
+            {
+              "rule_id": "kdt_8-02",
+              "article": "",
+              "claim": "두 팀 프로젝트(capstone)가 전체 시간의 30% 이상을 차지해 프로젝트 비율 기준을 충족한다."
+            }
+          ],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "포트폴리오"
+          ],
+          "quiz": [],
+          "skill_target_ids": [
+            "K6"
+          ]
+        }
+      ]
+    }
+  ],
+  "plan": {
+    "intent_summary": "C#·프로그래밍 기초를 앞에 두고 Unity 시스템→AI 코딩 도구→3D 게임→멀티플레이로 심화한 뒤, 생성형 AI를 기획·코딩·에셋·디버깅 전 과정에 쓰는 팀 프로젝트 2개(중간·최종)로 마무리한다.",
+    "learning_goals": [
+      "C# 객체지향 문법으로 게임 로직을 독립적으로 구현한다",
+      "Unity 에디터·물리·UI·애니메이션으로 게임 시스템을 만든다",
+      "생성형 AI를 코딩·디버깅·에셋 제작에 활용하고 결과를 검증한다",
+      "Git으로 협업하며 팀 프로젝트로 포트폴리오 게임을 완성한다"
+    ]
+  },
+  "skill_targets": [
+    {
+      "id": "K1",
+      "text": "C# 객체지향 문법으로 클래스·컬렉션을 활용한 게임 로직 코드를 독립적으로 작성한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "K2",
+      "text": "자료구조·알고리즘 문제를 풀고 Git 브랜치·병합으로 협업한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S03"
+      ]
+    },
+    {
+      "id": "K3",
+      "text": "Unity 물리·UI·애니메이션 시스템을 사용해 동작하는 게임 기능을 구현한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S04",
+        "S05"
+      ]
+    },
+    {
+      "id": "K4",
+      "text": "생성형 AI로 코드·에셋을 만들고 결과를 직접 검증해 프로젝트에 반영한다",
+      "level": "응용",
+      "subject_ids": [
+        "S06",
+        "S09"
+      ]
+    },
+    {
+      "id": "K5",
+      "text": "3D 게임과 Photon 멀티플레이 기능을 구현한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S07",
+        "S08"
+      ]
+    },
+    {
+      "id": "K6",
+      "text": "Git 협업 절차를 지켜 팀으로 포트폴리오 게임을 완성해 빌드하고 기술 면접에서 설명한다",
+      "level": "응용",
+      "subject_ids": [
+        "S03",
+        "S09",
+        "S10"
+      ]
+    }
+  ],
+  "proficiency_methods": [
+    {
+      "method": "교과별 퀴즈 후 보충 튜터링",
+      "description": "교과 종료 퀴즈에서 정답률이 낮은 훈련생을 소그룹 코드 리뷰와 재과제로 보충한다.",
+      "timing": "교과 종료 직후 1주 내",
+      "subject_ids": [
+        "S01",
+        "S02",
+        "S03"
+      ]
+    },
+    {
+      "method": "시스템 구현 재도전 실습",
+      "description": "Unity 시스템 과제 미달자는 멘토와 짝 프로그래밍으로 기능을 다시 구현한다.",
+      "timing": "교과 후반과 다음 교과 초반 방과 후",
+      "subject_ids": [
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08"
+      ]
+    },
+    {
+      "method": "프로젝트 중간 점검과 역할 조정",
+      "description": "스프린트 리뷰에서 기여도와 AI 검증 기록이 부족한 팀원에게 과제를 조정하고 코칭한다.",
+      "timing": "프로젝트 매주 리뷰",
+      "subject_ids": [
+        "S09",
+        "S10"
+      ]
+    }
+  ]
+}

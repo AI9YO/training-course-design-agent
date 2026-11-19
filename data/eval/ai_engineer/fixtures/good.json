@@ -1,0 +1,620 @@
+{
+  "title": "AI 엔지니어 (기준)",
+  "summary": "",
+  "courses": [
+    {
+      "name": "AI 엔지니어 (기준)",
+      "job_code": null,
+      "start_date": null,
+      "end_date": null,
+      "days_per_week": null,
+      "daily_hours": null,
+      "class_size": null,
+      "subjects": [
+        {
+          "id": "S01",
+          "name": "Python 프로그래밍과 자료구조",
+          "track": "common",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 24.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "Python으로 데이터 처리 스크립트를 작성한다",
+            "Git으로 협업한다"
+          ],
+          "assessment": "코딩 과제 평가: Python 자료구조 구현",
+          "topics": [
+            "Python 문법",
+            "자료구조와 알고리즘 기초",
+            "Git과 GitHub 협업",
+            "Linux 셸 기초"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Python 문법",
+            "자료구조와 알고리즘 기초",
+            "Git과 GitHub 협업"
+          ],
+          "quiz": [
+            {
+              "question": "Python 프로그래밍과 자료구조: Python 문법에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Python 문법의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "Python 프로그래밍과 자료구조: 자료구조에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "자료구조의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S02",
+          "name": "데이터 분석과 통계 기초",
+          "track": "common",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 24.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "데이터를 정제하고 탐색한다",
+            "통계로 실험 결과를 해석한다"
+          ],
+          "assessment": "과제: SQL로 추출한 데이터의 전처리와 통계 분석 보고서",
+          "topics": [
+            "pandas·numpy 데이터 전처리",
+            "기초 통계와 확률 분포",
+            "가설 검정과 A/B 테스트",
+            "SQL 데이터 추출"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "pandas·numpy 데이터 전처리",
+            "기초 통계와 확률 분포",
+            "가설 검정과 A/B 테스트"
+          ],
+          "quiz": [
+            {
+              "question": "데이터 분석과 통계 기초: 기초 통계에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "기초 통계의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "데이터 분석과 통계 기초: SQL에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "SQL의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S03",
+          "name": "머신러닝 모델링과 평가",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 50.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "문제에 맞는 머신러닝 모델을 고르고 평가한다"
+          ],
+          "assessment": "실습 평가: scikit-learn 모델 학습과 교차 검증 결과 보고",
+          "topics": [
+            "지도학습 회귀·분류 모델",
+            "scikit-learn·XGBoost",
+            "교차 검증과 평가 지표",
+            "피처 엔지니어링과 데이터 누수"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "지도학습 회귀·분류 모델",
+            "scikit-learn·XGBoost",
+            "교차 검증과 평가 지표"
+          ],
+          "quiz": [
+            {
+              "question": "머신러닝 모델링과 평가: 교차 검증에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "교차 검증의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "머신러닝 모델링과 평가: 회귀에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "회귀의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K2"
+          ]
+        },
+        {
+          "id": "S04",
+          "name": "딥러닝과 PyTorch",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 60.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "PyTorch로 딥러닝 모델을 설계·학습한다"
+          ],
+          "assessment": "실습 평가: PyTorch CNN 모델 학습과 성능 개선",
+          "topics": [
+            "신경망과 역전파",
+            "PyTorch 모델 구현과 학습 루프",
+            "CNN 이미지 분류 컴퓨터 비전",
+            "실험 관리 wandb"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "신경망과 역전파",
+            "PyTorch 모델 구현과 학습 루프",
+            "CNN 이미지 분류 컴퓨터 비전"
+          ],
+          "quiz": [
+            {
+              "question": "딥러닝과 PyTorch: PyTorch에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "PyTorch의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "딥러닝과 PyTorch: 역전파에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "역전파의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K2"
+          ]
+        },
+        {
+          "id": "S05",
+          "name": "Transformer와 LLM 이해",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 24.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "LLM의 동작 원리를 이해하고 파인튜닝한다"
+          ],
+          "assessment": "실습 평가: Hugging Face LoRA 파인튜닝 결과",
+          "topics": [
+            "Transformer와 셀프 어텐션",
+            "Hugging Face로 사전학습 모델 활용",
+            "LLM 구조와 토크나이저",
+            "LoRA 파인튜닝"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Transformer와 셀프 어텐션",
+            "Hugging Face로 사전학습 모델 활용",
+            "LLM 구조와 토크나이저"
+          ],
+          "quiz": [
+            {
+              "question": "Transformer와 LLM 이해: Transformer에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Transformer의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "Transformer와 LLM 이해: LoRA 파인튜닝에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "LoRA 파인튜닝의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K3"
+          ]
+        },
+        {
+          "id": "S06",
+          "name": "LLM 애플리케이션: RAG와 에이전트",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 20.0,
+            "practice": 56.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "RAG와 에이전트로 LLM 서비스를 만든다",
+            "평가셋으로 품질을 검증한다"
+          ],
+          "assessment": "실습 평가: RAG 챗봇의 LLM 평가셋 결과",
+          "topics": [
+            "LLM API 활용과 프롬프트 엔지니어링",
+            "임베딩과 벡터 DB",
+            "RAG 파이프라인",
+            "도구 호출 AI 에이전트",
+            "LLM 평가셋과 LLM 판정"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "LLM API 활용과 프롬프트 엔지니어링",
+            "임베딩과 벡터 DB",
+            "RAG 파이프라인"
+          ],
+          "quiz": [
+            {
+              "question": "LLM 애플리케이션: RAG와 에이전트: RAG에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "RAG의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "LLM 애플리케이션: RAG와 에이전트: 에이전트에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "에이전트의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K3"
+          ]
+        },
+        {
+          "id": "S07",
+          "name": "모델 서빙과 API 개발",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 16.0,
+            "practice": 48.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "학습한 모델을 API로 서빙한다"
+          ],
+          "assessment": "실습 평가: Docker로 모델 서빙 API 배포",
+          "topics": [
+            "FastAPI 추론 API",
+            "Docker 컨테이너",
+            "모델 서빙과 vLLM",
+            "ONNX 추론 최적화"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "FastAPI 추론 API",
+            "Docker 컨테이너",
+            "모델 서빙과 vLLM"
+          ],
+          "quiz": [
+            {
+              "question": "모델 서빙과 API 개발: 모델 서빙에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "모델 서빙의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "모델 서빙과 API 개발: Docker에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Docker의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K4"
+          ]
+        },
+        {
+          "id": "S08",
+          "name": "MLOps와 클라우드",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 16.0,
+            "practice": 48.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "클라우드에서 ML 파이프라인을 운영한다"
+          ],
+          "assessment": "실습 평가: MLOps 파이프라인 구축",
+          "topics": [
+            "AWS 클라우드 배포",
+            "Kubernetes 기초",
+            "MLflow 실험 관리와 모델 버전 관리",
+            "Airflow 데이터 파이프라인",
+            "모니터링"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "AWS 클라우드 배포",
+            "Kubernetes 기초",
+            "MLflow 실험 관리와 모델 버전 관리"
+          ],
+          "quiz": [
+            {
+              "question": "MLOps와 클라우드: MLOps에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "MLOps의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "MLOps와 클라우드: Kubernetes에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Kubernetes의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K4"
+          ]
+        },
+        {
+          "id": "S09",
+          "name": "기업 연계 팀 프로젝트",
+          "track": "capstone",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 0.0,
+            "practice": 0.0,
+            "project": 240.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "팀으로 AI 서비스를 기획·구현·배포한다"
+          ],
+          "assessment": "프로젝트 평가: 모델 성능, 서빙, 평가셋 결과 발표",
+          "topics": [
+            "PyTorch 모델 학습",
+            "RAG·에이전트 서비스",
+            "FastAPI·Docker 모델 서빙",
+            "A/B 테스트와 모델 평가"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "PyTorch 모델 학습",
+            "RAG·에이전트 서비스",
+            "FastAPI·Docker 모델 서빙"
+          ],
+          "quiz": [],
+          "skill_target_ids": []
+        }
+      ]
+    }
+  ],
+  "plan": null,
+  "skill_targets": [
+    {
+      "id": "K1",
+      "text": "Python과 SQL로 데이터를 전처리하고 통계로 해석한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "K2",
+      "text": "scikit-learn과 PyTorch로 모델을 학습하고 교차 검증으로 평가한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S03",
+        "S04"
+      ]
+    },
+    {
+      "id": "K3",
+      "text": "Transformer 기반 LLM을 파인튜닝하고 RAG·에이전트 서비스를 만들어 평가셋으로 검증한다",
+      "level": "응용",
+      "subject_ids": [
+        "S05",
+        "S06"
+      ]
+    },
+    {
+      "id": "K4",
+      "text": "FastAPI와 Docker로 모델 서빙을 배포하고 MLOps 파이프라인과 Kubernetes를 운영한다",
+      "level": "응용",
+      "subject_ids": [
+        "S07",
+        "S08"
+      ]
+    }
+  ],
+  "proficiency_methods": []
+}

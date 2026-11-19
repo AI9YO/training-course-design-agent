@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from app import config, deps
 from app.api.projects import router as projects_router
+from app.api.templates import router as templates_router
 from app.api.timetable import router as timetable_router
 from app.core.models import LABELS, Curriculum
 from app.core.rules.adapters import curriculum_from_f3
@@ -59,6 +60,7 @@ async def basic_auth(request: Request, call_next):
 
 app.include_router(projects_router)
 app.include_router(timetable_router)
+app.include_router(templates_router)
 ledger = deps.ledger
 
 
@@ -96,8 +98,10 @@ def labels() -> dict[str, str]:
 
 @app.get("/api/presets")
 def presets() -> list[dict]:
+    # 보관한 템플릿은 새 과정 목록에서 뺀다(이미 쓰는 과정은 그대로 읽힌다)
+    hidden = {t for t in list_presets() if (row := deps.templates.latest(t)) and row["archived"]}
     return [{"id": p.id, "name": p.name, "as_of": p.as_of, "verified": p.verified, "rules": len(p.rules)}
-            for p in map(load_preset, list_presets())]
+            for p in map(load_preset, list_presets()) if p.id not in hidden]
 
 
 @app.get("/api/presets/{pid}")

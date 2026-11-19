@@ -21,6 +21,7 @@ async function build() {
   const out = [
     { g: '이동', t: '운영자 콘솔', i: 'layout-dashboard', k: 'G C', go: '#/console' },
     { g: '이동', t: '나의 자료실', i: 'library', k: 'G L', go: '#/library' },
+    { g: '이동', t: '사업 템플릿', i: 'scale', k: 'G T', go: '#/templates' },
   ];
   const p = state.project;
   if (p && location.hash.startsWith(`#/p/${p.id}`)) {
@@ -119,6 +120,7 @@ export function setupKeys() {
       g = 0;
       if (k === 'c') location.hash = '#/console';
       if (k === 'l') location.hash = '#/library';
+      if (k === 't') location.hash = '#/templates';
       return;
     }
     if (k === 'g') { g = Date.now(); return; }

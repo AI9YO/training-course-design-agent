@@ -30,7 +30,18 @@ def notice_text() -> str:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    """앱 전역(저장소·원장)을 테스트마다 새 DB로 다시 만든다."""
+    """앱 전역(저장소·원장)을 테스트마다 새 DB로 다시 만든다. 4단계는 기본값(에이전트 파이프라인)."""
+    return _client(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def quick_client(tmp_path, monkeypatch):
+    """4단계를 단발 호출 워크플로(UCA_PIPELINE=quick)로 돌리는 앱."""
+    monkeypatch.setenv("UCA_PIPELINE", "quick")
+    return _client(tmp_path, monkeypatch)
+
+
+def _client(tmp_path, monkeypatch):
     import importlib
 
     from fastapi.testclient import TestClient
@@ -44,3 +55,11 @@ def client(tmp_path, monkeypatch):
     for m in (app.config, app.deps, app.api.projects, app.main):
         importlib.reload(m)
     return TestClient(app.main.app)
+
+
+@pytest.fixture(autouse=True)
+def _reset_template_overlay():
+    """client 픽스처가 catalog에 연결한 템플릿 저장소(임시 DB)가 다음 테스트로 새지 않게 끊는다."""
+    yield
+    from app.core.rules import catalog
+    catalog.set_overlay(None, None)

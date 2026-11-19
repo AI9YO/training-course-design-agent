@@ -4,7 +4,7 @@ import { refresh, setVersionBar } from './project.js';
 
 const CRIT = { difficulty: '난이도', workload: '분량', flow: '흐름', career: '취업 연계', motivation: '동기' };
 const LV = { high: ['상', 'lv-high'], mid: ['중', 'lv-mid'], low: ['하', 'lv-low'] };
-const SOURCE = { persona: '페르소나', reviewer: '심사위원', rule: '규정 검사', crosscheck: '교차 검사', intent: '의도 대조', student: '학생 시뮬레이션', calibration: '보정' };
+const SOURCE = { persona: '페르소나', reviewer: '심사위원', rule: '규정 검사', crosscheck: '교차 검사', intent: '의도 대조', student: '학생 시뮬레이션', calibration: '보정', practitioner: '현업' };
 const SEV = { critical: ['fail', '치명적'], major: ['warn', '중요'], minor: ['info', '개선 권장'] };
 const AI_SOURCES = new Set(['persona', 'reviewer', 'intent', 'student']);
 
@@ -53,7 +53,7 @@ export function showFinding(f) {
     ${f.suggestion ? `<p><b>제안</b> ${esc(f.suggestion)}</p>` : ''}
     <b class="small">인용된 근거</b>
     ${ev.length ? ev.map((e) => quote(e.quote, e.matched, `${esc(e.location || '')}
-      ${e.matched === false ? ` ${badge('warn', '근거 미확인')}` : e.matched ? ` ${badge('pass', '원문 대조 일치')}` : ''}`)).join('')
+      ${e.matched === false ? ` ${badge('clue', '근거 미확인')}` : e.matched ? ` ${badge('pass', '원문 대조 일치')}` : ''}`)).join('')
       : '<p class="small muted">이 지적에는 인용된 근거가 없어요.</p>'}
     ${f.tags?.length ? `<div class="row">${f.tags.map((t) => `<span class="b info">${esc(t)}</span>`).join('')}</div>` : ''}`, '지적 근거');
 }
@@ -113,11 +113,12 @@ export async function renderResults(el, p, r) {
     ${v.detail ? detailHtml(v, p) : (v.status === 'validated' ? `<section class="card inset"><div class="row">
       <button class="btn" id="detail" ${p.job ? 'disabled' : ''}>${icon('list-checks', 'sm')}상세화 (4단계 상세 설계)</button>
       <span class="small muted">편성은 그대로 두고 목표·지식 요소(KC)·교과별 단원·자료 목록을 붙여요. 교과 수만큼 AI 호출이 들어요.</span></div></section>` : '')}
-    ${sec('heat', '문제 지도', { ic: 'grid-3x3', open: true, chip: `노란 줄 ${subjects.filter((s) => isYellow(s, personas)).length}`, body: heatHtml(subjects, personas) })}
+    ${sec('heat', '문제 지도', { ic: 'grid-3x3', open: true, chip: `주의 줄 ${subjects.filter((s) => isRisk(s, personas)).length}`, body: heatHtml(subjects, personas) })}
     ${sec('findings', `지적 ${live.length}건`, { ic: 'list-checks', tag: '', chip: `치명적 ${live.filter((f) => f.severity === 'critical').length}`, open: live.some((f) => f.severity === 'critical'),
       body: `<p class="small muted">누르면 근거 서랍에 인용된 근거와 출처가 나와요. 고칠 지적은 5단계 수정에서 골라요.</p>${findingList(live)}` })}
     ${personas.length ? sec('personas', '페르소나 평가', { ic: 'users', tag: src('ai'), body: `<div class="pgrid">${personas.map(personaCard).join('')}</div>` }) : ''}
     ${v.review ? sec('review', '심사위원 관점 검토', { ic: 'scale', tag: `${src('ai')}<span class="b info">참고용</span>`, body: reviewHtml(v.review) }) : ''}
+    ${v.practitioner ? sec('practitioner', '현업 관점 검토', { ic: 'user-check', tag: `${src('ai')}<span class="b info">참고용</span>`, body: practitionerHtml(v.practitioner) }) : ''}
     ${v.intent_check ? sec('intent', '의도 대조', { ic: 'eye', tag: `${intentBadge(v.intent_check)}${src('ai')}`, body: intentHtml(v.intent_check, v.findings) }) : ''}
     ${sec('checks', '규정·편성 검사', { ic: 'calculator', tag: src('calc'), body: checksHtml(v) })}
     ${regulationHtml(v, p)}
@@ -257,19 +258,19 @@ function summaryBento(v, live, parentAvg = null) {
   return `<section class="bento" aria-label="요약">${tiles.join('')}</section>`;
 }
 
-function isYellow(s, personas) {
+function isRisk(s, personas) {
   return personas.some((x) => x.levels[s.name] === 'low' || x.blockers.some((b) => b.startsWith(s.name)));
 }
 
 function heatHtml(subjects, personas) {
-  return `<p class="small muted">교과 × 페르소나 예상 이해도예요. 누군가 '하'이거나 막힘으로 꼽은 교과는 노란 줄로 표시해요. 교과 이름을 누르면 상세가 나와요.</p>
+  return `<p class="small muted">교과 × 페르소나 예상 이해도예요. 누군가 '하'이거나 막힘으로 꼽은 교과는 빨간 줄로 표시해요. 교과 이름을 누르면 상세가 나와요.</p>
     <div class="scroll"><table class="heat"><thead><tr><th>주차</th><th>교과</th><th class="num">이론</th><th class="num">실습</th><th class="num">프로젝트</th><th class="num">원격</th>
       ${personas.map((x) => `<th class="ctr" title="${esc(x.name)}">${esc(x.name.slice(0, 6))}</th>`).join('')}</tr></thead><tbody>
     ${subjects.map((s) => {
       const lv = personas.map((x) => x.levels[s.name]);
       const stuck = personas.some((x) => x.blockers.some((b) => b.startsWith(s.name)));
       const remote = s.hours.remote_live + s.hours.remote_async;
-      return `<tr class="pick ${isYellow(s, personas) ? 'yellow' : ''}" data-row data-name="${esc(s.name)}"><td class="mono small">${s.week_start}${s.week_end !== s.week_start ? `–${s.week_end}` : ''}</td>
+      return `<tr class="pick ${isRisk(s, personas) ? 'risk' : ''}" data-row data-name="${esc(s.name)}"><td class="mono small">${s.week_start}${s.week_end !== s.week_start ? `–${s.week_end}` : ''}</td>
         <td><button type="button" class="cell-btn" data-sid="${esc(s.id)}">${esc(s.name)}</button>${stuck ? ` <span class="b warn">막힘</span>` : ''}</td>
         <td class="num mono">${s.hours.theory}</td><td class="num mono">${s.hours.practice}</td><td class="num mono">${s.hours.project}</td>
         <td class="num mono">${remote || '—'}</td>
@@ -295,6 +296,16 @@ function reviewHtml(rv) {
       ${rv.items.map((i) => `<tr><td class="small">${esc(i.item)}</td><td class="num mono">${i.points}</td><td class="num mono">${i.expected}</td><td class="small">${esc(i.reason)}</td></tr>`).join('')}
       <tr class="total"><td><b>합계</b></td><td class="num mono">${rv.max_total}</td><td class="num mono"><b>${rv.expected_total}</b></td><td class="small muted">실제 심사와의 상관은 검증되지 않았어요</td></tr>
     </tbody></table></div>` : '<p class="small muted">공고에 심사채점표가 없어 항목별 점수는 내지 않았어요.</p>'}`;
+}
+
+function practitionerHtml(pr) {
+  const sevLabel = { critical: '치명적', major: '개선권장', minor: '사소함' };
+  return `<p class="small">${esc(pr.summary)}</p>
+    ${pr.portfolio_score ? `<p class="small">포트폴리오 경쟁력 <b>${esc(pr.portfolio_score)}</b> / 5 <span class="muted">(현업 에이전트 판단, 참고용)</span></p>` : ''}
+    ${pr.issues.length ? `<div class="scroll"><table><thead><tr><th>심각도</th><th>관점</th><th>문제</th><th>제안</th></tr></thead><tbody>
+      ${pr.issues.map((i) => `<tr><td>${badge(i.severity === 'critical' ? 'fail' : i.severity === 'major' ? 'warn' : 'info', sevLabel[i.severity] || i.severity)}</td>
+        <td class="small">${esc(i.kind)}</td><td class="small">${esc(i.problem)}</td><td class="small">${esc(i.suggestion)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="small muted">현업 지적이 없어요.</p>'}`;
 }
 
 function checksHtml(v) {

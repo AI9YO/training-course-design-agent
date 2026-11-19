@@ -48,6 +48,7 @@ class Evidence(BaseModel):
     quote: str
     matched: bool | None = None      # 공고 원문 대조 결과 (None = 대조 전)
     url: str | None = None
+    source_id: str | None = None     # 템플릿 근거 문서(RulePreset.sources) 연결
 
 
 class Condition(BaseModel):
@@ -77,12 +78,30 @@ class Rule(BaseModel):
     decision_note: str = ""
 
 
+class TemplateSource(BaseModel):
+    """템플릿(사업 프리셋)을 이루는 근거 문서. 규칙의 근거(Evidence.source_id)가 이 id를 가리킨다."""
+
+    id: str
+    title: str
+    kind: Literal["법령", "고시", "공고", "지침", "안내", "보도", "기타"] = "기타"
+    grade: Literal["1차", "2차"] = "2차"     # 1차 = 법령·고시·공고 원문, 2차 = 안내·보도·전재
+    issuer: str = ""                          # 발행 기관
+    number: str = ""                          # 고시·공고 번호
+    issued: str = ""                          # 발행·시행일 (YYYY-MM-DD)
+    url: str = ""
+    file: str = ""                            # data/regulations/ 아래 원문 파일 이름
+    checked_at: str = ""                      # 마지막으로 원문을 확인한 날
+    note: str = ""
+
+
 class RulePreset(BaseModel):
     id: str
     name: str
     as_of: str | None = None
     verified: bool = False
     source_note: str = ""
+    description: str = ""                     # 어떤 사업인지 한두 문장
+    sources: list[TemplateSource] = Field(default_factory=list)
     rules: list[Rule]
 
 
@@ -123,6 +142,37 @@ class ComplianceNote(BaseModel):
     claim: str = ""
 
 
+class QuizQuestion(BaseModel):
+    """에이전트 생성기가 쓰는 교과별 객관식 문항. 정답·해설은 검증 보기에서 뺀다(p3)."""
+
+    question: str
+    choices: list[str]
+    answer: int                       # 정답 보기 번호 1~4
+    explanation: str = ""
+    skill_target_ids: list[str] = Field(default_factory=list)
+
+
+class SkillTarget(BaseModel):
+    id: str
+    text: str
+    level: str = ""                   # 안내를 받아 수행 | 독립 수행 | 응용
+    subject_ids: list[str] = Field(default_factory=list)
+
+
+class ProficiencyMethod(BaseModel):
+    method: str
+    description: str
+    timing: str = ""
+    subject_ids: list[str] = Field(default_factory=list)
+
+
+class CoursePlan(BaseModel):
+    """생성 에이전트의 설계 계획(set_plan). 설계 의도 해석이 들어 있어 검증 보기에서 뺀다(p3)."""
+
+    intent_summary: str = ""
+    learning_goals: list[str] = Field(default_factory=list)
+
+
 class Subject(BaseModel):
     id: str = ""
     name: str
@@ -139,6 +189,10 @@ class Subject(BaseModel):
     compliance_notes: list[ComplianceNote] = Field(default_factory=list)   # [B] p3: 제거
     predicted: dict[str, Prediction] = Field(default_factory=dict)        # [D]
     observed: dict[str, Observation] | None = None                       # [D]
+    # 에이전트 생성기 전용 (단발 생성·가져온 편성표에는 비어 있음)
+    concepts_taught: list[str] = Field(default_factory=list)              # 뒤 교과 선수 개념 검사용 태그
+    quiz: list[QuizQuestion] = Field(default_factory=list)
+    skill_target_ids: list[str] = Field(default_factory=list)
 
 
 class Course(BaseModel):
@@ -156,6 +210,10 @@ class Curriculum(BaseModel):
     title: str = ""
     summary: str = ""
     courses: list[Course]
+    # 에이전트 생성기 전용
+    plan: CoursePlan | None = None
+    skill_targets: list[SkillTarget] = Field(default_factory=list)
+    proficiency_methods: list[ProficiencyMethod] = Field(default_factory=list)
 
 
 # ── 검사 결과 ────────────────────────────────────────────────
@@ -198,7 +256,7 @@ class Finding(BaseModel):
     """모든 검증 지적의 공통형."""
 
     id: str = ""
-    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration"]
+    source: Literal["rule", "crosscheck", "persona", "reviewer", "intent", "student", "calibration", "practitioner"]
     nature: Literal["objective", "ambiguous"]               # [F]
     consistency: str | None = None
     merged_into: str | None = None                          # §4.3 병합·기각돼도 보존
@@ -249,6 +307,13 @@ class Version(BaseModel):
     instructions: list[Instruction] = Field(default_factory=list)
     operator_review: list[str] = Field(default_factory=list)
     auto_fixes: list[AutoFix] = Field(default_factory=list)
+    # 에이전트 파이프라인 기록 (pipeline == "agent"일 때만 채움)
+    pipeline: Literal["quick", "agent", "agent_practitioner"] = "quick"
+    practitioner: dict | None = None                        # 현업 에이전트 결과 (agent_practitioner만)
+    agent_checks: dict | None = None                         # check_* 5개 결과 (코드)
+    agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
+    journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
+    rejections: list[dict] = Field(default_factory=list)     # 검증 결과로 생성 에이전트에 돌려보낸 기록
     approved: GateRecord | None = None
     status: Literal["validating", "validated", "stopped", "failed"] = "validating"
     created_at: datetime = Field(default_factory=datetime.now)
@@ -288,6 +353,12 @@ class PersonaSpec(BaseModel):
     # c6f 대상 요건 검사 결과(검사 전 None). 요건 밖이어도 운영자가 쓰기로 하면 평가에 들어간다(p4)
     eligible: bool | None = None
     eligibility_note: str = ""
+    # 학생 에이전트용 구조화 카드. 비어 있으면 설명(profile)만 보고 연기한다
+    group: Literal["major", "non_major"] = "non_major"     # 비전공자 비율 가중 평균에 쓴다
+    knows: list[str] = Field(default_factory=list)          # 이미 아는 개념. "*" = 기초 전부
+    doesnt_know: list[str] = Field(default_factory=list)
+    review_hours: float = 2.0                               # 하루 복습 가능 시간
+    cares_about: str = ""
 
 
 CRITERIA: dict[str, str] = {

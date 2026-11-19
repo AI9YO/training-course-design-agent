@@ -1,5 +1,6 @@
 import { api } from '../api.js';
-import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, screenHead, share, src, toast } from '../ui.js';
+import { $, $$, L, badge, busy, esc, evidencePanel, icon, quote, safeUrl, screenHead, share, src, toast } from '../ui.js';
+import { state } from '../state.js';
 import { refresh } from './project.js';
 
 const GROUPS = [['conflict', '충돌', '공고와 프리셋 값이 달라요'], ['preset_only', '프리셋에만 있음', '공고에 없어 누락인지 확인해요'],
@@ -36,7 +37,7 @@ export async function renderRules(el, p) {
   const left = p.blockers.length;
   const bump = prevLeft.has(p.id) && prevLeft.get(p.id) !== left;
   prevLeft.set(p.id, left);
-  const status = `<span class="${bump ? 'bump' : ''}">${confirmed ? badge('pass', '관문 통과') : left ? badge('warn', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기')}</span>`;
+  const status = `<span class="${bump ? 'bump' : ''}">${confirmed ? badge('pass', '관문 통과') : left ? badge('gate', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기')}</span>`;
 
   el.innerHTML = `
     ${screenHead('2단계 · 규정 확인', '규정 확인하기',
@@ -119,9 +120,14 @@ function row(r, confirmed, opened) {
 }
 
 function evQuote(r, e, link = false) {
-  const meta = `${src(r.origin === 'preset' ? 'calc' : 'notice', r.origin === 'preset' ? '프리셋 출처' : '공고 원문')} ${esc(e.location)}
+  // 템플릿 근거(source_id 있음)는 템플릿 화면의 근거 문서로 이어 준다. 같은 규칙에 공고 근거와 템플릿 근거가 섞일 수 있어 근거마다 판단
+  const fromTpl = !!e.source_id || (r.origin === 'preset' && e.matched == null);
+  const pid = state.project?.preset_id;
+  const href = safeUrl(e.url);
+  const meta = `${src(fromTpl ? 'calc' : 'notice', fromTpl ? '템플릿 근거' : '공고 원문')} ${esc(e.location)}
     ${e.matched === true ? ' · 원문 일치' : e.matched === false ? ' · <span class="err">원문에서 찾지 못함</span>' : ''}
-    ${link && e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">출처 열기</a>` : ''}`;
+    ${link && href ? ` · <a href="${esc(href)}" target="_blank" rel="noopener noreferrer">출처 열기</a>` : ''}
+    ${link && fromTpl && pid ? ` · <a href="#/templates/${encodeURIComponent(pid)}/sources">템플릿에서 보기</a>` : ''}`;
   return quote(e.quote, e.matched, meta);
 }
 
