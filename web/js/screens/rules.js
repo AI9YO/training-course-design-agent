@@ -18,8 +18,8 @@ export async function renderRules(el, p) {
         `AI가 공고에서 규정을 뽑고 사업 프리셋(${esc(p.preset_name)})과 합쳐요. 값이 다르면 공고 값을 우선하고, 충돌과 누락 의심은 운영자가 하나씩 확인해요.`)}
       <section class="card">
         <div class="row">
-          <button class="btn primary lg" id="extract" ${hasNotice && !p.job ? '' : 'disabled'}>${icon('sparkles', 'sm')}AI로 공고 규정 뽑기</button>
-          <button class="btn" id="preset-only" ${p.job ? 'disabled' : ''}>공고 없이 프리셋만으로</button>
+          <button class="btn primary lg" id="extract" data-perm="work" ${hasNotice && !p.job ? '' : 'disabled'}>${icon('sparkles', 'sm')}AI로 공고 규정 뽑기</button>
+          <button class="btn" id="preset-only" data-perm="work" ${p.job ? 'disabled' : ''}>공고 없이 프리셋만으로</button>
         </div>
         <p class="small muted rules-note">${hasNotice ? '보통 1~2분 걸려요. 화면을 떠나도 계속돼요.' : `공고문이 없어요. <a href="#/p/${p.id}/documents">1단계 서류</a>에서 올려 주세요.`}</p>
       </section>`;
@@ -51,10 +51,10 @@ export async function renderRules(el, p) {
       <div class="sec-body"><p class="muted small">공고만으로 정할 수 없어 운영자가 답해야 하는 것들이에요. 답에 따라 3단계 조건에 반영하세요.</p>
       <ul class="plain rules-qs">${notice.operator_questions.map((q) => `<li><b>${esc(q.question)}</b><div class="small muted">${esc(q.reason)} ${q.related_rules?.length ? `(${q.related_rules.map(esc).join(', ')})` : ''}</div></li>`).join('')}</ul></div></details>` : ''}
     <div class="sticky-foot">${confirmed
-      ? `<button class="btn" id="reopen" ${p.status === 'approved' ? 'disabled' : ''}>${icon('lock-open', 'sm')}규정 확인 다시 열기</button><span class="small muted">다시 열면 이후 단계는 규정을 다시 확인한 뒤 진행해요.</span>`
-      : `<button class="btn primary" id="confirm" ${left ? 'disabled aria-describedby="gate-why"' : ''}>${icon('lock', 'sm')}규정을 확인했어요</button>
+      ? `<button class="btn" id="reopen" data-perm="rules" ${p.status === 'approved' ? 'disabled' : ''}>${icon('lock-open', 'sm')}규정 확인 다시 열기</button><span class="small muted">다시 열면 이후 단계는 규정을 다시 확인한 뒤 진행해요.</span>`
+      : `<button class="btn primary" id="confirm" data-perm="rules" ${left ? 'disabled aria-describedby="gate-why"' : ''}>${icon('lock', 'sm')}규정을 확인했어요</button>
          <span class="small ${left ? 'warn-text' : 'muted'}" id="gate-why">${left ? `충돌·누락 의심 ${left}건을 모두 정해야 관문이 열려요.` : '확인하면 3단계 조건으로 넘어가요.'}</span>
-         <span class="spacer"></span><button class="btn link" id="redo">공고 규정 다시 뽑기</button>`}</div>`;
+         <span class="spacer"></span><button class="btn link" id="redo" data-perm="work">공고 규정 다시 뽑기</button>`}</div>`;
 
   const open = new Set();
   const total = GROUPS.reduce((n, [k]) => n + g[k].length, 0);
@@ -103,9 +103,9 @@ function row(r, confirmed, opened) {
   const label = (d) => (r.merge_flag === 'conflict' && d === 'apply' ? '공고 값 적용' : DECISION[d]);
   const control = r.decision
     ? `${badge('pass', label(r.decision))}<div class="small muted">${esc(r.confirmed_by || '')}</div>`
-    : needs ? (confirmed ? badge('warn', '미확인') : `<div class="row rules-decide">${options.map((d, i) => `<button class="btn sm ${i === 0 ? 'primary' : ''}" type="button" data-decide="${d}">${label(d)}</button>`).join('')}</div>`)
+    : needs ? (confirmed ? badge('warn', '미확인') : `<div class="row rules-decide">${options.map((d, i) => `<button class="btn sm ${i === 0 ? 'primary' : ''}" type="button" data-perm="rules" data-decide="${d}">${label(d)}</button>`).join('')}</div>`)
       : '<span class="small muted">확인 불필요</span>';
-  const redecide = r.decision && needs && !confirmed ? ` <button class="btn link sm" type="button" data-decide="${r.decision === options[0] ? options[1] : options[0]}">바꾸기</button>` : '';
+  const redecide = r.decision && needs && !confirmed ? ` <button class="btn link sm" type="button" data-perm="rules" data-decide="${r.decision === options[0] ? options[1] : options[0]}">바꾸기</button>` : '';
   const id = esc(r.id);
   const detail = opened ? `<tr class="rules-detail" data-id="${id}"><td></td><td colspan="5">
       ${r.evidence.length ? r.evidence.map((e) => evQuote(r, e)).join('') : '<p class="small muted">인용 근거가 없어요.</p>'}

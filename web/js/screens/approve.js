@@ -45,7 +45,7 @@ export async function renderApprove(el, p, r) {
         <p class="small">${esc(v.approved.by || '이름 없음')} · ${fmtTime(v.approved.at)}</p>
         ${v.approved.note ? `<blockquote>${esc(v.approved.note)}</blockquote>` : ''}</div></div>
       <div class="row"><a class="btn primary" href="#/p/${p.id}/exports">${icon('package', 'sm')}제출 서류 만들기</a>
-        <button class="btn" type="button" id="unapprove">승인 취소</button></div>
+        <button class="btn" type="button" id="unapprove" data-perm="approve">승인 취소</button></div>
     </section>`
     : approvedNo ? `
     <section class="card"><p>${icon('info', 'sm')} v${approvedNo}이 이미 승인돼 있어요. 다른 버전을 승인하려면 먼저
@@ -57,7 +57,7 @@ export async function renderApprove(el, p, r) {
       <p class="small muted" id="note-err" role="alert"></p>
     </section>
     <div class="sticky-foot">${icon('lock', 'sm')}<span class="small">승인하면 관문 기록에 이름과 시각이 남아요.</span><span class="grow"></span>
-      <button class="btn primary lg" type="button" id="approve" ${v.status !== 'validated' ? 'disabled' : ''}>${icon('badge-check', 'sm')}v${no} 승인하기</button></div>`}
+      <button class="btn primary lg" type="button" id="approve" data-perm="approve" ${v.status !== 'validated' ? 'disabled' : ''}>${icon('badge-check', 'sm')}v${no} 승인하기</button></div>`}
     <details class="sec"><summary>${icon('clock', 'sm')}관문 기록 <span class="muted small">${p.gates.length}건</span>${icon('chevron-down', 'chev')}</summary>
       <div class="sec-body"><ol class="gatelog">${p.gates.map((g) => `<li><time class="mono small">${fmtTime(g.at)}</time><b>${esc(GATE[g.gate] || g.gate)}</b>
         <span class="small">${esc(g.by)}${g.note ? ` · ${esc(g.note)}` : ''}</span></li>`).join('') || '<li class="muted">없음</li>'}</ol></div></details>`;
