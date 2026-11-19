@@ -1,10 +1,19 @@
 // 담당자별 권한 분리(화면 쪽). 로그인에서 고른 이름·역할을 이 브라우저에 저장하고,
 // 권한이 없는 버튼은 잠근다. 실제 차단은 서버(app/api/auth.py · app/core/roles.py)가 X-Role 헤더로 한다.
-// 둘러보기(/demo)는 역할을 따로 기억한다: 고르기 전에는 제한 없이 보고, '역할 체험'으로 골라 볼 수 있다.
+// 처음 접속할 때 고른 역할 하나를 실제 화면(/)과 둘러보기(/demo)가 함께 쓴다. 화면을 오가도 다시 묻지 않는다.
+// 둘러보기는 역할을 고르지 않아도 제한 없이 볼 수 있고, '역할 체험'으로 골라 볼 수 있다.
 import { MODE } from './state.js';
 
 const KEY_NAME = 'uca.operator';
-const KEY_ROLE = MODE === 'demo' ? 'uca.role.demo' : 'uca.role';
+const KEY_ROLE = 'uca.role';
+const OLD_DEMO_ROLE = 'uca.role.demo';   // 예전에 둘러보기만 따로 쓰던 키
+
+// 예전 둘러보기 키에만 역할이 있으면 공통 키로 한 번 옮긴다.
+try {
+  const old = localStorage.getItem(OLD_DEMO_ROLE);
+  if (old && !localStorage.getItem(KEY_ROLE)) localStorage.setItem(KEY_ROLE, old);
+  localStorage.removeItem(OLD_DEMO_ROLE);
+} catch { /* 저장 불가 환경 */ }
 
 // 서버 역할표(/api/roles)를 받기 전·받지 못했을 때 쓰는 기본값
 let catalog = {
