@@ -182,6 +182,10 @@ class Workflow:
     def pipeline_of(self, project: dict) -> str:
         return project["data"].get("pipeline") or self.pipeline
 
+    def _agentic(self, project: dict) -> bool:
+        """에이전트 파이프라인(현업 에이전트 포함 모드도)인지."""
+        return self.pipeline_of(project) in ("agent", "agent_practitioner")
+
     def _provider(self, project: dict) -> Provider:
         return self.provider_for(project["mode"])
 
@@ -420,7 +424,7 @@ class Workflow:
         roster = [p for p in project["data"].get("roster", []) if p.get("status") == "active"]
         runs = project["data"].get("runs", DEFAULT_RUNS)
         intent = bool((project["data"].get("conditions") or {}).get("design_intent", "").strip())
-        if self.pipeline_of(project) == "agent":
+        if self._agentic(project):
             # 학생 에이전트는 1인 1회가 기본(기준 근처면 회차를 늘림). 반려 1회까지 고려해 1.5배로 잡는다
             calls = {"agent:generator": 1, "agent:validator": 1, "agent:student": len(roster), "intent": int(intent),
                      "instruct": 1}
@@ -503,7 +507,7 @@ class Workflow:
     def _build(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
                feedback: list[str], locks: list[str] | None = None, must_fix: dict[str, str] | None = None,
                max_rejections: int | None = None) -> Version:
-        if self.pipeline_of(project) == "agent":
+        if self._agentic(project):
             return self._build_agent(project, jid, progress, origin, parent, feedback, locks, must_fix, max_rejections)
         pid = project["id"]
         provider = self._provider(project)
@@ -649,7 +653,7 @@ class Workflow:
             p_ = self._project(pid)
             v = Version(project_id=pid, no=self.store.next_version_no(pid), origin="manual", curriculum=cur,
                         change_summary=f"가져온 편성표: {filename}")
-            if self.pipeline_of(p_) == "agent":
+            if self._agentic(p_):
                 prov = self._provider(p_)
                 val, trace = run_validate(prov, self._agent_inputs(p_), cur, lambda step: self._ctx(pid, jid, step), progress,
                                           self.policies, {"project": pid, "job": jid, "mode": p_["mode"]})
@@ -716,7 +720,7 @@ class Workflow:
             p_ = self._project(pid)
             v = Version(project_id=pid, no=self.store.next_version_no(pid), origin="revised", parent=base.no,
                         curriculum=cur, change_summary=f"v{base.no}과 같은 편성표 — 수료 판정이 갈려 학생 평가만 다시 함 (2회차)")
-            if self.pipeline_of(p_) == "agent":
+            if self._agentic(p_):
                 prov = self._provider(p_)
                 val, trace = run_validate(prov, self._agent_inputs(p_), cur, lambda step: self._ctx(pid, jid, step), progress,
                                           self.policies, {"project": pid, "job": jid, "mode": p_["mode"]})
