@@ -37,7 +37,7 @@ export async function renderRules(el, p) {
   const left = p.blockers.length;
   const bump = prevLeft.has(p.id) && prevLeft.get(p.id) !== left;
   prevLeft.set(p.id, left);
-  const status = `<span class="${bump ? 'bump' : ''}">${confirmed ? badge('pass', '관문 통과') : left ? badge('warn', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기')}</span>`;
+  const status = `<span class="${bump ? 'bump' : ''}">${confirmed ? badge('pass', '관문 통과') : left ? badge('gate', `남은 결정 ${left}건`) : badge('info', '확인 완료 · 관문 대기')}</span>`;
 
   el.innerHTML = `
     ${screenHead('2단계 · 규정 확인', '규정 확인하기',

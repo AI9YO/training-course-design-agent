@@ -1,0 +1,71 @@
+/* 짧게 읽는 가이드: 소개 페이지(landing.css)의 머리·바닥·색을 그대로 쓰고 글 읽기 틀만 더한다 */
+.gd-art { padding-top: clamp(40px, 6vw, 72px); padding-bottom: clamp(64px, 8vw, 96px); word-break: keep-all; }
+.gd-art > * + * { margin-top: 20px; }
+.gd-art .gd-back a { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-subtle); text-decoration: none; }
+.gd-art .gd-back a:hover { color: var(--accent); }
+.gd-art h1 { font-size: clamp(2rem, 4.4vw, 3.25rem); line-height: 1.18; letter-spacing: -0.035em; font-weight: 800; color: var(--text-strong); text-wrap: balance; margin-top: 16px; }
+.gd-meta { font-size: var(--fs-sm); font-weight: 700; color: var(--accent); margin-top: 12px; }
+.gd-art h2 { font-size: var(--fs-title2); letter-spacing: -0.02em; font-weight: 800; color: var(--text-strong); margin-top: 48px; }
+.gd-art p, .gd-art li { font-size: var(--fs-title3); line-height: 1.8; color: var(--text-default); }
+.gd-art .gd-lead { font-size: var(--fs-title2); color: var(--text-strong); margin-top: 32px; }
+.gd-art b { color: var(--text-strong); }
+.gd-art a:not(.btn) { color: var(--accent); text-underline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.gd-art mark, .gd-chip { background: var(--clue); color: var(--gray-1000); padding: 0 3px; border-radius: var(--radius-sm); }
+
+/* 그림: 글 폭보다 살짝 넓게 놓아 본문과 구분한다 */
+.gd-fig { margin: 40px -24px 0; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--surface-1); border: 1px solid var(--border-subtle); }
+.gd-fig small { display: block; font-size: var(--fs-cap); font-weight: 800; color: var(--text-subtle); margin-bottom: 12px; }
+.gd-art .gd-fig p { font-size: var(--fs-body); line-height: 1.7; margin: 6px 0 0; }
+.gd-art .gd-paper p:not(:has(mark)), .gd-art .gd-doc p:not(:has(mark)) { color: var(--text-subtle); }
+
+/* 규정 네 줄: 번호가 큰 목록 */
+.gd-rules { list-style: none; counter-reset: r; padding: 0; }
+.gd-rules li { counter-increment: r; position: relative; padding-left: 56px; }
+.gd-rules li::before { content: counter(r); position: absolute; left: 0; top: 44px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent-strong); font-weight: 800; font-size: var(--fs-sm); }
+.gd-rules p { margin-top: 8px; }
+
+/* 프로젝트 30% 계산 */
+.gd-eq { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: var(--fs-title3); font-weight: 700; color: var(--text-default); }
+.gd-eq b { font-size: var(--fs-display); font-weight: 800; color: var(--text-strong); letter-spacing: -0.03em; }
+.gd-eq span:last-child b { color: var(--accent); }
+.gd-bar { position: relative; display: flex; height: 28px; margin-top: 56px; }
+.gd-bar i { width: calc(var(--w) * 1%); }
+.gd-bar i:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.gd-bar i:nth-child(3) { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.gd-bar .t, .gd-leg .t { background: var(--indigo-200); }
+.gd-bar .p, .gd-leg .p { background: var(--accent); }
+.gd-bar .j, .gd-leg .j { background: var(--indigo-700); }
+/* 프로젝트 칸은 맨 끝에 있으니, 끝에서 30% 지점(왼쪽 70%)보다 앞에서 시작하면 통과 */
+.gd-tick { position: absolute; left: 70%; top: -10px; bottom: -10px; width: 3px; background: var(--text-strong); }
+.gd-tick span { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: var(--fs-cap); font-weight: 800; color: var(--text-strong); }
+.gd-leg { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.gd-art .gd-leg li { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gd-leg i { display: inline-block; width: 12px; height: 12px; border-radius: var(--radius-sm); margin-right: 6px; vertical-align: -1px; }
+.gd-art .gd-result { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle); font-weight: 700; }
+
+.gd-steps { padding-left: 1.4em; }
+.gd-steps li + li { margin-top: 8px; }
+
+/* 에이전트가 하는 일: 본문과 가는 선으로 나눈 맺음 단락 */
+.gd-art .gd-note { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--border-default); }
+.gd-art .gd-note h2 { margin-top: 0; font-size: var(--fs-title3); }
+.gd-note p { margin-top: 8px; }
+
+.gd-art .gd-next { margin-top: 64px; padding: 28px 32px; border-radius: var(--radius-lg); background: var(--accent-softer); display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; justify-content: space-between; }
+.gd-art .gd-next p { margin: 0; font-weight: 600; color: var(--text-strong); flex: 1 1 260px; }
+
+.gd-art .gd-more h2 { font-size: var(--fs-title3); margin-top: 56px; }
+.gd-more div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.gd-more a { display: grid; gap: 6px; padding: 18px 20px; border-radius: var(--radius-lg); border: 1px solid var(--border-default); text-decoration: none; }
+.gd-more a:hover { border-color: var(--accent); }
+.gd-art .gd-more b { font-size: var(--fs-body); }
+.gd-more em { font-style: normal; font-size: var(--fs-cap); font-weight: 700; color: var(--accent); }
+
+@media (max-width: 680px) {
+  .gd-fig { margin-left: 0; margin-right: 0; padding: 22px 20px; }
+  .gd-rules li { padding-left: 48px; }
+  .gd-more div { grid-template-columns: minmax(0, 1fr); }
+  .gd-eq b { font-size: 1.75rem; }
+}
