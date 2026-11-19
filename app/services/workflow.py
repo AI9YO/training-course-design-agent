@@ -325,13 +325,14 @@ class Workflow:
             raise FlowError("2단계 규정 확인 관문을 먼저 통과해 주세요.")
         if not [p for p in roster if p.status == "active"]:
             raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
-        roster = [hydrate_persona(p, project.get("domain_id", "game_dev")) for p in roster]
-        checks = preflight(conditions, rules_of(project)) + coverage_checks(conditions, roster)
+        checks = preflight(conditions, rules_of(project), project.get("preset_id"))
         out_of_scope = [p.name for p in roster if p.status == "active" and p.eligible is False]
         if out_of_scope:
             checks.append({"level": "warn", "item": "평가 명단 대상 요건",
                            "detail": f"훈련 대상 요건 밖으로 판단된 페르소나가 평가에 들어가요: {', '.join(out_of_scope)}. "
                                      "실제 대상이라면 그대로 두고, 아니면 체크를 빼세요."})
+        roster = [hydrate_persona(p, project.get("domain_id", "game_dev")) for p in roster]
+        checks += coverage_checks(conditions, roster)
         data = {"conditions": conditions.model_dump(), "roster": [p.model_dump() for p in roster],
                 "runs": max(1, min(runs, 5)), "threshold": threshold, "preflight": checks}
         status = project["status"] if project["status"] in ("in_review", "approved") else "conditions_set"
@@ -736,7 +737,7 @@ class Workflow:
         stored = project["data"].get("preflight", [])
         if c := project["data"].get("conditions"):
             # 점검 규칙이 늘었거나 규정을 다시 확정했을 수 있어 저장값 대신 지금 다시 계산한다
-            fresh = preflight(Conditions(**c), rules_of(project)) + coverage_checks(Conditions(**c), roster_of(project))
+            fresh = preflight(Conditions(**c), rules_of(project), project.get("preset_id")) + coverage_checks(Conditions(**c), roster_of(project))
             stored = fresh + [x for x in stored if x["item"] == "평가 명단 대상 요건"]
             project = self.store.update_project(pid, data={"preflight": stored})
         fails = [x for x in stored if x["level"] == "fail"]
