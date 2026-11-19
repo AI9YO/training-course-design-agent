@@ -16,6 +16,14 @@ from app.core.views import reviewer_view
 KINDS = ["시간 분배", "순서", "주차 부하", "평가 정렬", "판단형 규정", "트렌드", "기타"]
 
 
+def operation_plan(c: Conditions) -> dict[str, str]:
+    """운영자가 3단계에 적은 모집·선발·입과 준비·학습 관리 계획 (편성표 밖의 사실)."""
+    plan = {"selection": c.selection.strip(), "support_plan": c.support_plan.strip()}
+    if c.entry_knowledge:
+        plan["entry_knowledge"] = "입과 때 갖추는 것: " + ", ".join(c.entry_knowledge)
+    return {k: v for k, v in plan.items() if v}
+
+
 class ValidatorToolbox(Toolbox):
     agent = "검증 에이전트"
 
@@ -25,7 +33,9 @@ class ValidatorToolbox(Toolbox):
         self.c, self.criteria = c, [x for x in criteria if (x.get("item") or x.get("name"))]
         self.view = student_view(cur)
         self.subjects = {s["id"]: s for s in self.view}
-        self.view_text = reviewer_view(cur)
+        self.plan = operation_plan(c)
+        # 운영 계획 문장도 근거 인용 대상이다 (모집·선발·관리 항목은 편성표가 아니라 이 계획에 근거한다)
+        self.view_text = reviewer_view(cur) + ("\n\n[운영 계획]\n" + "\n".join(self.plan.values()) if self.plan else "")
         self.check_report = check_report
         self.judge_rules = [{"id": r.id, "item": r.item, "grade": r.grade, "note": r.description[:200]}
                             for r in rules if r.method in ("judge", "statement")]
@@ -67,7 +77,8 @@ class ValidatorToolbox(Toolbox):
 
     def get_criteria(self) -> dict:
         return {"criteria": self._items(), "judge_rules": self.judge_rules,
-                "target": self.c.target, "purpose": self.c.purpose, "target_job": self.c.target_job}
+                "target": self.c.target, "purpose": self.c.purpose, "target_job": self.c.target_job,
+                "operation_plan": self.plan or "(운영자가 적은 모집·선발·관리 계획 없음 — 편성표 밖 항목은 근거 없음)"}
 
     def view_course(self) -> dict:
         return {"subjects": [{k: s[k] for k in ("id", "title", "category", "week_start", "week_end", "hours",

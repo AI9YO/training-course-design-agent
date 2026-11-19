@@ -96,6 +96,38 @@ def test_thread_validity_and_consensus():
 
 
 
+def test_counter_proposal_in_objection_reaches_agreement():
+    """대안을 objection으로 낸 경우: 나머지 전원이 그 댓글을 짚어 동의하면 그 대안으로 합의한다 (실제 토론에서 나온 모양)."""
+    from app.core.debate import add_comment, close, consensus, new_thread
+
+    pool = ["딥러닝 기초가 사전과정에 없음", "사전과정 30시간에 딥러닝 기초 4시간을 넣을 것"]
+    people = [{"id": "a", "name": "A", "side": "up"}, {"id": "b", "name": "B", "side": "up"}, {"id": "v", "name": "V", "side": "down"}]
+    th = new_thread({"id": "d", "subject": "모방학습", "trigger": "direction"}, people)
+    add_comment(th, "A", "a", "up", {"kind": "claim", "text": "딥러닝 기초를 늘리자", "evidence": [pool[0]]}, pool)
+    add_comment(th, "V", "v", "down", {"kind": "proposal", "text": "보충반으로", "proposal": "용어 1~2시간"}, pool)
+    th["round"] = 2
+    o = add_comment(th, "A", "a", "up", {"kind": "objection", "refs": [2], "text": "사전과정에 4시간을 넣자", "evidence": [pool[1]]}, pool)
+    add_comment(th, "B", "b", "up", {"kind": "consent", "refs": [o["no"]], "text": "동의"}, pool)
+    add_comment(th, "V", "v", "down", {"kind": "consent", "refs": [o["no"]], "text": "동의"}, pool)
+    assert consensus(th, ["a", "b", "v"]) is None                  # 같은 라운드 — 최소 한 라운드 유지 전
+    th["round"] = 3
+    agreed = consensus(th, ["a", "b", "v"])
+    assert agreed["no"] == o["no"] and agreed["proposal"] == "사전과정에 4시간을 넣자"
+    assert close(th, agreed)["status"] == "agreed"
+
+
+def test_counter_proposal_needs_explicit_consent_from_everyone_else():
+    from app.core.debate import add_comment, consensus, new_thread
+
+    pool = ["근거 문장"]
+    th = new_thread({"id": "d", "subject": "s", "trigger": "direction"},
+                    [{"id": "a", "name": "A", "side": "up"}, {"id": "v", "name": "V", "side": "down"}])
+    o = add_comment(th, "A", "a", "up", {"kind": "objection", "text": "대안", "evidence": pool}, pool)
+    add_comment(th, "V", "v", "down", {"kind": "consent", "refs": [], "text": "대충 동의"}, pool)
+    th["round"] = 2
+    assert o["valid"] and consensus(th, ["a", "v"]) is None        # 어느 댓글에 동의하는지 짚지 않으면 세지 않음
+
+
 def test_detail_gate_and_fixes():
     from app.core.detail_gate import fit_units, gate, schedule_from_units
     from app.core.models import Course, Curriculum, HourSplit, Subject

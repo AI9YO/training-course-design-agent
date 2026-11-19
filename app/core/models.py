@@ -314,6 +314,7 @@ class Version(BaseModel):
     agent_trace: list[dict] = Field(default_factory=list)    # 에이전트별 도구 호출·이유·결과
     journals: list[dict] = Field(default_factory=list)       # 학생 에이전트 수강 일지·보고
     rejections: list[dict] = Field(default_factory=list)     # 검증 결과로 생성 에이전트에 돌려보낸 기록
+    diagnosis: dict | None = None                            # 실패 진단과 2회차 경로 (app/core/diagnosis.py)
     approved: GateRecord | None = None
     status: Literal["validating", "validated", "stopped", "failed"] = "validating"
     created_at: datetime = Field(default_factory=datetime.now)
@@ -339,6 +340,10 @@ class Conditions(BaseModel):
     purpose: str = ""
     track: str = ""
     required_subjects: list[str] = Field(default_factory=list)
+    # 모집·관리 운영 계획 (편성표 밖의 사실). 설계 의도와 달리 검증(학생·심사)에도 보여 준다.
+    selection: str = ""                                           # 모집·선발 기준과 입과 전 준비(사전과정 등)
+    entry_knowledge: list[str] = Field(default_factory=list)      # 입과 때 모든 참여자가 갖추는 것 (사전과정 이수 등)
+    support_plan: str = ""                                        # 학습 관리·보충·중도이탈 방지
     design_intent: str = ""
 
 
@@ -359,6 +364,9 @@ class PersonaSpec(BaseModel):
     doesnt_know: list[str] = Field(default_factory=list)
     review_hours: float = 2.0                               # 하루 복습 가능 시간
     cares_about: str = ""
+    # 커버 범위 판정 (docs/설계_커버리지_판정.md)
+    level: int = Field(default=2, ge=1, le=5)               # 준비도: 1 = 기초 없음 … 5 = 실무 경험. 명단 정렬·생성 기준
+    scope: Literal["cover", "support", "exclude"] = "cover"  # cover = 수료시켜야 함 · support = 불가피 포함(대책 필수) · exclude = 선발에서 제외
 
 
 CRITERIA: dict[str, str] = {
@@ -410,9 +418,11 @@ class DesignVerdict(BaseModel):
     rules: VerdictAxis
     learners: VerdictAxis
     warnings: list[str] = Field(default_factory=list)
-    threshold: float = 3.1
+    threshold: float = 3.0                   # 학습자 평균 합격 기준 (커버 대상 수료 가능과 함께 본다)
     avg: float = 0.0
     review_score: str | None = None
+    # 커버 판정: {"covered": [...], "uncovered": [...], "support": [{"name", "completion"}], "excluded": [...], "weakest": 이름}
+    coverage: dict | None = None
 
 
 class Instruction(BaseModel):

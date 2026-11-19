@@ -28,7 +28,15 @@ from app.docio.pptx_writer import to_pptx
 from app.docio.split import find_parts
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
-from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
+from app.services.workflow import (
+    DEFAULT_RUNS,
+    FlowError,
+    base_roster,
+    load_domain,
+    original_path,
+    roster_of,
+    rules_of,
+)
 
 router = APIRouter(prefix="/api")
 DocKind = Literal["announcement", "criteria", "form", "regulation", "institution", "other"]
@@ -62,6 +70,8 @@ def _version_brief(v) -> dict:
             "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
             "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes),
             "rules_ok": v.verdict.rules.passed if v.verdict else None, "threshold": v.verdict.threshold if v.verdict else None,
+            "learners_ok": v.verdict.learners.passed if v.verdict else None,
+            "uncovered": len(v.verdict.coverage["uncovered"]) if v.verdict and v.verdict.coverage else None,
             "req": ((v.checks.required_violations if v.checks else 0)
                     + sum(1 for r in v.schedule_checks if r.status == "fail")) if v.verdict else None}
 
@@ -275,7 +285,7 @@ def condition_defaults(pid: str) -> dict:
     d = p["data"]
     prefill = (d.get("prefill") or {}).get("fields", {})
     cond = d.get("conditions") or prefill_apply(demo_conditions().model_dump() if p["mode"] == "demo" else {}, prefill) or None
-    return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
+    return {"conditions": cond, "roster": [x.model_dump() for x in (roster_of(p, active_only=False) if d.get("roster") else base_roster(p["domain_id"]))],
             "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
             "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys()),
             "prefill": prefill, "prefill_at": (d.get("prefill") or {}).get("at"),
@@ -375,6 +385,13 @@ class ReviseBody(BaseModel):
 def revise(pid: str, no: int, body: ReviseBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator), body.locks)
+
+
+@router.post("/projects/{pid}/versions/{no}/second-attempt", status_code=202)
+def second_attempt(pid: str, no: int, x_operator: Annotated[str | None, Header()] = None) -> dict:
+    """1회차 실패 진단에 따라 2회차 실행 (표적 수정 · 학생 평가 다시 · 조건 변경 후 새로 생성)."""
+    _need(pid)
+    return _wrap(deps.workflow.start_second_attempt, pid, no, _by(x_operator))
 
 
 class ApproveBody(BaseModel):

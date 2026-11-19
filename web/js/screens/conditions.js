@@ -25,6 +25,8 @@ const GROUPS = [
   ]],
 ];
 const ORIGIN = { base: '기본', condition: '조건 추천', operator: '운영자 추가' };
+const SCOPE = [['cover', '커버 — 수료시킴'], ['support', '불가피 포함 — 대책 필요'], ['exclude', '선발에서 제외']];
+const LEVEL = { 1: '기초 없음', 2: '입문', 3: '인접 경력', 4: '전공 기초', 5: '실무 경험' };
 const eligBadge = (r) => (r.eligible === true ? badge('pass', '요건 맞음') : r.eligible === false ? badge('fail', '요건 밖')
   : r.eligibility_note ? badge('warn', '판단 보류') : badge('info', '요건 검사 전'));
 
@@ -47,6 +49,15 @@ export async function renderConditions(el, p) {
             ${d.tracks.map((t) => `<option ${t === c.track ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
             <label class="fl"><span>필수 포함 교과 <em class="unit">쉼표로 구분</em></span><input name="required_subjects" value="${esc((c.required_subjects || []).join(', '))}" placeholder="C#, Unity"></label>` : ''}
           </div></fieldset></section>`).join('')}
+        <section class="card"><fieldset class="formgroup"><legend>모집·관리</legend>
+          <label class="fl"><span>모집·선발과 입과 준비</span>
+            <textarea name="selection" placeholder="예: 기초 진단평가로 수준 확인, 입과 전 온라인 C# 기초 사전과정 20시간 이수 후 입과, 취업취약청년 우대 선발">${esc(c.selection || '')}</textarea></label>
+          <label class="fl"><span>입과 때 모든 참여자가 갖추는 것 <em class="unit">쉼표로 구분</em></span>
+            <input name="entry_knowledge" value="${esc((c.entry_knowledge || []).join(', '))}" placeholder="변수, 조건문, 반복문, 함수 기초, Git 기초"></label>
+          <label class="fl"><span>학습 관리·중도이탈 방지</span>
+            <textarea name="support_plan" placeholder="예: 주 2회 보충반(각 2시간), 튜터 1명당 8명, 주간 1:1 학습 점검, 결석 2회 시 상담">${esc(c.support_plan || '')}</textarea></label>
+          <p class="small muted">편성표 밖의 운영 계획이에요. 학생 에이전트는 입과 준비를 거친 학생으로, 심사 에이전트는 모집·선발·관리 항목의 근거로 봐요. 실제로 운영할 내용만 적으세요.</p>
+        </fieldset></section>
         <section class="card"><fieldset class="formgroup"><legend>의도</legend>
           <label class="fl"><span>설계 의도 </span>
             <textarea name="design_intent" placeholder="예: 비전공자도 따라오도록 기초를 앞에 두고, 프로젝트는 협약 기업 과제로 묶는다">${esc(c.design_intent || '')}</textarea></label>
@@ -54,7 +65,7 @@ export async function renderConditions(el, p) {
         </fieldset></section>
         <section class="card">
           <h2>${icon('users')}평가 명단</h2>
-          <p class="muted small">명단의 모든 페르소나가 같은 무게로 평가해요. 기준 ${d.threshold}점은 기본 4명으로 보정한 값이라 명단을 바꾸면 결과 해석에 주의하세요.</p>
+          <p class="muted small">준비도 높은 순이에요. <b>커버</b>는 이 과정이 수료시켜야 하는 학생이고, 전원 수료 가능해야 합격이에요. 수료시킬 수 없는 수준은 <b>선발에서 제외</b>하고 모집·선발 계획에 거를 방법을 적으세요. 어쩔 수 없이 받아야 하면 <b>불가피 포함</b>으로 두고 학습 관리 계획을 꼭 적어요.</p>
           <div id="roster" class="roster"></div>
           <div class="roster-add">
             <label class="fl"><span>추가할 페르소나 이름</span><input id="np-name" placeholder="예: 고졸 게임 QA 경력자" maxlength="40"></label>
@@ -68,7 +79,7 @@ export async function renderConditions(el, p) {
           <p class="small muted">추천은 체크하기 전까지 평가에 쓰지 않아요. 요건 검사는 공고 훈련 대상에 드는지 표시만 해요(빼기는 운영자가).</p>
           <div class="grid2">
             <label class="fl"><span>페르소나별 반복 평가 <em class="unit">회</em></span><input name="runs" type="number" min="1" max="5" value="${d.runs}"></label>
-            <label class="fl"><span>학습자 축 합격 기준 <em class="unit">평균 점수</em></span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
+            <label class="fl"><span>학습자 평균 합격 기준 <em class="unit">점 (기본 3.0)</em></span><input name="threshold" type="number" step="0.1" min="1" max="5" value="${d.threshold}"></label>
           </div>
         </section>
       </div>
@@ -84,15 +95,20 @@ export async function renderConditions(el, p) {
     </form>`;
 
   const drawRoster = () => {
-    $(el, '#roster').innerHTML = roster.map((r, i) => `<div class="rcard ${r.status === 'active' ? 'on' : ''}">
+    // 준비도 높은 순 (위가 전공자, 아래가 기초 없음) — 커버 기준선을 위에서 아래로 정한다
+    roster.sort((a, b) => (b.level ?? 2) - (a.level ?? 2));
+    $(el, '#roster').innerHTML = roster.map((r, i) => `<div class="rcard ${r.status === 'active' ? 'on' : ''} scope-${r.scope || 'cover'}">
       <label class="rhead"><input type="checkbox" data-i="${i}" ${r.status === 'active' ? 'checked' : ''} aria-label="${esc(r.name)} 평가에 사용">
         <b>${esc(r.name)}</b></label>
       <p class="small">${esc(r.profile)}</p>
+      <div class="row rscope"><span class="b info">준비도 ${r.level ?? 2} · ${LEVEL[r.level ?? 2] || ''}</span>
+        <select data-scope="${i}" aria-label="${esc(r.name)} 범위">${SCOPE.map(([v, t]) => `<option value="${v}" ${(r.scope || 'cover') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="row rchips"><span class="b ${r.origin === 'base' ? 'info' : r.origin === 'operator' ? 'calc' : 'unverified'}">${ORIGIN[r.origin] || r.origin}</span>${eligBadge(r)}
         ${r.origin !== 'base' ? `<button class="btn link sm" type="button" data-del="${i}">${icon('x', 'sm')}빼기</button>` : ''}</div>
       ${r.eligibility_note ? `<p class="small muted">${esc(r.eligibility_note)}</p>` : ''}</div>`).join('');
     $$(el, '#roster [data-i]').forEach((cb) => { cb.onchange = () => { roster[cb.dataset.i].status = cb.checked ? 'active' : 'inactive'; cb.closest('.rcard').classList.toggle('on', cb.checked); }; });
     $$(el, '#roster [data-del]').forEach((b) => { b.onclick = () => { roster.splice(Number(b.dataset.del), 1); drawRoster(); }; });
+    $$(el, '#roster [data-scope]').forEach((x) => { x.onchange = () => { roster[x.dataset.scope].scope = x.value; drawRoster(); }; });
   };
   drawRoster();
   decoratePrefill(el, p, d);
@@ -100,7 +116,7 @@ export async function renderConditions(el, p) {
     const name = $(el, '#np-name').value.trim();
     const profile = $(el, '#np-profile').value.trim();
     if (!name || !profile) { toast('이름과 설명을 모두 적어 주세요', 'bad'); return; }
-    roster.push({ id: `op_${Date.now().toString(36)}`, name, profile, origin: 'operator', status: 'active', eligible: null, eligibility_note: '' });
+    roster.push({ id: `op_${Date.now().toString(36)}`, name, profile, origin: 'operator', status: 'active', eligible: null, eligibility_note: '', level: 2, scope: 'cover' });
     $(el, '#np-name').value = ''; $(el, '#np-profile').value = '';
     drawRoster();
   };
@@ -115,6 +131,8 @@ export async function renderConditions(el, p) {
       min_project_ratio: num('min_project_ratio') ?? 0.3, target: f.get('target'), non_major_ratio: num('non_major_ratio') ?? 50,
       purpose: f.get('purpose'), track: f.get('track'),
       required_subjects: String(f.get('required_subjects') || '').split(',').map((s) => s.trim()).filter(Boolean),
+      selection: f.get('selection') || '', support_plan: f.get('support_plan') || '',
+      entry_knowledge: String(f.get('entry_knowledge') || '').split(',').map((s) => s.trim()).filter(Boolean),
       design_intent: f.get('design_intent'),
     };
   };

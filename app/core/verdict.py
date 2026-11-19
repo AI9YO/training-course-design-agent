@@ -2,7 +2,7 @@
 
 판정 규칙 (이익준 judge + 결정 사항):
 - 규정 축: 공고·프리셋 규정에 `위반`이 없고, 편성 검사(S-xx)와 숫자 정합성을 모두 통과
-- 학습자 축: 평가 명단 평균 ≥ 기준(기본 3.1), 수료 '불가'인 페르소나 없음
+- 학습자 축: 평가 명단 (가중) 평균 ≥ 기준(기본 3.0), 커버 대상 중 수료 '불가'인 페르소나 없음
 - 경고(합격 유지): 개별 페르소나 평균 < 기준(Q13), 수료 '위험', 2점 이하 칸, 미검증·조건부 규정 주의
 - 심사 예상 점수는 실제 심사와 상관이 검증되지 않아 '참고용'으로만 표시
 """
@@ -20,12 +20,13 @@ from app.core.models import (
     Finding,
     Location,
     PersonaResult,
+    PersonaSpec,
     ReviewResult,
     RuleResult,
     VerdictAxis,
 )
 
-DEFAULT_THRESHOLD = 3.1
+DEFAULT_THRESHOLD = 3.0
 _ORDER = {"high": 0, "mid": 1, "low": 2}
 _COMPLETION = {"ok": 0, "risk": 1, "no": 2}
 
@@ -138,11 +139,27 @@ def hard_subjects(personas: list[PersonaResult], min_people: int = 3) -> dict[st
     return {t: names for t, names in out.items() if len(names) >= min_people}
 
 
+def learner_avg(personas: list[PersonaResult], weights: dict[str, float] | None = None) -> float:
+    """학습자 축 점수: weights가 있으면 비전공자 비율 가중 평균, 없으면 단순 평균. 판정과 반려가 같은 값을 쓴다."""
+    if not personas:
+        return 0.0
+    if weights:
+        total_w = sum(weights.get(p.persona_id, 0) for p in personas) or 1
+        return round(sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / total_w, 3)
+    return round(statistics.mean(p.avg for p in personas), 3)
+
+
 def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[PersonaResult],
           review: ReviewResult | None, threshold: float = DEFAULT_THRESHOLD, *,
           weights: dict[str, float] | None = None, insufficient: list[str] = (),
-          extra_rule_fails: list[str] = (), soft_completion: list[str] = ()) -> DesignVerdict:
-    """weights가 있으면 학습자 평균을 비전공자 비율 가중 평균으로 낸다(에이전트 파이프라인).
+          extra_rule_fails: list[str] = (), soft_completion: list[str] = (),
+          roster: list[PersonaSpec] | None = None) -> DesignVerdict:
+    """학습자 축: 수료 '불가'인 학생이 없고 (가중) 평균이 기준(기본 3.0) 이상이면 합격.
+
+    weights가 있으면 학습자 평균을 비전공자 비율 가중 평균으로 낸다(에이전트 파이프라인).
+    soft_completion: 현업 우선 모드에서 '수료 불가'를 불합격 대신 경고로 보는 학생 이름.
+    roster: 범위(scope)·준비도(level)를 가진 명단 (docs/설계_커버리지_판정.md). 선발 제외는 평가하지 않고,
+    불가피 포함 학생의 '수료 불가'는 불합격 대신 경고(학습 관리 계획으로 돕는다). 없으면 전원을 커버 대상으로 본다.
     insufficient: 충실도 검사에서 모든 실행이 빠진 학생. extra_rule_fails: check_sequence·check_coverage FAIL."""
     rule_fail = [f"{r.course} · {r.item}: {r.actual}" for c in checks.courses for r in c.results if r.status == "fail"]
     integrity = [f"{c.course} · {i}" for c in checks.courses for i in c.integrity_issues]
@@ -152,30 +169,40 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
                              reasons=rule_reasons or [(f"규정 {sum(len(c.results) for c in checks.courses)}건 · "
                                                        f"편성 검사 {len(schedule)}건 위반 없음")])
 
-    label = "평균"
-    if weights and personas:
-        total_w = sum(weights.get(p.persona_id, 0) for p in personas) or 1
-        avg = round(sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / total_w, 3)
-        label = "가중 평균"
-    else:
-        avg = round(statistics.mean(p.avg for p in personas), 3) if personas else 0.0
+    label = "가중 평균" if weights and personas else "평균"
+    avg = learner_avg(personas, weights)
+    spec = {p.id: p for p in roster or []}
+    scope = {p.persona_id: (spec[p.persona_id].scope if p.persona_id in spec else "cover") for p in personas}
+    covered = [p for p in personas if scope[p.persona_id] == "cover"]
+    support = [p for p in personas if scope[p.persona_id] == "support"]
+    excluded = [p.name for p in roster or [] if p.status == "active" and p.scope == "exclude"]
     # soft_completion: 현업 우선 모드에서 '수료 불가'를 불합격 대신 경고로 보는 비전공자 학생 이름
-    impossible = [p.name for p in personas if p.completion == "no" and p.name not in soft_completion]
-    soft = [p.name for p in personas if p.completion == "no" and p.name in soft_completion]
+    uncovered = [p.name for p in covered if p.completion == "no" and p.name not in soft_completion]
+    soft = [p.name for p in covered if p.completion == "no" and p.name in soft_completion]
+    weakest = min((spec[p.persona_id] for p in covered if p.persona_id in spec), key=lambda x: x.level, default=None)
     reasons = []
-    if not personas:
-        reasons.append("평가 명단이 비어 있어요" if not insufficient else "판정 근거 부족 (모든 학생 결과가 충실도 검사에서 빠짐)")
+    if not covered:
+        reasons.append("판정 근거 부족 (모든 학생 결과가 충실도 검사에서 빠짐)" if insufficient
+                       else "평가 명단이 비어 있어요" if not personas else "커버 대상(수료시킬 학생) 결과가 없어요")
+    if uncovered:
+        reasons.append("커버 대상 수료 불가: " + ", ".join(uncovered))
     if personas and avg < threshold:
         reasons.append(f"{label} {avg:.2f}점 < 기준 {threshold}")
-    if impossible:
-        reasons.append("수료 불가: " + ", ".join(impossible))
-    learners_axis = VerdictAxis(name="학습자", passed=not reasons,
-                                reasons=reasons or [f"{label} {avg:.2f}점 ≥ 기준 {threshold}, 수료 불가 없음"])
+    ok_msg = (f"{label} {avg:.2f}점 ≥ 기준 {threshold}, 수료 불가 없음 · 커버 대상 {len(covered)}명"
+              + (f" (가장 약한 대상: {weakest.name})" if weakest else ""))
+    learners_axis = VerdictAxis(name="학습자", passed=not reasons, reasons=reasons or [ok_msg])
+    coverage = {"covered": [p.name for p in covered if p.completion != "no"], "uncovered": uncovered,
+                "support": [{"name": p.name, "completion": p.completion} for p in support],
+                "excluded": excluded, "weakest": weakest.name if weakest else None}
 
     warnings = [f"{p.name} 평균 {p.avg:.2f}점 — 기준 {threshold} 미만 (합격 유지, 경고)" for p in personas
                 if p.avg < threshold and learners_axis.passed]
-    warnings += [f"수료 위험: {p.name}" for p in personas if p.completion == "risk"]
+    warnings += [f"수료 위험: {p.name}" for p in covered if p.completion == "risk"]
     warnings += [f"수료 불가: {n} (비전공자 비율이 낮아 현업 우선 — 합격 유지, 경고)" for n in soft]
+    warnings += [f"불가피 포함 {p.name}: 수료 불가 — 학습 관리 계획을 강화하거나 선발에서 거르세요" for p in support
+                 if p.completion == "no"]
+    if excluded:
+        warnings.append("선발에서 제외(평가 안 함): " + ", ".join(excluded))
     low = [f"{p.name} {CRITERIA[k]} {v:g}점" for p in personas for k, v in p.scores.items() if v <= 2]
     if low:
         warnings.append("2점 이하 칸: " + ", ".join(low))
@@ -194,7 +221,7 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
     if review and review.expected_total is not None:
         score = f"{review.expected_total:g} / {review.max_total:g}점 (참고용 — 실제 심사와 상관 미검증)"
     return DesignVerdict(passed=rules_axis.passed and learners_axis.passed, rules=rules_axis, learners=learners_axis,
-                         warnings=warnings, threshold=threshold, avg=avg, review_score=score)
+                         warnings=warnings, threshold=threshold, avg=avg, review_score=score, coverage=coverage)
 
 
 def _cite(issue: dict) -> list[Evidence]:
