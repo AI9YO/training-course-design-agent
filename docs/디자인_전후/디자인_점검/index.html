@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !important; }</style>
+<title>앱 화면 디자인 점검</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+  /* 레이아웃: 통합 회의에서 위에서부터 훑는 점검 보고서. 요약 → 먼저 고칠 것(증거 화면 + 제안 + 파일) → 다음에 고칠 것 → 팀 결정 → 범위.
+     색은 팀 브랜딩(쪽빛·먹·명주), 노랑은 '확인 필요' 표시에만. 우선순위는 색이 아니라 글자로 적는다. */
+  :root {
+    --bg: #F7F5F0; --paper: #FFFFFF; --ink: #11151D; --sub: #4D5463; --line: #E2DED5;
+    --accent: #2B55C8; --accent-soft: #E7EDFB; --clue: #FFE27A; --clue-ink: #5C4400; --pass: #1E6B3A;
+    --sans: "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #15130F; --paper: #1E1B16; --ink: #F1EEE7; --sub: #B6B0A4; --line: #3A352D;
+    --accent: #8FA9F0; --accent-soft: #232A3D; --pass: #7FD39B; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #15130F; --paper: #1E1B16; --ink: #F1EEE7; --sub: #B6B0A4; --line: #3A352D;
+    --accent: #8FA9F0; --accent-soft: #232A3D; --pass: #7FD39B; color-scheme: dark; }
+
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.65; word-break: keep-all; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 56px 96px; display: grid; gap: 64px; }
+  h1 { font-size: clamp(2rem, 4.4vw, 2.9rem); line-height: 1.2; letter-spacing: -0.035em; font-weight: 800; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); letter-spacing: -0.025em; font-weight: 800; margin: 0; text-wrap: balance; }
+  h3 { font-size: 1.15rem; letter-spacing: -0.01em; font-weight: 800; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--paper); border: 1px solid var(--line); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+  .lead { font-size: 1.1rem; color: var(--sub); max-width: 64ch; }
+  header.top { display: grid; gap: 18px; }
+  .sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .sum div { padding: 18px 18px 18px 0; display: grid; gap: 2px; }
+  .sum div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+  .sum b { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .sum span { color: var(--sub); font-size: .92rem; }
+
+  section { display: grid; gap: 22px; }
+  .head { display: grid; gap: 8px; max-width: 70ch; }
+  .head p { color: var(--sub); }
+  .issue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; padding-block: 28px; border-top: 1px solid var(--line); align-items: start; }
+  .issue.tall { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+  .issue .txt { display: grid; gap: 12px; min-width: 0; }
+  .no { font-size: .8rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  dl { margin: 0; display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 6px 12px; font-size: .95rem; }
+  dt { color: var(--sub); font-weight: 700; }
+  dd { margin: 0; min-width: 0; }
+  .shots { display: grid; gap: 10px; min-width: 0; }
+  .shots.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+  figcaption { font-size: .82rem; color: var(--sub); }
+  img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); }
+  img.small { max-width: 340px; }
+  mark { background: var(--clue); color: var(--clue-ink); padding: 0 4px; border-radius: 4px; }
+
+  .list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .list li { padding: 16px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+  .list li:last-child { border-bottom: 1px solid var(--line); }
+  .list span { color: var(--sub); font-size: .95rem; }
+  .keep li b { color: var(--pass); }
+  footer { color: var(--sub); font-size: .875rem; display: grid; gap: 6px; }
+  a { color: var(--accent); }
+
+  @media (max-width: 800px) {
+    .wrap { gap: 52px; padding-block: 36px 72px; }
+    .issue, .issue.tall { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .issue.tall .shots { max-width: 300px; }
+    .sum { grid-template-columns: minmax(0, 1fr); }
+    .sum div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    dd { margin-bottom: 8px; }
+  }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>앱 화면 디자인 점검</h1>
+    <p class="lead">목요일(11/19) 통합 전에 <code>main</code>의 앱 화면을 소개 페이지에 쓴 기준(팀 브랜딩 계획, 한 화면에 할 일 하나, 같은 목적지는 같은 이름, 쉬운 말)에 대 봤어요. 코드는 고치지 않았고, 통합 후에 같이 고칠 목록이에요.</p>
+    <div class="sum">
+      <div><b>33장</b><span>화면 11개 × 데스크톱·휴대폰·다크</span></div>
+      <div><b>0곳</b><span>가로로 넘치거나 오류가 뜬 화면</span></div>
+      <div><b>11개</b><span>고칠 것 — 먼저 4개, 다음에 7개</span></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="p1">
+    <div class="head">
+      <h2 id="p1">먼저 고칠 것</h2>
+      <p>쓰는 사람이 헷갈리거나 잘못 누를 수 있는 것들이에요.</p>
+    </div>
+
+    <article class="issue tall">
+      <div class="txt">
+        <span class="no">1</span>
+        <h3>한 화면에 주 버튼 두 개, 가는 곳이 서로 달라요</h3>
+        <dl>
+          <dt>어디</dt><dd>1단계 서류 화면(승인까지 끝난 과정)</dd>
+          <dt>무엇</dt><dd>위 안내 카드는 "제출 서류로", 아래 고정 막대는 "다음: 2단계 규정 확인". 이미 승인된 과정인데도 아래 막대는 늘 2단계로 보내요. 휴대폰에선 두 파란 버튼이 한 화면에 같이 보여요.</dd>
+          <dt>제안</dt><dd>과정이 서류 단계를 지났으면 아래 막대를 숨기고, 다음 할 일은 위 안내 하나로만.</dd>
+          <dt>파일</dt><dd><code>web/js/screens/documents.js</code>(sticky-foot) · <code>web/js/screens/project.js</code>(decisionBar)</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/phone-two.jpg" alt="휴대폰 서류 화면: 위에 제출 서류로, 아래에 다음 2단계 규정 확인 버튼" width="390" height="844" loading="lazy"><figcaption>휴대폰 390 · 서류 단계</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">2</span>
+        <h3>노랑이 네 가지 뜻으로 쓰여요</h3>
+        <dl>
+          <dt>무엇</dt><dd>① <mark>[확인 필요]</mark>·근거 표시 ② 경고 상자와 둘러보기 띠(주의 색, 옅으면 노랑과 거의 같아 보임) ③ 이해도 '하' 학습자 줄(노란 줄) ④ 관문 자물쇠 바탕. 팀 브랜딩 계획은 노랑을 ①에만 쓰기로 했어요.</dd>
+          <dt>제안</dt><dd>①만 노랑으로 남기고, 경고는 테두리와 아이콘으로(바탕은 중립), 관문 자물쇠는 먹색으로. ③ 노란 줄은 팀 결정 D6(기본 켜짐)과 브랜딩 계획이 부딪혀서 함께 정해야 해요.</dd>
+          <dt>파일</dt><dd><code>web/styles/tokens.css</code>(공용) · <code>components.css</code>의 <code>.demo-banner</code> <code>.warns</code> <code>tr.yellow</code> <code>.needcard</code></dd>
+        </dl>
+      </div>
+      <div class="shots">
+        <figure><img src="img/needs.jpg" alt="제출 전 확인 6건 목록: 확인 필요 노란 표시" width="1100" height="389" loading="lazy"><figcaption>① 확인 필요 — 브랜딩 계획대로의 노랑</figcaption></figure>
+        <figure><img src="img/warns.jpg" alt="경고 합격에는 영향 없음 상자: 옅은 노랑 바탕" width="1079" height="136" loading="lazy"><figcaption>② 경고 상자 — 주의 색이지만 노랑과 구분이 어려워요</figcaption></figure>
+        <figure><img src="img/yellowrow.jpg" alt="편성표에서 이해도 하 학습자 줄이 노란 바탕" width="1080" height="201" loading="lazy"><figcaption>③ 노란 줄 — 이해도 '하' 학습자</figcaption></figure>
+        <figure><img src="img/gatebadge.jpg" alt="관문 안내: 노란 자물쇠" width="1100" height="83" loading="lazy"><figcaption>④ 관문 자물쇠</figcaption></figure>
+      </div>
+    </article>
+
+    <article class="issue tall">
+      <div class="txt">
+        <span class="no">3</span>
+        <h3>휴대폰에서 본문이 늦게 시작해요</h3>
+        <dl>
+          <dt>어디</dt><dd>모든 단계 화면, 휴대폰 390px</dd>
+          <dt>무엇</dt><dd>단계 제목 위에 상단 바(서비스 이름 잘림, 버튼 7개), 두 줄짜리 둘러보기 띠, 과정 머리, 단계 줄, 안내 카드가 쌓여 첫 화면의 절반쯤을 차지해요. 아래 고정 막대도 내용을 가려요.</dd>
+          <dt>제안</dt><dd>휴대폰에선 상단 버튼을 메뉴 하나로 접고, 둘러보기 띠는 한 줄로, 안내 카드는 한 줄 요약으로.</dd>
+          <dt>파일</dt><dd><code>web/index.html</code>(상단 바) · <code>components.css</code> 모바일 구간</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/phone-top.jpg" alt="휴대폰 규정 확인 화면 첫 화면" width="390" height="844" loading="lazy"><figcaption>휴대폰 390 · 규정 확인(관문 대기)</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">4</span>
+        <h3>같은 곳으로 가는데 이름이 세 개예요</h3>
+        <dl>
+          <dt>무엇</dt><dd>둘러보기 띠의 "처음 화면", 상단의 "실제 화면으로", 소개 페이지의 "내 공고로 시작하기"가 모두 같은 곳(<code>/</code>)으로 가요.</dd>
+          <dt>제안</dt><dd>하나로 맞추기. 소개 페이지는 "내 공고로 시작하기"로 정해 두었어요.</dd>
+          <dt>파일</dt><dd><code>web/index.html</code> · 둘러보기 띠 문구</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/banner.jpg" alt="둘러보기 띠: 실제 작업은 처음 화면에서 하세요" width="1100" height="29" loading="lazy"><figcaption>둘러보기 띠 — "처음 화면"</figcaption></figure></div>
+    </article>
+  </section>
+
+  <section aria-labelledby="p2">
+    <div class="head">
+      <h2 id="p2">다음에 고칠 것</h2>
+      <p>쓰는 데 지장은 없지만 화면 완성도를 떨어뜨리는 것들이에요.</p>
+    </div>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">5</span>
+        <h3>굵은 왼쪽 선 상자 8곳</h3>
+        <dl>
+          <dt>무엇</dt><dd>판정 카드, 승인 기록, 확인 필요 카드, 인용, 댓글, 관문 기록 등에 3~4px 왼쪽 선이 있어요. 디자인 검출기가 'AI가 만든 화면'의 대표 패턴으로 지적해요.</dd>
+          <dt>제안</dt><dd>왼쪽 선 대신 아이콘 + 옅은 바탕, 또는 얇은 테두리.</dd>
+          <dt>파일</dt><dd><code>components.css</code> 128·258·349·371·514줄 · <code>screens/steps-c.css</code> 16·20·54줄</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/e5-verdict.jpg" alt="설계 판정 통과 카드: 왼쪽 굵은 초록 선" width="1100" height="537" loading="lazy"><figcaption>설계 판정 카드</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">6</span>
+        <h3>판정 그림의 글자가 10px이에요</h3>
+        <dl>
+          <dt>무엇</dt><dd>4단계 판정 교차 그림(규정 축 × 학습자 축)이 336×295px로 작고, 안의 글자가 10~10.5px이에요.</dd>
+          <dt>제안</dt><dd>글자는 12px 이상으로, 그림은 카드 폭에 맞게 넓게.</dd>
+          <dt>파일</dt><dd><code>screens/steps-a.css</code> <code>.vm-ql</code> <code>.vm-th</code> <code>.vm-ax</code> <code>.vm-pt text</code></dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img class="small" src="img/chart.jpg" alt="판정 교차 그림" width="336" height="295" loading="lazy"><figcaption>실제 크기</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">7</span>
+        <h3>모든 단계 맨 위에 같은 안내 카드</h3>
+        <dl>
+          <dt>무엇</dt><dd>승인된 과정은 8개 단계 화면 모두 맨 위에 "승인한 버전으로 제출 서류를 만들 수 있어요 [제출 서류로]"가 있어서, 그 단계 내용이 아래로 밀려요.</dd>
+          <dt>제안</dt><dd>지금 단계와 관계없는 안내는 한 줄로 줄이거나 단계 줄 옆 배지로.</dd>
+          <dt>파일</dt><dd><code>web/js/screens/project.js</code>(decisionBar)</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/e8-repeat.jpg" alt="규정 확인 화면 위의 제출 서류 안내 카드" width="1100" height="275" loading="lazy"><figcaption>2단계 규정 확인 화면 위쪽</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">8</span>
+        <h3>처음 들어온 사람의 콘솔</h3>
+        <dl>
+          <dt>무엇</dt><dd>같은 모양 상자 세 개(1·2·3)가 나란히 있고, 카드가 화면 왼쪽 절반만 차지해 오른쪽이 비어요.</dd>
+          <dt>제안</dt><dd>소개 페이지의 '여덟 단계' 실 그림을 다시 써서 흐름으로 보여 주기.</dd>
+          <dt>파일</dt><dd><code>web/js/screens/console.js</code>(onboard)</dd>
+        </dl>
+      </div>
+      <div class="shots"><figure><img src="img/empty.jpg" alt="과정이 없을 때의 운영자 콘솔" width="1100" height="427" loading="lazy"><figcaption>과정이 없을 때 · 1440</figcaption></figure></div>
+    </article>
+
+    <article class="issue">
+      <div class="txt">
+        <span class="no">9</span>
+        <h3>다크 모드 색 온도가 달라요</h3>
+        <dl>
+          <dt>무엇</dt><dd>소개 페이지는 따뜻한 먹색, 앱은 차가운 남색 계열이에요. 소개 페이지에서 로고를 누르면 바탕색이 바뀌어요.</dd>
+          <dt>제안</dt><dd>공용 <code>tokens.css</code>라서 팀이 하나로 정하기.</dd>
+        </dl>
+      </div>
+      <div class="shots two">
+        <figure><img src="img/e6-intro-dark.jpg" alt="소개 페이지 다크" width="1100" height="397" loading="lazy"><figcaption>소개 페이지</figcaption></figure>
+        <figure><img src="img/e6-app-dark.jpg" alt="앱 콘솔 다크" width="1100" height="397" loading="lazy"><figcaption>앱 콘솔</figcaption></figure>
+      </div>
+    </article>
+
+    <ul class="list">
+      <li><b>10. 쉬운 말</b><span>규정 확인 화면에 "프리셋에만 있음", "공고에만 있음", <code>total_hours &gt;= 800</code> 같은 코드 표기가 그대로 보여요. 통합 기획서의 "중학생도 설명 없이" 기준으로 "사업 기본값", "총 훈련시간 800시간 이상"처럼.</span></li>
+      <li><b>11. 크기 값 정리</b><span>모서리 둥글기가 1·2·3·4·10·14px로 섞여 있고, 디자인 토큰 밖 글자 크기가 몇 곳 있어요. 토큰(6·8·12·16px)으로 모으면 돼요.</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="keep">
+    <div class="head"><h2 id="keep">그대로 두면 좋은 것</h2></div>
+    <ul class="list keep">
+      <li><b>깨지는 화면 없음</b><span>33장 모두 가로로 넘치지 않고, 오류 화면도 없었어요.</span></li>
+      <li><b>관문이 분명해요</b><span>단계 줄에 관문 표시와 잠금이 일관되게 있어서 지금 어디인지, 왜 못 넘어가는지 알 수 있어요.</span></li>
+      <li><b>제출 전 확인 목록</b><span>노랑을 정확히 [확인 필요]에만 쓰고, 항목마다 "초안에서 보기"로 이어져요.</span></li>
+      <li><b>다크 모드</b><span>모든 화면에서 다크 모드가 돼요.</span></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="dec">
+    <div class="head"><h2 id="dec">팀이 정할 것</h2></div>
+    <ul class="list">
+      <li><b>노랑의 뜻</b><span>근거·확인 필요에만 쓸지(브랜딩 계획), 경고·노란 줄·관문에도 쓸지(지금 앱).</span></li>
+      <li><b>다크 모드 바탕</b><span>따뜻한 먹색과 차가운 남색 중 하나로.</span></li>
+      <li><b>누가 고칠지</b><span>1·3·7은 단계 화면 공통 틀, 2·9는 공용 색, 5·6·11은 공용 스타일이라 겹치지 않게 나눠야 해요.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>점검 방법: <code>main</code>(f355ce5)의 앱을 둘러보기 모드로 띄워, 예시 과정 두 개(승인까지 끝난 것, 규정 관문에서 멈춘 것)를 만들고 화면 11개를 1440·390·다크로 찍었어요. 디자인 검출기(impeccable detect)도 함께 돌렸어요. 2026-11-17.</p>
+    <p>못 본 것: 키보드만으로 쓰기, 스크린 리더, 실제 작동 모드(AI 호출), 팀원 브랜치의 새 화면(템플릿 스튜디오·로그인·권한). 통합 뒤 같은 방법으로 한 번 더 볼게요.</p>
+  </footer>
+</div>
