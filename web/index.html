@@ -33,14 +33,15 @@
       <span class="chip" id="ai" role="status"><span class="led" aria-hidden="true"></span><span class="tx">AI 확인 중…</span></span>
       <button class="icon-btn" id="theme" type="button" aria-label="테마"></button>
       <button class="icon-btn" id="help-btn" type="button" aria-label="단축키 도움말"><svg class="ic" aria-hidden="true"><use href="/static/icons.svg#i-keyboard"/></svg></button>
-      <button class="op-btn" id="op-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="op-av">?</span><span class="nm" id="op-nm">운영자 이름</span></button>
+      <button class="op-btn" id="op-btn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="av" id="op-av">?</span><span class="nm" id="op-nm">운영자 이름</span><span class="op-count" id="op-count" hidden></span></button>
       <a class="mode-link" id="mode-link" href="/demo">둘러보기</a>
     </div>
   </header>
-  <div class="op-pop" id="op-pop" role="dialog" aria-label="운영자" hidden>
-    <label class="fl" for="operator"><span>운영자 이름</span>
-      <input id="operator" maxlength="40" placeholder="예: 박종완" autocomplete="name"></label>
-    <p class="small muted">관문 확인·승인 기록에 남는 이름이에요. 이 브라우저에만 저장돼요.</p>
+  <div class="op-pop" id="op-pop" role="dialog" aria-label="로그인한 계정" hidden>
+    <div class="op-who"><b id="op-name"></b><span class="b info" id="op-role"></span></div>
+    <p class="small muted" id="op-can"></p>
+    <button class="btn" type="button" id="op-switch">다른 계정으로 로그인</button>
+    <p class="small muted">이름과 역할은 관문 확인·승인 기록에 남아요. 이 브라우저에만 저장돼요.</p>
   </div>
   <div class="demo-banner" role="note"><svg class="ic sm" aria-hidden="true"><use href="/static/icons.svg#i-info"/></svg><span>둘러보기 화면이에요. AI를 부르지 않고 저장해 둔 응답으로 움직여요. 실제 작업은 <a href="/">처음 화면</a>에서 하세요.</span></div>
   <div class="projectbar" id="projectbar" hidden></div>
@@ -55,6 +56,17 @@
       <input id="pal-q" placeholder="과정, 단계, 동작 찾기" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" autocomplete="off"></div>
     <ul id="pal-list" role="listbox" aria-label="결과"></ul>
     <div class="pf"><span><kbd>↑</kbd> <kbd>↓</kbd> 고르기</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span></div>
+  </dialog>
+  <dialog class="login" id="login" aria-labelledby="login-title">
+    <form id="login-form" method="dialog">
+      <h2 id="login-title">로그인</h2>
+      <p class="small muted">담당자마다 할 수 있는 일이 달라요. 이름과 역할을 골라 시작하세요. 시연용이라 비밀번호는 없어요.</p>
+      <label class="fl" for="login-name"><span>이름</span>
+        <input id="login-name" name="name" maxlength="40" required placeholder="예: 신예은" autocomplete="name"></label>
+      <fieldset class="roles"><legend>역할</legend><div id="login-roles"></div></fieldset>
+      <button class="btn primary lg" type="submit">시작하기</button>
+      <button class="btn link" type="button" id="login-skip" hidden>역할 없이 둘러보기</button>
+    </form>
   </dialog>
   <dialog class="help" id="help" aria-labelledby="help-title">
     <h2 id="help-title">단축키</h2>

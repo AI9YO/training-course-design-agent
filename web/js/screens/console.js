@@ -1,5 +1,6 @@
 import { api, modeQ } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
+import { inboxCard } from '../inbox.js';
 import { MODE, state } from '../state.js';
 import { $, badge, busy, emptyState, esc, fmtTime, icon, share } from '../ui.js';
 import { tourList } from '../tour.js';
@@ -41,6 +42,7 @@ export async function renderConsole(el) {
         <li><b>생성·검증</b><span class="small muted">편성표를 짜고 코드 검사·페르소나·심사위원 관점으로 검증해요. 보통 2~4분 걸려요.</span></li></ol>
         ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요. 무엇을 하는 도구인지는 <a href="/intro">서비스 소개</a>에 있어요.</p>` : ''}` : ''}
     </section>
+    ${inboxCard(projects)}
     ${tour}
     ${first ? '' : `<div class="kpis" role="list">
       ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요', share(gates, projects.length))}

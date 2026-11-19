@@ -11,13 +11,12 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta
-from typing import Annotated
-from urllib.parse import unquote
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import ValidationError
 
 from app import deps
+from app.api.auth import Work
 from app.core.models import Conditions
 from app.core.preflight import project_ratio_floor
 from app.core.timetable import (
@@ -188,8 +187,7 @@ def _validate(body: TimetableSettings, v, c: Conditions) -> None:
 
 
 @router.put("/projects/{pid}/versions/{no}/timetable")
-def put_timetable(pid: str, no: int, body: TimetableSettings, base: str | None = None,
-                  x_operator: Annotated[str | None, Header()] = None) -> dict:
+def put_timetable(pid: str, no: int, body: TimetableSettings, by: Work, base: str | None = None) -> dict:
     """base: 화면이 불러온 meta.updated_at(처음 저장이면 빈 문자열). 다르면 409로 덮어쓰기를 막는다."""
     _, v, c = _ctx(pid, no)
     if v.approved:
@@ -206,6 +204,6 @@ def put_timetable(pid: str, no: int, body: TimetableSettings, base: str | None =
     body.closures = list({x.date: x for x in body.closures}.values())
     body.observe_optional = sorted(set(body.observe_optional))
     meta = {"updated_at": datetime.now().isoformat(timespec="microseconds"),
-            "updated_by": unquote(x_operator or "").strip()[:40] or "운영자"}
+            "updated_by": by}
     _write(pid, no, {"settings": body.model_dump(), **meta}, base=base)
     return _view(deps.store.project(pid), v, c, body, meta)
