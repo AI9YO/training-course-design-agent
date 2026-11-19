@@ -1,0 +1,344 @@
+"""4단계 생성·검증 에이전트 파이프라인 (설계안 '전체 흐름').
+
+① 생성 에이전트가 도구로 편성표를 만들고 check_*로 스스로 점검 → finish
+② 완료 관문: finish 도구 안에서 check_* FAIL이면 거부 (코드)
+③ 검증 에이전트 1명 + 학생 에이전트 N명이 동시에, 블라인드 보기로 검토
+④ 반려 판단(코드): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄
+⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
+
+현업 모드(AgentInputs.practitioner): ③에 현업 에이전트가 함께 돌고, 현업 지적(근거 있는 치명적 + 개선권장)이 있으면
+생성 에이전트가 1회 고친다(현업 피드백 반영 라운드, 자동 반려와 같은 1회).
+비전공자 비율이 config.STUDENT_PRIORITY_RATIO 미만이면 학생 사유(수료 불가·3명 이상 '하')는 반려하지 않고 경고로 넘긴다.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+from app import config
+from app.agents.agentic.generator import GeneratorToolbox
+from app.agents.agentic.learner import LearnerToolbox
+from app.agents.agentic.practitioner import PractitionerToolbox
+from app.agents.agentic.runtime import Policy, Recorder, open_session
+from app.agents.agentic.tracing import Tracer
+from app.agents.agentic.validator import ValidatorToolbox
+from app.agents.design import _prompt
+from app.core import agent_checks as ac
+from app.core.models import Conditions, Curriculum, PersonaResult, PersonaSpec, ReviewResult, Rule
+from app.core.verdict import aggregate_learner, hard_subjects, learner_weights
+from app.llm.base import CallContext, Provider
+
+MAX_REJECTIONS = 1
+BORDERLINE = 0.3          # 가중 평균이 기준 ±0.3 안쪽이면 학생 평가를 한 번 더
+MAX_ROUNDS = 3
+GEN_MAX_TURNS = 90
+STUDENT_MAX_TURNS = 60
+VALIDATOR_MAX_TURNS = 40
+PRACTITIONER_MAX_TURNS = 40
+
+
+@dataclass
+class Policies:
+    """시연·테스트용 도구 호출 정책 (live에서는 쓰지 않음)."""
+
+    generator: Callable[[GeneratorToolbox], Policy] | None = None
+    student: Callable[[LearnerToolbox], Policy] | None = None
+    validator: Callable[[ValidatorToolbox], Policy] | None = None
+    practitioner: Callable[[PractitionerToolbox], Policy] | None = None
+
+
+@dataclass
+class AgentInputs:
+    conditions: Conditions
+    rules: list[Rule]
+    roster: list[PersonaSpec]
+    threshold: float
+    notice_summary: dict | None = None
+    criteria: list[dict] = field(default_factory=list)
+    domain: dict | None = None
+    articles: list[dict] = field(default_factory=list)
+    announcement: str = ""
+    parent: Curriculum | None = None
+    feedback: list[str] = field(default_factory=list)
+    locks: list[str] = field(default_factory=list)
+    practitioner: bool = False          # 현업 에이전트 모드 (pipeline == "agent_practitioner")
+
+    @property
+    def student_priority(self) -> bool:
+        """비전공자 비율이 기준 이상이면 학생 의견을 우선한다. 현업 모드가 아니면 항상 학생 사유로 반려(기존 동작)."""
+        if not self.practitioner:
+            return True
+        r = self.conditions.non_major_ratio
+        return r is not None and float(r) >= config.STUDENT_PRIORITY_RATIO
+
+
+@dataclass
+class Validation:
+    check_report: dict
+    personas: list[PersonaResult]
+    insufficient: list[str]
+    weights: dict[str, float]
+    review: ReviewResult | None
+    journals: list[dict]
+    blocking_review: list[dict]
+    practitioner: dict | None = None                     # 현업 에이전트 결과 (현업 모드만)
+    blocking_practitioner: list[dict] = field(default_factory=list)
+    practitioner_feedback: list[dict] = field(default_factory=list)   # 반영 라운드로 보낼 현업 지적(치명적·개선권장)
+    student_warnings: list[str] = field(default_factory=list)   # 현업 우선이라 반려하지 않은 학생 사유
+
+
+@dataclass
+class AgentOutcome:
+    curriculum: Curriculum
+    validation: Validation
+    change_summary: str = ""
+    trace: list[dict] = field(default_factory=list)
+    rejections: list[dict] = field(default_factory=list)
+    searched_articles: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)       # 운영자 검토로 넘길 문장 (멈춘 이유 등)
+
+
+class Pipeline:
+    def __init__(self, provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext],
+                 progress: Callable[[str], None], policies: Policies | None = None, tracer: Tracer | None = None):
+        self.provider, self.inp, self.ctx, self.progress = provider, inp, ctx, progress
+        self.policies = policies or Policies()
+        self.tracer = tracer or Tracer()
+        self.recorders: list[Recorder] = []
+        self.sem = asyncio.Semaphore(max(config.MAX_CONCURRENCY, 1))
+
+    def _recorder(self, agent: str, parent: Tracer) -> Recorder:
+        def on_step(step: dict) -> None:
+            self.progress(f"{agent} · {step['tool']}")
+
+        r = Recorder(agent, parent.child(agent, "chain"), on_step)
+        self.recorders.append(r)
+        return r
+
+    def trace(self) -> list[dict]:
+        return [s for r in self.recorders for s in r.steps]
+
+    # ── ①~④ ──
+    async def generate(self) -> AgentOutcome:
+        i = self.inp
+        gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
+                               domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
+                               feedback=i.feedback, locks=i.locks)
+        rec = self._recorder("생성 에이전트", self.tracer)
+        policy = self.policies.generator(gen) if self.policies.generator else None
+        notes, rejections = [], []
+        async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=_prompt("generator_agent"),
+                                tier="default", max_turns=GEN_MAX_TURNS, policy=policy) as s:
+            self.progress("① 생성 에이전트 작업 중")
+            await s.send(self._kickoff(gen))
+            if not gen.finished:
+                notes.append(f"생성 에이전트가 완료하지 못함({s.stop_reason}) — 그때까지의 편성표로 검증했어요.")
+            v = await self.validate(gen.cur, gen.report())
+            while len(rejections) < MAX_REJECTIONS and gen.finished:
+                items, must_fix, reasons = self._reject_items(gen.cur, v)
+                if not reasons:
+                    break
+                rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
+                self.progress("④ 반려 → 생성 에이전트가 수정 중")
+                gen.reject(items, must_fix)
+                await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "
+                             "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons) + self._priority_note())
+                if not gen.finished:
+                    notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
+                v = await self.validate(gen.cur, gen.report())
+        if gen.unresolved:
+            notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
+        notes += v.student_warnings
+        change = "; ".join(dict.fromkeys(f"{c['target']} {c['action']}: {c['reason']}" for c in gen.changes))[:500] if i.parent else ""
+        return AgentOutcome(curriculum=gen.cur, validation=v, change_summary=change, trace=self.trace(),
+                            rejections=rejections, searched_articles=gen.searched, notes=notes)
+
+    def _kickoff(self, gen: GeneratorToolbox) -> str:
+        if not gen.revise:
+            return "생성 모드입니다. get_brief로 과정 조건과 설계 의도를 확인하고 편성표를 만들어 주세요."
+        lines = ["수정 모드입니다. 기존 편성표가 작업 공간에 있습니다. 요청한 부분만 고치고 나머지는 그대로 두세요."]
+        if self.inp.feedback:
+            lines.append("[운영자 수정 요청]\n" + "\n".join(f"- {f}" for f in self.inp.feedback))
+        if self.inp.locks:
+            lines.append(f"[잠금] 다음 교과는 바꾸지 마세요: {', '.join(self.inp.locks)}")
+        return "\n\n".join(lines)
+
+    def _priority_note(self) -> str:
+        if not self.inp.practitioner:
+            return ""
+        if self.inp.student_priority:
+            return ("\n\n[우선순위] 비전공자 비율이 높은 과정이에요. 학생이 따라올 수 있게 하는 것이 먼저이고, "
+                    "현업 지적은 난이도를 올리지 않는 방식(같은 시간 안에서 실습을 실무에 가깝게 바꾸기)으로 반영하세요.")
+        return ("\n\n[우선순위] 현업 지적을 먼저 반영하세요. 학생이 어려워하는 부분은 내용을 빼지 말고 "
+                "보충 수업·기초 자료·수준별 지원(set_proficiency_methods)으로 해결하세요.")
+
+    def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
+        ids = {s.name: s.id for c in cur.courses for s in c.subjects}
+        items, must_fix, reasons = [], {}, []
+        if not self.inp.student_priority:      # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
+            return self._practitioner_reject(ids, v, items, must_fix, reasons)
+        impossible = [p for p in v.personas if p.completion == "no"]
+        if impossible:
+            reasons.append("수료 불가 학생: " + ", ".join(p.name for p in impossible))
+            for p in impossible:
+                for g in p.issues:
+                    if g["severity"] == "critical" and g["subject"] in ids:
+                        must_fix.setdefault(ids[g["subject"]], f"{p.name} 수료 불가 원인")
+                items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]} for g in p.issues]
+        for title, names in hard_subjects(v.personas).items():
+            reasons.append(f"{title}: 학생 {len(names)}명이 이해도 '하'")
+            if title in ids:
+                must_fix.setdefault(ids[title], f"학생 {len(names)}명 이해도 '하'")
+            items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
+                      for p in v.personas for g in p.issues if g["subject"] == title]
+        for b in v.blocking_review:
+            reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
+            if b["subject"] in ids:
+                must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
+            items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        if self.inp.practitioner:
+            return self._practitioner_reject(ids, v, items, must_fix, reasons)
+        return self._dedupe(items), must_fix, reasons
+
+    def _practitioner_reject(self, ids: dict, v: Validation, items: list, must_fix: dict, reasons: list):
+        if not self.inp.student_priority:      # 학생 사유를 건너뛴 경우에도 검증 에이전트 치명적 위반은 반려
+            for b in v.blocking_review:
+                reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
+                if b["subject"] in ids:
+                    must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
+                items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        # 현업 피드백 반영 라운드: 근거 있는 치명적 + 개선권장 지적이 있으면 1회 고친다 (사소함은 운영자에게만)
+        for b in v.practitioner_feedback:
+            label = "현업 치명적 지적" if b in v.blocking_practitioner else "현업 피드백"
+            reasons.append(f"{label}: {b['kind']} — {b['problem']}")
+            if b["subject"] in ids:
+                must_fix.setdefault(ids[b["subject"]], label)
+            items.append({"source": "현업 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        return self._dedupe(items), must_fix, reasons
+
+    @staticmethod
+    def _dedupe(items: list[dict]) -> list[dict]:
+        seen, uniq = set(), []
+        for it in items:
+            if it["problem"] not in seen:
+                seen.add(it["problem"])
+                uniq.append(it)
+        return uniq
+
+    # ── ③ 검증 ──
+    async def validate(self, cur: Curriculum, report: dict | None = None) -> Validation:
+        i = self.inp
+        report = report or ac.run_all(cur, i.conditions, i.rules)
+        self.progress("③ 검증·학생" + ("·현업" if i.practitioner else "") + " 에이전트 동시 검토 중")
+        review_task = asyncio.create_task(self._validator(cur, report))
+        prac_task = asyncio.create_task(self._practitioner(cur, report)) if i.practitioner else None
+        personas, insufficient, journals, weights = await self._students(cur)
+        review, blocking = await review_task
+        prac, prac_block, prac_fb = await prac_task if prac_task else (None, [], [])
+        warnings = []
+        if i.practitioner and not i.student_priority:
+            warnings = [f"수료 불가 학생: {p.name} (비전공자 {i.conditions.non_major_ratio}% — 현업 우선이라 반려하지 않음)"
+                        for p in personas if p.completion == "no"]
+            warnings += [f"{t}: 학생 {len(n)}명이 이해도 '하' (현업 우선이라 반려하지 않음)" for t, n in hard_subjects(personas).items()]
+        return Validation(check_report=report, personas=personas, insufficient=insufficient, weights=weights,
+                          review=review, journals=journals, blocking_review=blocking, practitioner=prac,
+                          blocking_practitioner=prac_block, practitioner_feedback=prac_fb, student_warnings=warnings)
+
+    async def _practitioner(self, cur: Curriculum, report: dict) -> tuple[dict, list[dict], list[dict]]:
+        tb = PractitionerToolbox(cur, self.inp.conditions, report)
+        rec = self._recorder("현업 에이전트", self.tracer)
+        policy = self.policies.practitioner(tb) if self.policies.practitioner else None
+        session = open_session(self.provider, tb, rec, self.ctx("agent:practitioner"), system=_prompt("practitioner_agent"),
+                               tier="default", max_turns=PRACTITIONER_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("검토를 시작하세요. get_brief와 get_check_results부터 보세요.")
+        return tb.result(), tb.blocking(), tb.feedback()
+
+    async def _validator(self, cur: Curriculum, report: dict) -> tuple[ReviewResult | None, list[dict]]:
+        i = self.inp
+        tb = ValidatorToolbox(cur, i.conditions, i.rules, i.criteria, report, i.articles, i.announcement)
+        rec = self._recorder("검증 에이전트", self.tracer)
+        policy = self.policies.validator(tb) if self.policies.validator else None
+        session = open_session(self.provider, tb, rec, self.ctx("agent:validator"), system=_prompt("validator_agent"),
+                               tier="default", max_turns=VALIDATOR_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("검토를 시작하세요. get_criteria와 get_check_results부터 보세요.")
+        return tb.review_result(), tb.blocking()
+
+    async def _student_run(self, cur: Curriculum, p: PersonaSpec, n: int) -> dict:
+        tb = LearnerToolbox(cur, self.inp.conditions, p)
+        rec = self._recorder(f"학생 에이전트 · {p.name}" + (f" #{n}" if n > 1 else ""), self.tracer)
+        policy = self.policies.student(tb) if self.policies.student else None
+        session = open_session(self.provider, tb, rec, self.ctx(f"agent:student:{p.id}"), system=_prompt("student_agent"),
+                               tier="quick", max_turns=STUDENT_MAX_TURNS, policy=policy)
+        async with self.sem, session as s:
+            await s.send("수강을 시작하세요. 내 프로필부터 확인하세요.")
+        return tb.run_result()
+
+    async def _students(self, cur: Curriculum):
+        roster = self.inp.roster
+        runs: dict[str, list[dict]] = {p.id: [] for p in roster}
+        weights = learner_weights({p.id: p.group for p in roster}, self.inp.conditions.non_major_ratio)
+
+        async def round_(people: list[PersonaSpec]) -> None:
+            results = await asyncio.gather(*(self._student_run(cur, p, len(runs[p.id]) + 1) for p in people))
+            for p, r in zip(people, results, strict=True):
+                runs[p.id].append(r)
+
+        def aggregate():
+            out = [(p, aggregate_learner(p.id, p.name, runs[p.id])) for p in roster]
+            return [r for _, r in out if r], [p.name for p, r in out if r is None]
+
+        await round_(roster)
+        personas, insufficient = aggregate()
+        retry = [p for p in roster if p.name in insufficient]          # 충실도에서 모두 빠진 학생은 한 번 다시
+        if retry:
+            await round_(retry)
+            personas, insufficient = aggregate()
+        rounds = 1
+        while rounds < MAX_ROUNDS and personas:
+            tw = sum(weights.get(p.persona_id, 0) for p in personas) or 1
+            avg = sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / tw
+            if abs(avg - self.inp.threshold) > BORDERLINE:
+                break
+            self.progress(f"③ 기준 근처({avg:.2f}) — 학생 평가 {rounds + 1}회차")
+            await round_(roster)
+            personas, insufficient = aggregate()
+            rounds += 1
+        journals = [{"persona_id": pid, "run": n + 1, **{k: r[k] for k in ("finished", "journal", "gaps", "fidelity")},
+                     "scores": r.get("scores"), "completion": r.get("completion"), "summary": r.get("summary", "")}
+                    for pid, rs in runs.items() for n, r in enumerate(rs)]
+        return personas, insufficient, journals, weights
+
+
+def run_generate(provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext], progress: Callable[[str], None],
+                 policies: Policies | None = None, trace_meta: dict | None = None) -> AgentOutcome:
+    tracer = Tracer.root("4단계 생성·검증 (에이전트)", {"mode": "수정" if inp.parent else "생성",
+                                                   "course": inp.conditions.course_name, "feedback": inp.feedback},
+                         trace_meta, tags=["generate"])
+    pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
+    try:
+        out = asyncio.run(pipe.generate())
+    except BaseException as e:
+        tracer.end(error=f"{type(e).__name__}: {e}")
+        raise
+    tracer.end({"subjects": [s.name for c in out.curriculum.courses for s in c.subjects],
+                "rejections": out.rejections, "notes": out.notes})
+    return out
+
+
+def run_validate(provider: Provider, inp: AgentInputs, cur: Curriculum, ctx: Callable[[str], CallContext],
+                 progress: Callable[[str], None], policies: Policies | None = None,
+                 trace_meta: dict | None = None) -> tuple[Validation, list[dict]]:
+    """가져온 편성표처럼 생성 없이 검증만 (③)."""
+    tracer = Tracer.root("4단계 검증만 (에이전트)", {"course": inp.conditions.course_name}, trace_meta, tags=["validate"])
+    pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
+    try:
+        v = asyncio.run(pipe.validate(cur))
+    except BaseException as e:
+        tracer.end(error=f"{type(e).__name__}: {e}")
+        raise
+    tracer.end({"personas": [p.name for p in v.personas]})
+    return v, pipe.trace()

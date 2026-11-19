@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal
 
 from app import config
+from app.agents.agentic.policies import DEMO as DEMO_POLICIES
 from app.demo import demo_provider
 from app.llm import ClaudeCLIProvider, Ledger, Provider
 from app.services.workflow import Workflow
@@ -35,4 +36,4 @@ def provider(mode: str) -> Provider:
     return ClaudeCLIProvider(ledger=ledger) if mode == "live" else demo_provider(ledger)
 
 
-workflow = Workflow(store, provider)
+workflow = Workflow(store, provider, pipeline=config.PIPELINE, policies=DEMO_POLICIES)

@@ -1,0 +1,1144 @@
+{
+  "_doc": "AI·ML 엔지니어 기술 이름표. 공고 추출과 편성표 채점에 같이 쓴다. patterns는 대소문자 무시 정규식, patterns_cs는 대소문자 구분 정규식(Go·RL처럼 짧은 단어). 같은 alt 묶음끼리만 대체 가능한 기술로 보고 부분 점수(0.5)를 준다(group은 분류용). 학위·경력·소프트스킬·업종 도메인(금융·의료·광고 등)은 넣지 않는다. curriculum_patterns는 편성표 채점에서만 추가로 쓰는 표현(커리큘럼은 공고와 다른 말을 쓴다).",
+  "_groups": {
+    "lang": "프로그래밍 언어",
+    "cs_basic": "CS 기본기·개발 도구",
+    "ml_basic": "머신러닝 기초·평가",
+    "dl_framework": "딥러닝 프레임워크",
+    "dl_basic": "딥러닝 모델 이해",
+    "ai_area": "AI 응용 분야",
+    "llm_core": "LLM 이해·학습",
+    "llm_app": "LLM 응용 개발",
+    "llm_eval": "AI 평가",
+    "serving": "모델 서빙·추론 최적화",
+    "mlops": "MLOps·인프라",
+    "data_eng": "데이터 엔지니어링",
+    "hpc": "GPU·분산 학습",
+    "backend": "백엔드·API"
+  },
+  "skills": {
+    "python": {
+      "name": "Python",
+      "group": "lang",
+      "patterns": [
+        "python",
+        "파이썬"
+      ],
+      "curriculum_patterns": [
+        "python",
+        "파이썬"
+      ],
+      "implied_by_patterns": [
+        "pytorch",
+        "파이토치",
+        "tensorflow",
+        "텐서플로",
+        "keras",
+        "\\bjax\\b",
+        "pandas",
+        "판다스",
+        "numpy",
+        "넘파이",
+        "scikit-learn",
+        "sklearn",
+        "사이킷런",
+        "hugging ?face",
+        "허깅 ?페이스",
+        "fastapi",
+        "django",
+        "flask",
+        "matplotlib",
+        "seaborn"
+      ]
+    },
+    "cpp": {
+      "name": "C/C++",
+      "group": "lang",
+      "patterns": [
+        "c\\+\\+",
+        "c/c\\+\\+",
+        "\\bC/",
+        "C 언어"
+      ],
+      "alt": "low_level_lang"
+    },
+    "jvm": {
+      "name": "Java/Kotlin",
+      "group": "lang",
+      "patterns": [
+        "\\bjava\\b(?!script)",
+        "kotlin",
+        "\\bJVM\\b"
+      ],
+      "alt": "backend_lang"
+    },
+    "golang": {
+      "name": "Go",
+      "group": "lang",
+      "patterns": [
+        "golang"
+      ],
+      "patterns_cs": [
+        "\\bGo\\b"
+      ],
+      "alt": "backend_lang"
+    },
+    "typescript": {
+      "name": "TypeScript/JavaScript",
+      "group": "lang",
+      "patterns": [
+        "typescript",
+        "javascript",
+        "node\\.js"
+      ],
+      "alt": "backend_lang"
+    },
+    "rust": {
+      "name": "Rust",
+      "group": "lang",
+      "patterns": [
+        "\\brust\\b"
+      ],
+      "alt": "low_level_lang"
+    },
+    "sql": {
+      "name": "SQL",
+      "group": "data_eng",
+      "patterns_cs": [
+        "\\bSQL\\b"
+      ],
+      "curriculum_patterns": [
+        "\\bsql\\b",
+        "데이터베이스 질의"
+      ]
+    },
+    "cs_fundamentals": {
+      "name": "자료구조·알고리즘·운영체제",
+      "group": "cs_basic",
+      "patterns": [
+        "자료구조",
+        "알고리즘(?!.{0,6}(연구|개발 경험|및 모델))",
+        "운영체제",
+        "컴퓨터 아키텍처",
+        "시스템 프로그래밍"
+      ],
+      "curriculum_patterns": [
+        "자료구조",
+        "알고리즘 (기초|문제)",
+        "운영체제"
+      ]
+    },
+    "oop": {
+      "name": "객체지향·코드 설계",
+      "group": "cs_basic",
+      "patterns": [
+        "\\bOOP\\b",
+        "객체지향",
+        "코드 아키텍처",
+        "가독성"
+      ]
+    },
+    "parallel_prog": {
+      "name": "병렬·비동기 프로그래밍",
+      "group": "cs_basic",
+      "patterns": [
+        "병렬 (프로그래밍|컴퓨팅|처리)",
+        "multi-thread",
+        "멀티스레드",
+        "parallel 프로그래밍",
+        "비동기 처리"
+      ]
+    },
+    "linux": {
+      "name": "Linux·셸",
+      "group": "cs_basic",
+      "patterns": [
+        "linux",
+        "ubuntu",
+        "리눅스",
+        "macos",
+        "셸"
+      ],
+      "curriculum_patterns": [
+        "linux",
+        "리눅스",
+        "셸 ?스크립트",
+        "bash"
+      ]
+    },
+    "git": {
+      "name": "Git·형상관리",
+      "group": "cs_basic",
+      "patterns": [
+        "\\bgit\\b",
+        "형상 ?관리"
+      ],
+      "curriculum_patterns": [
+        "git",
+        "github",
+        "형상 ?관리"
+      ]
+    },
+    "ai_coding_tools": {
+      "name": "AI 코딩 도구 활용",
+      "group": "cs_basic",
+      "patterns": [
+        "ai 코딩 도구",
+        "code agent",
+        "코딩 에이전트"
+      ]
+    },
+    "ml_fundamentals": {
+      "name": "머신러닝 기초(분류·회귀·손실·편향-분산)",
+      "group": "ml_basic",
+      "patterns": [
+        "머신러닝(·딥러닝)?의? 기본",
+        "머신러닝 이론",
+        "전통적인 머신러닝",
+        "machine learning modeling concepts",
+        "classification and regression",
+        "loss function",
+        "bias/variance",
+        "회귀 모델",
+        "분류, 정보 추출",
+        "ML/DL 기본 개념",
+        "Machine Learning, Deep Learning에 대한 이해"
+      ],
+      "curriculum_patterns": [
+        "지도 ?학습",
+        "비지도 ?학습",
+        "머신러닝 (기초|개요|알고리즘|입문|모델)",
+        "회귀",
+        "분류 모델",
+        "결정 ?트리",
+        "랜덤 ?포레스트",
+        "svm",
+        "k-means",
+        "군집",
+        "\\bml 알고리즘",
+        "머신러닝의? (핵심 )?알고리즘"
+      ]
+    },
+    "statistics": {
+      "name": "통계·확률",
+      "group": "ml_basic",
+      "patterns": [
+        "statistic",
+        "통계",
+        "probability",
+        "확률(?! 정답)",
+        "likelihood",
+        "hypothesis testing"
+      ],
+      "curriculum_patterns": [
+        "기초 통계",
+        "확률 분포",
+        "가설 검정"
+      ]
+    },
+    "feature_eng": {
+      "name": "데이터 전처리·피처 엔지니어링",
+      "group": "ml_basic",
+      "patterns": [
+        "전처리",
+        "피처 엔지니어링",
+        "특징 설계",
+        "feature engineering",
+        "결측",
+        "이상치",
+        "불균형",
+        "학습 라벨과 피처"
+      ],
+      "curriculum_patterns": [
+        "피처",
+        "결측치",
+        "정규화",
+        "스케일링",
+        "pandas",
+        "numpy",
+        "데이터 정제"
+      ]
+    },
+    "ml_eval": {
+      "name": "모델 평가·실험 설계",
+      "group": "ml_basic",
+      "patterns": [
+        "데이터 누수",
+        "평가 방법",
+        "평가를 설계",
+        "학습·평가",
+        "학습하고 평가",
+        "오류 분석",
+        "실험 설계",
+        "experimental design",
+        "ablation",
+        "오프라인 평가",
+        "calibration",
+        "성능 분석",
+        "성능 비교",
+        "모델 학습부터 추론",
+        "설계·학습·평가",
+        "설계하고 학습·평가",
+        "precision(과|,| and) ?recall"
+      ],
+      "curriculum_patterns": [
+        "모델 평가",
+        "교차 ?검증",
+        "cross.?validation",
+        "평가 지표",
+        "성능 지표",
+        "하이퍼 ?파라미터",
+        "과적합",
+        "혼동 행렬",
+        "f1",
+        "roc",
+        "실험 관리"
+      ]
+    },
+    "ab_test": {
+      "name": "A/B 테스트·온라인 실험",
+      "group": "ml_basic",
+      "patterns": [
+        "a/b",
+        "온라인 실험",
+        "uplift",
+        "인과 추론"
+      ],
+      "curriculum_patterns": [
+        "a/b 테스트"
+      ]
+    },
+    "classic_ml_libs": {
+      "name": "scikit-learn·부스팅 모델",
+      "group": "ml_basic",
+      "patterns": [
+        "scikit-learn",
+        "sklearn",
+        "lightgbm",
+        "xgboost"
+      ],
+      "curriculum_patterns": [
+        "사이킷런"
+      ]
+    },
+    "time_series": {
+      "name": "시계열 모델링",
+      "group": "ai_area",
+      "patterns": [
+        "시계열",
+        "time.?series"
+      ]
+    },
+    "pytorch": {
+      "name": "PyTorch",
+      "group": "dl_framework",
+      "patterns": [
+        "pytorch",
+        "파이토치",
+        "torch"
+      ],
+      "curriculum_patterns": [
+        "pytorch",
+        "파이토치"
+      ],
+      "alt": "dl_framework"
+    },
+    "tensorflow": {
+      "name": "TensorFlow/Keras",
+      "group": "dl_framework",
+      "patterns": [
+        "tensorflow",
+        "텐서플로",
+        "keras",
+        "\\bTFX\\b"
+      ],
+      "curriculum_patterns": [
+        "tensorflow",
+        "텐서플로",
+        "keras",
+        "케라스"
+      ],
+      "alt": "dl_framework"
+    },
+    "jax": {
+      "name": "JAX",
+      "group": "dl_framework",
+      "patterns": [
+        "\\bjax\\b"
+      ],
+      "alt": "dl_framework"
+    },
+    "huggingface": {
+      "name": "Hugging Face",
+      "group": "dl_framework",
+      "patterns": [
+        "hugging ?face",
+        "transformers 라이브러리"
+      ],
+      "curriculum_patterns": [
+        "hugging ?face",
+        "허깅 ?페이스"
+      ]
+    },
+    "experiment_tracking": {
+      "name": "실험 관리(wandb·MLflow)",
+      "group": "mlops",
+      "patterns": [
+        "wandb",
+        "weights ?& ?biases",
+        "mlflow"
+      ],
+      "curriculum_patterns": [
+        "mlflow",
+        "wandb"
+      ]
+    },
+    "dl_fundamentals": {
+      "name": "딥러닝 모델 설계·학습",
+      "group": "dl_basic",
+      "patterns": [
+        "딥러닝 모델을? (직접 )?(설계|학습)",
+        "딥러닝 (이론|개념)",
+        "딥러닝에 대한",
+        "deep learning에 대한",
+        "machine learning or deep learning",
+        "machine learning, deep learning",
+        "딥러닝 프레임워크를 활용한 모델 (학습|연구)",
+        "모델 학습 또는 실험",
+        "모델을 구성하는 operation"
+      ],
+      "curriculum_patterns": [
+        "딥러닝 (기초|개요|입문|모델)",
+        "신경망",
+        "\\bcnn\\b",
+        "\\brnn\\b",
+        "lstm",
+        "역전파",
+        "backprop",
+        "경사 ?하강",
+        "활성화 함수",
+        "옵티마이저",
+        "딥러닝[·/,]"
+      ]
+    },
+    "transformer": {
+      "name": "Transformer·Attention",
+      "group": "dl_basic",
+      "patterns": [
+        "transformer",
+        "attention",
+        "트랜스포머",
+        "mixture-of-experts",
+        "kv-cache"
+      ],
+      "curriculum_patterns": [
+        "셀프 어텐션",
+        "self-attention",
+        "bert",
+        "\\bgpt\\b"
+      ]
+    },
+    "paper_impl": {
+      "name": "논문 구현·재현",
+      "group": "dl_basic",
+      "patterns": [
+        "논문 아이디어를 실제 코드",
+        "논문을 읽고 핵심 아이디어를 구현",
+        "논문이나 최신 연구 내용을 빠르게 이해하고 실제 구현",
+        "연구 내용을 실제"
+      ]
+    },
+    "computer_vision": {
+      "name": "컴퓨터 비전",
+      "group": "ai_area",
+      "patterns": [
+        "computer vision",
+        "컴퓨터 ?비전",
+        "이미지 (분류|분석)",
+        "객체 탐지",
+        "object detection",
+        "\\bOCR\\b",
+        "문자인식",
+        "\\bvision\\b",
+        "영상 분석",
+        "영상신호처리",
+        "motion detection",
+        "3d vision",
+        "multi-view geometry",
+        "nerf"
+      ],
+      "curriculum_patterns": [
+        "이미지 처리",
+        "opencv",
+        "yolo",
+        "세그멘테이션",
+        "이미지 데이터",
+        "resnet",
+        "vgg",
+        "이미지[·/,] ?자연어"
+      ]
+    },
+    "nlp": {
+      "name": "자연어처리",
+      "group": "ai_area",
+      "patterns": [
+        "\\bNLP\\b",
+        "자연어 ?처리",
+        "정보 추출",
+        "오타교정"
+      ],
+      "curriculum_patterns": [
+        "텍스트 (분류|처리|전처리)",
+        "토큰화",
+        "형태소"
+      ]
+    },
+    "recsys": {
+      "name": "추천·검색·랭킹",
+      "group": "ai_area",
+      "patterns": [
+        "추천",
+        "랭킹",
+        "ranking",
+        "recommendation",
+        "ranker",
+        "검색어"
+      ],
+      "patterns_cs": [
+        "CTR",
+        "CVR"
+      ]
+    },
+    "speech": {
+      "name": "음성(STT·TTS)",
+      "group": "ai_area",
+      "patterns": [
+        "\\bSTT\\b",
+        "\\bTTS\\b",
+        "음성인식",
+        "음성합성"
+      ]
+    },
+    "generative_vision": {
+      "name": "생성 모델(Diffusion)",
+      "group": "ai_area",
+      "patterns": [
+        "diffusion",
+        "sdxl",
+        "생성형 추천"
+      ]
+    },
+    "multimodal": {
+      "name": "멀티모달·VLM",
+      "group": "ai_area",
+      "patterns": [
+        "멀티모달",
+        "multimodal",
+        "\\bVLM\\b",
+        "텍스트와 이미지 임베딩"
+      ]
+    },
+    "reinforcement_learning": {
+      "name": "강화학습",
+      "group": "ai_area",
+      "patterns": [
+        "강화 ?학습",
+        "reinforcement learning"
+      ],
+      "patterns_cs": [
+        "\\bRL\\b"
+      ]
+    },
+    "metric_learning": {
+      "name": "임베딩·유사도 학습",
+      "group": "ai_area",
+      "patterns": [
+        "metric learning",
+        "메트릭 러닝",
+        "유사도 학습",
+        "엔티티 매칭",
+        "hard negative",
+        "임베딩 기반"
+      ]
+    },
+    "llm_understanding": {
+      "name": "LLM 구조·동작 원리",
+      "group": "llm_core",
+      "patterns": [
+        "언어 ?모델의 (구조|동작)",
+        "대규모 언어 모델의 동작",
+        "transformer-based llm",
+        "llm inference performance",
+        "디코딩 전략",
+        "beam search",
+        "top-k",
+        "chat_template",
+        "prefill"
+      ],
+      "curriculum_patterns": [
+        "llm (기초|개요|구조|원리)",
+        "대규모 언어 ?모델",
+        "언어 ?모델",
+        "토크나이저"
+      ]
+    },
+    "llm_finetuning": {
+      "name": "LLM 파인튜닝(SFT)",
+      "group": "llm_core",
+      "patterns": [
+        "fine-?tuning",
+        "파인 ?튜닝",
+        "미세 ?조정",
+        "\\bSFT\\b",
+        "추가 학습",
+        "llm 학습"
+      ],
+      "curriculum_patterns": [
+        "lora",
+        "peft",
+        "instruction tuning"
+      ],
+      "alt": "llm_tuning"
+    },
+    "llm_post_training": {
+      "name": "LLM 사후학습(RLHF·선호 최적화)",
+      "group": "llm_core",
+      "patterns": [
+        "post-?training",
+        "preference optimization",
+        "reward model",
+        "verifier"
+      ],
+      "alt": "llm_tuning"
+    },
+    "llm_pretraining": {
+      "name": "LLM 사전학습·데이터 큐레이션",
+      "group": "llm_core",
+      "patterns": [
+        "pre-?training",
+        "data curation",
+        "training dataset 구축",
+        "학습 데이터의 품질",
+        "텍스트 데이터 수집"
+      ]
+    },
+    "quantization": {
+      "name": "양자화·경량화·증류",
+      "group": "serving",
+      "patterns": [
+        "quantization",
+        "양자화",
+        "경량화",
+        "distillation",
+        "low-precision",
+        "\\bQAT\\b",
+        "\\bPTQ\\b"
+      ],
+      "curriculum_patterns": [
+        "양자화",
+        "경량화"
+      ],
+      "alt": "infer_opt"
+    },
+    "llm_api": {
+      "name": "LLM API 활용",
+      "group": "llm_app",
+      "patterns": [
+        "llm api",
+        "llm을 활용한",
+        "llm 기반 기능",
+        "llm application",
+        "llm으로 학습 데이터",
+        "llm·멀티모달 임베딩",
+        "llm을 목적에"
+      ],
+      "curriculum_patterns": [
+        "openai api",
+        "gpt api",
+        "llm api",
+        "claude api",
+        "gemini api",
+        "llm 활용",
+        "생성형 ai (활용|api)",
+        "챗봇",
+        "llm 애플리케이션"
+      ]
+    },
+    "prompt_engineering": {
+      "name": "프롬프트 엔지니어링",
+      "group": "llm_app",
+      "patterns": [
+        "prompt engineering",
+        "프롬프트"
+      ],
+      "curriculum_patterns": [
+        "프롬프트"
+      ]
+    },
+    "rag": {
+      "name": "RAG",
+      "group": "llm_app",
+      "patterns": [
+        "검색 ?증강"
+      ],
+      "patterns_cs": [
+        "\\bRAG\\b"
+      ],
+      "curriculum_patterns": [
+        "\\brag\\b",
+        "검색 ?증강"
+      ],
+      "alt": "retrieval"
+    },
+    "vector_search": {
+      "name": "임베딩·벡터 검색",
+      "group": "llm_app",
+      "patterns": [
+        "vector ?d(b|atabase)",
+        "벡터 (검색|db)",
+        "pgvector",
+        "embedding",
+        "임베딩"
+      ],
+      "curriculum_patterns": [
+        "벡터 ?db",
+        "faiss",
+        "chroma",
+        "pinecone"
+      ],
+      "alt": "retrieval"
+    },
+    "llm_agent": {
+      "name": "AI 에이전트(도구 호출·메모리·계획)",
+      "group": "llm_app",
+      "patterns": [
+        "에이전트",
+        "agent",
+        "tool calling",
+        "tool use",
+        "도구 호출",
+        "multi-agent",
+        "agentic"
+      ],
+      "curriculum_patterns": [
+        "에이전트",
+        "agent",
+        "function calling",
+        "도구 호출"
+      ],
+      "alt": "agent"
+    },
+    "agent_frameworks": {
+      "name": "에이전트 프레임워크(LangChain·LangGraph 등)",
+      "group": "llm_app",
+      "patterns": [
+        "langchain",
+        "langgraph",
+        "llamaindex",
+        "autogen",
+        "google adk",
+        "agent framework"
+      ],
+      "alt": "agent"
+    },
+    "structured_output": {
+      "name": "구조화 출력·스키마 검증",
+      "group": "llm_app",
+      "patterns": [
+        "structured output",
+        "구조화된 출력",
+        "json schema",
+        "\\bzod\\b"
+      ]
+    },
+    "llm_routing": {
+      "name": "LLM 모델 비교·라우팅",
+      "group": "llm_app",
+      "patterns": [
+        "라우팅",
+        "모델 조합",
+        "llm gateway",
+        "inference gateway"
+      ]
+    },
+    "llm_evaluation": {
+      "name": "LLM·AI 평가(벤치마크·LLM 판정)",
+      "group": "llm_eval",
+      "patterns": [
+        "llm-as-a-judge",
+        "llm 판정",
+        "llm 평가",
+        "평가셋",
+        "평가 데이터셋",
+        "benchmark",
+        "벤치마크",
+        "automated evaluat",
+        "평가 체계",
+        "평가 시스템",
+        "평가 결과로 품질"
+      ],
+      "curriculum_patterns": [
+        "llm 평가",
+        "평가셋",
+        "ragas"
+      ]
+    },
+    "model_serving": {
+      "name": "모델 서빙",
+      "group": "serving",
+      "patterns": [
+        "(모델|ai|llm|딥러닝|vlm|멀티모달).{0,20}서빙",
+        "서빙 (프레임워크|시스템|전략|비용)",
+        "실서비스 모델 서빙",
+        "model serving",
+        "serving framework",
+        "triton inference server",
+        "kserve",
+        "tf serving",
+        "모델 배포",
+        "ai 모델 배포",
+        "상용 서비스에 배포",
+        "서비스 연동"
+      ],
+      "curriculum_patterns": [
+        "모델 (배포|서빙)",
+        "서빙",
+        "추론 api",
+        "model deploy"
+      ],
+      "alt": "serving"
+    },
+    "llm_serving": {
+      "name": "LLM 서빙 프레임워크(vLLM 등)",
+      "group": "serving",
+      "patterns": [
+        "vllm",
+        "sglang",
+        "tensorrt-llm",
+        "ollama",
+        "llm-d",
+        "llm 서빙"
+      ],
+      "alt": "serving"
+    },
+    "inference_opt": {
+      "name": "추론 최적화(TensorRT·ONNX)",
+      "group": "serving",
+      "patterns": [
+        "추론 (최적화|가속)",
+        "inference (optimization|최적화)",
+        "tensorrt(?!-llm)",
+        "\\bonnx\\b",
+        "deepstream",
+        "추론 성능"
+      ],
+      "curriculum_patterns": [
+        "onnx",
+        "tensorrt",
+        "추론 최적화"
+      ],
+      "alt": "infer_opt"
+    },
+    "docker": {
+      "name": "Docker·컨테이너",
+      "group": "mlops",
+      "patterns": [
+        "docker",
+        "도커",
+        "컨테이너"
+      ],
+      "curriculum_patterns": [
+        "docker",
+        "도커",
+        "컨테이너"
+      ]
+    },
+    "kubernetes": {
+      "name": "Kubernetes",
+      "group": "mlops",
+      "patterns": [
+        "kubernetes",
+        "쿠버네티스",
+        "\\bk8s\\b",
+        "\\bEKS\\b",
+        "\\bGKE\\b"
+      ],
+      "curriculum_patterns": [
+        "kubernetes",
+        "쿠버네티스",
+        "k8s"
+      ]
+    },
+    "cloud": {
+      "name": "클라우드(AWS·GCP)",
+      "group": "mlops",
+      "patterns": [
+        "\\baws\\b",
+        "\\bgcp\\b",
+        "azure",
+        "클라우드",
+        "public cloud",
+        "bigquery",
+        "cloud dataflow"
+      ],
+      "curriculum_patterns": [
+        "aws",
+        "gcp",
+        "azure",
+        "클라우드",
+        "ec2",
+        "s3",
+        "sagemaker"
+      ]
+    },
+    "cicd_iac": {
+      "name": "CI/CD·IaC",
+      "group": "mlops",
+      "patterns": [
+        "ci/cd",
+        "argo",
+        "terraform",
+        "helm",
+        "\\biac\\b",
+        "배포 자동화"
+      ],
+      "curriculum_patterns": [
+        "ci/cd",
+        "github actions"
+      ]
+    },
+    "ml_platform": {
+      "name": "ML 플랫폼·파이프라인(Kubeflow 등)",
+      "group": "mlops",
+      "patterns": [
+        "kubeflow",
+        "jupyterhub",
+        "ml 플랫폼",
+        "mlops",
+        "llmops",
+        "훈련 파이프라인",
+        "학습 및 추론 파이프라인",
+        "모델 수명 주기",
+        "모델과 데이터 버전 관리"
+      ],
+      "curriculum_patterns": [
+        "mlops",
+        "파이프라인 자동화",
+        "모델 버전 관리",
+        "모델 레지스트리"
+      ],
+      "alt": "pipeline"
+    },
+    "monitoring": {
+      "name": "모니터링·관측",
+      "group": "mlops",
+      "patterns": [
+        "prometheus",
+        "grafana",
+        "opentelemetry",
+        "모니터링",
+        "메트릭, 트레이스"
+      ],
+      "curriculum_patterns": [
+        "모니터링"
+      ]
+    },
+    "data_pipeline": {
+      "name": "데이터 파이프라인·ETL(Airflow)",
+      "group": "data_eng",
+      "patterns": [
+        "airflow",
+        "prefect",
+        "\\betl\\b",
+        "데이터 파이프라인",
+        "data pipeline",
+        "워크플로 도구",
+        "데이터 처리 파이프라인",
+        "데이터 레이크",
+        "웨어하우스"
+      ],
+      "curriculum_patterns": [
+        "airflow",
+        "etl",
+        "데이터 파이프라인"
+      ],
+      "alt": "pipeline"
+    },
+    "big_data": {
+      "name": "대용량 데이터 처리(Spark)",
+      "group": "data_eng",
+      "patterns": [
+        "spark",
+        "대용량 데이터",
+        "대규모 데이터 처리",
+        "분산 처리",
+        "배치 처리"
+      ],
+      "curriculum_patterns": [
+        "spark",
+        "대용량 데이터"
+      ]
+    },
+    "databases": {
+      "name": "데이터베이스",
+      "group": "data_eng",
+      "patterns": [
+        "postgresql",
+        "cassandra",
+        "scylladb",
+        "graphdb",
+        "분산 데이터베이스",
+        "\\bredis\\b"
+      ],
+      "curriculum_patterns": [
+        "데이터베이스",
+        "mysql",
+        "postgresql",
+        "mongodb"
+      ]
+    },
+    "search_engine": {
+      "name": "검색엔진(Elasticsearch 등)",
+      "group": "data_eng",
+      "patterns": [
+        "elasticsearch",
+        "vespa",
+        "검색엔진",
+        "정보 검색 시스템"
+      ]
+    },
+    "message_broker": {
+      "name": "메시지 브로커(Kafka)",
+      "group": "data_eng",
+      "patterns": [
+        "kafka",
+        "redis stream",
+        "메시지 브로커"
+      ]
+    },
+    "gpu_kernel": {
+      "name": "GPU·CUDA 커널",
+      "group": "hpc",
+      "patterns": [
+        "cuda",
+        "커널 최적화",
+        "accelerator kernel",
+        "custom kernel",
+        "kernel 개발",
+        "\\bNPU\\b",
+        "gpu 최적화",
+        "tensor operations",
+        "gpu 기반 워크로드",
+        "ai accelerators",
+        "optimizing models on gpus"
+      ],
+      "curriculum_patterns": [
+        "cuda",
+        "gpu 프로그래밍"
+      ]
+    },
+    "distributed_training": {
+      "name": "분산 학습(DeepSpeed·FSDP)",
+      "group": "hpc",
+      "patterns": [
+        "분산 ?(처리를 이용한|학습)",
+        "distributed training",
+        "torch distributed",
+        "deepspeed",
+        "fsdp",
+        "megatron",
+        "model parallel",
+        "\\bray\\b",
+        "대규모 (gpu|클러스터)"
+      ],
+      "curriculum_patterns": [
+        "분산 학습"
+      ]
+    },
+    "ml_compiler": {
+      "name": "ML 컴파일러",
+      "group": "hpc",
+      "patterns": [
+        "컴파일러",
+        "ml compiler",
+        "fusion, tiling"
+      ]
+    },
+    "api_dev": {
+      "name": "API 개발(FastAPI·Flask·REST)",
+      "group": "backend",
+      "patterns": [
+        "fastapi",
+        "flask",
+        "rest api",
+        "api (개발|연동)",
+        "\\bhttp\\b",
+        "백엔드 개발"
+      ],
+      "curriculum_patterns": [
+        "fastapi",
+        "flask",
+        "rest",
+        "웹 api",
+        "api 서버",
+        "django"
+      ]
+    },
+    "backend_frameworks": {
+      "name": "백엔드 프레임워크(Spring·NestJS 등)",
+      "group": "backend",
+      "patterns": [
+        "spring",
+        "nestjs",
+        "\\bhono\\b",
+        "\\becho\\b",
+        "서버 프레임워크",
+        "서버를 개발"
+      ]
+    },
+    "fullstack": {
+      "name": "풀스택(프론트엔드 포함)",
+      "group": "backend",
+      "patterns": [
+        "full-?stack",
+        "풀스택",
+        "frontend"
+      ]
+    },
+    "video_streaming": {
+      "name": "영상 스트리밍 처리",
+      "group": "backend",
+      "patterns": [
+        "rtsp",
+        "ffmpeg",
+        "gstreamer"
+      ]
+    },
+    "production_ops": {
+      "name": "프로덕션 운영(대규모 트래픽·SLA)",
+      "group": "mlops",
+      "patterns": [
+        "대규모 트래픽",
+        "\\bSLA\\b",
+        "production 환경",
+        "프로덕션",
+        "large-scale 프로덕션",
+        "확장성, 가용성"
+      ],
+      "curriculum_patterns": [
+        "부하 ?테스트"
+      ]
+    }
+  },
+  "context_rules": [
+    {
+      "_doc": "Triton: 서빙 맥락이면 model_serving, 커널 맥락이면 gpu_kernel",
+      "pattern": "\\btriton\\b",
+      "if_line_matches": "(서빙|serving|inference server|kserve)",
+      "then": "model_serving",
+      "else": "gpu_kernel"
+    }
+  ],
+  "_skip_lines": "(학위|degree|\\bBS in\\b|\\bMS or\\b|ph\\.?d|전공 (학사|석사)|석사 이상|박사|논문|conference|학회|저널|journal)",
+  "_doc_implied": "implied_by_patterns: 이 도구가 나오면 그 기술도 쓴 것으로 보고 '언급' 수준으로만 인정한다. 한 방향만(Pandas → Python 인정, Python → Pandas 인정 안 함). 지금은 Python만 둔다."
+}

@@ -30,7 +30,18 @@ def notice_text() -> str:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    """앱 전역(저장소·원장)을 테스트마다 새 DB로 다시 만든다."""
+    """앱 전역(저장소·원장)을 테스트마다 새 DB로 다시 만든다. 4단계는 기본값(에이전트 파이프라인)."""
+    return _client(tmp_path, monkeypatch)
+
+
+@pytest.fixture
+def quick_client(tmp_path, monkeypatch):
+    """4단계를 단발 호출 워크플로(UCA_PIPELINE=quick)로 돌리는 앱."""
+    monkeypatch.setenv("UCA_PIPELINE", "quick")
+    return _client(tmp_path, monkeypatch)
+
+
+def _client(tmp_path, monkeypatch):
     import importlib
 
     from fastapi.testclient import TestClient

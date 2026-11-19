@@ -1,0 +1,1718 @@
+{
+  "_doc": "공고 하나에서 기술 하나는 최대 1건, 'A 또는 B'처럼 같은 그룹 대체 기술은 1/k건으로 센다. 가중치 w = 자격요건 등장률 + 0.5 × 우대사항 등장률. 등급: 핵심(자격요건 등장률 ≥ 0.30), 일반(w ≥ 0.10), 드문(나머지, 점수 제외). all = 경력 미기재 포함(기본), junior_stated = 신입·주니어 명시 공고만(비교용).",
+  "params": {
+    "pref_weight": 0.5,
+    "core_required_rate": 0.3,
+    "min_weight": 0.1
+  },
+  "career_tags": {
+    "junior_stated": 20,
+    "unstated": 16
+  },
+  "all": {
+    "n_postings": 36,
+    "skills": {
+      "python": {
+        "name": "Python",
+        "group": "lang",
+        "required_n": 16.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.444,
+        "preferred_rate": 0.028,
+        "weight": 0.458,
+        "tier": "core"
+      },
+      "pytorch": {
+        "name": "PyTorch",
+        "group": "dl_framework",
+        "required_n": 12.17,
+        "preferred_n": 2.0,
+        "required_rate": 0.338,
+        "preferred_rate": 0.056,
+        "weight": 0.366,
+        "tier": "core"
+      },
+      "model_serving": {
+        "name": "모델 서빙",
+        "group": "serving",
+        "required_n": 7.0,
+        "preferred_n": 7.5,
+        "required_rate": 0.194,
+        "preferred_rate": 0.208,
+        "weight": 0.299,
+        "tier": "general"
+      },
+      "ml_eval": {
+        "name": "모델 평가·실험 설계",
+        "group": "ml_basic",
+        "required_n": 10.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.278,
+        "preferred_rate": 0.028,
+        "weight": 0.292,
+        "tier": "general"
+      },
+      "ml_fundamentals": {
+        "name": "머신러닝 기초(분류·회귀·손실·편향-분산)",
+        "group": "ml_basic",
+        "required_n": 8.5,
+        "preferred_n": 0,
+        "required_rate": 0.236,
+        "preferred_rate": 0.0,
+        "weight": 0.236,
+        "tier": "general"
+      },
+      "dl_fundamentals": {
+        "name": "딥러닝 모델 설계·학습",
+        "group": "dl_basic",
+        "required_n": 7.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.194,
+        "preferred_rate": 0.056,
+        "weight": 0.222,
+        "tier": "general"
+      },
+      "statistics": {
+        "name": "통계·확률",
+        "group": "ml_basic",
+        "required_n": 6.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.167,
+        "preferred_rate": 0.028,
+        "weight": 0.181,
+        "tier": "general"
+      },
+      "ab_test": {
+        "name": "A/B 테스트·온라인 실험",
+        "group": "ml_basic",
+        "required_n": 4.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.111,
+        "preferred_rate": 0.111,
+        "weight": 0.167,
+        "tier": "general"
+      },
+      "docker": {
+        "name": "Docker·컨테이너",
+        "group": "mlops",
+        "required_n": 5.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.139,
+        "preferred_rate": 0.056,
+        "weight": 0.167,
+        "tier": "general"
+      },
+      "llm_agent": {
+        "name": "AI 에이전트(도구 호출·메모리·계획)",
+        "group": "llm_app",
+        "required_n": 4.0,
+        "preferred_n": 3.5,
+        "required_rate": 0.111,
+        "preferred_rate": 0.097,
+        "weight": 0.16,
+        "tier": "general"
+      },
+      "gpu_kernel": {
+        "name": "GPU·CUDA 커널",
+        "group": "hpc",
+        "required_n": 3.0,
+        "preferred_n": 5.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.139,
+        "weight": 0.153,
+        "tier": "general"
+      },
+      "llm_api": {
+        "name": "LLM API 활용",
+        "group": "llm_app",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.111,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "vector_search": {
+        "name": "임베딩·벡터 검색",
+        "group": "llm_app",
+        "required_n": 3.5,
+        "preferred_n": 3.0,
+        "required_rate": 0.097,
+        "preferred_rate": 0.083,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "llm_evaluation": {
+        "name": "LLM·AI 평가(벤치마크·LLM 판정)",
+        "group": "llm_eval",
+        "required_n": 1.0,
+        "preferred_n": 8.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.222,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "ml_platform": {
+        "name": "ML 플랫폼·파이프라인(Kubeflow 등)",
+        "group": "mlops",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.111,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "data_pipeline": {
+        "name": "데이터 파이프라인·ETL(Airflow)",
+        "group": "data_eng",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.111,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "distributed_training": {
+        "name": "분산 학습(DeepSpeed·FSDP)",
+        "group": "hpc",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.111,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "api_dev": {
+        "name": "API 개발(FastAPI·Flask·REST)",
+        "group": "backend",
+        "required_n": 4.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.125,
+        "preferred_rate": 0.028,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "production_ops": {
+        "name": "프로덕션 운영(대규모 트래픽·SLA)",
+        "group": "mlops",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.111,
+        "weight": 0.139,
+        "tier": "general"
+      },
+      "tensorflow": {
+        "name": "TensorFlow/Keras",
+        "group": "dl_framework",
+        "required_n": 3.67,
+        "preferred_n": 2.0,
+        "required_rate": 0.102,
+        "preferred_rate": 0.056,
+        "weight": 0.13,
+        "tier": "general"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "group": "mlops",
+        "required_n": 3.0,
+        "preferred_n": 3.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.083,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "cloud": {
+        "name": "클라우드(AWS·GCP)",
+        "group": "mlops",
+        "required_n": 2.0,
+        "preferred_n": 5.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.139,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "computer_vision": {
+        "name": "컴퓨터 비전",
+        "group": "ai_area",
+        "required_n": 2.25,
+        "preferred_n": 4.0,
+        "required_rate": 0.062,
+        "preferred_rate": 0.111,
+        "weight": 0.118,
+        "tier": "general"
+      },
+      "cpp": {
+        "name": "C/C++",
+        "group": "lang",
+        "required_n": 3.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.056,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "linux": {
+        "name": "Linux·셸",
+        "group": "cs_basic",
+        "required_n": 4.0,
+        "preferred_n": 0,
+        "required_rate": 0.111,
+        "preferred_rate": 0.0,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "feature_eng": {
+        "name": "데이터 전처리·피처 엔지니어링",
+        "group": "ml_basic",
+        "required_n": 4.0,
+        "preferred_n": 0,
+        "required_rate": 0.111,
+        "preferred_rate": 0.0,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "llm_finetuning": {
+        "name": "LLM 파인튜닝(SFT)",
+        "group": "llm_core",
+        "required_n": 1.0,
+        "preferred_n": 6.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.167,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "llm_serving": {
+        "name": "LLM 서빙 프레임워크(vLLM 등)",
+        "group": "serving",
+        "required_n": 2.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.111,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "inference_opt": {
+        "name": "추론 최적화(TensorRT·ONNX)",
+        "group": "serving",
+        "required_n": 1.0,
+        "preferred_n": 6.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.167,
+        "weight": 0.111,
+        "tier": "general"
+      },
+      "recsys": {
+        "name": "추천·검색·랭킹",
+        "group": "ai_area",
+        "required_n": 3.25,
+        "preferred_n": 1.0,
+        "required_rate": 0.09,
+        "preferred_rate": 0.028,
+        "weight": 0.104,
+        "tier": "general"
+      },
+      "big_data": {
+        "name": "대용량 데이터 처리(Spark)",
+        "group": "data_eng",
+        "required_n": 2.0,
+        "preferred_n": 3.5,
+        "required_rate": 0.056,
+        "preferred_rate": 0.097,
+        "weight": 0.104,
+        "tier": "general"
+      },
+      "multimodal": {
+        "name": "멀티모달·VLM",
+        "group": "ai_area",
+        "required_n": 1.5,
+        "preferred_n": 4.0,
+        "required_rate": 0.042,
+        "preferred_rate": 0.111,
+        "weight": 0.097,
+        "tier": "rare"
+      },
+      "monitoring": {
+        "name": "모니터링·관측",
+        "group": "mlops",
+        "required_n": 3.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.028,
+        "weight": 0.097,
+        "tier": "rare"
+      },
+      "nlp": {
+        "name": "자연어처리",
+        "group": "ai_area",
+        "required_n": 2.75,
+        "preferred_n": 1.0,
+        "required_rate": 0.076,
+        "preferred_rate": 0.028,
+        "weight": 0.09,
+        "tier": "rare"
+      },
+      "jax": {
+        "name": "JAX",
+        "group": "dl_framework",
+        "required_n": 3.17,
+        "preferred_n": 0,
+        "required_rate": 0.088,
+        "preferred_rate": 0.0,
+        "weight": 0.088,
+        "tier": "rare"
+      },
+      "parallel_prog": {
+        "name": "병렬·비동기 프로그래밍",
+        "group": "cs_basic",
+        "required_n": 2.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.056,
+        "weight": 0.083,
+        "tier": "rare"
+      },
+      "git": {
+        "name": "Git·형상관리",
+        "group": "cs_basic",
+        "required_n": 3.0,
+        "preferred_n": 0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.0,
+        "weight": 0.083,
+        "tier": "rare"
+      },
+      "databases": {
+        "name": "데이터베이스",
+        "group": "data_eng",
+        "required_n": 3.0,
+        "preferred_n": 0,
+        "required_rate": 0.083,
+        "preferred_rate": 0.0,
+        "weight": 0.083,
+        "tier": "rare"
+      },
+      "backend_frameworks": {
+        "name": "백엔드 프레임워크(Spring·NestJS 등)",
+        "group": "backend",
+        "required_n": 2.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.069,
+        "preferred_rate": 0.028,
+        "weight": 0.083,
+        "tier": "rare"
+      },
+      "rag": {
+        "name": "RAG",
+        "group": "llm_app",
+        "required_n": 1.5,
+        "preferred_n": 2.5,
+        "required_rate": 0.042,
+        "preferred_rate": 0.069,
+        "weight": 0.076,
+        "tier": "rare"
+      },
+      "ai_coding_tools": {
+        "name": "AI 코딩 도구 활용",
+        "group": "cs_basic",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.028,
+        "weight": 0.069,
+        "tier": "rare"
+      },
+      "transformer": {
+        "name": "Transformer·Attention",
+        "group": "dl_basic",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.028,
+        "weight": 0.069,
+        "tier": "rare"
+      },
+      "llm_understanding": {
+        "name": "LLM 구조·동작 원리",
+        "group": "llm_core",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.028,
+        "weight": 0.069,
+        "tier": "rare"
+      },
+      "cicd_iac": {
+        "name": "CI/CD·IaC",
+        "group": "mlops",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.028,
+        "weight": 0.069,
+        "tier": "rare"
+      },
+      "reinforcement_learning": {
+        "name": "강화학습",
+        "group": "ai_area",
+        "required_n": 1.75,
+        "preferred_n": 1.0,
+        "required_rate": 0.049,
+        "preferred_rate": 0.028,
+        "weight": 0.062,
+        "tier": "rare"
+      },
+      "golang": {
+        "name": "Go",
+        "group": "lang",
+        "required_n": 1.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.042,
+        "preferred_rate": 0.028,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "cs_fundamentals": {
+        "name": "자료구조·알고리즘·운영체제",
+        "group": "cs_basic",
+        "required_n": 1.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.056,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "oop": {
+        "name": "객체지향·코드 설계",
+        "group": "cs_basic",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.0,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "classic_ml_libs": {
+        "name": "scikit-learn·부스팅 모델",
+        "group": "ml_basic",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.0,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "huggingface": {
+        "name": "Hugging Face",
+        "group": "dl_framework",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.0,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "experiment_tracking": {
+        "name": "실험 관리(wandb·MLflow)",
+        "group": "mlops",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.056,
+        "preferred_rate": 0.0,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "llm_post_training": {
+        "name": "LLM 사후학습(RLHF·선호 최적화)",
+        "group": "llm_core",
+        "required_n": 1.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.056,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "llm_routing": {
+        "name": "LLM 모델 비교·라우팅",
+        "group": "llm_app",
+        "required_n": 1.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.056,
+        "weight": 0.056,
+        "tier": "rare"
+      },
+      "quantization": {
+        "name": "양자화·경량화·증류",
+        "group": "serving",
+        "required_n": 0,
+        "preferred_n": 3.5,
+        "required_rate": 0.0,
+        "preferred_rate": 0.097,
+        "weight": 0.049,
+        "tier": "rare"
+      },
+      "jvm": {
+        "name": "Java/Kotlin",
+        "group": "lang",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.028,
+        "weight": 0.042,
+        "tier": "rare"
+      },
+      "time_series": {
+        "name": "시계열 모델링",
+        "group": "ai_area",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.028,
+        "weight": 0.042,
+        "tier": "rare"
+      },
+      "search_engine": {
+        "name": "검색엔진(Elasticsearch 등)",
+        "group": "data_eng",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.028,
+        "weight": 0.042,
+        "tier": "rare"
+      },
+      "ml_compiler": {
+        "name": "ML 컴파일러",
+        "group": "hpc",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.028,
+        "weight": 0.042,
+        "tier": "rare"
+      },
+      "typescript": {
+        "name": "TypeScript/JavaScript",
+        "group": "lang",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "generative_vision": {
+        "name": "생성 모델(Diffusion)",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 2.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.056,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "metric_learning": {
+        "name": "임베딩·유사도 학습",
+        "group": "ai_area",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "llm_pretraining": {
+        "name": "LLM 사전학습·데이터 큐레이션",
+        "group": "llm_core",
+        "required_n": 0,
+        "preferred_n": 2.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.056,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "prompt_engineering": {
+        "name": "프롬프트 엔지니어링",
+        "group": "llm_app",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "structured_output": {
+        "name": "구조화 출력·스키마 검증",
+        "group": "llm_app",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "message_broker": {
+        "name": "메시지 브로커(Kafka)",
+        "group": "data_eng",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "fullstack": {
+        "name": "풀스택(프론트엔드 포함)",
+        "group": "backend",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "video_streaming": {
+        "name": "영상 스트리밍 처리",
+        "group": "backend",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.028,
+        "preferred_rate": 0.0,
+        "weight": 0.028,
+        "tier": "rare"
+      },
+      "rust": {
+        "name": "Rust",
+        "group": "lang",
+        "required_n": 0.5,
+        "preferred_n": 0,
+        "required_rate": 0.014,
+        "preferred_rate": 0.0,
+        "weight": 0.014,
+        "tier": "rare"
+      },
+      "sql": {
+        "name": "SQL",
+        "group": "data_eng",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.028,
+        "weight": 0.014,
+        "tier": "rare"
+      },
+      "paper_impl": {
+        "name": "논문 구현·재현",
+        "group": "dl_basic",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.028,
+        "weight": 0.014,
+        "tier": "rare"
+      },
+      "speech": {
+        "name": "음성(STT·TTS)",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.028,
+        "weight": 0.014,
+        "tier": "rare"
+      },
+      "agent_frameworks": {
+        "name": "에이전트 프레임워크(LangChain·LangGraph 등)",
+        "group": "llm_app",
+        "required_n": 0,
+        "preferred_n": 0.5,
+        "required_rate": 0.0,
+        "preferred_rate": 0.014,
+        "weight": 0.007,
+        "tier": "rare"
+      }
+    },
+    "groups": {
+      "lang": {
+        "name": "프로그래밍 언어",
+        "required_rate": 0.583,
+        "preferred_rate": 0.056,
+        "weight": 0.611
+      },
+      "dl_framework": {
+        "name": "딥러닝 프레임워크",
+        "required_rate": 0.417,
+        "preferred_rate": 0.083,
+        "weight": 0.458
+      },
+      "ml_basic": {
+        "name": "머신러닝 기초·평가",
+        "required_rate": 0.389,
+        "preferred_rate": 0.083,
+        "weight": 0.431
+      },
+      "mlops": {
+        "name": "MLOps·인프라",
+        "required_rate": 0.306,
+        "preferred_rate": 0.194,
+        "weight": 0.403
+      },
+      "ai_area": {
+        "name": "AI 응용 분야",
+        "required_rate": 0.278,
+        "preferred_rate": 0.222,
+        "weight": 0.389
+      },
+      "serving": {
+        "name": "모델 서빙·추론 최적화",
+        "required_rate": 0.194,
+        "preferred_rate": 0.361,
+        "weight": 0.375
+      },
+      "data_eng": {
+        "name": "데이터 엔지니어링",
+        "required_rate": 0.222,
+        "preferred_rate": 0.194,
+        "weight": 0.319
+      },
+      "llm_app": {
+        "name": "LLM 응용 개발",
+        "required_rate": 0.222,
+        "preferred_rate": 0.167,
+        "weight": 0.306
+      },
+      "dl_basic": {
+        "name": "딥러닝 모델 이해",
+        "required_rate": 0.25,
+        "preferred_rate": 0.083,
+        "weight": 0.292
+      },
+      "cs_basic": {
+        "name": "CS 기본기·개발 도구",
+        "required_rate": 0.222,
+        "preferred_rate": 0.111,
+        "weight": 0.278
+      },
+      "hpc": {
+        "name": "GPU·분산 학습",
+        "required_rate": 0.194,
+        "preferred_rate": 0.139,
+        "weight": 0.264
+      },
+      "backend": {
+        "name": "백엔드·API",
+        "required_rate": 0.222,
+        "preferred_rate": 0.028,
+        "weight": 0.236
+      },
+      "llm_core": {
+        "name": "LLM 이해·학습",
+        "required_rate": 0.083,
+        "preferred_rate": 0.222,
+        "weight": 0.194
+      },
+      "llm_eval": {
+        "name": "AI 평가",
+        "required_rate": 0.028,
+        "preferred_rate": 0.222,
+        "weight": 0.139
+      }
+    }
+  },
+  "junior_stated": {
+    "n_postings": 20,
+    "skills": {
+      "python": {
+        "name": "Python",
+        "group": "lang",
+        "required_n": 12.17,
+        "preferred_n": 0,
+        "required_rate": 0.608,
+        "preferred_rate": 0.0,
+        "weight": 0.608,
+        "tier": "core"
+      },
+      "pytorch": {
+        "name": "PyTorch",
+        "group": "dl_framework",
+        "required_n": 9.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.475,
+        "preferred_rate": 0.05,
+        "weight": 0.5,
+        "tier": "core"
+      },
+      "ml_eval": {
+        "name": "모델 평가·실험 설계",
+        "group": "ml_basic",
+        "required_n": 5.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.25,
+        "preferred_rate": 0.05,
+        "weight": 0.275,
+        "tier": "general"
+      },
+      "dl_fundamentals": {
+        "name": "딥러닝 모델 설계·학습",
+        "group": "dl_basic",
+        "required_n": 4.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.2,
+        "preferred_rate": 0.1,
+        "weight": 0.25,
+        "tier": "general"
+      },
+      "model_serving": {
+        "name": "모델 서빙",
+        "group": "serving",
+        "required_n": 3.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.15,
+        "preferred_rate": 0.2,
+        "weight": 0.25,
+        "tier": "general"
+      },
+      "ml_fundamentals": {
+        "name": "머신러닝 기초(분류·회귀·손실·편향-분산)",
+        "group": "ml_basic",
+        "required_n": 4.5,
+        "preferred_n": 0,
+        "required_rate": 0.225,
+        "preferred_rate": 0.0,
+        "weight": 0.225,
+        "tier": "general"
+      },
+      "docker": {
+        "name": "Docker·컨테이너",
+        "group": "mlops",
+        "required_n": 4.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.2,
+        "preferred_rate": 0.05,
+        "weight": 0.225,
+        "tier": "general"
+      },
+      "linux": {
+        "name": "Linux·셸",
+        "group": "cs_basic",
+        "required_n": 4.0,
+        "preferred_n": 0,
+        "required_rate": 0.2,
+        "preferred_rate": 0.0,
+        "weight": 0.2,
+        "tier": "general"
+      },
+      "computer_vision": {
+        "name": "컴퓨터 비전",
+        "group": "ai_area",
+        "required_n": 2.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.2,
+        "weight": 0.2,
+        "tier": "general"
+      },
+      "distributed_training": {
+        "name": "분산 학습(DeepSpeed·FSDP)",
+        "group": "hpc",
+        "required_n": 3.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.15,
+        "preferred_rate": 0.1,
+        "weight": 0.2,
+        "tier": "general"
+      },
+      "statistics": {
+        "name": "통계·확률",
+        "group": "ml_basic",
+        "required_n": 3.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.15,
+        "preferred_rate": 0.05,
+        "weight": 0.175,
+        "tier": "general"
+      },
+      "data_pipeline": {
+        "name": "데이터 파이프라인·ETL(Airflow)",
+        "group": "data_eng",
+        "required_n": 2.0,
+        "preferred_n": 3.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.15,
+        "weight": 0.175,
+        "tier": "general"
+      },
+      "api_dev": {
+        "name": "API 개발(FastAPI·Flask·REST)",
+        "group": "backend",
+        "required_n": 3.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.15,
+        "preferred_rate": 0.05,
+        "weight": 0.175,
+        "tier": "general"
+      },
+      "cpp": {
+        "name": "C/C++",
+        "group": "lang",
+        "required_n": 2.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.125,
+        "preferred_rate": 0.05,
+        "weight": 0.15,
+        "tier": "general"
+      },
+      "parallel_prog": {
+        "name": "병렬·비동기 프로그래밍",
+        "group": "cs_basic",
+        "required_n": 2.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.1,
+        "weight": 0.15,
+        "tier": "general"
+      },
+      "tensorflow": {
+        "name": "TensorFlow/Keras",
+        "group": "dl_framework",
+        "required_n": 3.0,
+        "preferred_n": 0,
+        "required_rate": 0.15,
+        "preferred_rate": 0.0,
+        "weight": 0.15,
+        "tier": "general"
+      },
+      "llm_finetuning": {
+        "name": "LLM 파인튜닝(SFT)",
+        "group": "llm_core",
+        "required_n": 1.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.2,
+        "weight": 0.15,
+        "tier": "general"
+      },
+      "llm_evaluation": {
+        "name": "LLM·AI 평가(벤치마크·LLM 판정)",
+        "group": "llm_eval",
+        "required_n": 1.0,
+        "preferred_n": 4.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.2,
+        "weight": 0.15,
+        "tier": "general"
+      },
+      "ab_test": {
+        "name": "A/B 테스트·온라인 실험",
+        "group": "ml_basic",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.05,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "jax": {
+        "name": "JAX",
+        "group": "dl_framework",
+        "required_n": 2.5,
+        "preferred_n": 0,
+        "required_rate": 0.125,
+        "preferred_rate": 0.0,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "llm_api": {
+        "name": "LLM API 활용",
+        "group": "llm_app",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.05,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "llm_agent": {
+        "name": "AI 에이전트(도구 호출·메모리·계획)",
+        "group": "llm_app",
+        "required_n": 2.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.05,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "gpu_kernel": {
+        "name": "GPU·CUDA 커널",
+        "group": "hpc",
+        "required_n": 0,
+        "preferred_n": 5.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.25,
+        "weight": 0.125,
+        "tier": "general"
+      },
+      "cs_fundamentals": {
+        "name": "자료구조·알고리즘·운영체제",
+        "group": "cs_basic",
+        "required_n": 1.0,
+        "preferred_n": 2.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.1,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "git": {
+        "name": "Git·형상관리",
+        "group": "cs_basic",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.0,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "feature_eng": {
+        "name": "데이터 전처리·피처 엔지니어링",
+        "group": "ml_basic",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.0,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "huggingface": {
+        "name": "Hugging Face",
+        "group": "dl_framework",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.0,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "multimodal": {
+        "name": "멀티모달·VLM",
+        "group": "ai_area",
+        "required_n": 1.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.075,
+        "preferred_rate": 0.05,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "rag": {
+        "name": "RAG",
+        "group": "llm_app",
+        "required_n": 1.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.075,
+        "preferred_rate": 0.05,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "vector_search": {
+        "name": "임베딩·벡터 검색",
+        "group": "llm_app",
+        "required_n": 1.5,
+        "preferred_n": 1.0,
+        "required_rate": 0.075,
+        "preferred_rate": 0.05,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "inference_opt": {
+        "name": "추론 최적화(TensorRT·ONNX)",
+        "group": "serving",
+        "required_n": 0,
+        "preferred_n": 4.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.2,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "databases": {
+        "name": "데이터베이스",
+        "group": "data_eng",
+        "required_n": 2.0,
+        "preferred_n": 0,
+        "required_rate": 0.1,
+        "preferred_rate": 0.0,
+        "weight": 0.1,
+        "tier": "general"
+      },
+      "big_data": {
+        "name": "대용량 데이터 처리(Spark)",
+        "group": "data_eng",
+        "required_n": 0,
+        "preferred_n": 3.5,
+        "required_rate": 0.0,
+        "preferred_rate": 0.175,
+        "weight": 0.087,
+        "tier": "rare"
+      },
+      "ai_coding_tools": {
+        "name": "AI 코딩 도구 활용",
+        "group": "cs_basic",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.05,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "time_series": {
+        "name": "시계열 모델링",
+        "group": "ai_area",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.05,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "nlp": {
+        "name": "자연어처리",
+        "group": "ai_area",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.05,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "reinforcement_learning": {
+        "name": "강화학습",
+        "group": "ai_area",
+        "required_n": 1.5,
+        "preferred_n": 0,
+        "required_rate": 0.075,
+        "preferred_rate": 0.0,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "cloud": {
+        "name": "클라우드(AWS·GCP)",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 3.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.15,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "search_engine": {
+        "name": "검색엔진(Elasticsearch 등)",
+        "group": "data_eng",
+        "required_n": 1.0,
+        "preferred_n": 1.0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.05,
+        "weight": 0.075,
+        "tier": "rare"
+      },
+      "golang": {
+        "name": "Go",
+        "group": "lang",
+        "required_n": 0.67,
+        "preferred_n": 1.0,
+        "required_rate": 0.033,
+        "preferred_rate": 0.05,
+        "weight": 0.058,
+        "tier": "rare"
+      },
+      "typescript": {
+        "name": "TypeScript/JavaScript",
+        "group": "lang",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "oop": {
+        "name": "객체지향·코드 설계",
+        "group": "cs_basic",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "classic_ml_libs": {
+        "name": "scikit-learn·부스팅 모델",
+        "group": "ml_basic",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "experiment_tracking": {
+        "name": "실험 관리(wandb·MLflow)",
+        "group": "mlops",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "transformer": {
+        "name": "Transformer·Attention",
+        "group": "dl_basic",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "llm_understanding": {
+        "name": "LLM 구조·동작 원리",
+        "group": "llm_core",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "llm_post_training": {
+        "name": "LLM 사후학습(RLHF·선호 최적화)",
+        "group": "llm_core",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "quantization": {
+        "name": "양자화·경량화·증류",
+        "group": "serving",
+        "required_n": 0,
+        "preferred_n": 2.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.1,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "prompt_engineering": {
+        "name": "프롬프트 엔지니어링",
+        "group": "llm_app",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "structured_output": {
+        "name": "구조화 출력·스키마 검증",
+        "group": "llm_app",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "message_broker": {
+        "name": "메시지 브로커(Kafka)",
+        "group": "data_eng",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "ml_compiler": {
+        "name": "ML 컴파일러",
+        "group": "hpc",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "backend_frameworks": {
+        "name": "백엔드 프레임워크(Spring·NestJS 등)",
+        "group": "backend",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "video_streaming": {
+        "name": "영상 스트리밍 처리",
+        "group": "backend",
+        "required_n": 1.0,
+        "preferred_n": 0,
+        "required_rate": 0.05,
+        "preferred_rate": 0.0,
+        "weight": 0.05,
+        "tier": "rare"
+      },
+      "jvm": {
+        "name": "Java/Kotlin",
+        "group": "lang",
+        "required_n": 0.67,
+        "preferred_n": 0,
+        "required_rate": 0.033,
+        "preferred_rate": 0.0,
+        "weight": 0.033,
+        "tier": "rare"
+      },
+      "speech": {
+        "name": "음성(STT·TTS)",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "generative_vision": {
+        "name": "생성 모델(Diffusion)",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "llm_pretraining": {
+        "name": "LLM 사전학습·데이터 큐레이션",
+        "group": "llm_core",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "llm_routing": {
+        "name": "LLM 모델 비교·라우팅",
+        "group": "llm_app",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "llm_serving": {
+        "name": "LLM 서빙 프레임워크(vLLM 등)",
+        "group": "serving",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "kubernetes": {
+        "name": "Kubernetes",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "cicd_iac": {
+        "name": "CI/CD·IaC",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "ml_platform": {
+        "name": "ML 플랫폼·파이프라인(Kubeflow 등)",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "production_ops": {
+        "name": "프로덕션 운영(대규모 트래픽·SLA)",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 1.0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.05,
+        "weight": 0.025,
+        "tier": "rare"
+      },
+      "rust": {
+        "name": "Rust",
+        "group": "lang",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "sql": {
+        "name": "SQL",
+        "group": "data_eng",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "paper_impl": {
+        "name": "논문 구현·재현",
+        "group": "dl_basic",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "recsys": {
+        "name": "추천·검색·랭킹",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "metric_learning": {
+        "name": "임베딩·유사도 학습",
+        "group": "ai_area",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "agent_frameworks": {
+        "name": "에이전트 프레임워크(LangChain·LangGraph 등)",
+        "group": "llm_app",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "monitoring": {
+        "name": "모니터링·관측",
+        "group": "mlops",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      },
+      "fullstack": {
+        "name": "풀스택(프론트엔드 포함)",
+        "group": "backend",
+        "required_n": 0,
+        "preferred_n": 0,
+        "required_rate": 0.0,
+        "preferred_rate": 0.0,
+        "weight": 0.0,
+        "tier": "rare"
+      }
+    },
+    "groups": {
+      "lang": {
+        "name": "프로그래밍 언어",
+        "required_rate": 0.8,
+        "preferred_rate": 0.0,
+        "weight": 0.8
+      },
+      "dl_framework": {
+        "name": "딥러닝 프레임워크",
+        "required_rate": 0.55,
+        "preferred_rate": 0.05,
+        "weight": 0.575
+      },
+      "ai_area": {
+        "name": "AI 응용 분야",
+        "required_rate": 0.25,
+        "preferred_rate": 0.3,
+        "weight": 0.4
+      },
+      "data_eng": {
+        "name": "데이터 엔지니어링",
+        "required_rate": 0.25,
+        "preferred_rate": 0.25,
+        "weight": 0.375
+      },
+      "cs_basic": {
+        "name": "CS 기본기·개발 도구",
+        "required_rate": 0.25,
+        "preferred_rate": 0.2,
+        "weight": 0.35
+      },
+      "ml_basic": {
+        "name": "머신러닝 기초·평가",
+        "required_rate": 0.3,
+        "preferred_rate": 0.1,
+        "weight": 0.35
+      },
+      "serving": {
+        "name": "모델 서빙·추론 최적화",
+        "required_rate": 0.15,
+        "preferred_rate": 0.35,
+        "weight": 0.325
+      },
+      "mlops": {
+        "name": "MLOps·인프라",
+        "required_rate": 0.25,
+        "preferred_rate": 0.15,
+        "weight": 0.325
+      },
+      "dl_basic": {
+        "name": "딥러닝 모델 이해",
+        "required_rate": 0.25,
+        "preferred_rate": 0.1,
+        "weight": 0.3
+      },
+      "hpc": {
+        "name": "GPU·분산 학습",
+        "required_rate": 0.2,
+        "preferred_rate": 0.2,
+        "weight": 0.3
+      },
+      "backend": {
+        "name": "백엔드·API",
+        "required_rate": 0.2,
+        "preferred_rate": 0.05,
+        "weight": 0.225
+      },
+      "llm_core": {
+        "name": "LLM 이해·학습",
+        "required_rate": 0.1,
+        "preferred_rate": 0.2,
+        "weight": 0.2
+      },
+      "llm_app": {
+        "name": "LLM 응용 개발",
+        "required_rate": 0.15,
+        "preferred_rate": 0.1,
+        "weight": 0.2
+      },
+      "llm_eval": {
+        "name": "AI 평가",
+        "required_rate": 0.05,
+        "preferred_rate": 0.2,
+        "weight": 0.15
+      }
+    }
+  },
+  "comparison": {
+    "top_k": 15,
+    "overlap": 8,
+    "only_all": [
+      "ab_test",
+      "llm_agent",
+      "gpu_kernel",
+      "llm_api",
+      "vector_search",
+      "llm_evaluation",
+      "ml_platform"
+    ],
+    "only_junior_stated": [
+      "linux",
+      "computer_vision",
+      "distributed_training",
+      "data_pipeline",
+      "api_dev",
+      "cpp",
+      "parallel_prog"
+    ],
+    "tier_changes": {
+      "ml_platform": [
+        "general",
+        "rare"
+      ],
+      "production_ops": [
+        "general",
+        "rare"
+      ],
+      "kubernetes": [
+        "general",
+        "rare"
+      ],
+      "cloud": [
+        "general",
+        "rare"
+      ],
+      "llm_serving": [
+        "general",
+        "rare"
+      ],
+      "recsys": [
+        "general",
+        "rare"
+      ],
+      "big_data": [
+        "general",
+        "rare"
+      ],
+      "multimodal": [
+        "rare",
+        "general"
+      ],
+      "jax": [
+        "rare",
+        "general"
+      ],
+      "parallel_prog": [
+        "rare",
+        "general"
+      ],
+      "git": [
+        "rare",
+        "general"
+      ],
+      "databases": [
+        "rare",
+        "general"
+      ],
+      "rag": [
+        "rare",
+        "general"
+      ],
+      "cs_fundamentals": [
+        "rare",
+        "general"
+      ],
+      "huggingface": [
+        "rare",
+        "general"
+      ]
+    }
+  }
+}

@@ -30,7 +30,13 @@ def end_date(c: Conditions) -> str | None:
     return (date.fromisoformat(c.start_date) + timedelta(weeks=total_weeks(c), days=-1)).isoformat()
 
 
-def preflight(c: Conditions, rules: list[Rule]) -> list[dict]:
+# 운영규정 제14조 2항: 첨단산업 디지털 핵심 실무인재 양성훈련(KDT 정식) 과정의 훈련기간은 3개월 이상 1년 이하.
+# 단기 심화 과정(kdt_short, 제15조의2)은 기준이 달라 빼고, 심의위원회 선정 과정은 예외가 있어 막지 않고 경고만 한다.
+PERIOD_PRESETS = ("kdt_regular", "kdt_8")
+PERIOD_MIN_WEEKS = 13          # 3개월
+
+
+def preflight(c: Conditions, rules: list[Rule], preset_id: str | None = None) -> list[dict]:
     """[{level: fail|warn|info, item, detail}] — fail이 있으면 생성하지 않는다."""
     out = []
 
@@ -44,6 +50,16 @@ def preflight(c: Conditions, rules: list[Rule]) -> list[dict]:
             "총 시간을 줄이거나 1일 시간·기간을 늘리세요.")
     else:
         add("info", "편성 주수", f"{weeks}주 (주당 {weekly_hours(c):g}시간, 기간 안 최대 {cap}주)")
+    if preset_id in PERIOD_PRESETS and weeks < PERIOD_MIN_WEEKS:
+        need_daily = math.floor(c.total_hours / (PERIOD_MIN_WEEKS * c.days_per_week))
+        need_total = PERIOD_MIN_WEEKS * math.ceil(weekly_hours(c))
+        fix = []
+        if need_daily >= 1:
+            fix.append(f"1일 훈련시간을 {need_daily:g}시간 이하로 낮추거나(→ {math.ceil(c.total_hours / (need_daily * c.days_per_week))}주)")
+        fix.append(f"총 훈련시간을 {need_total:g}시간 이상으로 늘리세요")
+        add("warn", "훈련기간 3개월 미만",
+            f"편성이 {weeks}주예요(주당 {weekly_hours(c):g}시간). 운영규정 제14조 2항은 훈련기간 3개월({PERIOD_MIN_WEEKS}주) "
+            f"이상을 요구해요. {' '.join(fix)}. 과정심사 심의위원회 선정 과정이면 예외가 인정될 수 있어요.")
     if c.daily_hours > 8:
         add("warn", "1일 훈련시간", f"{c.daily_hours:g}시간 — 내일배움카드 운영규정 1일 8시간 상한과 충돌할 수 있어요.")
     for r in rules:

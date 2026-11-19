@@ -50,3 +50,10 @@ AGENTS.md
 .cursorrules
 .windsurfrules
 .github/copilot-instructions.md
+
+# 채용공고 원문·발췌와 기관 커리큘럼 원문 (약관·저작권 문제로 저장소에 올리지 않음)
+data/eval/*/postings_raw*.jsonl
+data/eval/*/postings.jsonl
+data/eval/*/unmatched.txt
+data/eval/*/candidates_excluded.jsonl
+data/eval/*/fixtures/real_*.json
