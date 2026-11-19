@@ -60,7 +60,7 @@ def test_full_design_loop_demo(quick_client):
     assert "job_code" not in pf                                    # 서류에 없는 인용 → 버림
     assert d["conditions"]["class_size"] == 30
     r = client.put(f"/api/projects/{pid}/conditions", json={"conditions": d["conditions"], "roster": d["roster"],
-                                                             "runs": 2, "threshold": 3.1}).json()
+                                                             "runs": 2, "threshold": 3.0}).json()
     assert not [x for x in r["preflight"] if x["level"] == "fail"], r["preflight"]
     assert r["estimate"]["calls"]["persona"] == 8
 

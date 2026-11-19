@@ -1,7 +1,9 @@
 import { api, modeQ } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
+import { inboxCard } from '../inbox.js';
 import { MODE, STEPS, state } from '../state.js';
 import { $, badge, busy, emptyState, esc, fmtTime, icon, share } from '../ui.js';
+import { tourList } from '../tour.js';
 
 const STATUS = {
   draft: ['규정 확인 전', 'gate'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
@@ -19,6 +21,7 @@ export async function renderConsole(el) {
   const approved = projects.filter((p) => p.status === 'approved').length;
   const brand = state.brand || { name: DEFAULT_NAME, tagline: '' };
   const first = projects.length === 0;
+  const tour = await tourList();     // 둘러보기(demo)에서만: 단계별 안내 순서
   const newForm = `<form id="new" class="new-project" aria-label="새 과정 만들기">
         <label class="sr-only" for="np-title">과정 이름</label>
         <input id="np-title" name="title" required maxlength="120" placeholder="과정 이름 (예: 2027 게임 프로그래머 과정)">
@@ -41,6 +44,8 @@ export async function renderConsole(el) {
           <p class="small muted">과정 이름과 사업 유형을 정하면 공고를 올리는 1단계로 가요.</p>${newForm}</div>
       </div>` : newForm}
     </section>
+    ${inboxCard(projects)}
+    ${tour}
     ${first ? `<section class="card steps8-card" aria-labelledby="s8-h">
       <div class="row"><h2 id="s8-h">공고 한 장이 제출 서류가 되기까지</h2><a class="small" href="/intro">서비스 소개 보기</a></div>
       <p class="small muted">여덟 단계 중 자물쇠가 있는 세 곳은 사람이 확인해야 다음으로 넘어가요.</p>

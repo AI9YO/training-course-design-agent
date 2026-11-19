@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from app import config
+from app import config, tour
 from app.agents.agentic.policies import DEMO as DEMO_POLICIES
 from app.demo import demo_provider
 from app.llm import ClaudeCLIProvider, Ledger, Provider
@@ -16,6 +16,8 @@ Mode = Literal["live", "demo"]
 store = Store(config.DB_PATH)
 ledger = Ledger(config.DB_PATH, project_limit=config.PROJECT_BUDGET_USD, run_limit=config.RUN_BUDGET_USD)
 store.fail_stale_jobs()
+if config.TOUR:
+    tour.seed(store)          # 둘러보기 안내 과정 사본 (demo 모드에만, 이미 있으면 그대로)
 
 
 def _templates():

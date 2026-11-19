@@ -33,7 +33,7 @@ def set_overlay(get: Callable[[str], str | None] | None, ids: Callable[[], list[
 
 
 def builtin_ids() -> list[str]:
-    return sorted(p.stem for p in PRESETS.glob("*.json"))
+    return sorted(p.stem for p in PRESETS.glob("*.json") if not p.name.startswith("."))
 
 
 def load_builtin(pid: str) -> RulePreset:
