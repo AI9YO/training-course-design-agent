@@ -44,7 +44,10 @@ async function render() {
     document.title = `${{ library: '나의 자료실', templates: '사업 템플릿' }[r.view] || '운영자 콘솔'} · ${state.brand?.name || DEFAULT_NAME}`;
   }
   const fresh = key !== lastKey;
-  const sk = fresh ? setTimeout(() => { main.innerHTML = skeleton(r.view); }, 120) : null;
+  // 뼈대는 아직 새 화면이 그려지지 않았을 때만 보여 준다. 과정 화면은 단계 틀을 먼저 그리고 버전을 불러오는데,
+  // 그 사이에 뼈대가 틀을 덮으면 불러온 내용이 화면에 붙지 못하고 뼈대만 남는다(버전이 큰 과정에서 실제로 생김).
+  const before = main.firstChild;
+  const sk = fresh ? setTimeout(() => { if (main.firstChild === before) main.innerHTML = skeleton(r.view); }, 120) : null;
   try {
     if (r.view === 'project') await renderProject(r, main, rail);
     else {
