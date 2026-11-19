@@ -60,6 +60,10 @@ tr.rules-detail blockquote { margin: 0 0 8px; }
 .rcard.on { opacity: 1; background: var(--surface-1); border-color: color-mix(in srgb, var(--accent) 35%, var(--border-subtle)); }
 .rcard .rhead { display: flex; gap: 8px; align-items: center; cursor: pointer; }
 .rcard .rchips { gap: 6px; }
+.rcard .rscope { gap: 6px; align-items: center; flex-wrap: wrap; }
+.rcard .rscope select { font-size: var(--fs-sm); max-width: 100%; }
+.rcard.on.scope-support { border-color: color-mix(in srgb, var(--warn) 55%, var(--border-subtle)); }
+.rcard.on.scope-exclude { opacity: .6; border-style: dashed; }
 .roster-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; gap: var(--space-3); align-items: end; margin-top: var(--space-4); }
 .roster-actions { margin-top: var(--space-3); }
 
@@ -72,3 +76,7 @@ tr.rules-detail blockquote { margin: 0 0 8px; }
   .roster-add { grid-template-columns: minmax(0, 1fr); }
   .rules-decide { flex-wrap: wrap; }
 }
+
+.card.diagnosis { border-left: 3px solid var(--warn); }
+.card.diagnosis > ul > li { margin-bottom: var(--space-2); }
+.card.diagnosis .row { gap: var(--space-2); align-items: center; flex-wrap: wrap; }

@@ -21,7 +21,8 @@ def test_fictional_notice_to_check_result(notice_text, regression_curriculum):
 
     by_id = {r.id: r for r in res.rules}
     assert by_id["F1-07"].merge_flag == "conflict" and by_id["F1-07"].conflict_with.value == 350   # 공고 800 vs 프리셋 350
-    assert by_id["F1-12"].origin == "both"                                                         # 1일 8시간 일치
+    # 1일 상한: 공고 8시간 vs KDT 고시(제2026-32호 제14조②) 12시간 → 충돌, 공고 값 우선
+    assert by_id["F1-12"].merge_flag == "conflict" and by_id["F1-12"].conflict_with.value == 12
     assert by_id["F1-16"].origin == "both"                                                         # 프로젝트 30% 일치
     assert "F1-07" in res.gate_blockers
     assert any(r.origin == "preset" and r.merge_flag == "missing_suspect" for r in res.rules)

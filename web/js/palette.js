@@ -21,10 +21,12 @@ async function build() {
   const out = [
     { g: '이동', t: '운영자 콘솔', i: 'layout-dashboard', k: 'G C', go: '#/console' },
     { g: '이동', t: '나의 자료실', i: 'library', k: 'G L', go: '#/library' },
+    { g: '이동', t: '사업 템플릿', i: 'scale', k: 'G T', go: '#/templates' },
   ];
   const p = state.project;
   if (p && location.hash.startsWith(`#/p/${p.id}`)) {
     STEPS.forEach((s, n) => out.push({ g: `지금 과정 · ${p.title}`, t: `${n + 1}. ${s.t}`, i: STEP_ICON[s.id], go: `#/p/${p.id}/${s.id}` }));
+    if (p.versions?.length) out.push({ g: `지금 과정 · ${p.title}`, t: '4. 일차별 편성표 (달력)', i: 'calendar-days', go: `#/p/${p.id}/calendar` });
   }
   try {
     const ps = await api(`/api/projects?${modeQ}`);
@@ -94,7 +96,7 @@ export function openHelp() {
 function stepMove(dir) {
   const m = location.hash.match(/^#\/p\/([^/]+)\/([^/]+)/);
   if (!m) return;
-  const i = STEPS.findIndex((s) => s.id === m[2]);
+  const i = STEPS.findIndex((s) => s.id === (m[2] === 'calendar' ? 'generate' : m[2]));   // 일차별 편성표는 4단계 안
   const n = STEPS[i + dir];
   if (n) location.hash = `#/p/${m[1]}/${n.id}`;
 }
@@ -118,6 +120,7 @@ export function setupKeys() {
       g = 0;
       if (k === 'c') location.hash = '#/console';
       if (k === 'l') location.hash = '#/library';
+      if (k === 't') location.hash = '#/templates';
       return;
     }
     if (k === 'g') { g = Date.now(); return; }

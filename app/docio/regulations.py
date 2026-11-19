@@ -81,7 +81,7 @@ def split_articles(text: str, source: str) -> list[dict]:
 
 
 def builtin_articles(directory: Path = BUILTIN_DIR) -> list[dict]:
-    paths = sorted(directory.glob("*.pdf"))
+    paths = sorted(p for p in directory.glob("*.pdf") if not p.name.startswith("."))
     key = tuple((p.name, p.stat().st_mtime) for p in paths)
     if key not in _cache:
         arts: list[dict] = []

@@ -1,7 +1,9 @@
 import { api, modeQ } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
+import { inboxCard } from '../inbox.js';
 import { MODE, state } from '../state.js';
 import { $, badge, busy, emptyState, esc, fmtTime, icon, share } from '../ui.js';
+import { tourList } from '../tour.js';
 
 const STATUS = {
   draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
@@ -19,6 +21,7 @@ export async function renderConsole(el) {
   const approved = projects.filter((p) => p.status === 'approved').length;
   const brand = state.brand || { name: DEFAULT_NAME, tagline: '' };
   const first = projects.length === 0;
+  const tour = await tourList();     // 둘러보기(demo)에서만: 단계별 안내 순서
 
   el.innerHTML = `
     <section class="card hero">
@@ -39,6 +42,8 @@ export async function renderConsole(el) {
         <li><b>생성·검증</b><span class="small muted">편성표를 짜고 코드 검사·페르소나·심사위원 관점으로 검증해요. 보통 2~4분 걸려요.</span></li></ol>
         ${MODE === 'live' ? `<p class="small mt-3">먼저 구경하고 싶으면 <a href="/demo">둘러보기 화면</a>에서 저장된 예시로 끝까지 따라가 볼 수 있어요. 무엇을 하는 도구인지는 <a href="/intro">서비스 소개</a>에 있어요.</p>` : ''}` : ''}
     </section>
+    ${inboxCard(projects)}
+    ${tour}
     ${first ? '' : `<div class="kpis" role="list">
       ${kpi('관문 대기', gates, 'lock', gates ? 'warn' : '', '사람이 확인해야 다음으로 가요', share(gates, projects.length))}
       ${kpi('AI 작업 중', running, 'clock', '', '화면을 떠나도 계속돼요')}

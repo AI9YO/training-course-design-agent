@@ -1,0 +1,70 @@
+{
+  "name": "AI 엔지니어",
+  "description": "AI·ML 엔지니어 신입 취업을 목표로 하는 국비 부트캠프. 데이터·모델링 기초부터 생성형 AI 서비스 개발과 배포까지 다룬다. (주의: 이 파일은 운영자가 아는 일반 수준으로만 적는다. 직무 적합도 평가에 쓰는 채용공고 분석 결과(data/eval)를 여기에 옮기지 않는다.)",
+  "track_label": "직무 트랙",
+  "tracks": {
+    "AI 서비스 개발": {
+      "core_skills": [
+        "Python 프로그래밍",
+        "데이터 분석",
+        "머신러닝",
+        "딥러닝",
+        "생성형 AI·LLM 활용",
+        "AI 서비스 개발",
+        "Git 협업"
+      ],
+      "reference_courses": [
+        {
+          "name": "일반적인 KDT AI 과정 구성 (특정 기관 과정 아님)",
+          "structure": "Python·데이터 분석 → 머신러닝 → 딥러닝 → 생성형 AI 활용 → 팀 프로젝트"
+        }
+      ]
+    }
+  },
+  "personas": [
+    {
+      "id": "nonmajor",
+      "level": 1,
+      "name": "완전 비전공자",
+      "profile": "인문계 졸업, 코딩 경험 없음. AI 붐을 보고 개발자로 진로를 바꾸려 함.",
+      "group": "non_major",
+      "knows": [],
+      "doesnt_know": ["프로그래밍 전반", "변수", "함수", "수학(선형대수·미분)", "통계", "Git"],
+      "review_hours": 3,
+      "cares_about": "수학·코딩 공백 때문에 중간에 막히지 않는지"
+    },
+    {
+      "id": "beginner",
+      "level": 2,
+      "name": "타 전공 + 코딩 입문",
+      "profile": "경영학 전공, 엑셀·Python 기초 강의를 들어 봄. 데이터 직무에 관심.",
+      "group": "non_major",
+      "knows": ["변수", "조건문", "반복문", "함수", "Python 기초", "엑셀"],
+      "doesnt_know": ["자료구조", "선형대수", "머신러닝", "딥러닝 프레임워크", "Git"],
+      "review_hours": 2,
+      "cares_about": "이론보다 손으로 만들어 보며 이해할 수 있는지"
+    },
+    {
+      "id": "csmajor",
+      "level": 4,
+      "name": "컴퓨터공학 전공자",
+      "profile": "자료구조·알고리즘·Python은 익숙하지만 머신러닝은 수업 하나 들은 정도. 경쟁력 있는 AI 포트폴리오가 목표.",
+      "group": "major",
+      "knows": ["프로그래밍 기초", "Python", "자료구조", "알고리즘", "선형대수", "확률", "Git", "Linux"],
+      "doesnt_know": ["딥러닝 실무", "LLM 서비스 개발", "모델 배포"],
+      "review_hours": 1,
+      "cares_about": "아는 내용이 길게 반복되지 않는지, 실무 수준 프로젝트 깊이"
+    },
+    {
+      "id": "career_change",
+      "level": 3,
+      "name": "비개발 직군 전직자",
+      "profile": "마케팅 데이터 분석 3년 경력. SQL·엑셀은 능숙하지만 모델 개발 경험은 없음.",
+      "group": "non_major",
+      "knows": ["SQL", "엑셀", "기초 통계", "데이터 시각화"],
+      "doesnt_know": ["Python 심화", "머신러닝", "딥러닝", "API 개발"],
+      "review_hours": 2,
+      "cares_about": "실무에서 쓰는 방식으로 모델 개발 실력이 붙는지"
+    }
+  ]
+}

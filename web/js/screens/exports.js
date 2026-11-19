@@ -58,9 +58,10 @@ export async function renderExports(el, p) {
             <button class="btn sm ${draft ? 'link' : 'primary'}" type="button" data-make="${sel}" ${p.job ? 'disabled' : ''}>${draft ? '다시 만들기' : `${icon('sparkles', 'sm')}초안 만들기`}</button></div></div>
         <div class="dl"><span class="k">${icon('book-open', 'sm')}발표 자료</span><p class="small muted">초안에서 만들어요(추가 AI 호출 없음)</p>
           <div class="row">${draft ? `<a class="btn sm" href="/api/projects/${p.id}/versions/${sel}/documents.pptx" download>${icon('download', 'sm')}PPTX</a>` : '<span class="small muted">초안을 먼저 만들어요</span>'}</div></div>
-        <div class="dl"><span class="k">${icon('grid-3x3', 'sm')}편성표·검사 결과</span><p class="small muted">5시트 엑셀 · 일람 CSV ${src('calc')}</p>
+        <div class="dl"><span class="k">${icon('grid-3x3', 'sm')}편성표·검사 결과</span><p class="small muted">엑셀(일차별 편성표·훈련일 목록 포함) · 일람 CSV ${src('calc')}</p>
           <div class="row"><a class="btn sm" href="/api/projects/${p.id}/versions/${sel}/export.xlsx" download>${icon('download', 'sm')}XLSX</a>
-            <a class="btn sm" href="/api/projects/${p.id}/versions/${sel}/export.csv" download>${icon('download', 'sm')}CSV</a></div></div>
+            <a class="btn sm" href="/api/projects/${p.id}/versions/${sel}/export.csv" download>${icon('download', 'sm')}CSV</a>
+            <a class="btn sm link" href="#/p/${p.id}/calendar/v${sel}">${icon('calendar-days', 'sm')}일차별 편성표 보기</a></div></div>
       </div>
     </section>
 

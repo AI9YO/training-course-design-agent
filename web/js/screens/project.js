@@ -12,11 +12,14 @@ import { renderRevise } from './revise.js';
 import { renderApprove } from './approve.js';
 import { renderExports } from './exports.js';
 import { renderMaterials } from './materials.js';
+import { renderCalendar } from './calendar.js';
 
 const SCREENS = {
   documents: renderDocuments, rules: renderRules, conditions: renderConditions, generate: renderResults,
   revise: renderRevise, approve: renderApprove, experience: renderMaterials, exports: renderExports,
+  calendar: renderCalendar,   // 4단계 안의 하위 화면(일차별 편성표). 단계 줄에는 생성·검증으로 표시
 };
+const PARENT = { calendar: 'generate' };
 const STATUS = {
   draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
   in_review: ['검토 중', 'calc'], approved: ['승인됨', 'pass'],
@@ -124,10 +127,11 @@ export async function renderProject(r, main, rail) {
   state.project = p;
   document.title = `${p.job ? '(작업 중) ' : ''}${p.title} · ${state.brand?.name || DEFAULT_NAME}`;
   renderProjectBar(p);
-  renderRail(rail, p, r.step);
-  const st = stepState(p, r.step);
-  const s = STEPS.find((x) => x.id === r.step);
-  const head = jobCard(p) + decisionBar(p, r.step);
+  const railStep = PARENT[r.step] || r.step;
+  renderRail(rail, p, railStep);
+  const st = stepState(p, railStep);
+  const s = STEPS.find((x) => x.id === railStep);
+  const head = jobCard(p) + decisionBar(p, railStep);
   if (!['done', 'ready'].includes(st)) {
     main.innerHTML = `${head}<section class="card"><div class="empty-state">${icon('lock', 'lg')}<h3>${esc(s.t)} 단계는 아직 열리지 않았어요</h3>
       <p>${esc(st)}.</p></div></section>`;

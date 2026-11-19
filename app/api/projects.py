@@ -5,13 +5,16 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import quote, unquote
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import config, deps
+from app.api.auth import WORK, ApproveGate, RulesGate, Work
+from app.api.timetable import snapshot as timetable_snapshot
+from app.api.timetable import timetables_for
 from app.core import roles
 from app.core.models import Conditions, PersonaSpec
 from app.core.next_action import next_action
@@ -29,36 +32,18 @@ from app.docio.pptx_writer import to_pptx
 from app.docio.split import find_parts
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
-from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
+from app.services.workflow import (
+    DEFAULT_RUNS,
+    FlowError,
+    base_roster,
+    load_domain,
+    original_path,
+    roster_of,
+    rules_of,
+)
 
 router = APIRouter(prefix="/api")
 DocKind = Literal["announcement", "criteria", "form", "regulation", "institution", "other"]
-
-
-def _by(x_operator: str | None, x_role: str | None = None) -> str:
-    """헤더는 ASCII만 실을 수 있어 화면이 encodeURIComponent로 보낸다. 역할이 있으면 이름 뒤에 붙여 기록한다."""
-    name = unquote(x_operator or "").strip()[:40] or "운영자"
-    return f"{name} ({roles.ROLE_LABEL[x_role]})" if x_role in roles.ROLE_LABEL else name
-
-
-def require(perm: roles.Perm):
-    """권한 검사 의존성. 통과하면 관문 기록에 남길 이름을 돌려준다."""
-    def dep(x_operator: Annotated[str | None, Header()] = None,
-            x_role: Annotated[str | None, Header()] = None) -> str:
-        role = (x_role or "").strip() or None
-        if role is not None and role not in roles.ROLE_LABEL:
-            raise HTTPException(400, f"없는 역할: {role}")
-        if not roles.can(role, perm):
-            raise HTTPException(403, f"{roles.ROLE_LABEL[role]} 계정으로는 할 수 없는 일이에요. "
-                                     f"{roles.holders(perm)} 계정으로 로그인해 주세요.")
-        return _by(x_operator, role)
-    return dep
-
-
-Work = Annotated[str, Depends(require("work"))]            # 실무자: 서류·조건·생성·수정·자료·제출 서류
-RulesGate = Annotated[str, Depends(require("rules"))]      # 검토자: 규정 결정·확정·다시 열기
-ApproveGate = Annotated[str, Depends(require("approve"))]  # 승인권자: 승인·승인 취소
-WORK = [Depends(require("work"))]
 
 
 @router.get("/roles")
@@ -88,6 +73,8 @@ def _version_brief(v) -> dict:
             "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
             "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes),
             "rules_ok": v.verdict.rules.passed if v.verdict else None, "threshold": v.verdict.threshold if v.verdict else None,
+            "learners_ok": v.verdict.learners.passed if v.verdict else None,
+            "uncovered": len(v.verdict.coverage["uncovered"]) if v.verdict and v.verdict.coverage else None,
             "req": ((v.checks.required_violations if v.checks else 0)
                     + sum(1 for r in v.schedule_checks if r.status == "fail")) if v.verdict else None}
 
@@ -108,7 +95,7 @@ def _project_view(p: dict) -> dict:
     needed = sorted({n for f in (data.get("forms") or {}).values() for n in f.get("needed", [])})
     na = next_action({**p, "docs_count": len(docs), "rules_count": len(rules)}, versions, len(blockers), job, len(needed))
     return {
-        "next_action": na,
+        "next_action": na | {"perm": roles.turn(na)},
         **{k: p[k] for k in ("id", "mode", "title", "preset_id", "domain_id", "status", "created_at", "updated_at")},
         "preset_name": load_preset(p["preset_id"]).name,
         "data": data, "rules": [r.model_dump(mode="json") for r in rules],
@@ -138,7 +125,7 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
         vb = [_version_brief(v) for v in vs]
         na = next_action({**p, "docs_count": len(deps.store.docs(p["id"])), "rules_count": len(rules_of(p))}, vb,
                          len(gate_blockers(rules_of(p))), job)
-        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")}, "next_action": na,
+        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")}, "next_action": na | {"perm": roles.turn(na)},
                     "preset_name": load_preset(p["preset_id"]).name, "versions": len(vs),
                     "last_verdict": None if not last or not last.verdict else last.verdict.passed,
                     "blockers": len(gate_blockers(rules_of(p))), "job": deps.store.active_job(p["id"]),
@@ -150,8 +137,9 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
 def create_project(body: NewProject) -> dict:
     if body.preset_id not in list_presets():
         raise HTTPException(422, f"없는 사업 프리셋: {body.preset_id}")
+    # 만들 때 쓴 템플릿 판을 남겨 둔다(템플릿 화면 '사용 중인 과정'에서 추적)
     p = deps.store.create_project(mode=body.mode, title=body.title.strip(), preset_id=body.preset_id,
-                                  domain_id=body.domain_id)
+                                  domain_id=body.domain_id, data={"preset_rev": deps.templates.latest_rev(body.preset_id)})
     return _project_view(p)
 
 
@@ -300,7 +288,7 @@ def condition_defaults(pid: str) -> dict:
     d = p["data"]
     prefill = (d.get("prefill") or {}).get("fields", {})
     cond = d.get("conditions") or prefill_apply(demo_conditions().model_dump() if p["mode"] == "demo" else {}, prefill) or None
-    return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
+    return {"conditions": cond, "roster": [x.model_dump() for x in (roster_of(p, active_only=False) if d.get("roster") else base_roster(p["domain_id"]))],
             "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
             "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys()),
             "prefill": prefill, "prefill_at": (d.get("prefill") or {}).get("at"),
@@ -402,6 +390,13 @@ def revise(pid: str, no: int, body: ReviseBody, by: Work) -> dict:
     return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, by, body.locks)
 
 
+@router.post("/projects/{pid}/versions/{no}/second-attempt", status_code=202)
+def second_attempt(pid: str, no: int, by: Work) -> dict:
+    """1회차 실패 진단에 따라 2회차 실행 (표적 수정 · 학생 평가 다시 · 조건 변경 후 새로 생성)."""
+    _need(pid)
+    return _wrap(deps.workflow.start_second_attempt, pid, no, by)
+
+
 class ApproveBody(BaseModel):
     note: str = Field(default="", max_length=1000)
 
@@ -409,7 +404,9 @@ class ApproveBody(BaseModel):
 @router.post("/projects/{pid}/versions/{no}/approve")
 def approve(pid: str, no: int, body: ApproveBody, by: ApproveGate) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.approve, pid, no, by, body.note).model_dump(mode="json")
+    v = _wrap(deps.workflow.approve, pid, no, by, body.note)
+    timetable_snapshot(pid, no)                  # 승인한 순간의 일차별 편성표를 얼린다
+    return v.model_dump(mode="json")
 
 
 @router.post("/projects/{pid}/unapprove")
@@ -428,7 +425,7 @@ def export(pid: str, no: int, fmt: Literal["csv", "xlsx"]) -> Response:
     if fmt == "csv":
         return Response(to_csv(v), media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
-    return Response(to_xlsx(v, p["title"]),
+    return Response(to_xlsx(v, p["title"], timetables_for(p, v)),
                     media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 

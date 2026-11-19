@@ -1,0 +1,338 @@
+{
+  "title": "AI 엔지니어 (딥러닝·서빙·MLOps 없음)",
+  "summary": "",
+  "courses": [
+    {
+      "name": "AI 엔지니어 (딥러닝·서빙·MLOps 없음)",
+      "job_code": null,
+      "start_date": null,
+      "end_date": null,
+      "days_per_week": null,
+      "daily_hours": null,
+      "class_size": null,
+      "subjects": [
+        {
+          "id": "S01",
+          "name": "Python 프로그래밍과 자료구조",
+          "track": "common",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 24.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "Python으로 데이터 처리 스크립트를 작성한다",
+            "Git으로 협업한다"
+          ],
+          "assessment": "코딩 과제 평가: Python 자료구조 구현",
+          "topics": [
+            "Python 문법",
+            "자료구조와 알고리즘 기초",
+            "Git과 GitHub 협업",
+            "Linux 셸 기초"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Python 문법",
+            "자료구조와 알고리즘 기초",
+            "Git과 GitHub 협업"
+          ],
+          "quiz": [
+            {
+              "question": "Python 프로그래밍과 자료구조: Python 문법에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Python 문법의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "Python 프로그래밍과 자료구조: 자료구조에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "자료구조의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S02",
+          "name": "데이터 분석과 통계 기초",
+          "track": "common",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 24.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "데이터를 정제하고 탐색한다",
+            "통계로 실험 결과를 해석한다"
+          ],
+          "assessment": "과제: SQL로 추출한 데이터의 전처리와 통계 분석 보고서",
+          "topics": [
+            "pandas·numpy 데이터 전처리",
+            "기초 통계와 확률 분포",
+            "가설 검정과 A/B 테스트",
+            "SQL 데이터 추출"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "pandas·numpy 데이터 전처리",
+            "기초 통계와 확률 분포",
+            "가설 검정과 A/B 테스트"
+          ],
+          "quiz": [
+            {
+              "question": "데이터 분석과 통계 기초: 기초 통계에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "기초 통계의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "데이터 분석과 통계 기초: SQL에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "SQL의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K1"
+          ]
+        },
+        {
+          "id": "S03",
+          "name": "머신러닝 모델링과 평가",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 50.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "문제에 맞는 머신러닝 모델을 고르고 평가한다"
+          ],
+          "assessment": "실습 평가: scikit-learn 모델 학습과 교차 검증 결과 보고",
+          "topics": [
+            "지도학습 회귀·분류 모델",
+            "scikit-learn·XGBoost",
+            "교차 검증과 평가 지표",
+            "피처 엔지니어링과 데이터 누수"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "지도학습 회귀·분류 모델",
+            "scikit-learn·XGBoost",
+            "교차 검증과 평가 지표"
+          ],
+          "quiz": [
+            {
+              "question": "머신러닝 모델링과 평가: 교차 검증에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "교차 검증의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "머신러닝 모델링과 평가: 회귀에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "회귀의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K2"
+          ]
+        },
+        {
+          "id": "S06",
+          "name": "LLM 애플리케이션: RAG와 에이전트",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 20.0,
+            "practice": 56.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "RAG와 에이전트로 LLM 서비스를 만든다",
+            "평가셋으로 품질을 검증한다"
+          ],
+          "assessment": "실습 평가: RAG 챗봇의 LLM 평가셋 결과",
+          "topics": [
+            "LLM API 활용과 프롬프트 엔지니어링",
+            "임베딩과 벡터 DB",
+            "RAG 파이프라인",
+            "도구 호출 AI 에이전트",
+            "LLM 평가셋과 LLM 판정"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "LLM API 활용과 프롬프트 엔지니어링",
+            "임베딩과 벡터 DB",
+            "RAG 파이프라인"
+          ],
+          "quiz": [
+            {
+              "question": "LLM 애플리케이션: RAG와 에이전트: RAG에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "RAG의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            },
+            {
+              "question": "LLM 애플리케이션: RAG와 에이전트: 에이전트에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "에이전트의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": [
+            "K3"
+          ]
+        },
+        {
+          "id": "S09",
+          "name": "기업 연계 팀 프로젝트",
+          "track": "capstone",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 0.0,
+            "practice": 0.0,
+            "project": 240.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "팀으로 데이터 분석 서비스를 기획·구현한다"
+          ],
+          "assessment": "프로젝트 평가: 모델 성능 발표",
+          "topics": [
+            "데이터 분석 서비스 기획",
+            "머신러닝 모델 평가",
+            "A/B 테스트"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "데이터 분석 서비스 기획",
+            "머신러닝 모델 평가"
+          ],
+          "quiz": [],
+          "skill_target_ids": []
+        }
+      ]
+    }
+  ],
+  "plan": null,
+  "skill_targets": [
+    {
+      "id": "K1",
+      "text": "Python과 SQL로 데이터를 전처리하고 통계로 해석한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S01",
+        "S02"
+      ]
+    },
+    {
+      "id": "K2",
+      "text": "scikit-learn으로 모델을 학습하고 교차 검증으로 평가한다",
+      "level": "독립 수행",
+      "subject_ids": [
+        "S03"
+      ]
+    }
+  ],
+  "proficiency_methods": []
+}

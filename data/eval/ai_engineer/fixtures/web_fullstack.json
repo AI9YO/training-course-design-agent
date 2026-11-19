@@ -1,0 +1,308 @@
+{
+  "title": "웹 풀스택 개발자",
+  "summary": "",
+  "courses": [
+    {
+      "name": "웹 풀스택 개발자",
+      "job_code": null,
+      "start_date": null,
+      "end_date": null,
+      "days_per_week": null,
+      "daily_hours": null,
+      "class_size": null,
+      "subjects": [
+        {
+          "id": "S01",
+          "name": "HTML·CSS·JavaScript",
+          "track": "common",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 60.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "웹 페이지를 만든다"
+          ],
+          "assessment": "과제",
+          "topics": [
+            "HTML 구조",
+            "CSS 레이아웃",
+            "JavaScript 문법"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "HTML 구조",
+            "CSS 레이아웃",
+            "JavaScript 문법"
+          ],
+          "quiz": [
+            {
+              "question": "HTML·CSS·JavaScript: JavaScript에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "JavaScript의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": []
+        },
+        {
+          "id": "S02",
+          "name": "React 프론트엔드",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 70.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "SPA를 만든다"
+          ],
+          "assessment": "과제",
+          "topics": [
+            "React 컴포넌트",
+            "상태 관리",
+            "라우팅"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "React 컴포넌트",
+            "상태 관리",
+            "라우팅"
+          ],
+          "quiz": [
+            {
+              "question": "React 프론트엔드: React에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "React의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": []
+        },
+        {
+          "id": "S03",
+          "name": "Spring Boot 백엔드",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 30.0,
+            "practice": 70.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "REST API 서버를 만든다"
+          ],
+          "assessment": "과제",
+          "topics": [
+            "Java",
+            "Spring Boot REST API",
+            "JPA"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Java",
+            "Spring Boot REST API",
+            "JPA"
+          ],
+          "quiz": [
+            {
+              "question": "Spring Boot 백엔드: Spring에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Spring의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": []
+        },
+        {
+          "id": "S04",
+          "name": "데이터베이스와 SQL",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 20.0,
+            "practice": 40.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "DB를 설계한다"
+          ],
+          "assessment": "과제",
+          "topics": [
+            "MySQL",
+            "SQL 질의",
+            "인덱스"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "MySQL",
+            "SQL 질의",
+            "인덱스"
+          ],
+          "quiz": [
+            {
+              "question": "데이터베이스와 SQL: SQL에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "SQL의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": []
+        },
+        {
+          "id": "S05",
+          "name": "배포와 DevOps",
+          "track": "track",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 16.0,
+            "practice": 48.0,
+            "project": 0.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "서비스를 배포한다"
+          ],
+          "assessment": "과제",
+          "topics": [
+            "Linux",
+            "Docker",
+            "AWS EC2 배포",
+            "GitHub Actions CI/CD"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "Linux",
+            "Docker",
+            "AWS EC2 배포"
+          ],
+          "quiz": [
+            {
+              "question": "배포와 DevOps: Docker에 대한 설명으로 옳은 것은?",
+              "choices": [
+                "Docker의 핵심 개념",
+                "무관 1",
+                "무관 2",
+                "무관 3"
+              ],
+              "answer": 1,
+              "explanation": "",
+              "skill_target_ids": []
+            }
+          ],
+          "skill_target_ids": []
+        },
+        {
+          "id": "S06",
+          "name": "웹 서비스 팀 프로젝트",
+          "track": "capstone",
+          "week_start": null,
+          "week_end": null,
+          "hours": {
+            "theory": 0.0,
+            "practice": 0.0,
+            "project": 300.0,
+            "onsite": 0.0,
+            "remote_live": 0.0,
+            "remote_async": 0.0
+          },
+          "instructor_type": "",
+          "prerequisites": [],
+          "objectives": [
+            "웹 서비스를 완성한다"
+          ],
+          "assessment": "발표",
+          "topics": [
+            "React",
+            "Spring Boot",
+            "AWS 배포"
+          ],
+          "rationale": "",
+          "compliance_notes": [],
+          "predicted": {},
+          "observed": null,
+          "concepts_taught": [
+            "React",
+            "Spring Boot",
+            "AWS 배포"
+          ],
+          "quiz": [],
+          "skill_target_ids": []
+        }
+      ]
+    }
+  ],
+  "plan": null,
+  "skill_targets": [],
+  "proficiency_methods": []
+}

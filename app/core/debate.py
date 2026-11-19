@@ -189,16 +189,30 @@ def consensus(thread: dict, participant_ids: list[str]) -> dict | None:
     """가장 최근의 유효한 합의안이 (1) 제안자를 뺀 참여자 전원(독립성 규칙: 사람 단위) 동의를 얻고
     (2) 그 뒤 유효한 이의가 없으며 (3) 제시 후 한 라운드 이상 지났으면 합의."""
     props = [c for c in thread["comments"] if c["kind"] == "proposal" and c["valid"] and c["proposal"]]
-    if not props:
+    if props:
+        p = props[-1]
+        after = [c for c in thread["comments"] if c["no"] > p["no"] and c["valid"]]
+        consents = {c["author_id"] for c in after if c["kind"] == "consent"}
+        others = set(participant_ids) - {p["author_id"]}
+        if not any(c["kind"] == "objection" for c in after) and others <= consents and thread["round"] > p["round"]:
+            return p
+    return _counter_proposal(thread, participant_ids)
+
+
+def _counter_proposal(thread: dict, participant_ids: list[str]) -> dict | None:
+    """이의(objection)에 절충안을 담아 내고, 나머지 전원이 그 이의를 짚어(refs) 동의했으면 그 절충안이 합의안이다.
+    (발언자가 대안을 proposal 대신 objection으로 내는 경우 — 내용상 수정 제안이므로 같은 합의 규칙을 적용)"""
+    objs = [c for c in thread["comments"] if c["kind"] == "objection" and c["valid"]]
+    if not objs:
         return None
-    p = props[-1]
-    after = [c for c in thread["comments"] if c["no"] > p["no"] and c["valid"]]
+    o = objs[-1]
+    after = [c for c in thread["comments"] if c["no"] > o["no"] and c["valid"]]
     if any(c["kind"] == "objection" for c in after):
         return None
-    consents = {c["author_id"] for c in after if c["kind"] == "consent"}
-    others = set(participant_ids) - {p["author_id"]}
-    if others <= consents and thread["round"] > p["round"]:
-        return p
+    consents = {c["author_id"] for c in after if c["kind"] == "consent" and o["no"] in c["refs"]}
+    others = set(participant_ids) - {o["author_id"]}
+    if others and others <= consents and thread["round"] > o["round"]:
+        return {**o, "proposal": o["proposal"] or o["text"]}
     return None
 
 
