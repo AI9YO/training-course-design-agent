@@ -288,7 +288,7 @@ class Workflow:
             raise FlowError("2단계 규정 확인 관문을 먼저 통과해 주세요.")
         if not [p for p in roster if p.status == "active"]:
             raise FlowError("평가 명단에 활성 페르소나가 한 명 이상 있어야 해요.")
-        checks = preflight(conditions, rules_of(project))
+        checks = preflight(conditions, rules_of(project), project.get("preset_id"))
         out_of_scope = [p.name for p in roster if p.status == "active" and p.eligible is False]
         if out_of_scope:
             checks.append({"level": "warn", "item": "평가 명단 대상 요건",

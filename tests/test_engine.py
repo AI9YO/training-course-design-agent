@@ -64,3 +64,23 @@ def test_end_date_gives_exact_capacity():
                                      daily_hours=8, subjects=[Subject(name="s", hours=HourSplit(theory=920, onsite=920))])])
     assert total_weeks(c) == 23
     assert compute_metrics(cur.courses[0])["_capacity_hours"] == 920
+
+
+def test_preflight_warns_kdt_period_under_3_months():
+    """운영규정 제14조 2항: KDT 정식 과정은 훈련기간 3개월(13주) 이상. 막지 않고 고칠 값과 함께 경고한다."""
+    from app.core.models import Conditions
+    from app.core.preflight import preflight
+
+    def period(c, preset):
+        return [x for x in preflight(c, [], preset) if x["item"] == "훈련기간 3개월 미만"]
+
+    short = Conditions(total_hours=350, months=6, days_per_week=5, daily_hours=8)    # 350 ÷ 40 = 9주
+    [w] = period(short, "kdt_regular")
+    assert w["level"] == "warn" and "9주" in w["detail"]
+    assert "5시간 이하" in w["detail"] and "520시간 이상" in w["detail"]
+    assert period(short, "kdt_8")
+    assert not period(short, "kdt_short")      # 단기 심화 과정은 기준이 다르다
+    assert not period(short, "card_general")
+    assert not period(short, None)
+    ok = Conditions(total_hours=350, months=6, days_per_week=5, daily_hours=5)       # 350 ÷ 25 = 14주
+    assert not period(ok, "kdt_regular")
