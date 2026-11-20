@@ -129,6 +129,12 @@ export async function renderProject(r, main, rail) {
   renderProjectBar(p);
   const railStep = PARENT[r.step] || r.step;
   renderRail(rail, p, railStep);
+  if (!SCREENS[r.step]) {   // 주소의 단계 이름이 틀렸을 때(옛 링크·오타) 내부 오류 대신 안내
+    main.innerHTML = `<section class="card"><div class="empty-state">${icon('info', 'lg')}<h3>없는 단계 주소예요</h3>
+      <p>'${esc(r.step)}' 단계는 없어요. 왼쪽 단계 목록에서 골라 주세요.</p>
+      <a class="btn primary" href="#/p/${p.id}/documents">1단계 서류로${icon('arrow-right', 'sm')}</a></div></section>`;
+    return watchJob(p);
+  }
   const st = stepState(p, railStep);
   const s = STEPS.find((x) => x.id === railStep);
   const head = jobCard(p) + decisionBar(p, railStep);

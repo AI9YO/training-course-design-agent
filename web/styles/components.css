@@ -326,7 +326,7 @@ dialog.help dd { margin: 0; font-size: var(--fs-sm); }
 .fork-card .eyebrow { font-size: var(--fs-xs); font-weight: 700; color: var(--text-subtle); letter-spacing: .04em; }
 .fork-card.main .eyebrow { color: var(--accent); }
 .fork-card h2 { font-size: var(--fs-title2); } .fork-card > .btn { justify-self: start; margin-top: 6px; }
-.fork-card .new-project { margin-top: 6px; grid-template-columns: minmax(0, 1fr) auto; } .fork-card .new-project input { grid-column: 1 / -1; }
+.fork-card .new-project { margin-top: 6px; grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; } .fork-card .new-project input { grid-column: 1 / -1; }
 .steps8-card .row { justify-content: space-between; align-items: baseline; }
 .steps8 { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
 .steps8 li { display: grid; gap: 4px; align-content: start; }
@@ -339,7 +339,7 @@ dialog.help dd { margin: 0; font-size: var(--fs-sm); }
 .hero p.lead { color: var(--text-default); font-size: var(--fs-body); margin-top: 6px; max-width: 60ch; }
 
 /* ── 콘솔 카드 ── */
-.new-project { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-top: 16px; }
+.new-project { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; margin-top: 16px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-4); }
 .pcard { color: inherit; text-decoration: none; display: grid; gap: 10px; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
 .pcard:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border-subtle)); box-shadow: var(--shadow-2); transform: translateY(-1px); color: inherit; }

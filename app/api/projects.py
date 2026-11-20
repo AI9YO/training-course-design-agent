@@ -137,6 +137,8 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
 def create_project(body: NewProject) -> dict:
     if body.preset_id not in list_presets():
         raise HTTPException(422, f"없는 사업 프리셋: {body.preset_id}")
+    if load_domain(body.domain_id) is None:
+        raise HTTPException(422, f"없는 과정 분야: {body.domain_id}")
     # 만들 때 쓴 템플릿 판을 남겨 둔다(템플릿 화면 '사용 중인 과정'에서 추적)
     p = deps.store.create_project(mode=body.mode, title=body.title.strip(), preset_id=body.preset_id,
                                   domain_id=body.domain_id, data={"preset_rev": deps.templates.latest_rev(body.preset_id)})

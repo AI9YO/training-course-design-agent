@@ -110,3 +110,16 @@ def test_intro_landing_page(client):
     assert r.status_code == 200 and "훈련과정 설계 에이전트" in r.text and r.headers["cache-control"] == "no-cache"
     for path in ("/static/styles/landing.css", "/static/js/landing.js"):
         assert client.get(path).status_code == 200, path
+
+
+def test_domains_listed_and_project_domain_checked(client):
+    ds = {d["id"]: d for d in client.get("/api/domains").json()}
+    assert {"game_dev", "physical_ai"} <= set(ds) and ds["physical_ai"]["name"]
+    assert not any(k.startswith(".") for k in ds)
+    r = client.post("/api/projects", json={"title": "분야 테스트", "preset_id": "knewdeal", "domain_id": "physical_ai"})
+    assert r.status_code == 201, r.text
+    pid = r.json()["id"]
+    assert r.json()["domain_id"] == "physical_ai"
+    assert client.get(f"/api/projects/{pid}").json()["domain_id"] == "physical_ai"
+    bad = client.post("/api/projects", json={"title": "x", "preset_id": "knewdeal", "domain_id": "nope"})
+    assert bad.status_code == 422
