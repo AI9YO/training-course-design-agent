@@ -61,7 +61,8 @@ kbd { font: 600 var(--fs-xs)/1 var(--font-sans); padding: 3px 6px; border-radius
 .op-btn .av { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent);
   font-weight: 700; font-size: var(--fs-xs); }
 .op-btn.empty .av { background: var(--accent-soft); color: var(--accent); }
-.op-pop { position: absolute; right: 16px; top: calc(var(--topbar-h) - 4px); z-index: var(--z-dialog); width: 300px; padding: var(--space-4);
+/* 화면을 내린 채로 열어도 상단 바 바로 아래에 보이도록 화면 기준(fixed)으로 띄운다 */
+.op-pop { position: fixed; right: 16px; top: calc(var(--topbar-h) - 4px); z-index: var(--z-dialog); width: min(300px, calc(100vw - 32px)); padding: var(--space-4);
   background: var(--surface-1); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-3); display: grid; gap: 10px; }
 .mode-link { font-size: var(--fs-cap); font-weight: 600; color: var(--text-default); text-decoration: none; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-md); white-space: nowrap; }
 .mode-link:hover { background: var(--surface-3); color: var(--text-strong); }
