@@ -13,7 +13,8 @@ const STATUS = {
 const PROGRESS = { draft: 1 / 6, rules_confirmed: 2 / 6, conditions_set: 3 / 6, in_review: 4 / 6, approved: 1 };
 
 export async function renderConsole(el) {
-  const [projects, presets, health] = await Promise.all([api(`/api/projects?${modeQ}`), api('/api/presets'), api('/api/health').catch(() => null)]);
+  const [projects, presets, domains, health] = await Promise.all([api(`/api/projects?${modeQ}`), api('/api/presets'),
+    api('/api/domains').catch(() => []), api('/api/health').catch(() => null)]);
   const filter = sessionStorage.getItem('uca.filter') || 'all';
   const shown = projects.filter((p) => filter === 'all' || (filter === 'active' ? p.status !== 'approved' : p.status === 'approved'));
   const gates = projects.filter((p) => p.next_action?.tone === 'gate').length;
@@ -27,6 +28,8 @@ export async function renderConsole(el) {
         <input id="np-title" name="title" required maxlength="120" placeholder="과정 이름 (예: 2027 게임 프로그래머 과정)">
         <label class="sr-only" for="np-preset">사업 유형</label>
         <select id="np-preset" name="preset_id">${presets.map((p) => `<option value="${p.id}" ${p.id === 'kdt_regular' ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+        ${domains.length ? `<label class="sr-only" for="np-domain">과정 분야</label>
+        <select id="np-domain" name="domain_id" title="과정 분야: 평가 명단·트랙 기본값이 여기서 와요">${domains.map((d) => `<option value="${esc(d.id)}" ${d.id === 'game_dev' ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select>` : ''}
         <button class="btn primary">${icon('plus', 'sm')}새 과정 만들기</button>
       </form>`;
 
@@ -41,7 +44,7 @@ export async function renderConsole(el) {
           <p class="small muted">저장된 예시 과정으로 공고부터 제출 서류까지 끝까지 따라가 봐요. 아무것도 저장되지 않아요.</p>
           <a class="btn" href="/demo">예시로 둘러보기${icon('arrow-right', 'sm')}</a></div>
         <div class="fork-card main"><span class="eyebrow">실제 작업</span><h2>내 공고로 시작하기</h2>
-          <p class="small muted">과정 이름과 사업 유형을 정하면 공고를 올리는 1단계로 가요.</p>${newForm}</div>
+          <p class="small muted">과정 이름·사업 유형·과정 분야를 정하면 공고를 올리는 1단계로 가요.</p>${newForm}</div>
       </div>` : newForm}
     </section>
     ${inboxCard(projects)}
@@ -69,7 +72,9 @@ export async function renderConsole(el) {
     e.preventDefault();
     const f = new FormData(e.target);
     busy(e.submitter, async () => {
-      const p = await api('/api/projects', { mode: MODE, title: f.get('title'), preset_id: f.get('preset_id') });
+      const body = { mode: MODE, title: f.get('title'), preset_id: f.get('preset_id') };
+      if (f.get('domain_id')) body.domain_id = f.get('domain_id');
+      const p = await api('/api/projects', body);
       location.hash = `#/p/${p.id}/documents`;
     });
   };

@@ -142,6 +142,20 @@ def load_domain(domain_id: str) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 
 
+def list_domains() -> list[dict]:
+    """새 과정 만들기의 '과정 분야' 목록. macOS ._ 사본 같은 숨김 파일은 뺀다."""
+    out = []
+    for f in sorted(DOMAINS.glob("*.json")):
+        if f.name.startswith("."):
+            continue
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        out.append({"id": f.stem, "name": d.get("name", f.stem), "description": d.get("description", "")})
+    return out
+
+
 def base_roster(domain_id: str) -> list[PersonaSpec]:
     d = load_domain(domain_id) or {}
     return [PersonaSpec.model_validate({**p, "origin": "base"}) for p in d.get("personas", [])]

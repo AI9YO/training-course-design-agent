@@ -26,6 +26,7 @@ from app.core.rules.merge import groups
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
 from app.services.rule_check import RuleCheckResult, notice_to_check
+from app.services.workflow import list_domains
 
 app = FastAPI(title=config.BRAND_NAME)
 MAX_REQUEST_BYTES = 25 * 1024 * 1024   # 업로드 20MB + 여유. 큰 요청은 본문을 읽기 전에 거절
@@ -102,6 +103,12 @@ def presets() -> list[dict]:
     hidden = {t for t in list_presets() if (row := deps.templates.latest(t)) and row["archived"]}
     return [{"id": p.id, "name": p.name, "as_of": p.as_of, "verified": p.verified, "rules": len(p.rules)}
             for p in map(load_preset, list_presets()) if p.id not in hidden]
+
+
+@app.get("/api/domains")
+def domains() -> list[dict]:
+    # 새 과정의 '과정 분야'(평가 명단·트랙·직무 기본값이 여기서 온다)
+    return list_domains()
 
 
 @app.get("/api/presets/{pid}")
