@@ -168,10 +168,12 @@ def test_timetable_api_roundtrip_and_export(client, demo_project):
     wb = load_workbook(io.BytesIO(x.content))
     assert {"일차별 편성표", "훈련일 목록"} <= set(wb.sheetnames)
     ws = wb["일차별 편성표"]
-    assert ws["A2"].value == "일정" and "1주차" in ws["A3"].value
+    assert ws["A2"].value == "일정" and ws["B2"].value == "월" and "1주차" in ws["A3"].value   # 하루 단위: 오전·오후 열 없음
+    assert "오전" not in str(ws["A4"].value or "") and ws["A4"].value and "2주차" in ws["A4"].value  # 주마다 한 줄
     rows = list(wb["훈련일 목록"].iter_rows(min_row=2, values_only=True))
-    assert any(r[4] == "기관 휴강" and r[8] == "개원기념일" for r in rows)
-    assert any(r[5] == "[입교식]" for r in rows)
+    assert wb["훈련일 목록"]["F1"].value == "교과·일정"
+    assert any(r[4] == "기관 휴강" and r[7] == "개원기념일" for r in rows)
+    assert any("[입교식]" in (r[5] or "") for r in rows)
 
     hol = client.get("/api/calendar/holidays?year=2027").json()
     assert hol["holidays"] and client.get("/api/calendar/holidays?year=1999").status_code == 404
@@ -269,3 +271,14 @@ def test_provisional_start_is_frozen_on_first_save(client, demo_project):
     assert t["courses"][0]["provisional_start"]
     r = client.put(f"/api/projects/{pid}/versions/1/timetable?base=", json=t["settings"]).json()
     assert r["settings"]["start_date"] and r["settings"]["start_provisional"] and r["courses"][0]["provisional_start"]
+
+
+def test_day_parts_merge_two_slots_into_one_day():
+    from app.docio.export import day_parts, day_text
+    seg = lambda sid, n, h: {"subject_id": sid, "name": n, "hours": h}
+    same = {"slots": [{"slot": "am", "hours": 4, "event": None, "segments": [seg("S1", "ROS 2", 4)]},
+                      {"slot": "pm", "hours": 4, "event": None, "segments": [seg("S1", "ROS 2", 4)]}]}
+    assert day_parts(same) == [{"key": "S1", "name": "ROS 2", "hours": 8, "event": False}] and day_text(same) == "ROS 2"
+    mixed = {"slots": [{"slot": "am", "hours": 4, "event": "입교식", "segments": []},
+                       {"slot": "pm", "hours": 4, "event": None, "segments": [seg("S1", "ROS 2", 4)]}]}
+    assert day_text(mixed) == "[입교식](4h) / ROS 2(4h)"

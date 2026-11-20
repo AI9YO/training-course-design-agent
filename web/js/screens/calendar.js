@@ -4,7 +4,8 @@ import { setVersionBar } from './project.js';
 
 /*
  * 일차별 편성표(달력 배치).
- * 교과는 4단계에서 정한 그대로 두고, 실제 달력(월~금, 공휴일·기관 휴강일 제외)에 오전·오후 칸으로 놓는다.
+ * 교과는 4단계에서 정한 그대로 두고, 실제 달력(월~금, 공휴일·기관 휴강일 제외)의 훈련일에 놓는다.
+ * 표는 하루 단위로 보여 준다(배치 엔진은 하루를 두 칸으로 나눠 계산하지만, 같은 날 칸은 합쳐서 보인다).
  * 보기 3가지: 주간표(제출용 모양) · 월 달력(휴일 한눈에) · 교과별(계획 주차 대비 실제 기간).
  * 칸을 누르면 교과 고정·교과 외 일정·휴강을 정하고, 나머지 칸은 서버가 다시 배치한다.
  */
@@ -26,7 +27,7 @@ export async function renderCalendar(el, p, r) {
   if (!p.versions.length) {
     el.innerHTML = `${screenHead('4단계 · 일차별 편성표', '일차별 편성표', '')}
       <section class="card"><div class="empty-state">${icon('calendar-days', 'lg')}<h3>먼저 편성표를 만들어 주세요</h3>
-      <p>4단계에서 교과와 시간을 정하면, 실제 달력의 훈련일에 오전·오후로 나눠 놓아 드려요.</p>
+      <p>4단계에서 교과와 시간을 정하면, 실제 달력의 훈련일에 하루 단위로 놓아 드려요.</p>
       <a class="btn primary" href="#/p/${p.id}/generate">${icon('arrow-right', 'sm')}생성·검증으로</a></div></section>`;
     return;
   }
@@ -50,7 +51,7 @@ function draw() {
   const ver = p.versions.find((v) => v.no === no);
   el.innerHTML = `
     ${screenHead('4단계 · 일차별 편성표', `일차별 편성표 · v${no}`,
-      '교과를 실제 달력의 훈련일(월~금)에 오전·오후로 놓았어요. 공휴일과 기관 휴강일은 건너뛰고, 칸을 누르면 교과를 고정하거나 교과 외 일정을 넣을 수 있어요.',
+      '교과를 실제 달력의 훈련일(월~금)에 하루 단위로 놓았어요. 공휴일과 기관 휴강일은 건너뛰고, 날짜를 누르면 그날 교과를 고정하거나 교과 외 일정을 넣을 수 있어요.',
       `<a class="btn sm" href="#/p/${p.id}/generate/v${no}">${icon('chevron-left', 'sm')}편성표·판정</a>
        <button class="btn sm" type="button" id="tt-print">${icon('printer', 'sm')}인쇄</button>
        <a class="btn sm primary" href="/api/projects/${p.id}/versions/${no}/export.xlsx">${icon('download', 'sm')}엑셀로 받기</a>`)}
@@ -84,17 +85,12 @@ function settingsCard(c) {
   const { data } = S;
   const st = data.settings;
   const dis = data.locked ? 'disabled' : '';
-  const daily = c.daily_hours;
-  const splits = [...new Set([daily / 2, Math.floor(daily / 2), Math.ceil(daily / 2), Math.floor(daily / 2) - 1, Math.ceil(daily / 2) + 1])]
-    .filter((x) => x > 0 && x < daily).sort((a, b) => a - b);
-  const am = c.slot_hours.am;
   const years = data.holiday_years;
   return `<section class="card tt-set" aria-label="배치 설정">
     <div class="tt-fields">
       <label class="fld"><span>개강일 ${c.provisional_start ? badge('warn', '임시') : ''}</span>
         <input type="date" id="tt-start" value="${esc(c.start_date)}" ${dis}></label>
-      <label class="fld"><span>하루 나눔 (${h(daily)}시간)</span>
-        <select id="tt-am" ${dis}>${splits.map((x) => `<option value="${x}" ${Math.abs(x - am) < 1e-6 ? 'selected' : ''}>오전 ${h(x)} · 오후 ${h(daily - x)}시간</option>`).join('')}</select></label>
+      <div class="fld"><span>하루 훈련시간</span><b class="tt-daily">${h(c.daily_hours)}시간</b></div>
       <div class="fld"><span>훈련 요일</span><div class="tt-wd" aria-label="월요일부터 금요일">${WD.slice(0, 5).map((d) => `<i>${d}</i>`).join('')}${WD.slice(5).map((d) => `<i class="off">${d}</i>`).join('')}</div></div>
       <div class="fld"><span>공휴일</span><button type="button" class="btn link sm" id="tt-hol">${icon('calendar-days', 'sm')}관공서 공휴일 ${years.length ? `${years[0]}~${years[years.length - 1]}년` : '자료 없음'} 반영 ${src('calc', '규정')}</button></div>
     </div>
@@ -173,51 +169,55 @@ function weekView(c, tone) {
     const w = wInfo[no];
     const train = days.filter((d) => d.status === 'train');
     const range = train.length ? `${md(days.find((d) => d.status !== 'before')?.date || days[0].date)}~${md([...days].reverse().find((d) => d.status !== 'after')?.date || days[days.length - 1].date)}` : '';
-    const am = []; const pm = [];
-    days.forEach((d) => {
+    const cells = days.map((d) => {
       if (d.status === 'before' || d.status === 'after') {
-        am.push(`<td class="tt-c out ${d.label ? 'hol' : ''}" rowspan="2"><span class="cd">${esc(md(d.date))}</span><span class="cn">${esc(d.label || (d.status === 'before' ? '개강 전' : '수료 후'))}</span></td>`);
-        return;
+        return `<td class="tt-c out ${d.label ? 'hol' : ''}"><span class="cd">${esc(md(d.date))}</span><span class="cn">${esc(d.label || (d.status === 'before' ? '개강 전' : '수료 후'))}</span></td>`;
       }
-      if (d.status !== 'train') { am.push(offCell(d)); return; }
-      const [a, b] = d.slots;
-      if (sameOne(a, b)) { am.push(slotCell(d, a, tone, true, b)); return; }
-      am.push(slotCell(d, a, tone)); pm.push(slotCell(d, b, tone));
+      return d.status === 'train' ? dayCell(d, tone) : offCell(d);
     });
-    return `<tr class="am"><th scope="rowgroup" rowspan="2" class="wk"><b>${no}주차</b><small>(${esc(range)})</small></th><th class="sl">오전<small>${h(c.slot_hours.am)}h</small></th>${am.join('')}
-        <td rowspan="2" class="wsum">${w.hours ? `<b>${h(w.hours)}h</b>${stackBar(w)}` : ''}${w.off_days ? `<small class="t-hol">휴일 ${w.off_days}</small>` : ''}${w.event_hours ? `<small>일정 ${h(w.event_hours)}h</small>` : ''}</td></tr>
-      <tr class="pm"><th class="sl">오후<small>${h(c.slot_hours.pm)}h</small></th>${pm.join('')}</tr>`;
+    return `<tr><th scope="row" class="wk"><b>${no}주차</b><small>(${esc(range)})</small></th>${cells.join('')}
+        <td class="wsum">${w.hours ? `<b>${h(w.hours)}h</b>${stackBar(w)}` : ''}${w.off_days ? `<small class="t-hol">휴일 ${w.off_days}</small>` : ''}${w.event_hours ? `<small>일정 ${h(w.event_hours)}h</small>` : ''}</td></tr>`;
   }).join('');
   return `<div class="scroll tt-scroll"><table class="tt">
-    <caption class="sr-only">${esc(c.course)} 주간 편성표. 행은 주차와 오전·오후, 열은 월요일부터 금요일.</caption>
-    <thead><tr><th scope="col">일정</th><th scope="col">시간</th>${WD.slice(0, 5).map((d) => `<th scope="col">${d}</th>`).join('')}<th scope="col" class="wsum">주 합계</th></tr></thead>
+    <caption class="sr-only">${esc(c.course)} 주간 편성표. 행은 주차, 열은 월요일부터 금요일.</caption>
+    <thead><tr><th scope="col">일정</th>${WD.slice(0, 5).map((d) => `<th scope="col">${d}</th>`).join('')}<th scope="col" class="wsum">주 합계</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
 
-/** 오전·오후를 한 칸으로 합칠지: 같은 교과 하나뿐이거나 같은 교과 외 일정일 때(고정 여부도 같아야 한다) */
-const sameOne = (a, b) => a.pinned === b.pinned && (a.event ? a.event === b.event
-  : !b.event && a.segments.length === 1 && b.segments.length === 1 && a.segments[0].subject_id === b.segments[0].subject_id);
-
 function offCell(d) {
   const kind = d.status === 'closure' ? '기관 휴강' : d.status === 'optional' ? '선택 휴일' : '공휴일';
-  return `<td class="tt-c off ${d.status}" rowspan="2"><button type="button" class="cbtn" data-day="${esc(d.date)}" aria-label="${esc(`${mdw(d.date)} ${kind} ${d.label}`)}">
+  return `<td class="tt-c off ${d.status}"><button type="button" class="cbtn" data-day="${esc(d.date)}" aria-label="${esc(`${mdw(d.date)} ${kind} ${d.label}`)}">
     <span class="cd">${esc(md(d.date))}</span><span class="cn">${esc(d.label)}</span></button></td>`;
 }
 
-function slotCell(d, s, tone, merged = false, s2 = null) {
-  const segs = s.segments;
-  const sid = segs.length === 1 ? segs[0].subject_id : '';
-  const cls = s.event ? 'ev' : segs.length ? tone[segs[0].subject_id] || '' : 'empty';
-  const hours = merged ? s.hours + s2.hours : s.hours;
-  const label = s.event ? s.event : segs.map((g) => g.name).join(', ') || '빈 칸';
-  const body = s.event ? `<span class="cn">${esc(s.event)}</span>`
-    : segs.length > 1 ? segs.map((g) => `<span class="cn part ${tone[g.subject_id] || ''}" data-sid="${esc(g.subject_id)}">${esc(g.name)} <small>${h(g.hours)}h</small></span>`).join('')
-      : segs.length ? `<span class="cn">${esc(segs[0].name)}</span>` : '<span class="cn muted">빈 칸</span>';
-  const slotName = merged ? '오전·오후' : s.slot === 'am' ? '오전' : '오후';
-  return `<td class="tt-c ${cls} ${merged ? 'm2' : ''}" ${merged ? 'rowspan="2"' : ''} ${sid ? `data-sid="${esc(sid)}"` : ''}>
-    <button type="button" class="cbtn" data-date="${esc(d.date)}" data-slot="${merged ? 'day' : s.slot}"
-      aria-label="${esc(`${mdw(d.date)} ${slotName} ${d.day_no}일차, ${label} ${h(hours)}시간${s.pinned ? ', 고정' : ''}`)}">
-      ${s.slot === 'am' ? `<span class="cd">${esc(md(d.date))}<i>${d.day_no}일차</i></span>` : ''}${body}${s.pinned ? `<span class="pin" title="고정한 칸">${icon('pin', 'sm')}</span>` : ''}</button></td>`;
+/** 그날의 칸들을 하루 단위 조각으로 합친다: 같은 교과·같은 일정은 시간을 더한다 */
+function dayParts(d) {
+  const out = [];
+  d.slots.forEach((s) => {
+    const items = s.event ? [{ key: `ev:${s.event}`, name: s.event, hours: s.hours, event: true }]
+      : s.segments.map((g) => ({ key: g.subject_id, name: g.name, hours: g.hours, sid: g.subject_id }));
+    items.forEach((x) => { const f = out.find((y) => y.key === x.key); if (f) f.hours += x.hours; else out.push({ ...x }); });
+  });
+  return out;
+}
+
+const dayText = (d) => dayParts(d).map((x) => (x.event ? `[${x.name}]` : x.name)).join(' · ') || '빈 칸';
+
+function dayCell(d, tone) {
+  const parts = dayParts(d);
+  const one = parts.length === 1 ? parts[0] : null;
+  const first = parts.find((x) => x.sid);
+  const cls = !parts.length ? 'empty' : one?.event ? 'ev' : (first && tone[first.sid]) || 'ev';
+  const pinned = d.slots.some((s) => s.pinned);
+  const hours = d.slots.reduce((a, s) => a + s.hours, 0);
+  const body = !parts.length ? '<span class="cn muted">빈 칸</span>'
+    : one ? `<span class="cn">${esc(one.name)}</span>`
+      : parts.map((x) => `<span class="cn part ${x.event ? 'evp' : tone[x.sid] || ''}" ${x.sid ? `data-sid="${esc(x.sid)}"` : ''}>${esc(x.name)} <small>${h(x.hours)}h</small></span>`).join('');
+  const label = parts.map((x) => `${x.name} ${h(x.hours)}시간`).join(', ') || '빈 칸';
+  return `<td class="tt-c ${cls}" ${one?.sid ? `data-sid="${esc(one.sid)}"` : ''}>
+    <button type="button" class="cbtn" data-date="${esc(d.date)}"
+      aria-label="${esc(`${mdw(d.date)} ${d.day_no}일차 ${h(hours)}시간, ${label}${pinned ? ', 고정' : ''}`)}">
+      <span class="cd">${esc(md(d.date))}<i>${d.day_no}일차</i></span>${body}${pinned ? `<span class="pin" title="고정한 날">${icon('pin', 'sm')}</span>` : ''}</button></td>`;
 }
 
 // ── 월 달력 ──
@@ -247,15 +247,15 @@ function monthView(c, tone) {
         cells.push(`<button type="button" class="mc off ${d.status}" data-day="${iso}" aria-label="${esc(`${mdw(iso)} ${d.label}`)}"><span class="md">${dd}</span><span class="mh">${esc(short(d.label, 10))}</span></button>`);
         continue;
       }
-      cells.push(`<button type="button" class="mc tr" data-date="${iso}" data-slot="am" aria-label="${esc(`${mdw(iso)} ${d.day_no}일차, 오전 ${slotText(d.slots[0])}, 오후 ${slotText(d.slots[1])}`)}">
+      const parts = dayParts(d);
+      cells.push(`<button type="button" class="mc tr" data-date="${iso}" aria-label="${esc(`${mdw(iso)} ${d.day_no}일차, ${dayText(d)}`)}">
         <span class="md">${dd}<i>${d.day_no}일차</i></span>
-        ${d.slots.map((s) => `<span class="ms ${s.event ? 'ev' : s.segments.length ? tone[s.segments[0].subject_id] || '' : 'empty'}" ${s.segments.length === 1 ? `data-sid="${esc(s.segments[0].subject_id)}"` : ''}>${esc(short(slotText(s), 11))}</span>`).join('')}</button>`);
+        ${parts.length ? parts.map((x) => `<span class="ms ${x.event ? 'ev' : tone[x.sid] || ''}" ${x.sid ? `data-sid="${esc(x.sid)}"` : ''}>${esc(short(x.name, 11))}</span>`).join('') : '<span class="ms empty">빈 칸</span>'}</button>`);
     }
     return `<section class="tt-month"><h3>${yy}년 ${mm}월</h3><div class="mgrid">${WD.map((w, i) => `<div class="mh-d ${i >= 5 ? 'we' : ''}">${w}</div>`).join('')}${cells.join('')}</div></section>`;
   }).join('')}</div>`;
 }
 
-const slotText = (s) => s.event || s.segments.map((g) => g.name).join(' · ') || '빈 칸';
 
 // ── 교과별 ──
 
@@ -298,7 +298,6 @@ function bind(c) {
     return;
   }
   $(el, '#tt-start').onchange = (e) => { if (e.target.value) save({ start_date: e.target.value, start_provisional: false }, '개강일을 바꿨어요'); };
-  $(el, '#tt-am').onchange = (e) => save({ am_hours: Number(e.target.value) }, '하루 나눔을 바꿨어요');
   $$(el, '[data-unclose]').forEach((b) => { b.onclick = () => save({ closures: S.data.settings.closures.filter((x) => x.date !== b.dataset.unclose) }, '휴강일을 지웠어요'); });
   $$(el, '[data-opt]').forEach((b) => { b.onchange = () => {
     const rest = S.data.settings.observe_optional.filter((x) => x !== b.dataset.opt);
@@ -307,7 +306,7 @@ function bind(c) {
   const add = el.querySelector('#tt-addclose');
   if (add) add.onclick = () => closurePanel(null);
   const mark = (b) => { $$(el, '.sel').forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); };
-  $$(el, '[data-date]').forEach((b) => { b.onclick = () => { mark(b); slotPanel(c, b.dataset.date, b.dataset.slot); }; });
+  $$(el, '[data-date]').forEach((b) => { b.onclick = () => { mark(b); dayEditPanel(c, b.dataset.date); }; });
   $$(el, '[data-day]').forEach((b) => { b.onclick = () => { mark(b); dayPanel(c, b.dataset.day); }; });
 }
 
@@ -348,58 +347,40 @@ async function save(patch, what, { quiet = false } = {}) {
 
 const findDay = (c, iso) => c.days.find((d) => d.date === iso);
 const pinsAt = (iso) => S.data.settings.pins.filter((x) => x.course === S.course && x.date === iso);
-/** 그날 고르는 범위(오전·오후·하루)의 고정을 뺀 목록. 하루 전체 고정에서 반만 바꾸면 나머지 반은 남긴다 */
-function withoutPins(iso, scope) {
-  const out = [];
-  S.data.settings.pins.forEach((x) => {
-    if (x.course !== S.course || x.date !== iso) { out.push(x); return; }
-    if (scope === 'day' || x.slot === scope) return;
-    if (x.slot === 'day') out.push({ ...x, slot: scope === 'am' ? 'pm' : 'am' });
-    else out.push(x);
-  });
-  return out;
-}
+/** 그날(이 과정)의 고정을 뺀 목록. 예전에 오전·오후로 나눠 넣은 고정도 함께 뺀다 */
+const withoutPins = (iso) => S.data.settings.pins.filter((x) => x.course !== S.course || x.date !== iso);
 
-function slotPanel(c, iso, slot) {
+function dayEditPanel(c, iso) {
   const d = findDay(c, iso);
   if (!d) return;
-  const slots = slot === 'day' ? ['am', 'pm'] : [slot];
-  const cur = d.slots.filter((s) => slots.includes(s.slot));
-  const hours = cur.reduce((a, s) => a + s.hours, 0);
+  const parts = dayParts(d);
+  const hours = d.slots.reduce((a, s) => a + s.hours, 0);
   const pinned = pinsAt(iso).length > 0;
-  const curText = cur.map((s) => `${s.slot === 'am' ? '오전' : '오후'}: ${slotText(s)}${s.segments.length > 1 ? ` (${s.segments.map((g) => `${g.name} ${h(g.hours)}h`).join(', ')})` : ''}`).join('<br>');
+  const curText = parts.length ? parts.map((x) => `${esc(x.event ? `[${x.name}]` : x.name)} ${h(x.hours)}h`).join('<br>') : '빈 칸';
   evidencePanel(`<p class="small muted">${esc(mdw(iso))} · ${d.day_no}일차 · ${d.week}주차</p>
-    <h3>${slot === 'day' ? '하루 전체' : slot === 'am' ? '오전' : '오후'} ${h(hours)}시간</h3>
+    <h3>하루 ${h(hours)}시간</h3>
     <p class="small">${curText}</p>
-    ${pinned ? `<p class="callout info">${icon('pin', 'sm')}<span>운영자가 고정한 칸이에요.</span><button type="button" class="btn link sm" id="sp-unpin">고정 풀기</button></p>` : ''}
-    <div class="fld-group"><b class="small">이 칸 범위</b>
-      <div class="seg" role="radiogroup" aria-label="범위">
-        ${['am', 'pm', 'day'].map((k) => `<label><input type="radio" name="sp-scope" value="${k}" ${k === slot ? 'checked' : ''}> ${{ am: '오전', pm: '오후', day: '하루 전체' }[k]}</label>`).join('')}</div></div>
-    <div class="fld-group"><b class="small">교과로 고정</b>
-      <select id="sp-subj">${c.subjects.map((s) => `<option value="${esc(s.id)}" ${cur[0]?.segments[0]?.subject_id === s.id ? 'selected' : ''}>${esc(s.name)} (${h(s.hours)}h)</option>`).join('')}</select>
+    ${pinned ? `<p class="callout info">${icon('pin', 'sm')}<span>운영자가 고정한 날이에요.</span><button type="button" class="btn link sm" id="sp-unpin">고정 풀기</button></p>` : ''}
+    <div class="fld-group"><b class="small">하루 전체를 교과로 고정</b>
+      <select id="sp-subj">${c.subjects.map((s) => `<option value="${esc(s.id)}" ${parts.find((x) => x.sid)?.sid === s.id ? 'selected' : ''}>${esc(s.name)} (${h(s.hours)}h)</option>`).join('')}</select>
       <button type="button" class="btn sm" id="sp-pin">${icon('pin', 'sm')}이 교과로 고정</button>
-      <p class="small muted">고정하면 다른 칸은 남은 시간에 맞춰 자동으로 다시 배치돼요.</p></div>
-    <div class="fld-group"><b class="small">교과 외 일정</b>
+      <p class="small muted">고정하면 다른 날은 남은 시간에 맞춰 자동으로 다시 배치돼요.</p></div>
+    <div class="fld-group"><b class="small">교과 외 일정 (하루)</b>
       <div class="tt-chips">${S.data.event_presets.map((x) => `<button type="button" class="tt-chip pick" data-ev="${esc(x)}">${esc(x)}</button>`).join('')}</div>
       <div class="row"><input type="text" id="sp-ev" maxlength="40" placeholder="직접 입력 (예: 기업탐방 2차)"><button type="button" class="btn sm" id="sp-evgo">넣기</button></div>
-      <p class="small muted">교과 외 일정 칸은 교과 시간에 세지 않아요. 그만큼 뒤 일정이 밀려요.</p></div>
+      <p class="small muted">교과 외 일정은 교과 시간에 세지 않아요. 그만큼 뒤 일정이 밀려요.</p></div>
     <div class="fld-group"><b class="small">이 날 휴강</b>
-      <button type="button" class="btn sm danger" id="sp-close">${icon('circle-slash', 'sm')}${esc(mdw(iso))} 휴강으로</button></div>`, '칸 편집');
+      <button type="button" class="btn sm danger" id="sp-close">${icon('circle-slash', 'sm')}${esc(mdw(iso))} 휴강으로</button></div>`, '날짜 편집');
   const panel = document.getElementById('panel');
-  const scope = () => panel.querySelector('input[name="sp-scope"]:checked')?.value || slot;
-  const pinWith = (extra, what) => {
-    const sc = scope();
-    const pins = withoutPins(iso, sc);
-    save({ pins: [...pins, { date: iso, slot: sc, course: S.course, ...extra }] }, what);
-  };
-  panel.querySelector('#sp-pin').onclick = (e) => busy(e.target, async () => pinWith({ subject_id: panel.querySelector('#sp-subj').value }, `${mdw(iso)} 칸을 고정했어요`));
+  const pinWith = (extra, what) => save({ pins: [...withoutPins(iso), { date: iso, slot: 'day', course: S.course, ...extra }] }, what);
+  panel.querySelector('#sp-pin').onclick = (e) => busy(e.target, async () => pinWith({ subject_id: panel.querySelector('#sp-subj').value }, `${mdw(iso)}을 고정했어요`));
   $$(panel, '[data-ev]').forEach((b) => { b.onclick = () => pinWith({ event: b.dataset.ev }, `${mdw(iso)}에 '${b.dataset.ev}' 일정을 넣었어요`); });
   const evgo = () => { const v = panel.querySelector('#sp-ev').value.trim(); if (v) pinWith({ event: v }, `${mdw(iso)}에 '${v}' 일정을 넣었어요`); };
   panel.querySelector('#sp-evgo').onclick = evgo;
   panel.querySelector('#sp-ev').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); evgo(); } };
   panel.querySelector('#sp-close').onclick = () => closurePanel(iso);
   const un = panel.querySelector('#sp-unpin');
-  if (un) un.onclick = () => save({ pins: withoutPins(iso, scope()) }, '고정을 풀었어요');
+  if (un) un.onclick = () => save({ pins: withoutPins(iso) }, '고정을 풀었어요');
 }
 
 function closurePanel(iso) {
