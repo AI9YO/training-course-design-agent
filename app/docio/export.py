@@ -48,17 +48,31 @@ def _sheet(wb: Workbook, title: str, head: list[str], rows: list[list], first: b
 
 
 WD = "월화수목금토일"
-DAY_HEAD = ["일차", "날짜", "요일", "주차", "구분", "오전", "오후", "교과 시간", "비고"]
+DAY_HEAD = ["일차", "날짜", "요일", "주차", "구분", "교과·일정", "교과 시간", "비고"]
 _STATUS = {"holiday": "공휴일", "optional": "선택 휴일", "closure": "기관 휴강"}
 
 
-def _slot_text(s: dict) -> str:
-    if s.get("event"):
-        return f"[{s['event']}]"
-    segs = s["segments"]
-    if len(segs) == 1:
-        return segs[0]["name"]
-    return " / ".join(f"{g['name']}({g['hours']:g}h)" for g in segs)
+def day_parts(d: dict) -> list[dict]:
+    """그날의 칸들을 하루 단위로 합친다(같은 교과·같은 일정은 시간을 더한다). 표는 오전·오후로 나누지 않는다."""
+    out: list[dict] = []
+    for s in d["slots"]:
+        items = ([{"key": f"ev:{s['event']}", "name": s["event"], "hours": s["hours"], "event": True}] if s.get("event")
+                 else [{"key": g["subject_id"], "name": g["name"], "hours": g["hours"], "event": False} for g in s["segments"]])
+        for x in items:
+            hit = next((y for y in out if y["key"] == x["key"]), None)
+            if hit:
+                hit["hours"] += x["hours"]
+            else:
+                out.append(dict(x))
+    return out
+
+
+def day_text(d: dict) -> str:
+    parts = day_parts(d)
+    if len(parts) == 1:
+        p = parts[0]
+        return f"[{p['name']}]" if p["event"] else p["name"]
+    return " / ".join(f"{'[' + p['name'] + ']' if p['event'] else p['name']}({p['hours']:g}h)" for p in parts)
 
 
 def day_rows(tt: dict) -> list[list]:
@@ -68,24 +82,23 @@ def day_rows(tt: dict) -> list[list]:
             continue
         wd = WD[d["weekday"]]
         if d["status"] != "train":
-            rows.append(["", d["date"], wd, d["week"], _STATUS.get(d["status"], d["status"]), "", "", 0, d["label"]])
+            rows.append(["", d["date"], wd, d["week"], _STATUS.get(d["status"], d["status"]), "", 0, d["label"]])
             continue
-        am, pm = d["slots"]
         hours = sum(g["hours"] for s in d["slots"] for g in s["segments"])
-        note = ", ".join(f"{'오전' if s['slot'] == 'am' else '오후'} 고정" for s in d["slots"] if s["pinned"])
-        rows.append([d["day_no"], d["date"], wd, d["week"], "훈련", _slot_text(am), _slot_text(pm), hours, note])
+        note = "고정" if any(s["pinned"] for s in d["slots"]) else ""
+        rows.append([d["day_no"], d["date"], wd, d["week"], "훈련", day_text(d), hours, note])
     return rows
 
 
 def weekly_sheet(wb: Workbook, tt: dict, title: str) -> None:
-    """참고 편성표 모양: 행 = 주차 × 오전·오후, 열 = 월~금. 하루 내내 같은 교과·휴일은 위아래 칸을 합친다."""
+    """참고 편성표 모양: 행 = 주차, 열 = 월~금, 칸 = 그날 교과(하루 단위)."""
     ws = wb.create_sheet(title)
     ws.append([f"{tt['course']} 일차별 편성표 ({tt['start_date']} ~ {tt['end_date'] or ''}, 훈련 {tt['totals']['train_days']}일)"])
-    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=8)
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=7)
     ws["A1"].font = Font(name=FONT, bold=True, size=13)
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
     ws.row_dimensions[1].height = 28
-    ws.append(["일정", "시간", "월", "화", "수", "목", "금", "주 합계(시간)"])
+    ws.append(["일정", "월", "화", "수", "목", "금", "주 합계(시간)"])
     head = PatternFill("solid", fgColor="1D3B8F")
     for c in ws[2]:
         c.font, c.fill, c.alignment = Font(name=FONT, bold=True, color="FFFFFF"), head, Alignment(horizontal="center", vertical="center")
@@ -101,44 +114,32 @@ def weekly_sheet(wb: Workbook, tt: dict, title: str) -> None:
         shown = [d for d in days if d["status"] not in ("before", "after")]
         rng = f"{int(shown[0]['date'][5:7])}.{int(shown[0]['date'][8:])}~{int(shown[-1]['date'][5:7])}.{int(shown[-1]['date'][8:])}" if shown else ""
         ws.cell(r, 1, f"{no}주차\n({rng})")
-        ws.merge_cells(start_row=r, start_column=1, end_row=r + 1, end_column=1)
-        ws.cell(r, 2, f"오전 {tt['slot_hours']['am']:g}h")
-        ws.cell(r + 1, 2, f"오후 {tt['slot_hours']['pm']:g}h")
-        ws.cell(r, 8, weeks[no]["hours"])
-        ws.merge_cells(start_row=r, start_column=8, end_row=r + 1, end_column=8)
+        ws.cell(r, 7, weeks[no]["hours"])
         for d in days:
-            col = 3 + d["weekday"]
+            col = 2 + d["weekday"]
             if d["status"] in ("before", "after"):
                 continue
             if d["status"] != "train":
                 ws.cell(r, col, d["label"]).font = Font(color="C8372D", bold=True)
                 ws.cell(r, col).fill = hol_fill
-                ws.merge_cells(start_row=r, start_column=col, end_row=r + 1, end_column=col)
                 continue
-            am, pm = d["slots"]
-            ta, tp = _slot_text(am), _slot_text(pm)
-            ws.cell(r, col, ta)
-            if ta == tp and not am["event"] and len(am["segments"]) == 1:
-                ws.merge_cells(start_row=r, start_column=col, end_row=r + 1, end_column=col)
-            else:
-                ws.cell(r + 1, col, tp)
-            for cell, s in ((ws.cell(r, col), am), (ws.cell(r + 1, col), pm)):
-                if s["event"]:
-                    cell.fill = ev_fill
-        r += 2
+            cell = ws.cell(r, col, day_text(d))
+            if all(p["event"] for p in day_parts(d)) and day_parts(d):
+                cell.fill = ev_fill
+        r += 1
     body = Font(name=FONT, size=10)
-    for row in ws.iter_rows(min_row=2, max_row=r - 1, max_col=8):
+    for row in ws.iter_rows(min_row=2, max_row=r - 1, max_col=7):
         for c in row:
             c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
             c.border = Border(left=side, right=side, top=side, bottom=side)
             if c.row > 2 and not (c.font and c.font.color and c.font.color.rgb and str(c.font.color.rgb).endswith("C8372D")):
                 c.font = body
     for rr in range(3, r):
-        ws.row_dimensions[rr].height = 30
-    ws.column_dimensions["A"].width, ws.column_dimensions["B"].width, ws.column_dimensions["H"].width = 14, 9, 12
-    for col in "CDEFG":
-        ws.column_dimensions[col].width = 24
-    ws.freeze_panes = "C3"
+        ws.row_dimensions[rr].height = 44
+    ws.column_dimensions["A"].width, ws.column_dimensions["G"].width = 14, 12
+    for col in "BCDEF":
+        ws.column_dimensions[col].width = 26
+    ws.freeze_panes = "B3"
     xlsx_print(ws, header_row=2, title=title, landscape=True)
 
 
