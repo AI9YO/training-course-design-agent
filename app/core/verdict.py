@@ -65,13 +65,13 @@ _UNDERSTANDING = {"상": 5, "중": 3, "하": 1}
 _LEVEL = {"상": "high", "중": "mid", "하": "low"}
 _COMP_KO = {"가능": "ok", "위험": "risk", "불가": "no"}
 _GAP_SEVERITY = {"높음": "critical", "중간": "major", "낮음": "minor"}
-JOURNAL_NO, JOURNAL_RISK = 0.6, 0.3      # 일지 '하' 비율이 이보다 크면 수료 불가 / 위험
+JOURNAL_NO, JOURNAL_RISK = 0.7, 0.5      # 일지 '하' 비율이 이 이상이면 수료 불가 / 위험 (2026-11-20 운영자 결정: 30%·60% 초과 → 50%·70% 이상)
 
 
 def journal_completion(journal: list[dict]) -> str:
     n = max(len(journal), 1)
     low = sum(e["understanding"] == "하" for e in journal) / n
-    return "no" if low > JOURNAL_NO else "risk" if low > JOURNAL_RISK else "ok"
+    return "no" if low >= JOURNAL_NO else "risk" if low >= JOURNAL_RISK else "ok"
 
 
 def aggregate_learner(pid: str, name: str, runs: list[dict]) -> PersonaResult | None:

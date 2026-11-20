@@ -197,3 +197,14 @@ def test_persona_input_hides_intent_and_rationale():
                           demo_conditions(), CallContext(step="persona:a"))
     assert "비밀 이유" not in seen["user"] and "최고의 과정" not in seen["user"]
     assert demo_conditions().design_intent not in seen["user"]
+
+
+def test_journal_completion_thresholds_50_70():
+    from app.core.verdict import journal_completion
+
+    def j(low, n=10):
+        return [{"understanding": "하"}] * low + [{"understanding": "중"}] * (n - low)
+    assert journal_completion(j(4)) == "ok"       # 40%
+    assert journal_completion(j(5)) == "risk"     # 50% 이상 → 위험
+    assert journal_completion(j(6)) == "risk"
+    assert journal_completion(j(7)) == "no"       # 70% 이상 → 불가

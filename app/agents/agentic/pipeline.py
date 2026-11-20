@@ -387,7 +387,7 @@ def _borderline_runs(rs: list[dict]) -> bool:
     valid = [r for r in rs if r.get("finished") and not r.get("fidelity", {}).get("excluded")]
     if not valid:
         return False
-    nos = {r.get("completion") == "불가" or _low_share(r) > JOURNAL_NO for r in valid}
+    nos = {r.get("completion") == "불가" or _low_share(r) >= JOURNAL_NO for r in valid}
     return len(nos) > 1 or any(abs(_low_share(r) - JOURNAL_NO) <= EDGE_MARGIN for r in valid)
 
 
