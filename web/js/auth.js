@@ -54,8 +54,17 @@ const ACT_SEL = 'button.btn:not(.link):not([data-preview]):not(#next):not(#tt-pr
 function lock(b, perm) {
   if (b.dataset.locked) return;
   b.dataset.locked = perm;
+  b.dataset.lockPrev = JSON.stringify([b.disabled, b.getAttribute('title')]);   // 풀 때 원래 상태로 돌린다
   b.disabled = true;
   b.title = `${holders(perm)} 계정만 할 수 있어요`;
+}
+
+function unlock(b) {
+  const [disabled, title] = (() => { try { return JSON.parse(b.dataset.lockPrev || '[false,null]'); } catch { return [false, null]; } })();
+  b.disabled = disabled;
+  if (title === null) b.removeAttribute('title'); else b.title = title;
+  delete b.dataset.locked;
+  delete b.dataset.lockPrev;
 }
 
 /**
@@ -65,6 +74,11 @@ function lock(b, perm) {
 export function applyLocks(root, step = '', perm = 'work') {
   root._locks?.disconnect();
   const s = session();
+  // 역할을 바꾼 직후: 이전 역할의 감시자가 다시 그린 버튼을 이미 잠갔을 수 있다 → 지금 역할로 할 수 있는 잠금은 푼다
+  root.querySelectorAll('[data-locked]').forEach((b) => {
+    if (s.perms.includes(b.dataset.locked)) unlock(b);
+  });
+  root.querySelector('#screen > .perm-note, :scope > .perm-note')?.remove();
   if (!s.role) return;
   const run = () => {
     root.querySelectorAll('[data-perm]').forEach((b) => { if (!s.perms.includes(b.dataset.perm)) lock(b, b.dataset.perm); });
