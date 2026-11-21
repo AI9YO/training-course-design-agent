@@ -31,7 +31,7 @@ from app.core.verdict import aggregate_learner, hard_subjects, learner_weights
 from app.llm.base import CallContext, Provider
 
 MAX_REJECTIONS = 1
-BORDERLINE = 0.3          # 가중 평균이 기준 ±0.3 안쪽이면 학생 평가를 한 번 더
+BORDERLINE = 0.1          # 가중 평균이 기준 ±0.1 안쪽이면 학생 평가를 한 번 더
 MAX_ROUNDS = 3
 GEN_MAX_TURNS = 90
 STUDENT_MAX_TURNS = 60
@@ -64,6 +64,7 @@ class AgentInputs:
     feedback: list[str] = field(default_factory=list)
     locks: list[str] = field(default_factory=list)
     practitioner: bool = False          # 현업 에이전트 모드 (pipeline == "agent_practitioner")
+    student_reject: bool = False        # 현업 우선이어도 학생 사유로 반려 (같은 1회 라운드)
 
     @property
     def student_priority(self) -> bool:
@@ -72,6 +73,11 @@ class AgentInputs:
             return True
         r = self.conditions.non_major_ratio
         return r is not None and float(r) >= config.STUDENT_PRIORITY_RATIO
+
+    @property
+    def student_rejects(self) -> bool:
+        """학생 사유(수료 불가·학생 3명 이상 '하')로 반려하는가. 학생 우선이거나 student_reject가 켜졌을 때."""
+        return self.student_priority or self.student_reject
 
 
 @dataclass
@@ -177,7 +183,7 @@ class Pipeline:
     def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
         ids = {s.name: s.id for c in cur.courses for s in c.subjects}
         items, must_fix, reasons = [], {}, []
-        if not self.inp.student_priority:      # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
+        if not self.inp.student_rejects:       # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
             return self._practitioner_reject(ids, v, items, must_fix, reasons)
         impossible = [p for p in v.personas if p.completion == "no"]
         if impossible:
@@ -203,7 +209,7 @@ class Pipeline:
         return self._dedupe(items), must_fix, reasons
 
     def _practitioner_reject(self, ids: dict, v: Validation, items: list, must_fix: dict, reasons: list):
-        if not self.inp.student_priority:      # 학생 사유를 건너뛴 경우에도 검증 에이전트 치명적 위반은 반려
+        if not self.inp.student_rejects:       # 학생 사유를 건너뛴 경우에도 검증 에이전트 치명적 위반은 반려
             for b in v.blocking_review:
                 reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
                 if b["subject"] in ids:
@@ -238,7 +244,7 @@ class Pipeline:
         review, blocking = await review_task
         prac, prac_block, prac_fb = await prac_task if prac_task else (None, [], [])
         warnings = []
-        if i.practitioner and not i.student_priority:
+        if i.practitioner and not i.student_rejects:
             warnings = [f"수료 불가 학생: {p.name} (비전공자 {i.conditions.non_major_ratio}% — 현업 우선이라 반려하지 않음)"
                         for p in personas if p.completion == "no"]
             warnings += [f"{t}: 학생 {len(n)}명이 이해도 '하' (현업 우선이라 반려하지 않음)" for t, n in hard_subjects(personas).items()]

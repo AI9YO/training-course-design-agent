@@ -123,6 +123,18 @@ def test_high_non_major_ratio_rejects_on_students(tmp_path):
     assert len(v.rejections) == 1 and "수료 불가" in v.rejections[0]["reasons"][0]
 
 
+def test_student_reject_option_rejects_on_students_under_practitioner_priority(tmp_path):
+    """비전공자 60%여도 student_reject를 켜면 학생 사유를 현업 지적과 같은 1회 라운드로 반려한다."""
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=strict_student,
+                                       validator=pol.validator_policy, practitioner=pol.practitioner_policy))
+    wf.store.update_project(pid, data={**wf.store.project(pid)["data"], "student_reject": True})
+    v = generate(wf, pid)
+    assert len(v.rejections) == 1
+    reasons = v.rejections[0]["reasons"]
+    assert any("수료 불가" in r for r in reasons) and any("현업 피드백" in r for r in reasons)
+    assert not any("현업 우선이라 반려하지 않음" in n for n in v.operator_review)
+
+
 def test_judge_soft_completion():
     p = PersonaResult(persona_id="nonmajor", name="비전공", avg=3.5, scores={}, completion="no", levels={}, blockers=[],
                       issues=[], spread=0, runs=1)

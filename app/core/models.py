@@ -339,6 +339,7 @@ class PersonaSpec(BaseModel):
     knows: list[str] = Field(default_factory=list)          # 이미 아는 개념. "*" = 기초 전부
     doesnt_know: list[str] = Field(default_factory=list)
     review_hours: float = 2.0                               # 하루 복습 가능 시간
+    concept_hours: float | None = None                      # 개념 하나 복습 시간. 비우면 기준값(learner.concept_hours)
     cares_about: str = ""
 
 

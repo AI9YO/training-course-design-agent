@@ -24,3 +24,5 @@ WORKSPACE = Path(os.environ.get("UCA_WORKSPACE", ROOT / "workspace"))   # 업로
 PIPELINE = os.environ.get("UCA_PIPELINE", "agent_practitioner")
 # 현업 모드에서 비전공자 비율(%)이 이 값 이상이면 학생 의견을 우선한다. 미만이면 학생 사유(수료 불가 등)는 반려·불합격 대신 경고
 STUDENT_PRIORITY_RATIO = float(os.environ.get("UCA_STUDENT_PRIORITY_RATIO", "80"))
+# 현업 우선이어도 학생 사유(수료 불가·학생 3명 이상 '하')로 반려할지. 반려는 현업 지적과 같은 1회 라운드에 합친다 (기본 끔, 과정 data.student_reject가 우선)
+STUDENT_REJECT = os.environ.get("UCA_STUDENT_REJECT", "0") == "1"

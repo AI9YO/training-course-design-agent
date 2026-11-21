@@ -16,11 +16,23 @@ from app.core.preflight import weekly_hours
 
 SCORE_KEYS = list(CRITERIA)
 LEVELS = ("상", "중", "하")
+PREREQ_GAP_HOURS = 4.0     # 앞에서 안 배웠고 나도 모르는 선수 지식 하나를 메우는 데 드는 복습 시간
+PROJECT_SHARE = 0.6        # 프로젝트 시간이 이 비율 이상이면 프로젝트형 교과
+CONCEPT_HOURS = 3.0        # 처음 배우는 개념 하나를 익히는 데 드는 복습 시간
+CONCEPT_HOURS_NO_BASICS = 4.0   # 아는 것 없이 시작하는 학생(아는 것 비어 있고 모르는 것이 있음)은 더 걸린다
+LOAD_LIMIT = 1.5           # 필요 복습 ÷ 가능 복습이 이 배수까지는 실습 시간에 질문하며 따라간다('중'), 넘으면 '하'
 
 
 def _match(term: str, pool: set[str]) -> bool:
     t = norm(term)
     return bool(t) and any(t in p or p in t for p in pool if p)
+
+
+def concept_hours(p: PersonaSpec) -> float:
+    """개념 하나 복습 시간. 카드에 적혀 있으면 그 값, 없으면 기초 유무로 정한 기준값."""
+    if p.concept_hours is not None:
+        return p.concept_hours
+    return CONCEPT_HOURS_NO_BASICS if not p.knows and p.doesnt_know else CONCEPT_HOURS
 
 
 def student_view(cur: Curriculum) -> list[dict]:
@@ -66,11 +78,13 @@ class LearnerToolbox(Toolbox):
                  {"subject_a": {"type": "string"}, "subject_b": {"type": "string"}}, ["subject_a", "subject_b"], self.compare_subjects),
             Tool("write_journal", "교과를 들은 뒤 수강 일지를 쓴다. 모든 교과에 하나씩 써야 끝낼 수 있다.",
                  {**sid, "understanding": {"type": "string", "enum": list(LEVELS), "description": "내 수준에서의 이해도"},
-                  "workload": {"type": "string", "enum": ["적정", "많음", "적음"]},
+                  "new_concepts": {"type": "array", "items": {"type": "string"},
+                                   "description": "이 교과의 concepts 중 내가 처음 배우는 것 (concepts에 적힌 이름 그대로, 없으면 빈 목록). "
+                                                  "학습량(적정/많음/적음)은 코드가 이것으로 계산한다"},
                   "blocked_reason": {"type": "string", "description": "막힌 이유 (없으면 비움)"},
                   "quiz_fit": {"type": "string", "enum": ["쉬움", "적절", "어려움"], "description": "퀴즈가 있는 교과만: 내 수준에서 난이도"},
                   "quiz_note": {"type": "string", "description": "퀴즈 난이도를 그렇게 본 이유"}},
-                 ["subject_id", "understanding", "workload"], self.write_journal),
+                 ["subject_id", "understanding", "new_concepts"], self.write_journal),
             Tool("report_gap", "이 학생에게 문제가 되는 부분을 보고한다. 위치(교과 id)가 없으면 거부된다.",
                  {**sid, "issue": {"type": "string"}, "reason": {"type": "string", "description": "왜 이 학생에게 문제인지"},
                   "severity": {"type": "string", "enum": ["높음", "중간", "낮음"],
@@ -108,7 +122,8 @@ class LearnerToolbox(Toolbox):
     def get_my_profile(self) -> dict:
         p = self.p
         return {"name": p.name, "profile": p.profile, "knows": p.knows or ["(설명 참고)"],
-                "doesnt_know": p.doesnt_know, "review_hours_per_day": p.review_hours, "cares_about": p.cares_about}
+                "doesnt_know": p.doesnt_know, "review_hours_per_day": p.review_hours,
+                "review_hours_per_new_concept": concept_hours(p), "cares_about": p.cares_about}
 
     def view_course(self) -> dict:
         c = self.c
@@ -151,8 +166,50 @@ class LearnerToolbox(Toolbox):
         return {"overlapping_topics": same, "overlap_ratio": round(len(same) / max(min(len(ta), len(tb)), 1), 2)}
 
     # ── 기록 ──
-    def write_journal(self, subject_id: str, understanding: str, workload: str, blocked_reason: str = "",
-                      quiz_fit: str = "", quiz_note: str = "") -> dict:
+    def concept_pool(self, sid: str) -> list[str]:
+        s = self.subjects[sid]
+        return s["concepts"] or s["topics"]
+
+    def workload_calc(self, sid: str, new_concepts: list[str]) -> dict:
+        """학습량을 코드가 정한다. 필요 복습 = 처음 배우는 개념 × 개념당 시간 + 모르는 선수 지식 × 4h,
+        가능 복습 = 하루 복습 시간 × 수업 일수. 프로젝트형 교과는 모르는 선수 지식이 없으면 적정."""
+        s, pool = self.subjects[sid], self.concept_pool(sid)
+        gaps = self.prereq_facts(sid)["i_dont_know"]
+        need = len(new_concepts) * concept_hours(self.p) + PREREQ_GAP_HOURS * len(gaps)
+        avail = self.p.review_hours * s["hours"] / self.c.daily_hours
+        ratio = len(new_concepts) / len(pool) if pool else 0.0
+        if s["hours"] and s["project_hours"] >= PROJECT_SHARE * s["hours"]:
+            label = "많음" if gaps else "적정"
+        elif need > avail:
+            label = "많음"
+        elif ratio <= 1 / 3:
+            label = "적음"
+        else:
+            label = "적정"
+        load = need / avail if avail else (0.0 if not need else math.inf)
+        levels, why = self.understanding_range(s, gaps, ratio, load)
+        return {"workload": label, "new_concepts": new_concepts, "prereq_gaps": gaps,
+                "review_needed_h": round(need, 1), "review_available_h": round(avail, 1),
+                "load": round(load, 2) if math.isfinite(load) else None,
+                "allowed_understanding": levels, "understanding_rule": why}
+
+    @staticmethod
+    def understanding_range(s: dict, gaps: list[str], ratio: float, load: float) -> tuple[list[str], str]:
+        """이해도의 허용 범위. 위에서부터 먼저 맞는 조건을 쓴다. AI는 범위 안에서만 고른다."""
+        if gaps:
+            return ["중", "하"], f"모르는 선수 지식 {gaps}: 이 교과가 그 기초를 다루면 중, 안 다루면 하"
+        if s["hours"] and s["project_hours"] >= PROJECT_SHARE * s["hours"]:
+            return ["중"], "프로젝트형 교과: 만들면서 앞에서 덜 익힌 기술을 다시 익힌다"
+        if ratio <= 1 / 3:
+            return ["상"], "처음 배우는 개념이 1/3 이하: 대부분 아는 내용"
+        if load <= 1:
+            return ["상", "중"], "복습 시간 안에 소화 가능: 혼자 해내고 설명할 수 있으면 상, 질문·복습이 필요하면 중"
+        if load <= LOAD_LIMIT:
+            return ["중"], f"필요 복습이 가능 복습의 {load:.2f}배: 실습 시간에 질문하며 따라간다"
+        return ["하"], f"필요 복습이 가능 복습의 {load:.2f}배: 실습 시간으로도 메울 수 없다"
+
+    def write_journal(self, subject_id: str, understanding: str, new_concepts: list[str] | None = None,
+                      blocked_reason: str = "", quiz_fit: str = "", quiz_note: str = "", workload: str = "") -> dict:
         s = self.subjects.get(subject_id)
         if not s:
             return {"ok": False, "error": f"교과 {subject_id} 없음", "ids": self.order}
@@ -160,10 +217,27 @@ class LearnerToolbox(Toolbox):
             return {"ok": False, "error": "understanding은 상/중/하"}
         if s["quiz"] and quiz_fit not in ("쉬움", "적절", "어려움"):
             return {"ok": False, "error": "이 교과에는 퀴즈가 있음. view_quiz로 보고 quiz_fit(쉬움/적절/어려움)을 적으세요"}
+        calc: dict = {}
+        if new_concepts is not None:
+            pool = {norm(c): c for c in self.concept_pool(subject_id)}
+            unknown = [c for c in new_concepts if norm(c) not in pool]
+            if unknown:
+                return {"ok": False, "error": f"new_concepts는 이 교과의 concepts에서 고르세요: {unknown}",
+                        "concepts": list(pool.values())}
+            calc = self.workload_calc(subject_id, list(dict.fromkeys(pool[norm(c)] for c in new_concepts)))
+            if understanding not in calc["allowed_understanding"]:
+                return {"ok": False, "error": f"이 교과의 이해도는 {'/'.join(calc['allowed_understanding'])} 중에서 고르세요 "
+                                              f"({calc['understanding_rule']})", "calc": calc}
+            workload = calc["workload"]
+        elif workload not in ("적정", "많음", "적음"):
+            return {"ok": False, "error": "new_concepts(이 교과의 concepts 중 처음 배우는 것)를 적으세요",
+                    "concepts": self.concept_pool(subject_id)}
         self.journal[subject_id] = {"subject_id": subject_id, "title": s["title"], "understanding": understanding,
                                     "workload": workload, "blocked_reason": blocked_reason,
-                                    "quiz_fit": quiz_fit if s["quiz"] else "", "quiz_note": quiz_note if s["quiz"] else ""}
-        return {"ok": True, "remaining": [x for x in self.order if x not in self.journal]}
+                                    "quiz_fit": quiz_fit if s["quiz"] else "", "quiz_note": quiz_note if s["quiz"] else "",
+                                    **({"workload_calc": calc} if calc else {})}
+        return {"ok": True, **({"workload": calc} if calc else {}),
+                "remaining": [x for x in self.order if x not in self.journal]}
 
     def report_gap(self, subject_id: str, issue: str, reason: str, severity: str, suggestion: str) -> dict:
         s = self.subjects.get(subject_id)

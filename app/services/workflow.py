@@ -527,7 +527,8 @@ class Workflow:
             criteria=notice.get("criteria", []), domain=load_domain(project["domain_id"]), articles=articles,
             announcement="\n\n".join(d["text"] for d in docs if d["kind"] in ("announcement", "criteria") and d.get("text")),
             parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks),
-            practitioner=self.pipeline_of(project) == "agent_practitioner")
+            practitioner=self.pipeline_of(project) == "agent_practitioner",
+            student_reject=bool(project["data"].get("student_reject", config.STUDENT_REJECT)))
 
     def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
                      feedback: list[str], locks: list[str] | None = None) -> Version:

@@ -211,8 +211,46 @@ def test_fidelity_flags_impossible_understanding(tmp_path):
     p = PersonaSpec(id="n", name="n", profile="p", knows=[], doesnt_know=["프로그래밍"])
     tb = LearnerToolbox(cur, demo_conditions(), p)
     assert tb.check_prerequisites("s1")["i_dont_know"] == ["재귀"]
-    tb.write_journal("s1", "상", "적정")
+    tb.write_journal("s1", "상", workload="적정")
     assert tb.fidelity()["excluded"]
+
+
+def test_workload_and_understanding_range_are_computed_from_new_concepts():
+    from app.agents.agentic.learner import LearnerToolbox
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+    subs = [Subject(id="s1", name="기초", concepts_taught=["a", "b", "c"], hours=HourSplit(practice=32)),
+            Subject(id="s2", name="심화", concepts_taught=["d", "e", "f", "g"], prerequisites=["x"], hours=HourSplit(practice=32)),
+            Subject(id="s3", name="응용", concepts_taught=["i", "j", "k", "l"], hours=HourSplit(practice=32)),
+            Subject(id="s4", name="팀 프로젝트", concepts_taught=["h"], hours=HourSplit(project=80))]
+    cur = Curriculum(courses=[Course(name="c", subjects=subs)])
+    p = PersonaSpec(id="n", name="n", profile="p", review_hours=2, concept_hours=3)
+    tb = LearnerToolbox(cur, demo_conditions(), p)
+    # 32h = 4일 → 가능 복습 8h
+    r = tb.write_journal("s1", "중", ["a"])                                               # 1/3 → 적음, 상만
+    assert not r["ok"] and r["calc"]["allowed_understanding"] == ["상"]
+    assert tb.write_journal("s1", "상", ["a"])["workload"]["workload"] == "적음"
+    r = tb.write_journal("s1", "상", ["a", "b"])["workload"]                             # 6h ≤ 8h → 적정, 상·중
+    assert r["workload"] == "적정" and r["allowed_understanding"] == ["상", "중"]
+    r = tb.write_journal("s2", "하", ["d", "e"])["workload"]                             # 6h + 선수 x 4h = 10h, 모르는 선수 → 중·하
+    assert r["workload"] == "많음" and r["prereq_gaps"] == ["x"] and r["allowed_understanding"] == ["중", "하"]
+    r = tb.write_journal("s3", "중", ["i", "j", "k"])["workload"]                        # 9h / 8h = 1.13배 → 중
+    assert r["workload"] == "많음" and r["allowed_understanding"] == ["중"]
+    r = tb.write_journal("s3", "중", ["i", "j", "k", "l"])                               # 12h / 8h = 1.5배 → 아직 중
+    assert r["ok"] and r["workload"]["allowed_understanding"] == ["중"]
+    p.concept_hours = 4                                                                   # 16h / 8h = 2배 → 하
+    assert tb.write_journal("s3", "하", ["i", "j", "k", "l"])["workload"]["allowed_understanding"] == ["하"]
+    r = tb.write_journal("s4", "중", ["h"])["workload"]                                  # 프로젝트형 → 중
+    assert r["workload"] == "적정" and r["allowed_understanding"] == ["중"]
+    assert not tb.write_journal("s1", "중", ["없는개념"])["ok"]
+    assert not tb.write_journal("s1", "중")["ok"]                                        # 학습량 근거가 없으면 거부
+
+
+def test_concept_hours_default_depends_on_basics():
+    from app.agents.agentic.learner import concept_hours
+    assert concept_hours(PersonaSpec(id="a", name="a", profile="p", knows=[], doesnt_know=["프로그래밍"])) == 4
+    assert concept_hours(PersonaSpec(id="b", name="b", profile="p", knows=["파이썬"])) == 3
+    assert concept_hours(PersonaSpec(id="c", name="c", profile="운영자가 추가한 학생")) == 3       # 카드가 비어 있으면 기본값
+    assert concept_hours(PersonaSpec(id="d", name="d", profile="p", concept_hours=2)) == 2      # 카드 값이 우선
 
 
 def test_agent_checks_week_load_and_balance(tmp_path):

@@ -29,7 +29,7 @@
       "group": "non_major",
       "knows": [],
       "doesnt_know": ["프로그래밍 전반", "변수", "함수", "수학(선형대수·미분)", "통계", "Git"],
-      "review_hours": 3,
+      "review_hours": 2,
       "cares_about": "수학·코딩 공백 때문에 중간에 막히지 않는지"
     },
     {
