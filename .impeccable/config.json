@@ -80,6 +80,33 @@
         ],
         "createdAt": "2026-11-19T05:14:34.257Z",
         "reason": "standalone docs page: Noto Sans KR is the web fallback for Pretendard, code uses the system mono stack"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/소개영상/숏폼/index.html"
+        ],
+        "createdAt": "2026-11-23T17:33:40.029Z",
+        "reason": "Claude: headless Chrome measured every visible text node in light and dark, 1280px and 390px: 0 below WCAG AA; detector pairs dark-theme tokens with light surfaces"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/소개영상/숏폼/index.html"
+        ],
+        "createdAt": "2026-11-23T17:33:40.128Z",
+        "reason": "Claude: table cells carry 13px 16px padding inside .table-wrap; text is not flush"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "docs/소개영상/숏폼/편집/short.html"
+        ],
+        "createdAt": "2026-11-23T17:33:40.201Z",
+        "reason": "Claude: video frame uses the app paper token #F7F5F0 from DESIGN.md, so the short matches the product"
       }
     ]
   }

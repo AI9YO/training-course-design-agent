@@ -3,26 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>금요일 밤 숏폼</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="../../../web/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
 /* 레이아웃: 편집실 검토지. 위는 완성본(폰)과 나레이션 타임코드, 아래는 판별 나란히 비교 → 같은 장면 밀어 보기 → 소리 측정표.
    색은 서비스 앱 디자인 그대로(남색 강조, 종이·먹), 노랑은 앱 규칙대로 '근거'(받은 의견 인용)에만. */
 :root {
   --bg: #F7F5F0; --surface: #FFFFFF; --ink: #11151D; --sub: #5B6170; --line: #E3E0D8;
-  --accent: #2B55C8; --accent-soft: #E7EDFB; --clue: #FFE27A; --bezel: #0E1118; --ok: #1E8A4C;
-  --f-display: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --f-body: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  --f-mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+  --accent: #2B55C8; --accent-soft: #E7EDFB; --on-accent: #FFFFFF; --clue: #FFE27A; --bezel: #0E1118; --ok: #1E8A4C;
+  --f-display: "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;   /* 앱과 같은 글꼴(DESIGN.md) */
+  --f-body: var(--f-display);
+  --f-mono: var(--f-display);   /* 타임코드·숫자는 같은 글꼴에 고정폭 숫자(tabular-nums)로 */
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #15130F; --surface: #1E1C17; --ink: #EEEAE2; --sub: #A8A397; --line: #34302A;
-  --accent: #8FA8F2; --accent-soft: #232A40; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark } }
+  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #0E1118; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #15130F; --surface: #1E1C17; --ink: #EEEAE2; --sub: #A8A397; --line: #34302A;
-  --accent: #8FA8F2; --accent-soft: #232A40; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark }
+  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #0E1118; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark }
 
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--f-body); word-break: keep-all; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 72px;
@@ -65,7 +62,7 @@ section > header { display: grid; gap: 10px; margin-bottom: 28px; }
 .ver .phone { max-width: 300px; justify-self: center; }
 .ver-head { display: flex; align-items: baseline; gap: 10px; }
 .ver-head .tag { font: 600 13px/1 var(--f-mono); padding: 6px 10px; border-radius: 6px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
-.ver.final .tag { background: var(--accent); color: #fff; box-shadow: none; }
+.ver.final .tag { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 .ver-head .len { font: 500 13px/1 var(--f-mono); color: var(--sub); }
 .quote { font-size: 15px; line-height: 1.6; padding: 12px 14px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .quote mark { background: var(--clue); color: inherit; padding: 0 2px; border-radius: 2px; }
@@ -73,7 +70,7 @@ section > header { display: grid; gap: 10px; margin-bottom: 28px; }
 .ver ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--ink); display: grid; gap: 4px; }
 .ver ul li::marker { color: var(--accent); }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px; }
-.btn { font: 700 15px/1 var(--f-body); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+.btn { font: 700 15px/1 var(--f-body); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .hint { font-size: 14px; color: var(--sub); }
@@ -137,10 +134,9 @@ footer code { font-family: var(--f-mono); font-size: 13px; color: var(--ink); ov
   <section class="hero" aria-labelledby="t-hero">
     <div class="phone"><video id="final" src="v3.mp4" poster="p3.jpg" controls playsinline preload="metadata" aria-label="완성본 v3 영상"></video></div>
     <div class="hero-text">
-      <p class="eyebrow">홍보 숏폼 · 최종 v3</p>
       <h1 id="t-hero">공고 받은 금요일 밤,<br>월요일 회의까지 34초</h1>
       <p class="lead">훈련과정 설계 에이전트를 처음 보는 실무자에게, 공고를 올리고 제출 서류가 나오기까지를 한 화면에 하나씩 보여 주는 릴스·쇼츠용 영상이에요. 줄을 누르면 그 장면으로 넘어가요.</p>
-      <div class="facts"><span><b>34.0</b>초</span><span><b>9:16</b> 1080×1920</span><span><b>−16.0</b> LUFS</span><span>나레이션 <b>7</b>줄</span><span>음악 <b>112</b>BPM 장조</span></div>
+      <div class="facts"><span>최종 <b>v3</b></span><span><b>34.0</b>초</span><span><b>9:16</b> 1080×1920</span><span><b>−16.0</b> LUFS</span><span>나레이션 <b>7</b>줄</span><span>음악 <b>112</b>BPM 장조</span></div>
       <ol class="timeline" id="timeline">
         <li><button data-t="0.4"><span class="tc">00:00</span><span class="scene">금요일 밤</span><span class="line">금요일 밤에 공고 받고 또 수십 쪽 읽고 계세요?</span></button></li>
         <li><button data-t="5.69"><span class="tc">00:05</span><span class="scene">1 규정 찾기</span><span class="line">공고를 올리면 지켜야 할 규정부터 찾아 드려요!</span></button></li>
