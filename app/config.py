@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 SAMPLES = DATA / "samples"
+# 둘러보기 안내 과정 사본(data/tour)을 demo 모드에 심을지. 0이면 끈다
+TOUR = os.environ.get("UCA_TOUR", "1") != "0"
 DB_PATH = Path(os.environ.get("UCA_DB", DATA / "app.db"))
 PROJECT_BUDGET_USD = float(os.environ.get("UCA_PROJECT_BUDGET", "20"))
 RUN_BUDGET_USD = float(os.environ.get("UCA_RUN_BUDGET", "5"))

@@ -62,7 +62,8 @@
         "Git"
       ],
       "review_hours": 3,
-      "cares_about": "끝까지 따라갈 수 있는지, 하루 학습량이 감당되는지"
+      "cares_about": "끝까지 따라갈 수 있는지, 하루 학습량이 감당되는지",
+      "level": 1
     },
     {
       "id": "beginner",
@@ -85,7 +86,8 @@
         "수학(벡터)"
       ],
       "review_hours": 2,
-      "cares_about": "기초 공백이 메워지는지, 진도가 갑자기 빨라지지 않는지"
+      "cares_about": "기초 공백이 메워지는지, 진도가 갑자기 빨라지지 않는지",
+      "level": 2
     },
     {
       "id": "csmajor",
@@ -110,7 +112,8 @@
         "그래픽스"
       ],
       "review_hours": 1,
-      "cares_about": "아는 내용이 길게 반복되지 않는지, 포트폴리오 깊이"
+      "cares_about": "아는 내용이 길게 반복되지 않는지, 포트폴리오 깊이",
+      "level": 4
     },
     {
       "id": "career_change",
@@ -130,7 +133,8 @@
         "알고리즘"
       ],
       "review_hours": 2,
-      "cares_about": "실무에서 쓰는 방식으로 코딩 실력이 붙는지"
+      "cares_about": "실무에서 쓰는 방식으로 코딩 실력이 붙는지",
+      "level": 3
     }
   ]
 }

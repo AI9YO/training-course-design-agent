@@ -1,17 +1,21 @@
-"""과정 흐름 API. 운영자 이름은 X-Operator 헤더(화면에서 입력)로 받아 관문 기록에 남긴다."""
+"""과정 흐름 API. 운영자 이름(X-Operator)과 역할(X-Role)은 화면 로그인에서 받아 권한을 검사하고 관문 기록에 남긴다."""
 
 from __future__ import annotations
 
 import shutil
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import quote, unquote
+from urllib.parse import quote
 
-from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app import config, deps
+from app.api.auth import WORK, ApproveGate, RulesGate, Work
+from app.api.timetable import snapshot as timetable_snapshot
+from app.api.timetable import timetables_for
+from app.core import roles
 from app.core.models import Conditions, PersonaSpec
 from app.core.next_action import next_action
 from app.core.prefill import apply as prefill_apply
@@ -28,16 +32,23 @@ from app.docio.pptx_writer import to_pptx
 from app.docio.split import find_parts
 from app.llm import LLMError
 from app.llm.ledger import BudgetExceeded
-from app.services.workflow import DEFAULT_RUNS, FlowError, base_roster, load_domain, original_path, rules_of
+from app.services.workflow import (
+    DEFAULT_RUNS,
+    FlowError,
+    base_roster,
+    load_domain,
+    original_path,
+    roster_of,
+    rules_of,
+)
 
 router = APIRouter(prefix="/api")
 DocKind = Literal["announcement", "criteria", "form", "regulation", "institution", "other"]
 
 
-def _by(x_operator: str | None) -> str:
-    """헤더는 ASCII만 실을 수 있어 화면이 encodeURIComponent로 보낸다."""
-    name = unquote(x_operator or "").strip()
-    return name[:40] or "운영자"
+@router.get("/roles")
+def role_catalog() -> dict:
+    return roles.catalog()
 
 
 def _need(pid: str) -> dict:
@@ -62,6 +73,8 @@ def _version_brief(v) -> dict:
             "passed": v.verdict.passed if v.verdict else None, "avg": v.verdict.avg if v.verdict else None,
             "approved": bool(v.approved), "auto_fixes": len(v.auto_fixes),
             "rules_ok": v.verdict.rules.passed if v.verdict else None, "threshold": v.verdict.threshold if v.verdict else None,
+            "learners_ok": v.verdict.learners.passed if v.verdict else None,
+            "uncovered": len(v.verdict.coverage["uncovered"]) if v.verdict and v.verdict.coverage else None,
             "req": ((v.checks.required_violations if v.checks else 0)
                     + sum(1 for r in v.schedule_checks if r.status == "fail")) if v.verdict else None}
 
@@ -82,7 +95,7 @@ def _project_view(p: dict) -> dict:
     needed = sorted({n for f in (data.get("forms") or {}).values() for n in f.get("needed", [])})
     na = next_action({**p, "docs_count": len(docs), "rules_count": len(rules)}, versions, len(blockers), job, len(needed))
     return {
-        "next_action": na,
+        "next_action": na | {"perm": roles.turn(na)},
         **{k: p[k] for k in ("id", "mode", "title", "preset_id", "domain_id", "status", "created_at", "updated_at")},
         "preset_name": load_preset(p["preset_id"]).name,
         "data": data, "rules": [r.model_dump(mode="json") for r in rules],
@@ -112,7 +125,7 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
         vb = [_version_brief(v) for v in vs]
         na = next_action({**p, "docs_count": len(deps.store.docs(p["id"])), "rules_count": len(rules_of(p))}, vb,
                          len(gate_blockers(rules_of(p))), job)
-        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")}, "next_action": na,
+        out.append({**{k: p[k] for k in ("id", "title", "preset_id", "status", "updated_at")}, "next_action": na | {"perm": roles.turn(na)},
                     "preset_name": load_preset(p["preset_id"]).name, "versions": len(vs),
                     "last_verdict": None if not last or not last.verdict else last.verdict.passed,
                     "blockers": len(gate_blockers(rules_of(p))), "job": deps.store.active_job(p["id"]),
@@ -120,12 +133,15 @@ def list_projects(mode: Literal["live", "demo"] = "live") -> list[dict]:
     return out
 
 
-@router.post("/projects", status_code=201)
+@router.post("/projects", status_code=201, dependencies=WORK)
 def create_project(body: NewProject) -> dict:
     if body.preset_id not in list_presets():
         raise HTTPException(422, f"없는 사업 프리셋: {body.preset_id}")
+    if load_domain(body.domain_id) is None:
+        raise HTTPException(422, f"없는 과정 분야: {body.domain_id}")
+    # 만들 때 쓴 템플릿 판을 남겨 둔다(템플릿 화면 '사용 중인 과정'에서 추적)
     p = deps.store.create_project(mode=body.mode, title=body.title.strip(), preset_id=body.preset_id,
-                                  domain_id=body.domain_id)
+                                  domain_id=body.domain_id, data={"preset_rev": deps.templates.latest_rev(body.preset_id)})
     return _project_view(p)
 
 
@@ -134,7 +150,7 @@ def get_project(pid: str) -> dict:
     return _project_view(_need(pid))
 
 
-@router.delete("/projects/{pid}", status_code=204)
+@router.delete("/projects/{pid}", status_code=204, dependencies=WORK)
 def delete_project(pid: str) -> Response:
     _need(pid)
     if deps.store.active_job(pid):
@@ -147,7 +163,7 @@ def delete_project(pid: str) -> Response:
 
 
 # ── ① 서류 ──
-@router.post("/projects/{pid}/docs", status_code=201)
+@router.post("/projects/{pid}/docs", status_code=201, dependencies=WORK)
 async def upload_doc(pid: str, file: Annotated[UploadFile, File()],
                      kind: Annotated[DocKind, Form()] = "announcement") -> dict:
     _need(pid)
@@ -169,7 +185,7 @@ class PastedDoc(BaseModel):
     text: str = Field(min_length=1, max_length=2_000_000)
 
 
-@router.post("/projects/{pid}/docs/text", status_code=201)
+@router.post("/projects/{pid}/docs/text", status_code=201, dependencies=WORK)
 def paste_doc(pid: str, body: PastedDoc) -> dict:
     _need(pid)
     d = deps.store.add_doc(pid, filename=body.filename, kind=body.kind, source_format="pasted", text=body.text,
@@ -197,7 +213,7 @@ def split_preview(pid: str, did: str) -> dict:
     return {"parts": deps.workflow.split_preview(pid, did)}
 
 
-@router.post("/projects/{pid}/docs/{did}/split", status_code=201)
+@router.post("/projects/{pid}/docs/{did}/split", status_code=201, dependencies=WORK)
 def split_doc(pid: str, did: str, body: SplitBody) -> dict:
     get_doc(pid, did)
     try:
@@ -214,14 +230,14 @@ def get_doc(pid: str, did: str) -> dict:
     return d
 
 
-@router.patch("/projects/{pid}/docs/{did}")
+@router.patch("/projects/{pid}/docs/{did}", dependencies=WORK)
 def patch_doc(pid: str, did: str, body: DocPatch) -> dict:
     get_doc(pid, did)
     deps.store.update_doc(did, kind=body.kind)
     return {"ok": True}
 
 
-@router.delete("/projects/{pid}/docs/{did}", status_code=204)
+@router.delete("/projects/{pid}/docs/{did}", status_code=204, dependencies=WORK)
 def delete_doc(pid: str, did: str) -> Response:
     d = get_doc(pid, did)
     deps.store.delete_doc(did)
@@ -230,13 +246,13 @@ def delete_doc(pid: str, did: str) -> Response:
 
 
 # ── ② 규정 ──
-@router.post("/projects/{pid}/rules/extract", status_code=202)
+@router.post("/projects/{pid}/rules/extract", status_code=202, dependencies=WORK)
 def extract_rules(pid: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_rule_extraction, pid)
 
 
-@router.post("/projects/{pid}/rules/preset-only")
+@router.post("/projects/{pid}/rules/preset-only", dependencies=WORK)
 def preset_only(pid: str) -> dict:
     _need(pid)
     return _project_view(_wrap(deps.workflow.use_preset_only, pid))
@@ -248,23 +264,23 @@ class Decision(BaseModel):
 
 
 @router.post("/projects/{pid}/rules/{rid}/decision")
-def decide(pid: str, rid: str, body: Decision, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def decide(pid: str, rid: str, body: Decision, by: RulesGate) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.decide_rule, pid, rid, body.decision, _by(x_operator), body.note).model_dump(mode="json")
+    return _wrap(deps.workflow.decide_rule, pid, rid, body.decision, by, body.note).model_dump(mode="json")
 
 
 @router.post("/projects/{pid}/rules/confirm")
-def confirm(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def confirm(pid: str, by: RulesGate) -> dict:
     _need(pid)
-    return _project_view(_wrap(deps.workflow.confirm_rules, pid, _by(x_operator)))
+    return _project_view(_wrap(deps.workflow.confirm_rules, pid, by))
 
 
 @router.post("/projects/{pid}/rules/reopen")
-def reopen(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def reopen(pid: str, by: RulesGate) -> dict:
     p = _need(pid)
     if p["status"] == "approved":
         raise HTTPException(409, "승인을 먼저 취소해 주세요.")
-    return _project_view(_wrap(deps.workflow.reopen_rules, pid, _by(x_operator)))
+    return _project_view(_wrap(deps.workflow.reopen_rules, pid, by))
 
 
 # ── ③ 조건 ──
@@ -274,14 +290,14 @@ def condition_defaults(pid: str) -> dict:
     d = p["data"]
     prefill = (d.get("prefill") or {}).get("fields", {})
     cond = d.get("conditions") or prefill_apply(demo_conditions().model_dump() if p["mode"] == "demo" else {}, prefill) or None
-    return {"conditions": cond, "roster": d.get("roster") or [x.model_dump() for x in base_roster(p["domain_id"])],
+    return {"conditions": cond, "roster": [x.model_dump() for x in (roster_of(p, active_only=False) if d.get("roster") else base_roster(p["domain_id"]))],
             "runs": d.get("runs", DEFAULT_RUNS), "threshold": d.get("threshold", DEFAULT_THRESHOLD),
             "tracks": list((load_domain(p["domain_id"]) or {}).get("tracks", {}).keys()),
             "prefill": prefill, "prefill_at": (d.get("prefill") or {}).get("at"),
             "prefill_error": (d.get("prefill") or {}).get("error")}
 
 
-@router.post("/projects/{pid}/prefill", status_code=202)
+@router.post("/projects/{pid}/prefill", status_code=202, dependencies=WORK)
 def prefill_again(pid: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_prefill, pid)
@@ -299,7 +315,7 @@ class SuggestBody(BaseModel):
     roster: list[PersonaSpec]
 
 
-@router.post("/projects/{pid}/personas/eligibility")
+@router.post("/projects/{pid}/personas/eligibility", dependencies=WORK)
 def eligibility(pid: str, body: SuggestBody) -> list[dict]:
     _need(pid)
     try:
@@ -312,7 +328,7 @@ def eligibility(pid: str, body: SuggestBody) -> list[dict]:
         raise HTTPException(402, str(e)) from e
 
 
-@router.post("/projects/{pid}/personas/suggest")
+@router.post("/projects/{pid}/personas/suggest", dependencies=WORK)
 def suggest(pid: str, body: SuggestBody) -> list[dict]:
     _need(pid)
     try:
@@ -323,7 +339,7 @@ def suggest(pid: str, body: SuggestBody) -> list[dict]:
         raise HTTPException(402, str(e)) from e
 
 
-@router.put("/projects/{pid}/conditions")
+@router.put("/projects/{pid}/conditions", dependencies=WORK)
 def put_conditions(pid: str, body: ConditionsBody) -> dict:
     _need(pid)
     p = _wrap(deps.workflow.set_conditions, pid, body.conditions, body.roster, body.runs, body.threshold)
@@ -337,7 +353,7 @@ def estimate(pid: str) -> dict:
 
 
 # ── ④ 생성·검증 / ⑤ 수정 / ⑥ 승인 ──
-@router.post("/projects/{pid}/generate", status_code=202)
+@router.post("/projects/{pid}/generate", status_code=202, dependencies=WORK)
 def generate(pid: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_generation, pid)
@@ -345,14 +361,14 @@ def generate(pid: str) -> dict:
 
 @router.post("/projects/{pid}/versions/import", status_code=202)
 async def import_schedule(pid: str, file: Annotated[UploadFile, File()],
-                          x_operator: Annotated[str | None, Header()] = None) -> dict:
+                          by: Work) -> dict:
     p = _need(pid)
     data = await file.read()
     try:
         cur = parse_schedule(file.filename or "upload", data, p["data"].get("conditions") or {})
     except ImportError_ as e:
         raise HTTPException(422, str(e)) from e
-    return _wrap(deps.workflow.start_import, pid, cur, file.filename or "upload", _by(x_operator))
+    return _wrap(deps.workflow.start_import, pid, cur, file.filename or "upload", by)
 
 
 @router.get("/projects/{pid}/versions/{no}")
@@ -371,9 +387,16 @@ class ReviseBody(BaseModel):
 
 
 @router.post("/projects/{pid}/versions/{no}/revise", status_code=202)
-def revise(pid: str, no: int, body: ReviseBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def revise(pid: str, no: int, body: ReviseBody, by: Work) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, _by(x_operator), body.locks)
+    return _wrap(deps.workflow.start_revision, pid, no, body.accepted, body.free_text, by, body.locks)
+
+
+@router.post("/projects/{pid}/versions/{no}/second-attempt", status_code=202)
+def second_attempt(pid: str, no: int, by: Work) -> dict:
+    """1회차 실패 진단에 따라 2회차 실행 (표적 수정 · 학생 평가 다시 · 조건 변경 후 새로 생성)."""
+    _need(pid)
+    return _wrap(deps.workflow.start_second_attempt, pid, no, by)
 
 
 class ApproveBody(BaseModel):
@@ -381,15 +404,17 @@ class ApproveBody(BaseModel):
 
 
 @router.post("/projects/{pid}/versions/{no}/approve")
-def approve(pid: str, no: int, body: ApproveBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def approve(pid: str, no: int, body: ApproveBody, by: ApproveGate) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.approve, pid, no, _by(x_operator), body.note).model_dump(mode="json")
+    v = _wrap(deps.workflow.approve, pid, no, by, body.note)
+    timetable_snapshot(pid, no)                  # 승인한 순간의 일차별 편성표를 얼린다
+    return v.model_dump(mode="json")
 
 
 @router.post("/projects/{pid}/unapprove")
-def unapprove(pid: str, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def unapprove(pid: str, by: ApproveGate) -> dict:
     _need(pid)
-    return _project_view(_wrap(deps.workflow.unapprove, pid, _by(x_operator)))
+    return _project_view(_wrap(deps.workflow.unapprove, pid, by))
 
 
 @router.get("/projects/{pid}/versions/{no}/export.{fmt}")
@@ -402,12 +427,12 @@ def export(pid: str, no: int, fmt: Literal["csv", "xlsx"]) -> Response:
     if fmt == "csv":
         return Response(to_csv(v), media_type="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
-    return Response(to_xlsx(v, p["title"]),
+    return Response(to_xlsx(v, p["title"], timetables_for(p, v)),
                     media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
-@router.post("/projects/{pid}/versions/{no}/documents", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/documents", status_code=202, dependencies=WORK)
 def make_documents(pid: str, no: int) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_documents, pid, no)
@@ -439,19 +464,19 @@ class MaterialBody(BaseModel):
     cross_check: bool = False      # c9b 기본 꺼짐 (Q1 결정)
 
 
-@router.post("/projects/{pid}/versions/{no}/materials", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/materials", status_code=202, dependencies=WORK)
 def make_material(pid: str, no: int, body: MaterialBody) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_material, pid, no, body.subject_id, body.cross_check)
 
 
-@router.post("/projects/{pid}/versions/{no}/debates/{debate_id}", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/debates/{debate_id}", status_code=202, dependencies=WORK)
 def open_debate(pid: str, no: int, debate_id: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_debate, pid, no, debate_id)
 
 
-@router.post("/projects/{pid}/versions/{no}/detail", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/detail", status_code=202, dependencies=WORK)
 def make_detail(pid: str, no: int) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_detail, pid, no)
@@ -462,9 +487,9 @@ class DeviationBody(BaseModel):
 
 
 @router.post("/projects/{pid}/versions/{no}/detail/resolve")
-def resolve_deviation(pid: str, no: int, body: DeviationBody, x_operator: Annotated[str | None, Header()] = None) -> dict:
+def resolve_deviation(pid: str, no: int, body: DeviationBody, by: Work) -> dict:
     _need(pid)
-    return _wrap(deps.workflow.resolve_deviation, pid, no, body.choice, _by(x_operator))
+    return _wrap(deps.workflow.resolve_deviation, pid, no, body.choice, by)
 
 
 @router.get("/projects/{pid}/versions/{no}/documents.pptx")
@@ -480,7 +505,7 @@ def documents_pptx(pid: str, no: int) -> Response:
                     headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
 
-@router.post("/projects/{pid}/versions/{no}/forms/{did}", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/forms/{did}", status_code=202, dependencies=WORK)
 def fill_form(pid: str, no: int, did: str) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_form_fill, pid, no, did)
@@ -499,7 +524,7 @@ def form_preview(pid: str, no: int, did: str) -> dict:
         raise HTTPException(404, str(e).strip("'")) from e
 
 
-@router.put("/projects/{pid}/versions/{no}/forms/{did}/preview")
+@router.put("/projects/{pid}/versions/{no}/forms/{did}/preview", dependencies=WORK)
 def form_update(pid: str, no: int, did: str, body: FormValues) -> dict:
     _need(pid)
     if deps.store.active_job(pid):
@@ -529,7 +554,7 @@ class SimBody(BaseModel):
     cross_check: bool = False
 
 
-@router.post("/projects/{pid}/versions/{no}/simulate", status_code=202)
+@router.post("/projects/{pid}/versions/{no}/simulate", status_code=202, dependencies=WORK)
 def simulate(pid: str, no: int, body: SimBody) -> dict:
     _need(pid)
     return _wrap(deps.workflow.start_simulation, pid, no, body.subjects, body.cross_check)
@@ -552,7 +577,7 @@ def get_job(jid: str) -> dict:
     return j | {"typical_s": deps.store.typical_seconds(j["kind"], p["mode"]) if p else None}
 
 
-@router.post("/jobs/{jid}/cancel", status_code=202)
+@router.post("/jobs/{jid}/cancel", status_code=202, dependencies=WORK)
 def cancel_job(jid: str) -> dict:
     j = deps.store.job(jid)
     if j is None:

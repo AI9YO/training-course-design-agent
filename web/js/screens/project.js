@@ -1,6 +1,7 @@
 import { api } from '../api.js';
 import { DEFAULT_NAME } from '../brand.js';
 import { STEP_ICON } from '../palette.js';
+import { applyLocks } from '../auth.js';
 import { STEPS, state } from '../state.js';
 import { badge, esc, icon, toast } from '../ui.js';
 import { renderDocuments } from './documents.js';
@@ -11,13 +12,16 @@ import { renderRevise } from './revise.js';
 import { renderApprove } from './approve.js';
 import { renderExports } from './exports.js';
 import { renderMaterials } from './materials.js';
+import { renderCalendar } from './calendar.js';
 
 const SCREENS = {
   documents: renderDocuments, rules: renderRules, conditions: renderConditions, generate: renderResults,
   revise: renderRevise, approve: renderApprove, experience: renderMaterials, exports: renderExports,
+  calendar: renderCalendar,   // 4단계 안의 하위 화면(일차별 편성표). 단계 줄에는 생성·검증으로 표시
 };
+const PARENT = { calendar: 'generate' };
 const STATUS = {
-  draft: ['규정 확인 전', 'warn'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
+  draft: ['규정 확인 전', 'gate'], rules_confirmed: ['조건 입력 전', 'info'], conditions_set: ['생성 전', 'info'],
   in_review: ['검토 중', 'calc'], approved: ['승인됨', 'pass'],
 };
 const KIND = { rules: '규정 추출', generate: '편성표 생성·검증', revise: '수정본 생성·검증', documents: '제출 서류 초안 작성', materials: '학습 자료 작성',
@@ -75,6 +79,7 @@ function renderRail(rail, p, step) {
   del.className = 'btn link sm del';
   del.type = 'button';
   del.innerHTML = `${icon('trash-2', 'sm')} 과정 삭제`;
+  del.dataset.perm = 'work';
   let armed = false;
   del.onclick = async () => {
     // 되돌릴 수 없는 동작: 브라우저 대화상자 대신 같은 자리에서 한 번 더 확인
@@ -122,22 +127,31 @@ export async function renderProject(r, main, rail) {
   state.project = p;
   document.title = `${p.job ? '(작업 중) ' : ''}${p.title} · ${state.brand?.name || DEFAULT_NAME}`;
   renderProjectBar(p);
-  renderRail(rail, p, r.step);
-  const st = stepState(p, r.step);
-  const s = STEPS.find((x) => x.id === r.step);
-  const head = jobCard(p) + decisionBar(p, r.step);
+  const railStep = PARENT[r.step] || r.step;
+  renderRail(rail, p, railStep);
+  if (!SCREENS[r.step]) {   // 주소의 단계 이름이 틀렸을 때(옛 링크·오타) 내부 오류 대신 안내
+    main.innerHTML = `<section class="card"><div class="empty-state">${icon('info', 'lg')}<h3>없는 단계 주소예요</h3>
+      <p>'${esc(r.step)}' 단계는 없어요. 왼쪽 단계 목록에서 골라 주세요.</p>
+      <a class="btn primary" href="#/p/${p.id}/documents">1단계 서류로${icon('arrow-right', 'sm')}</a></div></section>`;
+    return watchJob(p);
+  }
+  const st = stepState(p, railStep);
+  const s = STEPS.find((x) => x.id === railStep);
+  const head = jobCard(p) + decisionBar(p, railStep);
   if (!['done', 'ready'].includes(st)) {
     main.innerHTML = `${head}<section class="card"><div class="empty-state">${icon('lock', 'lg')}<h3>${esc(s.t)} 단계는 아직 열리지 않았어요</h3>
       <p>${esc(st)}.</p></div></section>`;
+    applyLocks(main);
     return watchJob(p);
   }
   main.innerHTML = head + '<div id="screen"></div>';
   await SCREENS[r.step](main.querySelector('#screen'), p, r);
+  applyLocks(main, r.step);   // 지금 계정이 할 수 없는 버튼 잠금
   arrive(main, p);
   watchJob(p);
 }
 
-/** 작업이 막 끝났으면 새 결과 자리(판정 → 첫 카드)에 노란 빛을 한 번 지나가게 한다 */
+/** 작업이 막 끝났으면 새 결과 자리(판정 → 첫 카드)에 쪽빛을 한 번 지나가게 한다 */
 function arrive(main, p) {
   let flag = '';
   try { flag = sessionStorage.getItem(`uca.arrive.${p.id}`) || ''; sessionStorage.removeItem(`uca.arrive.${p.id}`); } catch { return; }
@@ -156,7 +170,7 @@ function jobCard(p) {
       <div class="jh">${shuttle()}<div class="jtitle"><b>${esc(KIND[p.job.kind] || p.job.kind)}</b>
         <span class="jnow" id="job-now">${esc(p.job.progress || '대기 중')}</span></div>
         <span class="eta" id="job-eta"></span>
-        <button class="btn sm danger" type="button" id="job-cancel">${icon('circle-stop', 'sm')}작업 취소</button></div>
+        <button class="btn sm danger" type="button" id="job-cancel" data-perm="work">${icon('circle-stop', 'sm')}작업 취소</button></div>
       <div class="bar indet" id="job-bar"><i></i></div>
       <ol class="tl" id="job-tl"><li class="now">${icon('circle-dot')}<span>${esc(p.job.progress || '대기 중')}</span><time></time></li></ol>
       <p class="small muted mt-2">${p.mode === 'live' ? '이 화면을 떠나도 작업은 계속돼요. 끝나면 알려 드려요.' : '둘러보기 화면은 저장된 응답이라 금방 끝나요.'}

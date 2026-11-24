@@ -112,13 +112,13 @@ function simHtml(p, no) {
       ${sim.verdict.gates.map((g) => `<tr><td class="mono small">${g.id}</td><td>${esc(g.name)}</td><td>${badge(GATE[g.status] || 'info', g.status)}</td><td class="small">${esc(g.detail)}</td></tr>`).join('')}
       </tbody></table></div></div></details>
     <details class="sec" open><summary>${icon('git-compare', 'sm')}예측 vs 실측 ${src('calc')}${icon('chevron-down', 'chev')}</summary>
-      <div class="sec-body"><p class="small muted">노란 줄은 읽고 예측한 이해도와 실제 학습 결과가 다른 칸이에요.</p>
+      <div class="sec-body"><p class="small muted">빨간 줄은 읽고 예측한 이해도와 실제 학습 결과가 다른 칸이에요.</p>
       <div class="scroll"><table><thead><tr><th>학생</th><th>교과</th><th>예측</th><th>실측</th><th class="num">퀴즈</th><th>실습</th><th class="num">막힘</th><th class="num">추가 시간</th><th>충실도</th></tr></thead><tbody>
-      ${sim.rows.map((r) => `<tr class="${r.predicted && r.observed !== r.predicted ? 'yellow' : ''}"><td>${esc(r.persona)}</td><td class="small">${esc(r.subject)}</td>
+      ${sim.rows.map((r) => `<tr class="${r.predicted && r.observed !== r.predicted ? 'risk' : ''}"><td>${esc(r.persona)}</td><td class="small">${esc(r.subject)}</td>
         <td>${r.predicted ? LVK[r.predicted] : '—'}</td><td><b>${LVK[r.observed]}</b></td><td class="num mono">${Math.round(r.quiz_rate * 100)}%</td>
         <td>${r.practice_done ? badge('pass', '완료') : badge('warn', '미완료')}</td>
         <td class="num small" title="${esc(r.stuck_detail.map((x) => `${x.where}: ${x.reason}`).join(' / '))}">${r.stuck || ''}</td>
-        <td class="num mono">${r.extra_hours}h</td><td class="small">${r.fidelity ? badge('warn', '확인 필요') : '정상'}</td></tr>`).join('')}
+        <td class="num mono">${r.extra_hours}h</td><td class="small">${r.fidelity ? badge('clue', '확인 필요') : '정상'}</td></tr>`).join('')}
       </tbody></table></div>
       ${(p.data.calibration_log || []).length > 1 ? `<p class="small muted">누적 적중률: ${(p.data.calibration_log).map((x) => `v${x.version} ${x.hit_rate === null ? '—' : Math.round(x.hit_rate * 100) + '%'}`).join(' · ')}</p>` : ''}
       </div></details>`;

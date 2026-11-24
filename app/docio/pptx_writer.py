@@ -14,6 +14,7 @@ from pptx.util import Emu, Pt
 
 from app.agents.writers import BLOCKS, PLACEHOLDER
 from app.core.models import Version
+from app.docio.style import pptx_font, pptx_table, pptx_widen
 
 ACCENT = RGBColor(0x2B, 0x55, 0xC8)
 WARN = RGBColor(0xA8, 0x64, 0x00)
@@ -36,6 +37,7 @@ def _title(slide, text: str) -> None:
     for p in slide.shapes.title.text_frame.paragraphs:
         for r in p.runs:
             r.font.bold, r.font.size, r.font.color.rgb = True, Pt(28), ACCENT
+    pptx_font(slide.shapes.title.text_frame)
 
 
 def _body(slide, lines: list[str]) -> None:
@@ -45,16 +47,21 @@ def _body(slide, lines: list[str]) -> None:
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.text = line
         p.font.size = Pt(18 if len(lines) <= 5 else 15)
+        p.space_after = Pt(6)
         if PLACEHOLDER.search(line):
             p.font.color.rgb = WARN
+    pptx_font(tf)
 
 
 def to_pptx(v: Version, title: str, draft: dict) -> bytes:
     prs = Presentation()
+    old_width = prs.slide_width
     prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)   # 16:9
     s = prs.slides.add_slide(prs.slide_layouts[0])
     s.shapes.title.text = title
-    s.placeholders[1].text = f"훈련과정 운영계획 발표 (초안) · 편성표 v{v.no}"
+    s.placeholders[1].text = f"훈련과정 운영계획 발표 (초안)\n편성표 v{v.no}"   # 짧은 두 줄(가운데)
+    pptx_font(s.shapes.title.text_frame)
+    pptx_font(s.placeholders[1].text_frame)
 
     for key in FLOW:
         s = prs.slides.add_slide(prs.slide_layouts[1])
@@ -74,15 +81,13 @@ def to_pptx(v: Version, title: str, draft: dict) -> bytes:
                         f"{h.total:g} ({h.theory:g}/{h.practice:g}/{h.project:g})"]
                 for j, val in enumerate(vals):
                     tbl.cell(i, j).text = val
-            for r in tbl.rows:
-                for c in r.cells:
-                    for p in c.text_frame.paragraphs:
-                        p.font.size = Pt(11)
+            pptx_table(tbl, size=11)
 
     needed = draft.get("operator_needed", [])
     s = prs.slides.add_slide(prs.slide_layouts[1])
     _title(s, f"발표 전 확인 필요 ({len(needed)}건) — 발표본에서 삭제")
     _body(s, [f"☐ {n}" for n in needed[:12]] or ["확인이 필요한 빈칸이 없습니다."])
+    pptx_widen(prs, old_width)
     buf = io.BytesIO()
     prs.save(buf)
     return buf.getvalue()

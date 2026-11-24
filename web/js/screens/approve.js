@@ -34,7 +34,7 @@ export async function renderApprove(el, p, r) {
       <ul class="cklist">
         ${item(p.status !== 'draft', '규정 확인 관문', p.status !== 'draft' ? '운영자가 규정을 확인했어요' : '2단계 규정 확인 관문을 아직 통과하지 않았어요')}
         ${item(req === null ? null : req === 0, '필수 규정 위반', req === null ? '검사 결과 없음' : req === 0 ? '0건 — 코드 검사 통과' : `${req}건 남아 있어요`)}
-        ${item(vd ? vd.passed : null, '설계 판정', vd ? (vd.passed ? `통과 · 학습자 평균 ${vd.avg.toFixed(2)}` : [...vd.rules.reasons, ...vd.learners.reasons].join(' / ')) : '검증 결과가 없어요')}
+        ${item(vd ? vd.passed : null, '설계 판정', vd ? (vd.passed ? (vd.coverage ? `통과 · 커버 대상 ${vd.coverage.covered.length}명 수료 가능` : `통과 · 학습자 평균 ${vd.avg.toFixed(2)}`) : [...vd.rules.reasons, ...vd.learners.reasons].join(' / ')) : '검증 결과가 없어요')}
         ${item(draft || formNeed ? need === 0 : null, '남은 [확인 필요]', draft || formNeed ? (need ? `${need}건 — 8단계 제출 서류에서 채워 주세요` : '없어요') : '초안·서식을 아직 만들지 않았어요(승인 뒤에 만들어도 돼요)')}
       </ul>
       ${vd && vd.warnings.length ? `<div class="warns"><b>경고 (합격에는 영향 없음)</b><ul>${vd.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
@@ -45,7 +45,7 @@ export async function renderApprove(el, p, r) {
         <p class="small">${esc(v.approved.by || '이름 없음')} · ${fmtTime(v.approved.at)}</p>
         ${v.approved.note ? `<blockquote>${esc(v.approved.note)}</blockquote>` : ''}</div></div>
       <div class="row"><a class="btn primary" href="#/p/${p.id}/exports">${icon('package', 'sm')}제출 서류 만들기</a>
-        <button class="btn" type="button" id="unapprove">승인 취소</button></div>
+        <button class="btn" type="button" id="unapprove" data-perm="approve">승인 취소</button></div>
     </section>`
     : approvedNo ? `
     <section class="card"><p>${icon('info', 'sm')} v${approvedNo}이 이미 승인돼 있어요. 다른 버전을 승인하려면 먼저
@@ -57,7 +57,7 @@ export async function renderApprove(el, p, r) {
       <p class="small muted" id="note-err" role="alert"></p>
     </section>
     <div class="sticky-foot">${icon('lock', 'sm')}<span class="small">승인하면 관문 기록에 이름과 시각이 남아요.</span><span class="grow"></span>
-      <button class="btn primary lg" type="button" id="approve" ${v.status !== 'validated' ? 'disabled' : ''}>${icon('badge-check', 'sm')}v${no} 승인하기</button></div>`}
+      <button class="btn primary lg" type="button" id="approve" data-perm="approve" ${v.status !== 'validated' ? 'disabled' : ''}>${icon('badge-check', 'sm')}v${no} 승인하기</button></div>`}
     <details class="sec"><summary>${icon('clock', 'sm')}관문 기록 <span class="muted small">${p.gates.length}건</span>${icon('chevron-down', 'chev')}</summary>
       <div class="sec-body"><ol class="gatelog">${p.gates.map((g) => `<li><time class="mono small">${fmtTime(g.at)}</time><b>${esc(GATE[g.gate] || g.gate)}</b>
         <span class="small">${esc(g.by)}${g.note ? ` · ${esc(g.note)}` : ''}</span></li>`).join('') || '<li class="muted">없음</li>'}</ol></div></details>`;

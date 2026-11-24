@@ -49,11 +49,26 @@ def student_view(cur: Curriculum) -> list[dict]:
     return out
 
 
+def with_entry_knowledge(p: PersonaSpec, entry: list[str]) -> PersonaSpec:
+    """입과 조건(사전과정 이수 등)으로 모든 참여자가 갖추는 지식을 페르소나에 더한다.
+
+    선발·사전과정을 거쳐 들어온 학생만 실제 수강생이므로, 그 지식은 '아는 것'으로 옮기고 '모르는 것'에서 뺀다.
+    프로필·선수 지식 확인·충실도 검사가 모두 같은 페르소나를 보게 여기서 한 번만 바꾼다.
+    """
+    entry = [e.strip() for e in entry if e and e.strip()]
+    if not entry or "*" in p.knows:
+        return p
+    known = {norm(e) for e in entry}
+    knows = list(dict.fromkeys([*p.knows, *entry]))
+    doesnt = [d for d in p.doesnt_know if not _match(d, known)]
+    return p.model_copy(update={"knows": knows, "doesnt_know": doesnt})
+
+
 class LearnerToolbox(Toolbox):
     def __init__(self, cur: Curriculum, c: Conditions, persona: PersonaSpec):
         super().__init__()
         self.agent = f"학생 에이전트 · {persona.name}"
-        self.c, self.p = c, persona
+        self.c, self.p = c, with_entry_knowledge(persona, c.entry_knowledge)
         self.view = student_view(cur)
         self.subjects = {s["id"]: s for s in self.view}
         self.order = [s["id"] for s in self.view]
@@ -121,14 +136,20 @@ class LearnerToolbox(Toolbox):
     # ── 보기 ──
     def get_my_profile(self) -> dict:
         p = self.p
-        return {"name": p.name, "profile": p.profile, "knows": p.knows or ["(설명 참고)"],
-                "doesnt_know": p.doesnt_know, "review_hours_per_day": p.review_hours,
-                "review_hours_per_new_concept": concept_hours(p), "cares_about": p.cares_about}
+        out = {"name": p.name, "profile": p.profile, "knows": p.knows or ["(설명 참고)"],
+               "doesnt_know": p.doesnt_know, "review_hours_per_day": p.review_hours,
+               "review_hours_per_new_concept": concept_hours(p), "cares_about": p.cares_about}
+        if self.c.selection or self.c.entry_knowledge:
+            out["how_i_got_in"] = {"selection": self.c.selection or "(없음)",
+                                   "learned_before_start": self.c.entry_knowledge,
+                                   "note": "나는 이 선발·입과 준비를 거쳐 들어왔다. learned_before_start는 이미 knows에 들어 있다."}
+        return out
 
     def view_course(self) -> dict:
         c = self.c
         return {"course": c.course_name, "target": c.target, "total_hours": c.total_hours,
                 "hours_per_week": weekly_hours(c), "purpose": c.purpose,
+                "learning_support": c.support_plan or "(안내 없음)",
                 "subjects": [{"id": s["id"], "title": s["title"], "weeks": f"{s['week_start']}~{s['week_end']}",
                               "hours": s["hours"], "category": s["category"]} for s in self.view]}
 

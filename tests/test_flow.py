@@ -60,7 +60,7 @@ def test_full_design_loop_demo(quick_client):
     assert "job_code" not in pf                                    # 서류에 없는 인용 → 버림
     assert d["conditions"]["class_size"] == 30
     r = client.put(f"/api/projects/{pid}/conditions", json={"conditions": d["conditions"], "roster": d["roster"],
-                                                             "runs": 2, "threshold": 3.1}).json()
+                                                             "runs": 2, "threshold": 3.0}).json()
     assert not [x for x in r["preflight"] if x["level"] == "fail"], r["preflight"]
     assert r["estimate"]["calls"]["persona"] == 8
 
@@ -129,7 +129,7 @@ def test_full_design_loop_demo(quick_client):
     assert csv.status_code == 200 and "교과" in csv.content.decode("utf-8-sig")
     xl = client.get(f"/api/projects/{pid}/versions/2/export.xlsx")
     wb = load_workbook(io.BytesIO(xl.content))
-    assert wb.sheetnames == ["편성표", "규정 검사", "페르소나 평가", "판정", "지적"]
+    assert wb.sheetnames == ["편성표", "일차별 편성표", "훈련일 목록", "규정 검사", "페르소나 평가", "판정", "지적"]
 
     # ⑧ 제출 서류 초안 + 제출 전 확인 목록 + DOCX
     j = wait(client, client.post(f"/api/projects/{pid}/versions/2/documents").json())
@@ -197,3 +197,14 @@ def test_persona_input_hides_intent_and_rationale():
                           demo_conditions(), CallContext(step="persona:a"))
     assert "비밀 이유" not in seen["user"] and "최고의 과정" not in seen["user"]
     assert demo_conditions().design_intent not in seen["user"]
+
+
+def test_journal_completion_thresholds_50_70():
+    from app.core.verdict import journal_completion
+
+    def j(low, n=10):
+        return [{"understanding": "하"}] * low + [{"understanding": "중"}] * (n - low)
+    assert journal_completion(j(4)) == "ok"       # 40%
+    assert journal_completion(j(5)) == "risk"     # 50% 이상 → 위험
+    assert journal_completion(j(6)) == "risk"
+    assert journal_completion(j(7)) == "no"       # 70% 이상 → 불가

@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import re
 
+from app.agents.agentic.learner import with_entry_knowledge
 from app.agents.agentic.runtime import Tool, Toolbox
 from app.agents.design import _rules_brief
 from app.core import agent_checks as ac
@@ -19,6 +20,7 @@ from app.core.models import (
     CoursePlan,
     Curriculum,
     HourSplit,
+    PersonaSpec,
     ProficiencyMethod,
     QuizQuestion,
     Rule,
@@ -68,9 +70,10 @@ class GeneratorToolbox(Toolbox):
     def __init__(self, c: Conditions, rules: list[Rule], *, notice_summary: dict | None = None,
                  criteria: list[dict] | None = None, domain: dict | None = None, articles: list[dict] = (),
                  announcement: str = "", parent: Curriculum | None = None, feedback: list[str] = (),
-                 locks: list[str] = ()):
+                 locks: list[str] = (), roster: list[PersonaSpec] = (), must_fix: dict[str, str] | None = None):
         super().__init__()
         self.c, self.rules = c, rules
+        self.roster = [p for p in roster if p.status == "active"]
         self.notice_summary, self.criteria, self.domain = notice_summary or {}, criteria or [], domain or {}
         self.articles = list(articles)                 # 조문 검색 풀 (내장 + 올린 규정)
         self.passages = [{"text": p.strip()} for p in re.split(r"\n\s*\n", announcement or "") if p.strip()]
@@ -88,7 +91,9 @@ class GeneratorToolbox(Toolbox):
             self.cur = parent.model_copy(deep=True)
             for s in self.subs:
                 s.predicted, s.observed = {}, None
-        else:
+        if must_fix:
+            self.must_fix = dict(must_fix)             # 2회차 표적 수정: check_coverage가 손대지 않으면 FAIL
+        if parent is None:
             self.cur = Curriculum(title=c.course_name or c.target_job, courses=[Course(
                 name=c.course_name or c.target_job or "과정", job_code=c.job_code, start_date=c.start_date,
                 end_date=end_date(c), days_per_week=c.days_per_week, daily_hours=c.daily_hours,
@@ -212,7 +217,10 @@ class GeneratorToolbox(Toolbox):
             "course": {"course_name": c.course_name, "target_job": c.target_job, "total_hours": c.total_hours,
                        "months": c.months, "days_per_week": c.days_per_week, "daily_hours": c.daily_hours,
                        "start_date": c.start_date, "class_size": c.class_size, "track": c.track},
-            "learners": {"target": c.target, "non_major_ratio": c.non_major_ratio},
+            "learners": {"target": c.target, "non_major_ratio": c.non_major_ratio,
+                         "selection": c.selection or "(없음)", "entry_knowledge": c.entry_knowledge,
+                         "support_plan": c.support_plan or "(없음)"},
+            **self._coverage_brief(),
             "purpose": c.purpose, "required_subjects": c.required_subjects,
             "design_intent": c.design_intent or "(없음)",
             "notice_summary": self.notice_summary,
@@ -220,6 +228,27 @@ class GeneratorToolbox(Toolbox):
             "announcement_uploaded": bool(self.passages),
             "revision": {"feedback": len(self.feedback), "must_fix": self.must_fix, "locks": self.locks} if self.revise else None,
         }
+
+    def _coverage_brief(self) -> dict:
+        """커버 범위 (docs/설계_커버리지_판정.md §3): 가장 약한 커버 대상이 수료할 수 있게 설계한다."""
+        if not self.roster:
+            return {}
+
+        def card(p: PersonaSpec) -> dict:
+            return {"name": p.name, "level": p.level, "profile": p.profile, "knows": p.knows,
+                    "doesnt_know": p.doesnt_know, "review_hours_per_day": p.review_hours}
+
+        cover = sorted((with_entry_knowledge(p, self.c.entry_knowledge) for p in self.roster if p.scope == "cover"),
+                       key=lambda p: p.level)
+        support = [with_entry_knowledge(p, self.c.entry_knowledge) for p in self.roster if p.scope == "support"]
+        return {"coverage": {
+            "rule": "커버 대상은 전원 수료할 수 있어야 합격이다. design_for(가장 약한 커버 대상)가 수료할 수 있게 진도·선수 지식·보충을 설계한다.",
+            "design_for": card(cover[0]) if cover else None,
+            "covered": [p.name for p in cover],
+            "support": [card(p) for p in support],
+            "support_note": "불가피하게 포함한 학생이다. 판정 조건은 아니지만 보충 경로(보충 실습·보충 방법)로 도울 것. 이 학생에 맞춰 전체 진도를 늦추지는 않는다." if support else "",
+            "excluded_by_selection": [p.name for p in self.roster if p.scope == "exclude"],
+        }}
 
     def get_rules(self) -> dict:
         c = self.c

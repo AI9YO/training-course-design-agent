@@ -3,7 +3,8 @@
 ① 생성 에이전트가 도구로 편성표를 만들고 check_*로 스스로 점검 → finish
 ② 완료 관문: finish 도구 안에서 check_* FAIL이면 거부 (코드)
 ③ 검증 에이전트 1명 + 학생 에이전트 N명이 동시에, 블라인드 보기로 검토
-④ 반려 판단(코드): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄
+④ 반려 판단(코드, 판정과 같은 기준): 수료 불가 · 3명 이상 '하'인 교과 · 근거 있는 치명적 판단형 규정 위반 → ①로 1회 돌려보냄.
+   학생은 커버 대상(scope)만 본다(docs/설계_커버리지_판정.md). 반려 뒤 결과가 더 나쁘면 더 나은 편성표를 쓴다.
 ⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
 
 현업 모드(AgentInputs.practitioner): ③에 현업 에이전트가 함께 돌고, 현업 지적(근거 있는 치명적 + 개선권장)이 있으면
@@ -27,12 +28,14 @@ from app.agents.agentic.validator import ValidatorToolbox
 from app.agents.design import _prompt
 from app.core import agent_checks as ac
 from app.core.models import Conditions, Curriculum, PersonaResult, PersonaSpec, ReviewResult, Rule
-from app.core.verdict import aggregate_learner, hard_subjects, learner_weights
+from app.core.verdict import JOURNAL_NO, aggregate_learner, hard_subjects, learner_avg, learner_weights
 from app.llm.base import CallContext, Provider
 
 MAX_REJECTIONS = 1
 BORDERLINE = 0.1          # 가중 평균이 기준 ±0.1 안쪽이면 학생 평가를 한 번 더
+EDGE_MARGIN = 0.1         # 커버 대상의 일지 '하' 비율이 수료 불가 경계(JOURNAL_NO) ±0.1 안이면 그 학생만 한 번 더
 MAX_ROUNDS = 3
+MAX_MUST_FIX_LOW = 3   # 수료 불가 반려에서 학생 '하' 교과 중 '반드시 고칠 교과'로 지정하는 최대 수
 GEN_MAX_TURNS = 90
 STUDENT_MAX_TURNS = 60
 VALIDATOR_MAX_TURNS = 40
@@ -63,6 +66,8 @@ class AgentInputs:
     parent: Curriculum | None = None
     feedback: list[str] = field(default_factory=list)
     locks: list[str] = field(default_factory=list)
+    must_fix: dict[str, str] = field(default_factory=dict)   # 2회차 표적 수정: 교과 id → 이유 (진단에서)
+    max_rejections: int | None = None                         # None = MAX_REJECTIONS
     practitioner: bool = False          # 현업 에이전트 모드 (pipeline == "agent_practitioner")
     student_reject: bool = False        # 현업 우선이어도 학생 사유로 반려 (같은 1회 라운드)
 
@@ -131,7 +136,7 @@ class Pipeline:
         i = self.inp
         gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
                                domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
-                               feedback=i.feedback, locks=i.locks)
+                               feedback=i.feedback, locks=i.locks, roster=i.roster, must_fix=i.must_fix)
         rec = self._recorder("생성 에이전트", self.tracer)
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
@@ -142,8 +147,9 @@ class Pipeline:
             if not gen.finished:
                 notes.append(f"생성 에이전트가 완료하지 못함({s.stop_reason}) — 그때까지의 편성표로 검증했어요.")
             v = await self.validate(gen.cur, gen.report())
-            while len(rejections) < MAX_REJECTIONS and gen.finished:
-                items, must_fix, reasons = self._reject_items(gen.cur, v)
+            items, must_fix, reasons = self._reject_items(gen.cur, v)
+            best = (self._rank(v, reasons), gen.cur.model_copy(deep=True), v)
+            while len(rejections) < (i.max_rejections or MAX_REJECTIONS) and gen.finished:
                 if not reasons:
                     break
                 rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
@@ -154,6 +160,12 @@ class Pipeline:
                 if not gen.finished:
                     notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
                 v = await self.validate(gen.cur, gen.report())
+                items, must_fix, reasons = self._reject_items(gen.cur, v)
+                if (rank := self._rank(v, reasons)) > best[0]:
+                    best = (rank, gen.cur.model_copy(deep=True), v)
+            if best[2] is not v:
+                notes.append("마지막 반려 뒤 수정본이 더 나빠서(커버 판정·반려 사유 기준) 앞선 더 나은 편성표와 검증 결과를 썼어요.")
+                gen.cur, v = best[1], best[2]
         if gen.unresolved:
             notes.append(f"생성 에이전트가 고치지 못한 문제: {gen.unresolved}")
         notes += v.student_warnings
@@ -171,6 +183,25 @@ class Pipeline:
             lines.append(f"[잠금] 다음 교과는 바꾸지 마세요: {', '.join(self.inp.locks)}")
         return "\n\n".join(lines)
 
+    def _scope(self, persona_id: str) -> str:
+        return next((p.scope for p in self.inp.roster if p.id == persona_id), "cover")
+
+    def _covered(self, v: Validation) -> list[PersonaResult]:
+        return [p for p in v.personas if self._scope(p.persona_id) == "cover"]
+
+    @staticmethod
+    def _low_share(p: PersonaResult) -> float:
+        return sum(lv == "low" for lv in p.levels.values()) / max(len(p.levels), 1)
+
+    def _edge(self, v: Validation) -> list[PersonaResult]:
+        """수료는 가능하지만 '하' 비율이 경계(JOURNAL_NO - EDGE_MARGIN) 이상인 커버 대상 — 1회차 여유를 위해 한 번 더 다듬는다."""
+        return [p for p in self._covered(v) if p.completion != "no" and self._low_share(p) >= JOURNAL_NO - EDGE_MARGIN]
+
+    def _rank(self, v: Validation, reasons: list[str]) -> tuple:
+        """검증 결과 비교용 (클수록 좋음): 반려 사유 없음 → 커버 대상 수료 불가 적음 → 경계 학생 적음 → 사유 적음 → 가중 평균."""
+        uncovered = sum(p.completion == "no" for p in self._covered(v))
+        return (not reasons, -uncovered, -len(self._edge(v)), -len(reasons), learner_avg(v.personas, v.weights))
+
     def _priority_note(self) -> str:
         if not self.inp.practitioner:
             return ""
@@ -181,29 +212,55 @@ class Pipeline:
                 "보충 수업·기초 자료·수준별 지원(set_proficiency_methods)으로 해결하세요.")
 
     def _reject_items(self, cur: Curriculum, v: Validation) -> tuple[list[dict], dict[str, str], list[str]]:
+        """반려 사유는 판정(verdict.judge)의 학습자 축과 같은 기준(학생은 커버 대상만). 현업 모드는 우선순위에 따라 학생 사유를 건너뛰고 현업 지적을 더한다."""
         ids = {s.name: s.id for c in cur.courses for s in c.subjects}
         items, must_fix, reasons = [], {}, []
         if not self.inp.student_rejects:       # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
             return self._practitioner_reject(ids, v, items, must_fix, reasons)
-        impossible = [p for p in v.personas if p.completion == "no"]
-        if impossible:
-            reasons.append("수료 불가 학생: " + ", ".join(p.name for p in impossible))
-            for p in impossible:
+
+        def gap_items(ps, label=""):
+            return [{"source": f"학생 · {p.name}{label}", "problem": g["problem"], "suggestion": g["suggestion"]}
+                    for p in ps for g in p.issues]
+
+        covered = self._covered(v)
+        uncovered = [p for p in covered if p.completion == "no"]
+        edge = self._edge(v)
+        if edge:
+            reasons.append("커버 대상 수료 경계(여유 부족): " + ", ".join(f"{p.name} '하' {self._low_share(p):.0%}" for p in edge))
+        uncovered = uncovered + edge          # 아래 반드시 고칠 교과·지적은 경계 학생도 함께 본다
+        if uncovered:
+            if uncovered != edge:
+                reasons.insert(0, "커버 대상 수료 불가: " + ", ".join(p.name for p in uncovered if p not in edge))
+            for p in uncovered:
                 for g in p.issues:
                     if g["severity"] == "critical" and g["subject"] in ids:
                         must_fix.setdefault(ids[g["subject"]], f"{p.name} 수료 불가 원인")
-                items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]} for g in p.issues]
-        for title, names in hard_subjects(v.personas).items():
-            reasons.append(f"{title}: 학생 {len(names)}명이 이해도 '하'")
+            # 수료 못 하는 학생들이 '하'로 본 교과를 가중치 합이 큰 순으로
+            # (학생 한 명 순서로 고르면 전공자 1명이 비전공자 3명보다 가중치가 커서 엉뚱한 교과가 먼저 뽑힌다)
+            votes: dict[str, list[PersonaResult]] = {}
+            for p in uncovered:
+                for title, lv in p.levels.items():
+                    if lv == "low" and title in ids:
+                        votes.setdefault(title, []).append(p)
+            ranked = sorted(votes.items(), key=lambda kv: -sum(v.weights.get(p.persona_id, 0) for p in kv[1]))
+            for title, ps in ranked[:MAX_MUST_FIX_LOW]:
+                must_fix.setdefault(ids[title], f"이해도 '하' (수료 불가·경계): {', '.join(p.name for p in ps)}")
+            items += gap_items(uncovered)
+        for title, names in hard_subjects(covered).items():
+            reasons.append(f"{title}: 커버 대상 {len(names)}명이 이해도 '하'")
             if title in ids:
-                must_fix.setdefault(ids[title], f"학생 {len(names)}명 이해도 '하'")
+                must_fix.setdefault(ids[title], f"커버 대상 {len(names)}명 이해도 '하'")
             items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
-                      for p in v.personas for g in p.issues if g["subject"] == title]
+                      for p in covered for g in p.issues if g["subject"] == title]
         for b in v.blocking_review:
             reasons.append(f"판단형 규정 치명적 위반: {b['problem']}")
             if b["subject"] in ids:
                 must_fix.setdefault(ids[b["subject"]], "판단형 규정 위반")
             items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
+        if reasons:
+            # 불가피 포함 학생은 반려 사유가 아니지만, 고칠 때 보충 경로를 함께 챙기도록 지적만 넘긴다
+            support = [p for p in v.personas if self._scope(p.persona_id) == "support" and p.completion == "no"]
+            items += gap_items(support, " (불가피 포함 — 보충 경로로 돕기)")
         if self.inp.practitioner:
             return self._practitioner_reject(ids, v, items, must_fix, reasons)
         return self._dedupe(items), must_fix, reasons
@@ -283,8 +340,12 @@ class Pipeline:
             await s.send("수강을 시작하세요. 내 프로필부터 확인하세요.")
         return tb.run_result()
 
+    def _borderline(self, roster: list[PersonaSpec], runs: dict[str, list[dict]]) -> list[PersonaSpec]:
+        """커버 대상 중 수료 판정이 경계에 있는 학생 — 이들만 한 번 더 평가해 다수결을 안정시킨다."""
+        return [p for p in roster if p.scope == "cover" and _borderline_runs(runs[p.id])]
+
     async def _students(self, cur: Curriculum):
-        roster = self.inp.roster
+        roster = [p for p in self.inp.roster if p.scope != "exclude"]     # 선발에서 제외한 학생은 평가하지 않는다
         runs: dict[str, list[dict]] = {p.id: [] for p in roster}
         weights = learner_weights({p.id: p.group for p in roster}, self.inp.conditions.non_major_ratio)
 
@@ -305,18 +366,35 @@ class Pipeline:
             personas, insufficient = aggregate()
         rounds = 1
         while rounds < MAX_ROUNDS and personas:
-            tw = sum(weights.get(p.persona_id, 0) for p in personas) or 1
-            avg = sum(p.avg * weights.get(p.persona_id, 0) for p in personas) / tw
-            if abs(avg - self.inp.threshold) > BORDERLINE:
+            avg = learner_avg(personas, weights)
+            if abs(avg - self.inp.threshold) <= BORDERLINE:            # 평균이 기준 근처: 전원 한 번 더
+                self.progress(f"③ 기준 근처({avg:.2f}) — 학생 평가 {rounds + 1}회차")
+                await round_(roster)
+            elif shaky := self._borderline(roster, runs):              # 수료 판정이 경계인 커버 대상만 한 번 더
+                self.progress(f"③ 수료 판정 경계({', '.join(p.name for p in shaky)}) — 학생 평가 {rounds + 1}회차")
+                await round_(shaky)
+            else:
                 break
-            self.progress(f"③ 기준 근처({avg:.2f}) — 학생 평가 {rounds + 1}회차")
-            await round_(roster)
             personas, insufficient = aggregate()
             rounds += 1
         journals = [{"persona_id": pid, "run": n + 1, **{k: r[k] for k in ("finished", "journal", "gaps", "fidelity")},
                      "scores": r.get("scores"), "completion": r.get("completion"), "summary": r.get("summary", "")}
                     for pid, rs in runs.items() for n, r in enumerate(rs)]
         return personas, insufficient, journals, weights
+
+
+def _low_share(run: dict) -> float:
+    j = run.get("journal") or []
+    return sum(e["understanding"] == "하" for e in j) / max(len(j), 1)
+
+
+def _borderline_runs(rs: list[dict]) -> bool:
+    """수료 판정이 실행마다 갈리거나, 일지 '하' 비율이 수료 불가 경계 근처면 True (1회 실행 안정성)."""
+    valid = [r for r in rs if r.get("finished") and not r.get("fidelity", {}).get("excluded")]
+    if not valid:
+        return False
+    nos = {r.get("completion") == "불가" or _low_share(r) >= JOURNAL_NO for r in valid}
+    return len(nos) > 1 or any(abs(_low_share(r) - JOURNAL_NO) <= EDGE_MARGIN for r in valid)
 
 
 def run_generate(provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext], progress: Callable[[str], None],

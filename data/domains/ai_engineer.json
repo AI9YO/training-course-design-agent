@@ -24,6 +24,7 @@
   "personas": [
     {
       "id": "nonmajor",
+      "level": 1,
       "name": "완전 비전공자",
       "profile": "인문계 졸업, 코딩 경험 없음. AI 붐을 보고 개발자로 진로를 바꾸려 함.",
       "group": "non_major",
@@ -34,6 +35,7 @@
     },
     {
       "id": "beginner",
+      "level": 2,
       "name": "타 전공 + 코딩 입문",
       "profile": "경영학 전공, 엑셀·Python 기초 강의를 들어 봄. 데이터 직무에 관심.",
       "group": "non_major",
@@ -44,6 +46,7 @@
     },
     {
       "id": "csmajor",
+      "level": 4,
       "name": "컴퓨터공학 전공자",
       "profile": "자료구조·알고리즘·Python은 익숙하지만 머신러닝은 수업 하나 들은 정도. 경쟁력 있는 AI 포트폴리오가 목표.",
       "group": "major",
@@ -54,6 +57,7 @@
     },
     {
       "id": "career_change",
+      "level": 3,
       "name": "비개발 직군 전직자",
       "profile": "마케팅 데이터 분석 3년 경력. SQL·엑셀은 능숙하지만 모델 개발 경험은 없음.",
       "group": "non_major",

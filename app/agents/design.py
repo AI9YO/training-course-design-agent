@@ -320,6 +320,7 @@ class SuggestedPersona(BaseModel):
     name: str = Field(description="짧은 유형 이름 (예: 고졸 QA 경력자)")
     profile: str
     reason: str
+    level: int = Field(default=2, ge=1, le=5, description="준비도 1~5: 1 코딩 경험 없음, 2 입문 강의 수준, 3 인접 직무·약한 코딩, 4 전공 기초 탄탄, 5 실무 경험")
 
 
 class SuggestOut(BaseModel):
@@ -329,7 +330,7 @@ class SuggestOut(BaseModel):
 def suggest_personas(provider: Provider, c: Conditions, roster: list[PersonaSpec], ctx: CallContext) -> list[dict]:
     user = (f"[과정 조건] 대상: {c.target}, 비전공자 비율 {c.non_major_ratio}%, 목적: {c.purpose}, 목표 직무: {c.target_job}, "
             f"총 {c.total_hours}시간 · {c.months:g}개월 · 1일 {c.daily_hours:g}시간\n"
-            f"[기존 명단]\n" + "\n".join(f"- {p.name}: {p.profile}" for p in roster))
+            f"[기존 명단]\n" + "\n".join(f"- {p.name} (준비도 {p.level}): {p.profile}" for p in roster))
     r = provider.ask(_prompt("persona_suggest"), user, SuggestOut, tier="quick", ctx=ctx)
     return [p.model_dump() for p in r.personas[:3]]
 

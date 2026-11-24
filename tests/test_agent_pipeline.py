@@ -39,7 +39,7 @@ def setup(tmp_path, policies=pol.DEMO):
         if r.get("merge_flag") == "missing_suspect":
             wf.decide_rule(p["id"], r["id"], "apply", "op")
     wf.confirm_rules(p["id"], "op")
-    wf.set_conditions(p["id"], demo_conditions(), base_roster("game_dev"), runs=1, threshold=3.1)
+    wf.set_conditions(p["id"], demo_conditions(), base_roster("game_dev"), runs=1, threshold=3.0)
     return wf, p["id"]
 
 
@@ -267,3 +267,134 @@ def test_tracer_is_noop_without_key(monkeypatch):
     assert t.run is None
     t.child("y").log("z", "tool", {}, {})
     t.end({})
+
+
+# ── 반려 기준을 판정과 맞춤 ──
+
+def _scored_student(before: int, after: int, who=("nonmajor", "beginner", "career_change")):
+    """보충(SUPPLEMENT) 전후로 who(비전공 학생) 점수가 before → after. 전공자는 늘 4점·이해도 '상'."""
+    def make(tb):
+        def run(message, act):
+            act("get_my_profile", why="프로필")
+            fixed = any(pol.SUPPLEMENT in s["topics"] for s in tb.view)
+            score = ((after if fixed else before) if tb.p.id in who else 4)
+            level = "하" if score <= 2 else "중" if score == 3 else "상"
+            for sid in tb.order:
+                s = act("view_subject", why="수강", subject_id=sid)
+                args = {"subject_id": sid, "understanding": level, "workload": "적정"}
+                if s["quiz_questions"]:
+                    act("view_quiz", why="퀴즈", subject_id=sid)
+                    args["quiz_fit"] = "적절"
+                act("write_journal", why="일지", **args)
+                if level == "하" and sid == tb.order[2]:
+                    act("report_gap", why="막힘", subject_id=sid, issue="진도가 빠름", reason="기초 없음",
+                        severity="중간", suggestion="실습 8시간 추가")
+            act("finish", why="끝", scores={k: score for k in ("difficulty", "workload", "flow", "career", "motivation")},
+                completion="가능", summary="-")
+        return run
+    return make
+
+
+def test_rejection_when_covered_learner_cannot_complete(tmp_path):
+    """커버 대상이 수료 불가면 반려 → 고친 뒤 커버 대상 전원 수료 가능이면 합격 (판정과 같은 기준)."""
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=_scored_student(2, 4),
+                                       validator=pol.validator_policy))
+    j = wait(wf.store, wf.start_generation(pid))
+    assert j["status"] == "done", j
+    v = wf.store.version(pid, 1)
+    assert len(v.rejections) == 1 and v.rejections[0]["reasons"][0].startswith("커버 대상 수료 불가")
+    assert v.rejections[0]["must_fix"]
+    assert v.verdict.learners.passed, v.verdict.learners.reasons
+    assert v.verdict.coverage["uncovered"] == [] and len(v.verdict.coverage["covered"]) >= 3   # 전부 "상"인 완전 비전공자는 충실도에서 빠질 수 있음
+    assert not any("더 나은 편성표" in n for n in v.operator_review)
+
+
+def test_worse_revision_after_rejection_is_not_kept(tmp_path):
+    """반려 뒤 수정본이 더 나쁘면 더 나은(반려 전) 편성표·검증 결과를 쓴다."""
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=_scored_student(2, 1),
+                                       validator=pol.validator_policy))
+    j = wait(wf.store, wf.start_generation(pid))
+    assert j["status"] == "done", j
+    v = wf.store.version(pid, 1)
+    assert len(v.rejections) == 1                                   # 최대 1회 (agent-pipeline 기준)
+    assert not any(pol.SUPPLEMENT in s.topics for c in v.curriculum.courses for s in c.subjects)
+    assert v.verdict.avg == 2.7 and any("더 나은 편성표" in n for n in v.operator_review)
+    assert not v.verdict.learners.passed
+
+
+def test_must_fix_prefers_subjects_most_weighted_learners_find_hard():
+    """회귀(K-뉴딜 실측): 전공자 1명(가중치 0.4)이 '하'로 본 교과가 비전공자 3명(합 0.6)이 '하'로 본 교과보다 먼저 뽑히던 문제.
+    (지금은 수료 불가 커버 대상들이 '하'로 본 교과를 고른다)"""
+    from app.agents.agentic.pipeline import AgentInputs, Pipeline, Validation
+    from app.core.models import Course, Curriculum, HourSplit, PersonaResult, Subject
+
+    names = ["A", "B", "C", "D", "E"]
+    cur = Curriculum(courses=[Course(name="c", subjects=[Subject(id=f"S{i}", name=n, hours=HourSplit(theory=8, onsite=8))
+                                                         for i, n in enumerate(names)])])
+
+    def person(pid, avg, low):
+        return PersonaResult(persona_id=pid, name=pid, runs=1, scores={}, avg=avg, completion="no",
+                             levels={n: ("low" if n in low else "mid") for n in names})
+
+    personas = [person("cs", 3.0, {"A", "B", "C"}), person("n1", 2.0, {"D", "E"}),
+                person("n2", 2.0, {"D", "E"}), person("n3", 2.0, {"E"})]
+    weights = learner_weights({"cs": "major", "n1": "non_major", "n2": "non_major", "n3": "non_major"}, 60)
+    pipe = Pipeline.__new__(Pipeline)
+    pipe.inp = AgentInputs(conditions=demo_conditions(), rules=[], roster=[], threshold=3.0)
+    v = Validation(check_report={}, personas=personas, insufficient=[], weights=weights, review=None,
+                   journals=[], blocking_review=[])
+    _, must_fix, reasons = pipe._reject_items(cur, v)
+    assert reasons[0].startswith("커버 대상 수료 불가")
+    assert next(iter(must_fix)) == "S4"                 # E: 비전공자 3명(합 0.6)이 전공자 1명 교과(0.4)보다 먼저
+    assert len(must_fix) == 3                          # 최대 3개
+
+
+# ── 모집·관리 운영 계획 ──
+
+def test_entry_knowledge_moves_into_learner_profile(tmp_path):
+    """입과 준비(사전과정)로 모두가 갖추는 지식은 학생의 '아는 것'이 되고, 선수 지식 확인·충실도도 그 기준을 쓴다."""
+    from app.agents.agentic.learner import LearnerToolbox
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+
+    nonmajor = next(p for p in base_roster("game_dev") if p.id == "nonmajor")
+    cur = Curriculum(courses=[Course(name="c", subjects=[
+        Subject(id="S1", name="C# 기초", prerequisites=["변수", "함수"], hours=HourSplit(theory=8, onsite=8))])])
+    plain = LearnerToolbox(cur, demo_conditions(), nonmajor)
+    assert plain.prereq_facts("S1")["i_dont_know"] == ["변수", "함수"]
+
+    c = demo_conditions().model_copy(update={"entry_knowledge": ["변수", "함수 기초"], "selection": "사전과정 20시간 이수",
+                                             "support_plan": "주 2회 보충반"})
+    tb = LearnerToolbox(cur, c, nonmajor)
+    assert tb.prereq_facts("S1")["i_dont_know"] == []
+    prof = tb.get_my_profile()
+    assert "변수" in prof["knows"] and "변수" not in prof["doesnt_know"]
+    assert prof["how_i_got_in"]["selection"] == "사전과정 20시간 이수"
+    assert tb.view_course()["learning_support"] == "주 2회 보충반"
+    assert nonmajor.knows == []                                   # 원본 페르소나는 그대로
+
+
+def test_validator_sees_operation_plan_and_can_cite_it():
+    from app.agents.agentic.validator import ValidatorToolbox
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+
+    cur = Curriculum(courses=[Course(name="c", subjects=[Subject(id="S1", name="C# 기초", hours=HourSplit(theory=8, onsite=8))])])
+    crit = [{"item": "참여자 모집 및 선발, 관리 체계", "points": 15}]
+    report = {"results": {}}
+    bare = ValidatorToolbox(cur, demo_conditions(), [], crit, report)
+    assert "없음" in bare.get_criteria()["operation_plan"]
+
+    c = demo_conditions().model_copy(update={"selection": "기초 진단평가 후 수준별 분반", "support_plan": "튜터 1명당 8명 배정"})
+    tb = ValidatorToolbox(cur, c, [], crit, report)
+    assert tb.get_criteria()["operation_plan"]["support_plan"] == "튜터 1명당 8명 배정"
+    r = tb.score_item("C1", 12, "튜터 1명당 8명 배정", "관리 체계 구체적")
+    assert r["ok"] and r["quote_matched"]
+
+
+def test_check_sequence_counts_entry_knowledge():
+    from app.core.models import Conditions, Course, Curriculum, HourSplit, Subject
+
+    cur = Curriculum(courses=[Course(name="c", subjects=[
+        Subject(id="S1", name="C# 기초", prerequisites=["변수"], hours=HourSplit(theory=8, onsite=8))])])
+    c = Conditions(total_hours=8, months=1)
+    assert not ac.check_sequence(cur)["pass"]
+    assert ac.run_all(cur, c.model_copy(update={"entry_knowledge": ["변수"]}), [])["results"]["check_sequence"]["pass"]
