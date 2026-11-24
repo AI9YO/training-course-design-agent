@@ -88,7 +88,7 @@
           "docs/소개영상/숏폼/index.html"
         ],
         "createdAt": "2026-11-23T17:33:40.029Z",
-        "reason": "Claude: headless Chrome measured every visible text node in light and dark, 1280px and 390px: 0 below WCAG AA; detector pairs dark-theme tokens with light surfaces"
+        "reason": "user confirmed 2026-11-24: keep white text on dark-theme accent buttons (2.32:1) as before; all other text measured AA in Chrome"
       },
       {
         "rule": "cramped-padding",

@@ -16,10 +16,10 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #15130F; --surface: #1E1C17; --ink: #EEEAE2; --sub: #A8A397; --line: #34302A;
-  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #0E1118; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark } }
+  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #FFFFFF; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #15130F; --surface: #1E1C17; --ink: #EEEAE2; --sub: #A8A397; --line: #34302A;
-  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #0E1118; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark }
+  --accent: #8FA8F2; --accent-soft: #232A40; --on-accent: #FFFFFF; --clue: #6B5A12; --bezel: #050608; --ok: #5CC88A; color-scheme: dark }
 
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--f-body); word-break: keep-all; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 72px;
@@ -66,11 +66,11 @@ section > header { display: grid; gap: 10px; margin-bottom: 28px; }
 .ver-head .len { font: 500 13px/1 var(--f-mono); color: var(--sub); }
 .quote { font-size: 15px; line-height: 1.6; padding: 12px 14px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .quote mark { background: var(--clue); color: inherit; padding: 0 2px; border-radius: 2px; }
-.quote small { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
+.quote small { display: block; font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
 .ver ul { margin: 0; padding-left: 18px; font-size: 15px; color: var(--ink); display: grid; gap: 4px; }
 .ver ul li::marker { color: var(--accent); }
 .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px; }
-.btn { font: 700 15px/1 var(--f-body); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.btn { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; box-sizing: border-box; font: 700 15px/1 var(--f-body); padding: 13px 20px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .hint { font-size: 14px; color: var(--sub); }
@@ -82,7 +82,7 @@ section > header { display: grid; gap: 10px; margin-bottom: 28px; }
 .slider .after { clip-path: inset(0 0 0 var(--cut, 50%)); }
 .slider .handle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(17,21,29,.25); pointer-events: none; }
 .slider .handle::after { content: "⇆"; position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; color: #11151D; display: grid; place-items: center; font-size: 18px; box-shadow: 0 6px 16px -6px rgba(17,21,29,.5); }
-.slider .lbl { position: absolute; top: 14px; font: 600 12px/1 var(--f-mono); padding: 6px 8px; border-radius: 6px; background: rgba(17,21,29,.72); color: #fff; }
+.slider .lbl { position: absolute; top: 14px; font: 600 13px/1 var(--f-mono); padding: 6px 8px; border-radius: 6px; background: rgba(17,21,29,.72); color: #fff; }
 .slider .lbl.l { left: 14px; } .slider .lbl.r { right: 14px; background: #2B55C8; }
 .cmp-side { display: grid; gap: 18px; min-width: 0; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -95,6 +95,7 @@ section > header { display: grid; gap: 10px; margin-bottom: 28px; }
 .cmp-note dd { margin: 0; }
 label.range { display: grid; gap: 6px; font-size: 14px; color: var(--sub); max-width: 360px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
+.next { display: grid; gap: 14px; }
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
 .trio figure { margin: 0; display: grid; gap: 8px; }
 .trio img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
@@ -238,6 +239,12 @@ footer code { font-family: var(--f-mono); font-size: 13px; color: var(--ink); ov
     <p class="note">숫자는 소리 분석 도구(earshot)로 잰 값이에요. z는 그 설명이 소리와 얼마나 맞는지 나타내고, 3 이상이면 강함, 2.5~3이면 그럴듯함이에요. 실제로 밝게 들리는지는 사람이 들어 봐야 해요.</p>
   </section>
 
+  <section class="next" aria-labelledby="t-next">
+    <h2 id="t-next">올릴 준비가 됐어요</h2>
+    <p class="lead">릴스·쇼츠에는 원본(1080×1920)을 올려요. 다시 만들거나 고칠 때는 같은 폴더의 README를 보면 돼요.</p>
+    <div class="bar"><a class="btn" href="숏폼_v3_1080.mp4">원본 영상 열기</a><a class="btn ghost" href="README.md">만드는 법 보기</a></div>
+  </section>
+
   <footer>
     <p>영상 속 숫자와 화면은 실제 앱의 둘러보기(가상 공고 예시)에서 가져왔어요. 사람 장면은 AI로 만든 영상(480p를 키움)이에요.</p>
     <p>원본: <a href="숏폼_v3_1080.mp4"><code>숏폼_v3_1080.mp4</code></a> (1080×1920). 이 페이지의 영상은 가볍게 540×960으로 줄인 것이에요. 만드는 법은 같은 폴더의 README.md.</p>
@@ -267,6 +274,13 @@ footer code { font-family: var(--f-mono); font-size: 13px; color: var(--ink); ov
     else { vids.forEach((x) => x.pause()); playBtn.textContent = '세 판 같이 재생(소리 끔)'; }
   });
   document.getElementById('stopAll').addEventListener('click', () => { vids.forEach((x) => { x.pause(); x.currentTime = 0; }); playing = false; playBtn.textContent = '세 판 같이 재생(소리 끔)'; });
+  // 화면 밖으로 나가면 멈춘다: 완성본은 영상 자체, 세 판은 폰에서 세로로 쌓이므로 비교 영역 전체가 벗어날 때 셋 다
+  const offscreen = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) return;
+    if (e.target === v) { v.pause(); return; }
+    vids.forEach((x) => x.pause()); playing = false; playBtn.textContent = '세 판 같이 재생(소리 끔)';
+  }));
+  offscreen.observe(v); offscreen.observe(document.querySelector('.versions'));
 
   // 3. 밀어 보기
   const slider = document.getElementById('slider'), cut = document.getElementById('cut');
