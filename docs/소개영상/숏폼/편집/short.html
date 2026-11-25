@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>숏폼 · 공고 받은 금요일 밤 (v2)</title>
+<!-- 9:16 숏폼(1080×1920) v2: 한 화면에 하나만. 자막은 나레이션과 같은 말을 화면 아래 안전 영역(약 1290~1500px) 한 곳에만.
+     폰 화면은 실제 앱 캡처(app/)의 한 부분만 크게, 효과는 천천히 밀기·교차 전환·초점 테두리만.
+     시각은 times.js(나레이션 길이로 계산, prep 스크립트가 씀)에서 읽는다. seek(t)로 어느 순간이든 그린다. -->
+<link rel="stylesheet" href="../../../../web/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<script src="times.js"></script>
+<style>
+  :root { --ink:#11151D; --paper:#F7F5F0; --indigo:#2B55C8; --sub:#5B6170; }
+  html, body { margin:0; width:1080px; height:1920px; overflow:hidden; background:var(--paper); color:var(--ink);
+    font-family:"Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif; word-break:keep-all; }
+  .abs { position:absolute; }
+  #ai { left:0; top:0; width:1080px; height:1920px; object-fit:cover; }
+  #scrim { left:0; right:0; bottom:0; height:1000px; background:linear-gradient(transparent, rgba(10,12,18,.62) 45%, rgba(10,12,18,.7)); }
+  #app { inset:0; }
+  #phone { left:90px; top:190px; width:900px; height:1560px; border-radius:84px; background:#0E1118; box-shadow:0 40px 80px -36px rgba(17,21,29,.5); }
+  #screen { left:20px; top:20px; width:860px; height:1520px; border-radius:66px; overflow:hidden; background:#F3F4F6; }
+  #screen .shot { position:absolute; left:0; top:0; width:860px; }
+  #screen .shot img { display:block; width:860px; }
+  .focus { position:absolute; border:5px solid var(--indigo); border-radius:28px; box-sizing:border-box; }
+  #fade { left:0; right:0; top:1100px; bottom:0; background:linear-gradient(rgba(247,245,240,0), var(--paper) 200px); }
+  /* 설명하는 부분을 폰 위로 크게 띄우기(뒤 폰은 살짝 흐리게) */
+  #dim { left:110px; top:210px; width:860px; height:1000px; border-radius:66px 66px 0 0; background:rgba(247,245,240,.62); }
+  .call { position:absolute; left:540px; top:0; }
+  .call .card { position:relative; background-color:#fff; background-repeat:no-repeat; border-radius:26px; box-shadow:0 0 0 1px rgba(17,21,29,.08), 0 34px 60px -26px rgba(17,21,29,.5); }
+  .call .step { position:absolute; left:0; top:-78px; padding:10px 24px 10px 12px; border-radius:999px; background:var(--indigo); color:#fff; font-size:34px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+  .call .step b { display:inline-grid; place-items:center; width:46px; height:46px; margin-right:12px; border-radius:50%; background:#fff; color:var(--indigo); font-size:28px; vertical-align:2px; }
+  .role { position:absolute; padding:16px 24px; border-radius:20px; background:#fff; box-shadow:0 0 0 2px #E3E0D8, 0 16px 30px -14px rgba(17,21,29,.4); font-size:34px; font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+  .role small { display:block; font-size:24px; font-weight:700; color:var(--sub); margin-bottom:2px; }
+  .role i { font-style:normal; color:#1E8A4C; margin-left:8px; }
+  .stamp { position:absolute; width:360px; height:170px; border:11px solid #C8372D; border-radius:26px; color:#C8372D; display:grid; place-items:center; align-content:center;
+    font-size:84px; font-weight:900; letter-spacing:.1em; background:rgba(255,255,255,.75); box-sizing:border-box; }
+  .stamp small { font-size:26px; letter-spacing:0; font-weight:800; margin-top:-4px; }
+  .files { display:flex; gap:16px; }
+  .files span { padding:22px 26px; border-radius:18px; background:var(--ink); color:#fff; font-size:38px; font-weight:800; letter-spacing:.02em; box-shadow:0 18px 30px -14px rgba(17,21,29,.5); }
+  .files span:first-child { background:var(--indigo); }
+  /* 자막: 화면 아래 안전 영역 한 곳, 두 줄까지 */
+  #sub { left:70px; right:70px; top:1300px; text-align:center; font-size:62px; font-weight:800; letter-spacing:-.035em; line-height:1.32; }
+  #sub em { font-style:normal; color:var(--indigo); }
+  #sub.dark { color:#fff; text-shadow:0 2px 16px rgba(0,0,0,.5); }
+  #sub.dark em { color:#fff; }
+  /* 끝 화면: 이름 · 한 줄 약속 · 버튼 */
+  #end { inset:0; background:var(--paper); display:grid; place-items:center; align-content:center; text-align:center; padding-bottom:120px; box-sizing:border-box; }
+  #end > * { position:relative; }
+  #end .name { font-size:46px; font-weight:800; color:var(--indigo); margin-top:44px; }
+  #end h1 { margin:30px 0 0; font-size:100px; line-height:1.2; letter-spacing:-.05em; }
+  #end h1 em { font-style:normal; color:var(--indigo); }
+  #end .cta { margin-top:72px; display:inline-block; padding:28px 58px; border-radius:999px; background:var(--indigo); color:#fff; font-size:46px; font-weight:800; }
+</style></head>
+<body>
+  <img id="ai" class="abs" src="a/0001.jpg" alt="">
+  <div id="scrim" class="abs"></div>
+
+  <div id="app" class="abs">
+    <div id="phone" class="abs"><div id="screen" class="abs"></div></div>
+    <div id="dim" class="abs"></div>
+    <div id="fade" class="abs"></div>
+    <div id="calls"></div>
+  </div>
+
+  <div id="end" class="abs">
+    <svg width="240" height="120" viewBox="0 0 220 110" aria-hidden="true">
+      <g stroke="#2B55C8" stroke-width="10" stroke-linecap="round"><line x1="40" y1="8" x2="40" y2="102"/><line x1="90" y1="8" x2="90" y2="102"/><line x1="140" y1="8" x2="140" y2="102"/><line x1="190" y1="8" x2="190" y2="102"/></g>
+      <g stroke="#11151D" stroke-width="10" stroke-linecap="round"><line x1="12" y1="38" x2="208" y2="38"/><line x1="12" y1="74" x2="208" y2="74"/></g>
+      <g stroke="#F7F5F0" stroke-width="22"><line x1="40" y1="31" x2="40" y2="45"/><line x1="140" y1="31" x2="140" y2="45"/><line x1="90" y1="67" x2="90" y2="81"/><line x1="190" y1="67" x2="190" y2="81"/></g>
+      <g stroke="#2B55C8" stroke-width="10"><line x1="40" y1="31" x2="40" y2="45"/><line x1="140" y1="31" x2="140" y2="45"/><line x1="90" y1="67" x2="90" y2="81"/><line x1="190" y1="67" x2="190" y2="81"/></g>
+    </svg>
+    <div class="name">훈련과정 설계 에이전트</div>
+    <h1>공고 한 장이<br><em>제출 서류</em>가 되기까지</h1>
+    <div><span class="cta">예시로 둘러보기</span></div>
+  </div>
+
+  <div id="sub" class="abs"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (t, a, b) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const set = (el, o, ty = 0, sc = 1) => { el.style.opacity = o; el.style.transform = `translateY(${ty}px) scale(${sc})`; };
+const K = 860 / 780;                         // 캡처(780px 폭) → 폰 화면(860px)
+// 자막: 나레이션과 같은 말(끝 화면 7번은 화면 글자가 대신)
+const SUBS = ['금요일 밤에 공고 받고<br>또 수십 쪽 읽고 계세요?', '공고를 올리면<br>지켜야 할 <em>규정</em>부터 찾아 드려요!', '편성표가 규정에 맞는지도<br><em>하나하나</em> 확인하고요',
+  '검토와 승인은<br><em>사람</em>이 직접 해요', '제출 서류는<br><em>한 번에</em> 만들어져요!', '월요일 회의엔<br><em>근거</em>부터 보여 주세요!'];
+// 폰 위로 띄우는 설명 카드: 장면·부분마다 [단계 번호, 단계 이름, 캡처, 자를 영역 x,y,w,h(캡처 좌표), 확대, 덧붙일 것]
+const CALLS = [
+  [[1, '규정 찾기', 'rules', [24, 1236, 352, 234], 2.3, null]],
+  [[2, '편성 검증', 'generate', [40, 1408, 700, 330], 1.25, null]],
+  [[3, '검토', 'approve', [44, 1188, 692, 152], 1.25, 'r1'], [3, '승인', 'approve', [24, 2300, 732, 394], 1.15, 'r2stamp']],
+  [[4, '제출 서류', null, null, 1, 'files']],
+];
+const CY = 760;                                // 띄운 카드의 세로 가운데(폰 한가운데)
+const calls = new Map();
+function callEl(k, p) {                        // 띄울 카드를 한 번만 만든다
+  const key = k + '-' + p;
+  if (calls.has(key)) return calls.get(key);
+  const [no, label, name, box, z, extra] = CALLS[k][p];
+  const c = document.createElement('div'); c.className = 'call';
+  let w = 0, h = 0, inner = '';
+  if (name) {
+    [w, h] = [box[2] * K * z, box[3] * K * z];
+    inner = `<div class="card" style="width:${w}px;height:${h}px;background-image:url(app/${name}.png);background-size:${780 * K * z}px auto;background-position:${-box[0] * K * z}px ${-box[1] * K * z}px"></div>`;
+  } else {
+    inner = `<div class="files">${['HWPX', 'DOCX', 'PPTX', 'XLSX', 'CSV'].map((f) => `<span>${f}</span>`).join('')}</div>`; w = 900; h = 100;
+  }
+  c.innerHTML = `<div class="step"><b>${no}</b>${label}</div>` + inner;
+  if (extra === 'r1') c.innerHTML += `<div class="role" style="right:-10px;top:-96px"><small>검토자</small>규정 확인<i>✓</i></div>`;
+  if (extra === 'r2stamp') c.innerHTML += `<div class="role" style="right:-10px;top:-96px"><small>승인권자</small>버전 승인<i>✓</i></div><div class="stamp" style="right:30px;bottom:-60px">승인<small>승인권자 · v2</small></div>`;
+  c.style.width = w + 'px'; c.style.marginLeft = -w / 2 + 'px'; c.style.top = CY - h / 2 + 'px';
+  $('#calls').appendChild(c); calls.set(key, c); return c;
+}
+const back = (x) => { const c = 1.4; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+// 앱 장면: 나레이션 2~5번에 하나씩. [캡처, 보여 줄 y 시작→끝(천천히 내림), 초점 테두리 [x, y, w, h](캡처 좌표) 또는 null]
+// 3번은 두 화면(관문 확인 → v2 승인됨)을 반씩
+const SHOTS = [
+  [['rules', 560, 600, null]],                // 앱 자체의 파란 선택 테두리(충돌 카드)가 있어 겹치지 않게 비움
+  [['generate', 1080, 1120, [24, 1110, 732, 200]]],
+  [['approve', 1080, 1100, [44, 1188, 692, 152]], ['approve', 2250, 2270, [24, 2300, 732, 394]]],
+  [['exports', 3180, 3300, null]],
+];
+const screen = $('#screen'), layers = new Map();
+function layer(name, box) {                  // 화면 한 장(캡처+초점 테두리)을 한 번만 만든다
+  const key = name + (box ? box.join() : '');
+  if (!layers.has(key)) {
+    const d = document.createElement('div'); d.className = 'shot';
+    d.innerHTML = `<img src="app/${name}.png" alt="">` + (box ? `<div class="focus" style="left:${box[0] * K - 10}px;top:${box[1] * K - 10}px;width:${box[2] * K + 20}px;height:${box[3] * K + 20}px"></div>` : '');
+    screen.appendChild(d); layers.set(key, d);
+  }
+  return layers.get(key);
+}
+const imgs = {};
+const load = (src) => imgs[src] || (imgs[src] = new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(i); i.src = src; }));
+
+window.seek = async (t) => {
+  const { A1, P1, B1, END, beats, vo } = T;
+  const inA = t < A1, inApp = t >= A1 && t < P1, inB = t >= P1 && t < B1, inEnd = t >= B1;
+  // AI 장면(24fps 원본)
+  const ai = $('#ai');
+  if (inA || inB) {
+    const n = inA ? Math.min(145, Math.floor(t * 24) + 1) : Math.min(145, Math.floor((t - P1 + 0.9) * 24) + 1);
+    const src = `${inA ? 'a' : 'b'}/${String(n).padStart(4, '0')}.jpg`;
+    await load(src); if (ai.getAttribute('src') !== src) { ai.src = src; await ai.decode().catch(() => {}); }
+    ai.style.opacity = 1; $('#scrim').style.opacity = 1;
+  } else { ai.style.opacity = 0; $('#scrim').style.opacity = 0; }
+
+  // 앱 구간: 폰이 아래에서 올라오고, 장면마다 한 부분만
+  $('#app').style.opacity = inApp ? 1 : 0;
+  if (inApp) {
+    set($('#phone'), 1, (1 - seg(t, A1, A1 + 0.6)) * 140);
+    for (const d of layers.values()) d.style.opacity = 0;
+    const k = beats.findIndex(([s, e]) => t >= s && t < e), [s, e] = beats[k], shots = SHOTS[k];
+    const part = shots.length === 1 ? 0 : (t < (s + e) / 2 ? 0 : 1);
+    const ps = part === 0 ? s : (s + e) / 2, pe = shots.length === 1 ? e : (part === 0 ? (s + e) / 2 : e);
+    const [name, y0, y1, box] = shots[part];
+    await load(`app/${name}.png`);
+    const L = layer(name, box), p = seg(t, ps, pe);
+    L.style.opacity = k === 0 && part === 0 ? 1 : seg(t, ps, ps + 0.35);
+    L.style.transform = `translateY(${-(y0 + (y1 - y0) * p) * K}px)`;
+    // 바로 앞 장면은 밑에 깔고 위 장면이 서서히 덮는다(교차 전환)
+    const prev = part === 1 ? [k, 0] : k > 0 ? [k - 1, SHOTS[k - 1].length - 1] : null;
+    if (prev && t < ps + 0.35) { const [pk, pp] = prev, q = SHOTS[pk][pp]; const P = layer(q[0], q[3]); P.style.opacity = 1; P.style.transform = `translateY(${-q[2] * K}px)`; P.after(L); }
+    const f = L.querySelector('.focus'); if (f) f.style.opacity = seg(t, ps + 0.7, ps + 1.0);
+    // 설명하는 부분을 폰 위로 띄운다: 폰이 잠깐 보이고(0.7초) → 흐려지며 카드가 톡 떠오른다 → 끝나기 직전 사라진다
+    for (const c of calls.values()) c.style.opacity = 0;
+    const C = callEl(k, part), a = ps + 0.7, q = clamp((t - a) / 0.38), out = 1 - seg(t, pe - 0.3, pe - 0.05);
+    set(C, (q > 0 ? 1 : 0) * out, (1 - q) * 30, 0.9 + 0.1 * back(q));
+    $('#dim').style.opacity = seg(t, a - 0.1, a + 0.3) * out;
+    const step = C.querySelector('.step'); set(step, seg(t, a + 0.15, a + 0.45), (1 - seg(t, a + 0.15, a + 0.45)) * 12);
+    const role = C.querySelector('.role'); if (role) { const r = clamp((t - a - 0.55) / 0.32); set(role, r ? 1 : 0, (1 - r) * 24, 0.85 + 0.15 * back(r)); }
+    const st = C.querySelector('.stamp'); if (st) { const x = clamp((t - a - 1.0) / 0.3); st.style.opacity = t >= a + 1.0 ? 1 : 0; st.style.transform = `scale(${1.9 - 0.9 * back(x)}) rotate(-7deg)`; }
+    C.querySelectorAll('.files span').forEach((sp, j) => { const r = clamp((t - a - 0.1 - j * 0.16) / 0.34); set(sp, r ? 1 : 0, (1 - r) * 70, 0.9 + 0.1 * back(r)); sp.style.rotate = `${(j - 2) * 3 * r}deg`; });
+  }
+
+  // 자막(나레이션 1~6번과 같은 말, 같은 자리)
+  const sub = $('#sub'), i = vo.findIndex((v, j) => j < 6 && t >= v.t - 0.1 && t < v.t + v.d + 0.35);
+  if (i >= 0) {
+    if (sub.dataset.i !== String(i)) { sub.innerHTML = SUBS[i]; sub.dataset.i = i; }
+    sub.className = 'abs' + (i === 0 || i === 5 ? ' dark' : '');
+    const v = vo[i]; set(sub, seg(t, v.t - 0.1, v.t + 0.15) * (1 - seg(t, v.t + v.d + 0.1, v.t + v.d + 0.35)), (1 - seg(t, v.t - 0.1, v.t + 0.25)) * 14);
+  } else sub.style.opacity = 0;
+
+  // 끝 화면: 차례로 떠오르기만
+  $('#end').style.opacity = inEnd ? seg(t, B1, B1 + 0.35) : 0;
+  [...$('#end').children].forEach((el, j) => { const q = seg(t, B1 + 0.15 + j * 0.15, B1 + 0.6 + j * 0.15); set(el, q, (1 - q) * 24); });
+};
+seek(+(location.hash.slice(1) || 0));
+</script>
+</body></html>
