@@ -1,6 +1,6 @@
 """c7a 2축 설계 판정 + 지적(Finding) 정리 + [F] 자동 재시도/운영자 검증 분류 — LLM 없음.
 
-판정 규칙 (이익준 judge + 결정 사항):
+판정 규칙 (팀원 A judge + 결정 사항):
 - 규정 축: 공고·프리셋 규정에 `위반`이 없고, 편성 검사(S-xx)와 숫자 정합성을 모두 통과
 - 학습자 축: 평가 명단 (가중) 평균 ≥ 기준(기본 3.0), 커버 대상 중 수료 '불가'인 페르소나 없음
 - 경고(합격 유지): 개별 페르소나 평균 < 기준(Q13), 수료 '위험', 2점 이하 칸, 미검증·조건부 규정 주의
@@ -32,7 +32,7 @@ _COMPLETION = {"ok": 0, "risk": 1, "no": 2}
 
 
 def aggregate_persona(pid: str, name: str, runs: list[dict]) -> PersonaResult:
-    """같은 페르소나 여러 번 평가 → 점수 평균, 수료·이해도 중앙값, 막힘·지적 합집합 (이익준 aggregate)."""
+    """같은 페르소나 여러 번 평가 → 점수 평균, 수료·이해도 중앙값, 막힘·지적 합집합 (팀원 A aggregate)."""
     scores = {k: round(statistics.mean(r["scores"][k] for r in runs), 2) for k in CRITERIA}
     avg = round(statistics.mean(scores.values()), 3)
     per_run = [statistics.mean(r["scores"][k] for k in CRITERIA) for r in runs]

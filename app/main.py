@@ -137,7 +137,7 @@ class CheckRequest(BaseModel):
     preset_id: str = "kdt_regular"
     notice_text: str
     curriculum: Curriculum | None = None
-    curriculum_f3: dict[str, Any] | None = None       # 신예은 F3 형식도 받는다
+    curriculum_f3: dict[str, Any] | None = None       # 팀원 D F3 형식도 받는다
     mode: Mode = "live"
 
 

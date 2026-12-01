@@ -1,6 +1,6 @@
 """c4b 운영 규정 조문 검색 — 생성 전에 관련 조문을 찾아 생성기 근거로 넘긴다(코드만, AI 호출 없음).
 
-이식: 박지수 `app/regulations.py` RegulationStore. 조문(제N조) 단위로 나누고 과정 조건에서 뽑은 키워드로
+이식: 팀원 C `app/regulations.py` RegulationStore. 조문(제N조) 단위로 나누고 과정 조건에서 뽑은 키워드로
 점수를 매긴다. 출처는 두 곳: 기본 규정집(`data/regulations/*.pdf`, 공개 고용노동부 고시)과 과정에 '규정·지침'으로
 올린 서류. 생성기는 인용한 조문을 compliance_notes.article에 남기고, [B] 교차 검사가 검색 결과와 대조한다.
 나중에 벡터 검색으로 바꿀 때는 search()의 입출력만 유지하면 된다.

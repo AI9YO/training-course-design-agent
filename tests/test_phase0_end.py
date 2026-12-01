@@ -30,6 +30,6 @@ def test_fictional_notice_to_check_result(notice_text, regression_curriculum):
     # 근거 인용이 공고 원문과 대조됐다
     notice_ev = [e for r in res.rules if r.origin != "preset" for e in r.evidence if e.url is None]
     assert notice_ev and all(e.matched is not None for e in notice_ev)
-    assert unmatched(res.rules) == []                         # 신예은 원본 검증: 근거 인용 전부 원문 일치
+    assert unmatched(res.rules) == []                         # 팀원 D 원본 검증: 근거 인용 전부 원문 일치
 
     assert len(led.calls("demo")) == 1 and res.operator_questions

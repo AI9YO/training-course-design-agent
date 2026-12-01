@@ -1,4 +1,4 @@
-"""c1a 실행 전 점검 — LLM 없음. 이식: 이익준 total_weeks/max_weeks + joupark intake.preflight."""
+"""c1a 실행 전 점검 — LLM 없음. 이식: 팀원 A total_weeks/max_weeks + 팀원 B intake.preflight."""
 
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ def condition_metrics(c: Conditions) -> dict:
 
 
 def project_ratio_floor(c: Conditions, rules: list[Rule]) -> float:
-    """운영자 입력 하한과 규정 하한 중 큰 값 (이익준 min_project_ratio)."""
+    """운영자 입력 하한과 규정 하한 중 큰 값 (팀원 A min_project_ratio)."""
     floors = [c.min_project_ratio] + [
         float(r.condition.value) for r in rules
         if r.method == "compute" and r.condition and r.condition.metric == "project_ratio"

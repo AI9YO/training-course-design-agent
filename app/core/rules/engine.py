@@ -1,6 +1,6 @@
 """c4a 규칙 엔진 — LLM 없음 (p1).
 
-이식 출처: 신예은 engine/rule_check.py (compute_metrics · integrity_issues · check · to_feedback).
+이식 출처: 팀원 D engine/rule_check.py (compute_metrics · integrity_issues · check · to_feedback).
 바뀐 점: 한국어 키 → 공통 모델(영문 키), 결과 상태를 통일 코드값(fail/warn/unverified/info/pass)으로,
 미검증 프리셋 규정(verified=False)의 위반은 필수 위반으로 세지 않고 `warn`으로 낮춘다(Q4).
 """

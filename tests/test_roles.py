@@ -5,7 +5,7 @@ from urllib.parse import quote
 from app.core import roles
 
 
-def H(role: str | None, name: str = "신예은") -> dict:
+def H(role: str | None, name: str = "김운영") -> dict:
     h = {"X-Operator": quote(name)}
     if role:
         h["X-Role"] = role
@@ -59,7 +59,7 @@ def test_gate_record_keeps_role(client):
     assert client.post(f"/api/projects/{pid}/rules/preset-only", headers=H("staff")).status_code == 200
     ok = client.post(f"/api/projects/{pid}/rules/confirm", headers=H("reviewer"))
     if ok.status_code == 200:      # 남은 결정이 없을 때만 관문이 열린다
-        assert ok.json()["gates"][-1]["by"] == "신예은 (검토자)"
+        assert ok.json()["gates"][-1]["by"] == "김운영 (검토자)"
 
 
 def test_turn_tells_whose_turn_it_is():

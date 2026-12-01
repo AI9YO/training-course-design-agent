@@ -1,4 +1,4 @@
-"""규칙 엔진 회귀: 신예은 rule_check.py 원본 결과와 같아야 한다 (필수 6 · 조건부 3, A 불합격 · B 합격)."""
+"""규칙 엔진 회귀: 팀원 D rule_check.py 원본 결과와 같아야 한다 (필수 6 · 조건부 3, A 불합격 · B 합격)."""
 
 from app.core.models import Condition, Course, Curriculum, HourSplit, Rule, Subject
 from app.core.rules.engine import check, compare, compute_metrics
