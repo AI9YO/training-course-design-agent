@@ -75,7 +75,9 @@
           ],
           "skill_target_ids": [
             "K1"
-          ]
+          ],
+          "deliverable": "Python으로 구현한 자료구조 과제 코드를 Git 저장소에 올리고 팀원 코드 리뷰를 반영한 기록",
+          "project_plan": null
         },
         {
           "id": "S02",
@@ -141,7 +143,9 @@
           ],
           "skill_target_ids": [
             "K1"
-          ]
+          ],
+          "deliverable": "SQL로 추출한 데이터를 pandas로 전처리하고 A/B 테스트 결과를 가설 검정으로 해석한 분석 보고서",
+          "project_plan": null
         },
         {
           "id": "S03",
@@ -206,7 +210,9 @@
           ],
           "skill_target_ids": [
             "K2"
-          ]
+          ],
+          "deliverable": "scikit-learn·XGBoost 모델을 교차 검증으로 비교하고 피처 엔지니어링 전후 성능을 정리한 노트북",
+          "project_plan": null
         },
         {
           "id": "S04",
@@ -271,7 +277,9 @@
           ],
           "skill_target_ids": [
             "K2"
-          ]
+          ],
+          "deliverable": "PyTorch로 CNN 이미지 분류 모델을 학습하고 wandb로 실험을 기록해 성능을 개선한 코드",
+          "project_plan": null
         },
         {
           "id": "S05",
@@ -336,7 +344,9 @@
           ],
           "skill_target_ids": [
             "K3"
-          ]
+          ],
+          "deliverable": "Hugging Face 사전학습 모델을 LoRA로 파인튜닝하고 파인튜닝 전후 결과를 비교한 노트북",
+          "project_plan": null
         },
         {
           "id": "S06",
@@ -403,7 +413,9 @@
           ],
           "skill_target_ids": [
             "K3"
-          ]
+          ],
+          "deliverable": "벡터 DB 기반 RAG 챗봇과 도구 호출 에이전트를 구현하고 LLM 평가셋으로 검증한 코드와 평가 리포트",
+          "project_plan": null
         },
         {
           "id": "S07",
@@ -468,7 +480,9 @@
           ],
           "skill_target_ids": [
             "K4"
-          ]
+          ],
+          "deliverable": "학습한 모델을 FastAPI 추론 API로 만들고 Docker 이미지로 배포한 서비스 코드",
+          "project_plan": null
         },
         {
           "id": "S08",
@@ -534,7 +548,9 @@
           ],
           "skill_target_ids": [
             "K4"
-          ]
+          ],
+          "deliverable": "AWS에 MLflow 실험 관리와 Airflow 학습 파이프라인을 구성하고 모니터링 대시보드를 붙인 저장소",
+          "project_plan": null
         },
         {
           "id": "S09",
@@ -572,7 +588,33 @@
             "FastAPI·Docker 모델 서빙"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": {
+            "milestones": [
+              {
+                "weeks": "1",
+                "goal": "기획",
+                "output": "기획서와 데이터·평가셋 초안"
+              },
+              {
+                "weeks": "2~4",
+                "goal": "모델 구현",
+                "output": "베이스라인 모델과 실험 기록표"
+              },
+              {
+                "weeks": "5~6",
+                "goal": "배포·평가",
+                "output": "배포한 API와 평가 리포트"
+              }
+            ],
+            "deliverables": [
+              "PyTorch 또는 RAG 기반 모델과 평가셋, 실험 기록",
+              "FastAPI·Docker로 배포한 서비스 URL과 README",
+              "A/B 테스트 또는 오프라인 평가 결과를 담은 최종 발표 자료"
+            ],
+            "rubric": []
+          }
         }
       ]
     }
@@ -586,7 +628,8 @@
       "subject_ids": [
         "S01",
         "S02"
-      ]
+      ],
+      "keywords": []
     },
     {
       "id": "K2",
@@ -595,7 +638,8 @@
       "subject_ids": [
         "S03",
         "S04"
-      ]
+      ],
+      "keywords": []
     },
     {
       "id": "K3",
@@ -604,7 +648,8 @@
       "subject_ids": [
         "S05",
         "S06"
-      ]
+      ],
+      "keywords": []
     },
     {
       "id": "K4",
@@ -613,8 +658,10 @@
       "subject_ids": [
         "S07",
         "S08"
-      ]
+      ],
+      "keywords": []
     }
   ],
-  "proficiency_methods": []
+  "proficiency_methods": [],
+  "artifact_words": []
 }

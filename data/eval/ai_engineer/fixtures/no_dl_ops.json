@@ -75,7 +75,9 @@
           ],
           "skill_target_ids": [
             "K1"
-          ]
+          ],
+          "deliverable": "Python으로 구현한 자료구조 과제 코드를 Git 저장소에 올리고 팀원 코드 리뷰를 반영한 기록",
+          "project_plan": null
         },
         {
           "id": "S02",
@@ -141,7 +143,9 @@
           ],
           "skill_target_ids": [
             "K1"
-          ]
+          ],
+          "deliverable": "SQL로 추출한 데이터를 pandas로 전처리하고 A/B 테스트 결과를 가설 검정으로 해석한 분석 보고서",
+          "project_plan": null
         },
         {
           "id": "S03",
@@ -206,7 +210,9 @@
           ],
           "skill_target_ids": [
             "K2"
-          ]
+          ],
+          "deliverable": "scikit-learn·XGBoost 모델을 교차 검증으로 비교하고 피처 엔지니어링 전후 성능을 정리한 노트북",
+          "project_plan": null
         },
         {
           "id": "S06",
@@ -273,7 +279,9 @@
           ],
           "skill_target_ids": [
             "K3"
-          ]
+          ],
+          "deliverable": "벡터 DB 기반 RAG 챗봇과 도구 호출 에이전트를 구현하고 LLM 평가셋으로 검증한 코드와 평가 리포트",
+          "project_plan": null
         },
         {
           "id": "S09",
@@ -309,7 +317,15 @@
             "머신러닝 모델 평가"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": {
+            "milestones": [],
+            "deliverables": [
+              "scikit-learn 모델의 성능 평가 보고서와 A/B 테스트 결과를 정리한 데이터 분석 서비스 기획서"
+            ],
+            "rubric": []
+          }
         }
       ]
     }
@@ -323,7 +339,8 @@
       "subject_ids": [
         "S01",
         "S02"
-      ]
+      ],
+      "keywords": []
     },
     {
       "id": "K2",
@@ -331,8 +348,10 @@
       "level": "독립 수행",
       "subject_ids": [
         "S03"
-      ]
+      ],
+      "keywords": []
     }
   ],
-  "proficiency_methods": []
+  "proficiency_methods": [],
+  "artifact_words": []
 }

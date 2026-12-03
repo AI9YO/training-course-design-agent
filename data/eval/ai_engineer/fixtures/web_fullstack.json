@@ -59,7 +59,9 @@
               "skill_target_ids": []
             }
           ],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "JavaScript로 동작하는 반응형 웹 페이지",
+          "project_plan": null
         },
         {
           "id": "S02",
@@ -109,7 +111,9 @@
               "skill_target_ids": []
             }
           ],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "React로 만든 SPA 화면과 상태 관리 코드",
+          "project_plan": null
         },
         {
           "id": "S03",
@@ -159,7 +163,9 @@
               "skill_target_ids": []
             }
           ],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "Spring Boot로 구현한 REST API 서버 코드",
+          "project_plan": null
         },
         {
           "id": "S04",
@@ -209,7 +215,9 @@
               "skill_target_ids": []
             }
           ],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "MySQL 테이블 설계서와 SQL 질의 모음",
+          "project_plan": null
         },
         {
           "id": "S05",
@@ -260,7 +268,9 @@
               "skill_target_ids": []
             }
           ],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "Docker로 AWS EC2에 배포하고 GitHub Actions CI/CD를 붙인 저장소",
+          "project_plan": null
         },
         {
           "id": "S06",
@@ -297,12 +307,21 @@
             "AWS 배포"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": {
+            "milestones": [],
+            "deliverables": [
+              "배포된 웹 서비스 URL과 README"
+            ],
+            "rubric": []
+          }
         }
       ]
     }
   ],
   "plan": null,
   "skill_targets": [],
-  "proficiency_methods": []
+  "proficiency_methods": [],
+  "artifact_words": []
 }

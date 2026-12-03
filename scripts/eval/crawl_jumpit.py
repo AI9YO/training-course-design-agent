@@ -21,7 +21,8 @@ API = "https://jumpit-api.saramin.co.kr/api"
 UA = "Mozilla/5.0 (curriculum-eval research; low-rate)"
 OUT = Path(__file__).resolve().parents[2] / "data" / "eval" / "ai_engineer"
 KEYWORDS = ["AI 엔지니어", "AI Engineer", "ML 엔지니어", "ML Engineer", "머신러닝 엔지니어",
-            "Machine Learning Engineer", "인공지능 엔지니어", "AI 개발자", "머신러닝"]
+            "Machine Learning Engineer", "인공지능 엔지니어", "AI 개발자", "머신러닝",
+            "LLM", "LLM 엔지니어", "MLOps", "딥러닝", "AI 서비스", "컴퓨터 비전", "NLP", "생성형 AI", "AI 모델"]
 DELAY = 1.2
 MAX_PAGES = 20
 
@@ -100,6 +101,15 @@ def main() -> None:
             "preferred": lines(d.get("preferredRequirements")),
             "matched_keywords": p["_keywords"],
         })
+    # 이전에 모은 공고는 마감돼도 남긴다 (같은 id면 새로 받은 내용으로 바꿈)
+    old = {}
+    if (OUT / "postings_raw.jsonl").exists():
+        for ln in (OUT / "postings_raw.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                r = json.loads(ln); old[r["id"]] = r
+    new_ids = {r["id"] for r in rows} - set(old)
+    old.update({r["id"]: r for r in rows})
+    rows = list(old.values())
     with (OUT / "postings_raw.jsonl").open("w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
@@ -108,7 +118,7 @@ def main() -> None:
             f.write(json.dumps({"id": p["id"], "title": p.get("title"), "company": p.get("companyName"),
                                 "job_category": p.get("jobCategory"), "min_career": p.get("minCareer"),
                                 "reason": why}, ensure_ascii=False) + "\n")
-    print(f"3) 저장: {OUT / 'postings_raw.jsonl'} ({len(rows)}건)")
+    print(f"3) 저장: {OUT / 'postings_raw.jsonl'} (전체 {len(rows)}건, 새로 추가 {len(new_ids)}건)")
 
 
 if __name__ == "__main__":

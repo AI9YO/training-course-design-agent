@@ -30,7 +30,7 @@ def test_ordering(fx):
     theory = evaluate(fx.mention_only())
     web = evaluate(fx.curriculum("web", fx.WEB))
     assert good["score"] > no_dl["score"] > theory["score"] > web["score"]
-    assert good["score"] >= 70 and web["score"] <= 20
+    assert good["score"] >= 60 and web["score"] <= 20   # 드문 기술까지 분모에 넣은 기준 (good 63.7)
     assert good["core_covered"] == good["core_total"] and not good["missing_core"]
     assert "PyTorch" in no_dl["missing_core"]
     assert theory["core_covered"] == 0  # 실습이 없으면 핵심 기술도 '언급'에 그친다
@@ -38,7 +38,7 @@ def test_ordering(fx):
 
 def test_substitute_only_within_alt_group(fx):
     tax = Taxonomy.load(EVAL_DIR / "ai_engineer" / "skills.json")
-    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["all"]
+    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["combined"]
     subj = [fx.subj(1, "딥러닝 실습", "track", 10, 30, 0, ["TensorFlow 모델 학습", "Docker 컨테이너"], ["모델을 학습한다"], "")]
     rows = {r["skill"]: r for r in score(fx.curriculum("t", subj), w, tax)["skills"]}
     assert rows["pytorch"]["match"] == "sibling" and rows["pytorch"]["via"] == "tensorflow"
@@ -57,7 +57,7 @@ def test_alternative_line_credit():
 def test_implied_python_one_way(fx):
     """Pandas·PyTorch가 나오면 Python을 '언급'으로 인정, 직접 나온 Python은 그대로, 반대 방향은 없음."""
     tax = Taxonomy.load(EVAL_DIR / "ai_engineer" / "skills.json")
-    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["all"]
+    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["combined"]
     rows = lambda topics: {r["skill"]: r for r in score(fx.curriculum("t", [
         fx.subj(1, "실습", "track", 10, 30, 0, topics, ["실습한다"], "")]), w, tax)["skills"]}
     by_tool = rows(["Pandas 데이터 처리", "PyTorch 모델 학습"])
@@ -69,9 +69,9 @@ def test_implied_python_one_way(fx):
 
 
 def test_quiz_not_counted(fx):
-    """퀴즈는 커리큘럼이 아니라서 '평가 연결' 근거로 쓰지 않는다."""
+    """퀴즈는 커리큘럼이 아니라서 '결과물' 근거로 쓰지 않는다."""
     tax = Taxonomy.load(EVAL_DIR / "ai_engineer" / "skills.json")
-    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["all"]
+    w = json.loads((EVAL_DIR / "ai_engineer" / "weights.json").read_text(encoding="utf-8"))["combined"]
     subj = [fx.subj(1, "배포 실습", "track", 10, 30, 0, ["Docker 컨테이너"], ["배포한다"], "", quiz_topics=["Docker"])]
     rows = {r["skill"]: r for r in score(fx.curriculum("t", subj), w, tax)["skills"]}
     assert rows["docker"]["depth"] == "practice"

@@ -821,6 +821,29 @@
       ],
       "alt": "serving"
     },
+    "llm_inference": {
+      "name": "LLM 추론 최적화(KV cache·배칭)",
+      "group": "serving",
+      "patterns": [
+        "kv ?-?(cache|캐시)",
+        "continuous batching",
+        "(dynamic|in-flight|연속) ?배칭",
+        "paged ?attention",
+        "speculative decoding",
+        "prefix[- ](caching|aware)",
+        "disaggregated (serving|inference)",
+        "prefill",
+        "llm (추론|inference)",
+        "추론 엔진",
+        "inference engine"
+      ],
+      "curriculum_patterns": [
+        "kv ?(cache|캐시)",
+        "배칭",
+        "batching",
+        "llm 추론"
+      ]
+    },
     "inference_opt": {
       "name": "추론 최적화(TensorRT·ONNX)",
       "group": "serving",

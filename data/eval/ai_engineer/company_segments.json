@@ -1,0 +1,156 @@
+{
+  "_doc": "공고 회사 → 기업 구분. large = 공정위 대기업 집단 + 큰 IT 기업 + 연봉이 대기업 수준인 곳, sme = 중소·스타트업. group이 같으면 한 회사로 센다(회사당 최대 공고 수 적용).",
+  "companies": {
+    "LG AI연구원": {
+      "segment": "large",
+      "group": "LG"
+    },
+    "한화비전": {
+      "segment": "large",
+      "group": "한화"
+    },
+    "카카오": {
+      "segment": "large",
+      "group": "카카오"
+    },
+    "LINE Plus": {
+      "segment": "large",
+      "group": "LINE"
+    },
+    "토스": {
+      "segment": "large",
+      "group": "토스"
+    },
+    "토스뱅크": {
+      "segment": "large",
+      "group": "토스"
+    },
+    "당근": {
+      "segment": "large",
+      "group": "당근"
+    },
+    "하이퍼커넥트 (Match Group AI)": {
+      "segment": "large",
+      "group": "하이퍼커넥트",
+      "note": "연봉 대기업 수준"
+    },
+    "몰로코(Moloco)": {
+      "segment": "large",
+      "group": "몰로코",
+      "note": "연봉 대기업 수준"
+    },
+    "퓨리오사AI": {
+      "segment": "sme",
+      "group": "퓨리오사AI",
+      "note": "유니콘, 연봉 수준 확인 필요"
+    },
+    "퓨리오사AI(FuriosaAI)": {
+      "segment": "sme",
+      "group": "퓨리오사AI"
+    },
+    "플라잎": {
+      "segment": "sme",
+      "group": "플라잎"
+    },
+    "누리미디어": {
+      "segment": "sme",
+      "group": "누리미디어"
+    },
+    "데이블": {
+      "segment": "sme",
+      "group": "데이블"
+    },
+    "라이너": {
+      "segment": "sme",
+      "group": "라이너"
+    },
+    "러닝포인트": {
+      "segment": "sme",
+      "group": "러닝포인트"
+    },
+    "렉스소프트": {
+      "segment": "sme",
+      "group": "렉스소프트"
+    },
+    "로보티즈": {
+      "segment": "sme",
+      "group": "로보티즈"
+    },
+    "리빌더에이아이": {
+      "segment": "sme",
+      "group": "리빌더에이아이"
+    },
+    "에너자이": {
+      "segment": "sme",
+      "group": "에너자이"
+    },
+    "이우소프트": {
+      "segment": "sme",
+      "group": "이우소프트"
+    },
+    "채널코퍼레이션(채널톡)": {
+      "segment": "sme",
+      "group": "채널톡"
+    },
+    "투모로 로보틱스 (Tommoro Robotics)": {
+      "segment": "sme",
+      "group": "투모로 로보틱스"
+    },
+    "피아스페이스": {
+      "segment": "sme",
+      "group": "피아스페이스"
+    },
+    "휴이노에임 (휴이노 자회사)": {
+      "segment": "sme",
+      "group": "휴이노에임"
+    },
+    "마키나락스": {
+      "segment": "sme",
+      "group": "마키나락스"
+    },
+    "뷰노": {
+      "segment": "sme",
+      "group": "뷰노"
+    },
+    "스트라드비젼": {
+      "segment": "sme",
+      "group": "스트라드비젼"
+    },
+    "스캐터랩": {
+      "segment": "sme",
+      "group": "스캐터랩"
+    },
+    "업스테이지": {
+      "segment": "sme",
+      "group": "업스테이지"
+    },
+    "모레": {
+      "segment": "sme",
+      "group": "모레"
+    },
+    "슈퍼브에이아이": {
+      "segment": "sme",
+      "group": "슈퍼브에이아이"
+    },
+    "센드버드": {
+      "segment": "sme",
+      "group": "센드버드"
+    },
+    "노타": {
+      "segment": "sme",
+      "group": "노타"
+    },
+    "뉴빌리티": {
+      "segment": "sme",
+      "group": "뉴빌리티"
+    },
+    "크라우드웍스": {
+      "segment": "sme",
+      "group": "크라우드웍스"
+    },
+    "크래프톤": {
+      "segment": "large",
+      "group": "크래프톤"
+    }
+  }
+}

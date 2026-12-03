@@ -34,7 +34,7 @@ def load_db(db: str, project: str, version: int | None) -> Curriculum:
 
 
 def detail(name: str, r: dict) -> None:
-    print(f"\n## {name} — 직무 적합도 {r['score']} (신입 명시 공고 기준 {r['score_junior_stated']})")
+    print(f"\n## {name} — 직무 적합도(합친 기준) {r['score']} · 대기업 기준 {r['score_large']} · 중소·스타트업 기준 {r['score_sme']}")
     print(f"핵심 기술 {r['core_covered']}/{r['core_total']}개 실습 이상 · 누락 핵심 {r['missing_core'] or '없음'} · 약한 핵심 {r['weak_core'] or '없음'}")
     print(f"관련 없는 교과 시간 비율 {r['unrelated_hours_ratio']:.0%} {r['unrelated_subjects'] or ''}")
     for s in r["skills"]:
@@ -57,9 +57,9 @@ def main() -> None:
     if not items:
         ap.error("편성표 파일 또는 --db/--project 를 주세요")
     results = [(n, evaluate(c, a.job)) for n, c in items]
-    print(f"{'편성표':16} {'적합도':>6} {'신입기준':>6} {'핵심':>5} {'무관시간':>6}  누락 핵심 / 누락 일반(앞 5개)")
+    print(f"{'편성표':16} {'합친기준':>6} {'대기업':>6} {'중소':>6} {'핵심':>5} {'무관시간':>6}  누락 핵심 / 누락 일반(앞 5개)")
     for n, r in results:
-        print(f"{n[:16]:16} {r['score']:6.1f} {r['score_junior_stated']:6.1f} {r['core_covered']:>2}/{r['core_total']:<2} "
+        print(f"{n[:16]:16} {r['score']:6.1f} {r['score_large']:6.1f} {r['score_sme']:6.1f} {r['core_covered']:>2}/{r['core_total']:<2} "
               f"{r['unrelated_hours_ratio']:6.0%}  {r['missing_core']} / {r['missing_general'][:5]}")
     if a.detail:
         for n, r in results:

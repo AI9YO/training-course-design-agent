@@ -14,9 +14,10 @@ from collections import Counter
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[2] / "data" / "eval" / "ai_engineer"
-PREF_WEIGHT = 0.5          # 우대사항 등장은 자격요건의 절반으로 센다
+REQ_WEIGHT = 0.5           # 자격요건은 '문턱'(다들 갖춘 기본기)이라 절반으로 센다
+PREF_WEIGHT = 1.0          # 우대사항은 '뽑고 싶은 차별점'(포트폴리오가 될 실무 기술)이라 그대로 센다
 CORE_REQ_RATE = 0.30       # 자격요건 등장률이 이 이상이면 핵심
-MIN_WEIGHT = 0.10          # 가중치가 이 미만이면 드문 기술(점수 제외)
+MIN_WEIGHT = 0.10          # 가중치가 이 미만이면 드문 기술 (리포트 표시용, 점수에는 그대로 들어감)
 NON_TECH = re.compile(r"(학위|석사|박사|학사|졸업|경력|연차|병역|전문연구요원|해외|영어|english|degree|years|논문|학회|저널|"
                       r"커뮤니케이션|협업|communication|collaborat|포트폴리오|우대합니다|결격)", re.IGNORECASE)
 ALT = re.compile(r"(또는|\bor\b|중 하나|하나 이상|one of)", re.IGNORECASE)  # "PyTorch 또는 JAX" — 같은 그룹 기술을 하나만 요구
@@ -136,12 +137,12 @@ def weigh(postings: list[dict], tax: dict) -> dict:
     skills = {}
     for sid, s in tax["skills"].items():
         r, q = req[sid] / n, pref[sid] / n
-        w = r + PREF_WEIGHT * q
+        w = REQ_WEIGHT * r + PREF_WEIGHT * q
         tier = "core" if r >= CORE_REQ_RATE else "general" if w >= MIN_WEIGHT else "rare"
         skills[sid] = {"name": s["name"], "group": s["group"], "required_n": round(req[sid], 2), "preferred_n": round(pref[sid], 2),
                        "required_rate": round(r, 3), "preferred_rate": round(q, 3), "weight": round(w, 3), "tier": tier}
     groups = {g: {"name": name, "required_rate": round(greq[g] / n, 3), "preferred_rate": round(gpref[g] / n, 3),
-                  "weight": round(greq[g] / n + PREF_WEIGHT * gpref[g] / n, 3)}
+                  "weight": round(REQ_WEIGHT * greq[g] / n + PREF_WEIGHT * gpref[g] / n, 3)}
               for g, name in tax["_groups"].items()}
     return {"n_postings": len(postings), "skills": dict(sorted(skills.items(), key=lambda kv: -kv[1]["weight"])),
             "groups": dict(sorted(groups.items(), key=lambda kv: -kv[1]["weight"]))}
@@ -150,30 +151,73 @@ def weigh(postings: list[dict], tax: dict) -> dict:
 def compare(a: dict, b: dict, k: int = 15) -> dict:
     top = lambda w: [s for s, v in w["skills"].items() if v["weight"] > 0][:k]
     ta, tb = top(a), top(b)
-    return {"top_k": k, "overlap": len(set(ta) & set(tb)), "only_all": [s for s in ta if s not in tb],
-            "only_junior_stated": [s for s in tb if s not in ta],
+    return {"top_k": k, "overlap": len(set(ta) & set(tb)), "only_a": [s for s in ta if s not in tb],
+            "only_b": [s for s in tb if s not in ta],
             "tier_changes": {s: [a["skills"][s]["tier"], b["skills"][s]["tier"]] for s in a["skills"]
                              if a["skills"][s]["tier"] != b["skills"][s]["tier"]}}
+
+
+MAX_PER_COMPANY = 3        # 회사(같은 그룹 계열사는 한 회사) 하나가 가중치를 끌고 가지 않게 구분별 최대 공고 수
+SEGMENTS = {"large": "대기업", "sme": "중소·스타트업"}
+
+
+def pick_capped(postings: list[dict]) -> list[dict]:
+    """구분·회사별로 최대 MAX_PER_COMPANY건. 신입 명시 공고 → 최근 수집 공고 → id 순으로 남긴다."""
+    by: dict[tuple, list[dict]] = {}
+    for p in postings:
+        by.setdefault((p["segment"], p["group"]), []).append(p)
+    out = []
+    for ps in by.values():
+        ps.sort(key=lambda p: (p["career_tag"] != "junior_stated", "".join(chr(255 - ord(ch)) for ch in p.get("collected") or ""), p["id"]))
+        out += ps[:MAX_PER_COMPANY]
+    return out
+
+
+def blend(a: dict, b: dict, tax: dict) -> dict:
+    """두 구분의 가중치를 반반 섞는다 (기술마다 등장률 평균 → 가중치·등급 다시 계산). 공고를 몇 건씩 모았는지와 무관하게 50:50."""
+    skills = {}
+    for sid, s in tax["skills"].items():
+        r = (a["skills"][sid]["required_rate"] + b["skills"][sid]["required_rate"]) / 2
+        q = (a["skills"][sid]["preferred_rate"] + b["skills"][sid]["preferred_rate"]) / 2
+        w = REQ_WEIGHT * r + PREF_WEIGHT * q
+        tier = "core" if r >= CORE_REQ_RATE else "general" if w >= MIN_WEIGHT else "rare"
+        skills[sid] = {"name": s["name"], "group": s["group"], "required_rate": round(r, 3), "preferred_rate": round(q, 3),
+                       "weight": round(w, 3), "tier": tier}
+    return {"n_postings": a["n_postings"] + b["n_postings"], "mix": {"large": 0.5, "sme": 0.5},
+            "skills": dict(sorted(skills.items(), key=lambda kv: -kv[1]["weight"]))}
 
 
 def main() -> None:
     tax, pats, rules = load_taxonomy()
     rows = load_postings()
+    excluded = json.loads((DIR / "excluded_postings.json").read_text(encoding="utf-8"))["ids"]
+    segs = json.loads((DIR / "company_segments.json").read_text(encoding="utf-8"))["companies"]
+    rows = [r for r in rows if r["id"] not in excluded]
     postings, unmatched = extract(rows, pats, rules, {sid: s["group"] for sid, s in tax["skills"].items()})
+    missing = sorted({p["company"] for p in postings if p["company"] not in segs})
+    if missing:
+        raise SystemExit(f"company_segments.json에 구분이 없는 회사: {missing}")
+    for p in postings:
+        p["segment"], p["group"] = segs[p["company"]]["segment"], segs[p["company"]]["group"]
     with (DIR / "postings.jsonl").open("w", encoding="utf-8") as f:
         for p in postings:
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
-    use = [p for p in postings if p["career_tag"] != "over_junior"]
-    junior = [p for p in use if p["career_tag"] == "junior_stated"]
-    w_all, w_jr = weigh(use, tax), weigh(junior, tax)
-    result = {"_doc": "공고 하나에서 기술 하나는 최대 1건, 'A 또는 B'처럼 같은 그룹 대체 기술은 1/k건으로 센다. 가중치 w = 자격요건 등장률 + 0.5 × 우대사항 등장률. 등급: 핵심(자격요건 등장률 ≥ 0.30), 일반(w ≥ 0.10), 드문(나머지, 점수 제외). "
-                      "all = 경력 미기재 포함(기본), junior_stated = 신입·주니어 명시 공고만(비교용).",
-              "params": {"pref_weight": PREF_WEIGHT, "core_required_rate": CORE_REQ_RATE, "min_weight": MIN_WEIGHT},
-              "career_tags": dict(Counter(p["career_tag"] for p in postings)),
-              "all": w_all, "junior_stated": w_jr, "comparison": compare(w_all, w_jr)}
+    use = pick_capped([p for p in postings if p["career_tag"] != "over_junior"])
+    w = {seg: weigh([p for p in use if p["segment"] == seg], tax) for seg in SEGMENTS}
+    combined = blend(w["large"], w["sme"], tax)
+    result = {"_doc": "공고 하나에서 기술 하나는 최대 1건, 'A 또는 B'처럼 같은 그룹 대체 기술은 1/k건으로 센다. 가중치 w = 0.5 × 자격요건 등장률 + 1.0 × 우대사항 등장률 (자격요건은 문턱, 우대사항은 차별점). "
+                      "large = 대기업 공고, sme = 중소·스타트업 공고, combined = 두 구분 등장률을 반반 섞은 것(기본 점수). "
+                      f"회사(그룹)당 구분별 최대 {MAX_PER_COMPANY}건, 2년 초과 경력 공고와 excluded_postings.json 공고는 뺀다. 등급(핵심·일반·드문)은 리포트 표시용.",
+              "params": {"req_weight": REQ_WEIGHT, "pref_weight": PREF_WEIGHT, "core_required_rate": CORE_REQ_RATE, "min_weight": MIN_WEIGHT,
+                         "max_per_company": MAX_PER_COMPANY},
+              "counts": {seg: {"postings": w[seg]["n_postings"], "companies": len({p["group"] for p in use if p["segment"] == seg}),
+                               "junior_stated": sum(p["career_tag"] == "junior_stated" for p in use if p["segment"] == seg)}
+                         for seg in SEGMENTS},
+              "combined": combined, "large": w["large"], "sme": w["sme"], "comparison": compare(w["large"], w["sme"])}
     (DIR / "weights.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     (DIR / "unmatched.txt").write_text("\n".join(unmatched), encoding="utf-8")
-    print(f"공고 {len(postings)}건 (중복 제거 후) · 경력 {result['career_tags']} · 사용 {len(use)}건 / 신입·주니어 명시 {len(junior)}건")
+    print(f"공고 {len(postings)}건 (중복·제외 반영) → 사용 {len(use)}건: " +
+          ", ".join(f"{SEGMENTS[s]} {result['counts'][s]['postings']}건({result['counts'][s]['companies']}곳)" for s in SEGMENTS))
     print(f"이름표에 안 걸린 기술 후보 문장 {len(unmatched)}줄 → unmatched.txt")
 
 

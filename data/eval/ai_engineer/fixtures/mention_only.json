@@ -48,7 +48,9 @@
             "Git과 GitHub 협업"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S02",
@@ -87,7 +89,9 @@
             "가설 검정과 A/B 테스트"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S03",
@@ -125,7 +129,9 @@
             "교차 검증과 평가 지표"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S04",
@@ -163,7 +169,9 @@
             "CNN 이미지 분류 컴퓨터 비전"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S05",
@@ -201,7 +209,9 @@
             "LLM 구조와 토크나이저"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S06",
@@ -241,7 +251,9 @@
             "RAG 파이프라인"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S07",
@@ -279,7 +291,9 @@
             "모델 서빙과 vLLM"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S08",
@@ -318,7 +332,9 @@
             "MLflow 실험 관리와 모델 버전 관리"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         },
         {
           "id": "S09",
@@ -356,12 +372,15 @@
             "FastAPI·Docker 모델 서빙"
           ],
           "quiz": [],
-          "skill_target_ids": []
+          "skill_target_ids": [],
+          "deliverable": "",
+          "project_plan": null
         }
       ]
     }
   ],
   "plan": null,
   "skill_targets": [],
-  "proficiency_methods": []
+  "proficiency_methods": [],
+  "artifact_words": []
 }

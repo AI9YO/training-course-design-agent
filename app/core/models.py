@@ -157,6 +157,30 @@ class SkillTarget(BaseModel):
     text: str
     level: str = ""                   # 안내를 받아 수행 | 독립 수행 | 응용
     subject_ids: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)   # 생성 에이전트가 고른 핵심 기술 단어 2~5개 (루브릭 연결 검사 기준)
+
+
+class Milestone(BaseModel):
+    """팀 프로젝트 주차별 계획. weeks는 프로젝트 기준 상대 주차("1", "2~3") — 시간 배분이 바뀌어도 그대로 쓴다."""
+
+    weeks: str
+    goal: str
+    output: str
+
+
+class RubricItem(BaseModel):
+    name: str
+    points: int
+    skill_target_ids: list[str] = Field(default_factory=list)
+    good: str = ""                    # 잘한 기준 (만점 조건)
+
+
+class ProjectPlan(BaseModel):
+    """팀 프로젝트(capstone) 교과의 마일스톤·공통 산출물·루브릭 (에이전트 생성기 전용)."""
+
+    milestones: list[Milestone] = Field(default_factory=list)
+    deliverables: list[str] = Field(default_factory=list)
+    rubric: list[RubricItem] = Field(default_factory=list)
 
 
 class ProficiencyMethod(BaseModel):
@@ -193,6 +217,8 @@ class Subject(BaseModel):
     concepts_taught: list[str] = Field(default_factory=list)              # 뒤 교과 선수 개념 검사용 태그
     quiz: list[QuizQuestion] = Field(default_factory=list)
     skill_target_ids: list[str] = Field(default_factory=list)
+    deliverable: str = ""                                                 # 일반 교과: 학생이 만들어 제출하는 것
+    project_plan: ProjectPlan | None = None                               # 팀 프로젝트: 마일스톤·공통 산출물·루브릭
 
 
 class Course(BaseModel):
@@ -214,6 +240,7 @@ class Curriculum(BaseModel):
     plan: CoursePlan | None = None
     skill_targets: list[SkillTarget] = Field(default_factory=list)
     proficiency_methods: list[ProficiencyMethod] = Field(default_factory=list)
+    artifact_words: list[str] = Field(default_factory=list)   # 이 과정에서 결과물로 인정할 단어 (기본 목록에 더함)
 
 
 # ── 검사 결과 ────────────────────────────────────────────────
