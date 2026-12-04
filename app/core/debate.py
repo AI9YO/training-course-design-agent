@@ -151,7 +151,7 @@ def check_reopen(agreements: list[Agreement], fs: list[Finding], subjects: list[
 
 # ── d3 다중 라운드 토론: 진행·집계 (코드) ──
 
-MIN_ROUNDS, MAX_ROUNDS, MAX_PARTICIPANTS = 2, 3, 4   # Q15 결정값
+MIN_ROUNDS, MAX_ROUNDS, MAX_PARTICIPANTS = 2, 3, 4
 _NEEDS_EVIDENCE = ("rebuttal", "objection")
 
 

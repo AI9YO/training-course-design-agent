@@ -1,6 +1,6 @@
 """생성 에이전트의 도구 24개와 작업 공간.
 
-이식: Content_Agent generator_agent (tools.py · workspace.py). 저장 형식은 이 서비스의 Curriculum.
+이식: 팀원 C generator_agent (tools.py · workspace.py). 저장 형식은 이 서비스의 Curriculum.
 AI는 편성표를 한 번에 글로 쓰지 않고 도구로 교과를 하나씩 쓰고 고친다. 숫자(시간·주차)는 allocate_hours가 계산한다.
 """
 
@@ -230,7 +230,7 @@ class GeneratorToolbox(Toolbox):
         }
 
     def _coverage_brief(self) -> dict:
-        """커버 범위 (docs/설계_커버리지_판정.md §3): 가장 약한 커버 대상이 수료할 수 있게 설계한다."""
+        """커버 범위: 가장 약한 커버 대상이 수료할 수 있게 설계한다."""
         if not self.roster:
             return {}
 

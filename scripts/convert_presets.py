@@ -4,7 +4,7 @@
   - 팀원 B data/profiles/*.json 6종 (kdt_regular, kdt_short, kdc, card_general, ai_campus, sandaetuk)
   - 팀원 A data/rules_kdt.json → kdt_8
 
-Q4 결정(2026-11-05): 프리셋은 데이터로만 변환하고 검증 전까지 모든 규정을 verified=False로 둔다.
+프리셋은 데이터로만 변환하고 검증 전까지 모든 규정을 verified=False로 둔다.
 원본의 출처 등급(1차·2차 등)은 description에 남긴다.
 
 사용법: python scripts/convert_presets.py <팀원 B profiles 폴더> <팀원 A rules_kdt.json>

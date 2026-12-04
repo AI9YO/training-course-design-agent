@@ -1,4 +1,4 @@
-"""SQLite 저장소 (설계서 §5.3).
+"""SQLite 저장소.
 
 과정(projects) · 서류(source_docs) · 버전(versions) · 작업(jobs) · 관문 기록(gate_records).
 원장(llm_calls)은 app/llm/ledger.py가 같은 파일에 만든다.

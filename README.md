@@ -104,7 +104,7 @@ python3 -m venv .venv
 - 기록: 도구 호출·이유(`why`)·결과가 버전의 `agent_trace`에, 학생 수강 일지가 `journals`에 남는다.
 - **LangSmith**로 도구 선택 흐름을 보려면 서버를 띄우기 전에 `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, (선택) `LANGSMITH_PROJECT`를 설정한다. 켜면 편성표·도구 입출력이 LangSmith로 전송된다.
 - 현업 에이전트 없이 돌리려면 `UCA_PIPELINE=agent`, 단발 호출 방식은 `UCA_PIPELINE=quick`.
-- 코드: `app/agents/agentic/`(runtime·generator·validator·learner·pipeline·policies·tracing), `app/core/agent_checks.py`, `prompts/*_agent.md`. 설계 배경은 설계안 문서 참고.
+- 코드: `app/agents/agentic/`(runtime·generator·validator·learner·pipeline·policies·tracing), `app/core/agent_checks.py`, `prompts/*_agent.md`.
 
 ## 환경 변수
 
@@ -127,7 +127,6 @@ python3 -m venv .venv
 
 - 기본은 `127.0.0.1`에서만 열립니다. 다른 PC에서 쓰려면 `--host 0.0.0.0`과 함께 **반드시 `UCA_BASIC_AUTH`를 설정**하고 사내망·VPN 안에서만 여세요.
 - **업로드한 공고·서식 본문은 Claude로 전송됩니다.** 기관 내부 문서를 올려도 되는지는 각 기관의 정보 보호 방침을 먼저 확인하세요.
-- 여러 운영자가 한 서버의 구독 계정을 함께 쓰는 것이 이용 조건상 괜찮은지는 확인이 필요합니다.
 - 개인별 로그인은 없습니다(운영자 이름만 기록). 여러 명이 쓸 때는 기본 인증 + 사내망을 전제로 합니다.
 - 서버를 다시 켜면 돌던 작업은 '중단됨'으로 표시됩니다. 다시 실행하면 됩니다.
 - 백업: `data/app.db`와 `workspace/`를 함께 복사합니다.
@@ -193,9 +192,9 @@ app/
 prompts/         프롬프트 원문 (코드에 하드코딩하지 않음)
 web/             빌드 없는 ES 모듈 프런트엔드, 학습자 화면(player.html)
 data/
-  regulations/   참고 규정 원문 (고용노동부 고시 PDF)
+  regulations/   참고 규정 원문 (고용노동부 고시·공고, 심사 안내 자료)
   samples/       테스트·시연용 가상 데이터
-docs/            설계서, 디자인·브랜딩·UX 문서, 실험 기록
+docs/            문서 서식 규칙, 소개 영상
 tests/           pytest (AI 호출 없이 mock으로 전 구간)
 입력자료_2027_게임프로그래머과정/   가상 공고로 시험해 볼 입력 묶음
 ```
@@ -209,12 +208,8 @@ tests/           pytest (AI 호출 없이 mock으로 전 구간)
 
 ## 문서
 
-- [설계서](docs/설계서.md) — 요구사항, 구조, 결정 기록, 남은 확인 사항(§8)
-- [디자인 고도화 설계](docs/디자인_고도화_설계.md) — 색·타이포·컴포넌트·모션 규칙
-- [브랜딩 계획](docs/브랜딩_계획.md) — 색과 철학(날실 × 씨실). 서비스 이름은 보류, 로고는 폐기
-- [UX 리서치](docs/UX_리서치.md)
 - [문서 서식 규칙](docs/문서_서식_규칙.md) — 내보내는 문서의 글꼴·여백·정렬·표 규칙
-- [실험 기록](docs/실험/) — 실제 호출로 재보정·토론·학습 시뮬레이션을 해 본 결과
+- [소개 영상](docs/소개영상/README.md) — 24초 서비스 소개 영상과 9:16 숏폼
 
 ## 데이터와 저작권
 

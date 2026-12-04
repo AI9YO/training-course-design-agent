@@ -690,7 +690,7 @@ class Workflow:
 
         return self.start_job(pid, "import", fn)
 
-    # ── 2회차: 실패 진단에 맞춘 경로 (docs/설계_커버리지_판정.md §7) ──
+    # ── 2회차: 실패 진단에 맞춘 경로 ──
     SECOND_ATTEMPT_REJECTIONS = 3
 
     def start_second_attempt(self, pid: str, no: int, by: str) -> dict:

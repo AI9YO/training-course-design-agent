@@ -6,7 +6,7 @@ from pathlib import Path
 
 D = Path(__file__).parent
 mix, src, out = D / 'build' / 'audio' / 'mix.wav', D / 'build' / 'video.mp4', D / '서비스소개_24초.mp4'
-LN = 'loudnorm=I=-19:TP=-2:LRA=11'   # 사용자 요청(2026-11-17)으로 웹 기준 -16에서 3 dB 낮춤
+LN = 'loudnorm=I=-19:TP=-2:LRA=11'   # 웹 기준 -16보다 3 dB 낮게
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(mix), '-af', LN + ':print_format=json', '-f', 'null', '-'], check=True, capture_output=True, text=True, encoding='utf-8', errors='replace')
 m = json.loads(re.search(r'\{[^{}]*target_offset[^{}]*\}', r.stderr).group(0))
 two = f"{LN}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"

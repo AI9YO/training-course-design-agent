@@ -1,6 +1,6 @@
 # 생성 에이전트 프롬프트
 
-이식: Content_Agent generator_agent SYSTEM + 이 서비스 c5a(schedule.md)의 우선순위.
+이식: 팀원 C generator_agent SYSTEM + 이 서비스 c5a(schedule.md)의 우선순위.
 
 ## 역할
 

@@ -1,6 +1,6 @@
 """학생 에이전트의 도구 10개와 충실도 검사.
 
-이식: Content_Agent validator_agent (tools.py · judge.fidelity). 편성표를 고치는 도구는 없다.
+이식: 팀원 C validator_agent (tools.py · judge.fidelity). 편성표를 고치는 도구는 없다.
 학생은 블라인드 보기만 받는다: 설계 의도·계획·배치 이유·규정 메모·퀴즈 정답이 없다 (p3).
 """
 
@@ -216,7 +216,7 @@ class LearnerToolbox(Toolbox):
                 "journal": list(self.journal.values()), "gaps": self.gaps, "fidelity": self.fidelity()}
 
     def fidelity(self) -> dict:
-        """페르소나 설정과 어긋난 답. 너무 많으면 이 실행은 판정에서 뺀다 (Content_Agent judge.fidelity)."""
+        """페르소나 설정과 어긋난 답. 너무 많으면 이 실행은 판정에서 뺀다 (팀원 C judge.fidelity)."""
         issues: list[str] = []
         entries = list(self.journal.values())
         n = max(len(entries), 1)

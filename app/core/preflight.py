@@ -126,7 +126,7 @@ def project_ratio_floor(c: Conditions, rules: list[Rule]) -> float:
 
 
 def coverage_checks(c: Conditions, roster: list[PersonaSpec]) -> list[dict]:
-    """커버 범위 점검 (docs/설계_커버리지_판정.md §2). fail이 있으면 생성하지 않는다."""
+    """커버 범위 점검. fail이 있으면 생성하지 않는다."""
     active = [p for p in roster if p.status == "active"]
     by = {s: [p.name for p in active if p.scope == s] for s in ("cover", "support", "exclude")}
     out = []

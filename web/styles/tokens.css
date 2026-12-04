@@ -1,4 +1,4 @@
-/* 짜임 디자인 토큰 — 3계층(기본값 → 의미 → 컴포넌트). docs/디자인_고도화_설계.md §4, docs/브랜딩_계획.md §4
+/* 짜임 디자인 토큰 — 3계층(기본값 → 의미 → 컴포넌트)
    화면 코드는 의미·컴포넌트 토큰만 쓴다. 다크 모드는 의미 계층만 다시 잇는다. */
 @import url("../fonts/pretendard/pretendardvariable-dynamic-subset.css");
 
