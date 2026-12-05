@@ -46,7 +46,7 @@
 
 ```bash
 git clone <저장소 주소>
-cd unified-curriculum-agent
+cd training-course-design-agent
 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
