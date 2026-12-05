@@ -1,7 +1,7 @@
 """유일한 실제 공급자: Claude Code 헤드리스 `claude -p` (설계서 §5.4, Q3 결정).
 
 이식 출처: 이익준 core._parse_cli (`--json-schema` 구조화 출력).
-API 키를 쓰지 않는다. 호출하는 계정에 Claude Code가 설치·로그인돼 있어야 한다.
+기본은 구독 로그인(API 키를 쓰지 않음)이고, UCA_CLAUDE_AUTH=api_key면 ANTHROPIC_API_KEY로 과금한다(서버 배포용).
 빈 임시 폴더에서 설정·플러그인·MCP 없이 실행해 CLAUDE.md나 훅이 프롬프트에 끼어들지 않게 한다.
 """
 
@@ -16,10 +16,11 @@ import time
 
 from pydantic import BaseModel
 
+from app import config
 from app.llm.base import AgentResult, LLMError, Provider, Usage
 
 ISOLATION = ["--setting-sources", "local", "--strict-mcp-config", "--no-session-persistence"]
-# 헤드리스 호출이 API 키 과금으로 새지 않도록 자식 프로세스 환경에서 키 변수를 지운다
+# 구독 모드에서 헤드리스 호출이 API 키 과금으로 새지 않도록 자식 프로세스 환경에서 키 변수를 지운다
 _STRIP_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY")
 
 
@@ -49,7 +50,8 @@ class ClaudeCLIProvider(Provider):
         ]
 
     def _run(self, cmd: list[str], user: str) -> tuple[dict, float]:
-        env = {k: v for k, v in os.environ.items() if k not in _STRIP_ENV}
+        strip = () if config.CLAUDE_AUTH == "api_key" else _STRIP_ENV
+        env = {k: v for k, v in os.environ.items() if k not in strip}
         start = time.monotonic()
         try:
             with _SLOTS:  # 모든 작업 합산 동시 호출 상한

@@ -1,4 +1,4 @@
-"""실행 설정. 환경 변수로만 바꾼다 (API 키는 없음 — 헤드리스 전용)."""
+"""실행 설정. 환경 변수로만 바꾼다."""
 
 from __future__ import annotations
 
@@ -15,6 +15,13 @@ PROJECT_BUDGET_USD = float(os.environ.get("UCA_PROJECT_BUDGET", "20"))
 RUN_BUDGET_USD = float(os.environ.get("UCA_RUN_BUDGET", "5"))
 # 접근 보호: "아이디:비밀번호"를 넣으면 모든 화면·API에 HTTP 기본 인증을 건다(같은 망의 다른 사람이 쓰지 못하게).
 BASIC_AUTH = os.environ.get("UCA_BASIC_AUTH", "")
+# Claude 인증 방식: subscription = 이 컴퓨터의 Claude Code 로그인(구독, 기본) | api_key = ANTHROPIC_API_KEY로 과금(서버 배포용).
+# subscription이면 실수로 API 키 과금이 생기지 않게 자식 프로세스에서 키 환경 변수를 지운다.
+CLAUDE_AUTH = os.environ.get("UCA_CLAUDE_AUTH", "subscription")
+if CLAUDE_AUTH not in ("subscription", "api_key"):
+    raise SystemExit(f"UCA_CLAUDE_AUTH는 subscription 또는 api_key여야 해요: {CLAUDE_AUTH!r}")
+if CLAUDE_AUTH == "api_key" and not os.environ.get("ANTHROPIC_API_KEY"):
+    raise SystemExit("UCA_CLAUDE_AUTH=api_key인데 ANTHROPIC_API_KEY가 없어요.")
 # 구독 한도 보호: 동시에 띄우는 claude -p 프로세스 수 상한(모든 과정 합산)
 MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
 # 서비스 이름(브랜드). 출시 이름이 정해지면 환경 변수로만 바꾼다(docs/브랜딩_계획.md)

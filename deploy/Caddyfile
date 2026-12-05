@@ -1,0 +1,6 @@
+# HTTPS 보안 연결. setup.sh가 __DOMAIN__을 실제 주소로 바꿔 /etc/caddy/Caddyfile로 복사한다.
+# 인증서는 Caddy가 Let's Encrypt에서 자동으로 받고 갱신한다.
+__DOMAIN__ {
+	encode gzip
+	reverse_proxy 127.0.0.1:8765
+}
