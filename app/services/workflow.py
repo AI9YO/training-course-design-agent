@@ -589,6 +589,7 @@ class Workflow:
             parent=parent.curriculum if parent else None, feedback=list(feedback), locks=list(locks),
             must_fix=dict(must_fix or {}), max_rejections=max_rejections,
             practitioner=self.pipeline_of(project) == "agent_practitioner",
+            validator=config.VALIDATOR_AGENT,
             student_reject=bool(project["data"].get("student_reject", config.STUDENT_REJECT)))
 
     def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,

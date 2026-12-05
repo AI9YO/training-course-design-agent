@@ -54,7 +54,8 @@ def generator_policy(gen: GeneratorToolbox):
                 act("add_subject", why=f"{d['name']}을 흐름상 이 위치에 추가", name=d["name"], track=d["track"],
                     objectives=d["objectives"][:4], topics=d["topics"][:4], assessment=d["assessment"],
                     prerequisites=[p for p in d["prerequisites"] if p in prev], concepts_taught=d["topics"][:3],
-                    instructor_type=d["instructor_type"], rationale=d["rationale"])
+                    instructor_type=d["instructor_type"], rationale=d["rationale"],
+                    deliverable="" if d["track"] == "capstone" else f"{d['name']} 내용을 적용해 만든 실습 코드 저장소와 결과 보고서")
                 prev.append(d["name"])
             act("allocate_hours", why="교과별 비중을 정해 코드에 시간 배분을 맡김",
                 weights={s.id: d["theory"] + d["practice"] + d["project"] for s, d in zip(gen.subs, demo, strict=True)},
@@ -66,9 +67,14 @@ def generator_policy(gen: GeneratorToolbox):
             track = [s.id for s in gen.subs if s.track == "track"]
             cap = [s.id for s in gen.subs if s.track == "capstone"]
             act("set_skill_targets", why="교과 구성이 정해졌으니 숙련목표를 연결", targets=[
-                {"id": "K1", "text": "C# 문법과 자료구조로 게임 로직을 혼자 구현한다", "level": "독립 수행", "subject_ids": common or track},
-                {"id": "K2", "text": "Unity로 충돌·UI·점수가 있는 게임을 만든다", "level": "독립 수행", "subject_ids": track or common},
-                {"id": "K3", "text": "팀 프로젝트에서 생성형 AI를 활용해 기능을 완성한다", "level": "응용", "subject_ids": (track + cap) or common}])
+                {"id": "K1", "text": "C# 문법과 자료구조로 게임 로직을 혼자 구현한다", "level": "독립 수행", "subject_ids": common or track,
+                 "keywords": ["C#", "자료구조"]},
+                {"id": "K2", "text": "Unity로 충돌·UI·점수가 있는 게임을 만든다", "level": "독립 수행", "subject_ids": track or common,
+                 "keywords": ["Unity", "충돌", "UI"]},
+                {"id": "K3", "text": "팀 프로젝트에서 생성형 AI를 활용해 기능을 완성한다", "level": "응용", "subject_ids": (track + cap) or common,
+                 "keywords": ["생성형 AI", "AI 캐릭터"]}], artifact_words=["플레이 영상"])
+            for sid in cap:
+                _project_plan(act, gen.subject(sid))
             for s in gen.subs:
                 if s.track != "capstone":
                     _quiz(act, gen, s)
@@ -85,6 +91,21 @@ def generator_policy(gen: GeneratorToolbox):
         if not res.get("ok"):
             act("finish", why="고치지 못한 FAIL을 적고 종료", summary="시연 편성표", unresolved="시연 정책이 고치지 못함")
     return run
+
+
+def _project_plan(act, s) -> None:
+    n = (s.week_end - s.week_start + 1) if s.week_start and s.week_end else 1
+    ms = [{"weeks": f"{w}~{min(w + 1, n)}" if w < n else f"{w}", "goal": f"{w}주차 기획·구현·테스트 단계 작업 진행",
+           "output": "중간 빌드와 진행 보고서"} for w in range(1, n + 1, 2)]
+    act("set_project_plan", why=f"{s.name}의 마일스톤·공통 산출물·루브릭", subject_id=s.id, milestones=ms,
+        deliverables=["Unity로 완성한 플레이 가능한 게임 빌드와 시연 영상", "LLM API를 연동한 AI 캐릭터 기능의 테스트 코드",
+                      "Git 브랜치 전략과 코드 리뷰 기록을 담은 저장소 문서"],
+        rubric=[{"name": "AI 기능 구현", "points": 40, "skill_target_ids": ["K3"],
+                 "good": "AI 캐릭터 기능을 생성형 AI로 구현하고 시연에서 동작을 보임"},
+                {"name": "게임 완성도", "points": 30, "skill_target_ids": ["K2"],
+                 "good": "Unity 빌드에서 충돌·UI가 버그 없이 동작하고 시연 영상으로 확인됨"},
+                {"name": "협업과 문서", "points": 30, "skill_target_ids": ["K1"],
+                 "good": "C# 코드가 Git PR과 코드 리뷰를 거치고 저장소 문서로 재현 가능함"}])
 
 
 def _quiz(act, gen: GeneratorToolbox, s) -> None:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from statistics import mean
 
+from app.core.detail_checks import check_details
 from app.core.models import Conditions, Curriculum, Rule, Subject
 from app.core.preflight import project_ratio_floor, weekly_hours
 from app.core.rules.engine import check as engine_check
@@ -34,6 +35,19 @@ def _match(term: str, pool: set[str]) -> bool:
 
 def _issue(level: str, code: str, where: str, message: str) -> dict:
     return {"level": level, "code": code, "where": where, "message": message}
+
+
+class _CoverageIssues(list):
+    """가져온 편성표면 생성 에이전트 전용 칸의 FAIL을 N/A(정보 없음)로 바꿔 담는다."""
+
+    def __init__(self, imported: bool):
+        super().__init__()
+        self.imported = imported
+
+    def append(self, issue: dict) -> None:
+        if self.imported and issue["level"] == "FAIL" and issue["code"] in GENERATOR_ONLY:
+            issue = {**issue, "level": "N/A", "message": issue["message"].split(" (")[0] + " — 가져온 편성표에는 없는 칸이라 판단하지 않음"}
+        super().append(issue)
 
 
 def subjects(cur: Curriculum) -> list[Subject]:
@@ -103,9 +117,14 @@ def matches_required(req: str, subs: list[Subject]) -> bool:
     return False
 
 
+# 생성 에이전트가 채우는 칸. 가져온 편성표에는 원래 없으므로 위반(FAIL)이 아니라 '정보 없음'(N/A)으로 둔다
+GENERATOR_ONLY = ("plan", "skill_targets", "skill_link", "skill_quiz", "quiz", "proficiency",
+                  "deliverable", "project_plan", "milestone", "project_deliverable", "rubric", "rubric_link")
+
+
 def check_coverage(cur: Curriculum, c: Conditions, must_fix: dict[str, str] | None = None,
-                   touched: set[str] | None = None, stale_quiz: set[str] | None = None) -> dict:
-    out: list[dict] = []
+                   touched: set[str] | None = None, stale_quiz: set[str] | None = None, imported: bool = False) -> dict:
+    out = _CoverageIssues(imported)
     subs = subjects(cur)
     ids = {s.id for s in subs}
     for req in c.required_subjects:
@@ -132,6 +151,9 @@ def check_coverage(cur: Curriculum, c: Conditions, must_fix: dict[str, str] | No
     for sid, why in (must_fix or {}).items():
         if sid in ids and sid not in (touched or set()):
             out.append(_issue("FAIL", "must_fix", sid, f"{sid}: 반드시 고칠 교과인데 고치지 않음 ({why})"))
+    # 상세도: 일반 교과 제출물, 팀 프로젝트 마일스톤·공통 산출물·루브릭 (app/core/detail_checks.py)
+    for i in check_details(cur, _issue):
+        out.append(i)
     # 평가 간격: 퀴즈를 보는 주차(교과 끝 주차) 사이가 4주를 넘으면 WARN. 프로젝트 기간은 산출물로 평가하므로 뺀다
     prev = 0
     for w in sorted({s.week_end for s in subs if s.quiz and s.week_end}):
@@ -196,9 +218,10 @@ def check_balance(cur: Curriculum) -> dict:
 
 def run_all(cur: Curriculum, c: Conditions, rules: list[Rule], *, must_fix: dict[str, str] | None = None,
             touched: set[str] | None = None, stale_quiz: set[str] | None = None,
-            sequence_only: set[str] | None = None) -> dict:
+            sequence_only: set[str] | None = None, imported: bool = False) -> dict:
+    """imported: 가져온 편성표. 생성 에이전트 전용 칸(계획·숙련목표·퀴즈·보충 방법)이 비어도 FAIL로 세지 않는다."""
     results = [check_hours(cur, c, rules), check_sequence(cur, c.entry_knowledge, only=sequence_only),
-               check_coverage(cur, c, must_fix, touched, stale_quiz), check_week_load(cur, c), check_balance(cur)]
+               check_coverage(cur, c, must_fix, touched, stale_quiz, imported), check_week_load(cur, c), check_balance(cur)]
     fails = [i for r in results for i in r["issues"] if i["level"] == "FAIL"]
     return {"pass": not fails, "fail_count": len(fails), "results": {r["check"]: r for r in results}}
 

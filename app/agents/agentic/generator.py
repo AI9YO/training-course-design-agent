@@ -13,6 +13,7 @@ from app.agents.agentic.learner import with_entry_knowledge
 from app.agents.agentic.runtime import Tool, Toolbox
 from app.agents.design import _rules_brief
 from app.core import agent_checks as ac
+from app.core.detail_checks import check_details
 from app.core.models import (
     ComplianceNote,
     Conditions,
@@ -20,9 +21,12 @@ from app.core.models import (
     CoursePlan,
     Curriculum,
     HourSplit,
+    Milestone,
     PersonaSpec,
     ProficiencyMethod,
+    ProjectPlan,
     QuizQuestion,
+    RubricItem,
     Rule,
     SkillTarget,
     Subject,
@@ -32,7 +36,7 @@ from app.core.preflight import end_date, project_ratio_floor, total_weeks, weekl
 QUIZ_CHOICES = 4
 MAX_FINISH_OVERRIDE = 3          # finish가 이만큼 거부되면 unresolved에 이유를 적고 끝낼 수 있다
 CONTENT_FIELDS = {"name", "objectives", "topics", "concepts_taught"}
-EDITABLE = {"name", "track", "objectives", "topics", "assessment", "prerequisites", "concepts_taught",
+EDITABLE = {"name", "track", "objectives", "topics", "assessment", "deliverable", "prerequisites", "concepts_taught",
             "instructor_type", "rationale"}
 TRACKS = ["common", "track", "capstone"]
 INSTRUCTORS = ["현직자", "기업인증", "기타"]
@@ -43,7 +47,9 @@ _SUBJECT_PROPS = {
               "description": "common=기초·공통, track=직무 심화, capstone=팀 프로젝트·기업 과제(프로젝트 시간으로 계산)"},
     "objectives": {"type": "array", "items": {"type": "string"}, "description": "학습목표 2~4개, 행동 동사"},
     "topics": {"type": "array", "items": {"type": "string"}, "description": "핵심 학습 내용 2~4개"},
-    "assessment": {"type": "string", "description": "평가 방법"},
+    "assessment": {"type": "string", "description": "평가 방법 (어떻게 보나)"},
+    "deliverable": {"type": "string", "description": "일반 교과 필수: 학생이 이 교과에서 만들어 제출하는 것. 결과물 형태와 이 교과 내용 단어를 넣어 "
+                    "15자 이상 (예: '타이타닉 데이터로 분류 모델 3개를 만들고 평가지표로 비교한 노트북'). 팀 프로젝트는 set_project_plan을 쓴다"},
     "prerequisites": {"type": "array", "items": {"type": "string"},
                       "description": "이 교과를 듣기 전에 알아야 하는 개념 태그 (앞 교과 concepts_taught와 같은 말로)"},
     "concepts_taught": {"type": "array", "items": {"type": "string"},
@@ -175,8 +181,29 @@ class GeneratorToolbox(Toolbox):
                  {"targets": {"type": "array", "items": {"type": "object", "properties": {
                      "id": {"type": "string", "description": "K1, K2 …"}, "text": {"type": "string"},
                      "level": {"type": "string", "description": "안내를 받아 수행 | 독립 수행 | 응용"},
-                     "subject_ids": {"type": "array", "items": {"type": "string"}}}, "required": ["text", "subject_ids"]}}},
+                     "subject_ids": {"type": "array", "items": {"type": "string"}},
+                     "keywords": {"type": "array", "items": {"type": "string"},
+                                  "description": "이 숙련목표의 핵심 기술 단어 2~5개 (예: RAG, 임베딩, 벡터DB). 루브릭 연결 검사 기준이 된다"}},
+                     "required": ["text", "subject_ids", "keywords"]}},
+                  "artifact_words": {"type": "array", "items": {"type": "string"},
+                                     "description": "선택: 이 과정에서 결과물로 인정할 단어 (기본 목록: 노트북, 코드, 모델, 리포트, API, URL, 대시보드 …에 더함. 예: 게임 과정의 '빌드')"}},
                  ["targets"], self.set_skill_targets),
+            Tool("set_project_plan", "팀 프로젝트(capstone) 교과의 계획을 정한다(덮어씀). 마일스톤은 프로젝트 기준 주차('1', '2~3')로 "
+                 "프로젝트 전 기간을 빈 주 없이 1~2주씩, 공통 산출물 3개 이상, 루브릭은 3항목 이상·합계 100·한 항목 10~50점이고 "
+                 "항목마다 평가하는 숙련목표 id와 잘한 기준(그 숙련목표의 기술 단어 포함)을 적는다. 숙련목표를 정한 뒤 쓴다.",
+                 {"subject_id": {"type": "string"},
+                  "milestones": {"type": "array", "items": {"type": "object", "properties": {
+                      "weeks": {"type": "string", "description": "프로젝트 기준 주차: '1' 또는 '2~3'"},
+                      "goal": {"type": "string"}, "output": {"type": "string", "description": "그 기간의 산출물 (결과물 형태 포함)"}},
+                      "required": ["weeks", "goal", "output"]}},
+                  "deliverables": {"type": "array", "items": {"type": "string"},
+                                   "description": "모든 팀이 내는 공통 산출물 3개 이상, 각각 15자 이상·결과물 형태·과정 내용 단어 포함"},
+                  "rubric": {"type": "array", "items": {"type": "object", "properties": {
+                      "name": {"type": "string"}, "points": {"type": "integer"},
+                      "skill_target_ids": {"type": "array", "items": {"type": "string"}},
+                      "good": {"type": "string", "description": "잘한 기준(만점 조건) 15자 이상, 연결한 숙련목표의 기술 단어 포함"}},
+                      "required": ["name", "points", "skill_target_ids", "good"]}}},
+                 ["subject_id", "milestones", "deliverables", "rubric"], self.set_project_plan),
             Tool("write_quiz", "교과 이해도 확인용 객관식 퀴즈를 쓴다(그 교과 퀴즈를 덮어씀). 프로젝트가 아닌 교과마다 3문항 이상, 보기 4개, "
                  "answer는 정답 번호 1~4, 문항마다 확인하는 숙련목표 id. 학습목표·내용 범위에서만 낸다. 정답 위치는 코드가 섞는다.",
                  {"subject_id": {"type": "string"}, "questions": {"type": "array", "items": {"type": "object", "properties": {
@@ -199,7 +226,7 @@ class GeneratorToolbox(Toolbox):
                  fn=lambda: self._check("check_hours")),
             Tool("check_sequence", "코드 점검: 각 교과의 선수 개념이 앞 교과에서 다뤄졌는지. FAIL은 finish를 막는다.",
                  fn=lambda: self._check("check_sequence")),
-            Tool("check_coverage", "코드 점검: 필수 교과, 계획, 숙련목표↔교과↔퀴즈 연결, 교과별 퀴즈 3문항, 보충 방법, 반드시 고칠 교과. FAIL은 finish를 막는다.",
+            Tool("check_coverage", "코드 점검: 필수 교과, 계획, 숙련목표↔교과↔퀴즈 연결, 교과별 퀴즈 3문항, 보충 방법, 반드시 고칠 교과, 일반 교과 제출물, 팀 프로젝트 마일스톤·공통 산출물·루브릭. FAIL은 finish를 막는다.",
                  fn=lambda: self._check("check_coverage")),
             Tool("check_week_load", "코드 점검(경고): 주차별 수업 시간과 새 개념 수, 몰린 주.", fn=lambda: self._check("check_week_load")),
             Tool("check_balance", "코드 점검(경고): 교과별 이론/실습 비율, 시간 대비 학습목표 수.", fn=lambda: self._check("check_balance")),
@@ -298,6 +325,7 @@ class GeneratorToolbox(Toolbox):
             "subjects": [{"id": s.id, "name": s.name, "track": s.track, "weeks": f"{s.week_start}~{s.week_end}",
                           "hours": {"theory": s.hours.theory, "practice": s.hours.practice, "project": s.hours.project},
                           "prerequisites": s.prerequisites, "concepts_taught": s.concepts_taught, "quiz": len(s.quiz),
+                          "deliverable": s.deliverable, "project_plan": bool(s.project_plan),
                           "locked": self._locked(s)} for s in self.subs],
             "skill_targets": [t.model_dump() for t in self.cur.skill_targets],
             "proficiency_methods": [m.method for m in self.cur.proficiency_methods],
@@ -315,12 +343,13 @@ class GeneratorToolbox(Toolbox):
 
     def add_subject(self, name: str, track: str, objectives: list[str], topics: list[str], assessment: str,
                     prerequisites: list[str] = (), concepts_taught: list[str] = (), instructor_type: str = "기타",
-                    rationale: str = "", position: int | None = None) -> dict:
+                    rationale: str = "", position: int | None = None, deliverable: str = "") -> dict:
         if track not in TRACKS:
             return {"ok": False, "error": f"track은 {TRACKS} 중 하나"}
         s = Subject(id=self._new_id(), name=name, track=track, objectives=list(objectives), topics=list(topics),
                     assessment=assessment, prerequisites=list(prerequisites), concepts_taught=list(concepts_taught),
-                    instructor_type=instructor_type if instructor_type in INSTRUCTORS else "기타", rationale=rationale)
+                    instructor_type=instructor_type if instructor_type in INSTRUCTORS else "기타", rationale=rationale,
+                    deliverable=deliverable)
         if position is None or position >= len(self.subs):
             self.subs.append(s)
         else:
@@ -429,18 +458,45 @@ class GeneratorToolbox(Toolbox):
         return {"ok": True, "subjects": {s.id: {"hours": s.hours.total, "weeks": f"{s.week_start}~{s.week_end}"} for s in self.subs},
                 "total": total, "project_ratio": round(sum(s.hours.project for s in self.subs) / total, 3) if total else 0}
 
-    def set_skill_targets(self, targets: list[dict]) -> dict:
+    def set_skill_targets(self, targets: list[dict], artifact_words: list[str] = ()) -> dict:
         items = [SkillTarget(id=t.get("id") or f"K{i + 1}", text=t["text"], level=t.get("level", ""),
-                             subject_ids=list(t.get("subject_ids", []))) for i, t in enumerate(targets)]
+                             subject_ids=list(t.get("subject_ids", [])),
+                             keywords=[str(k).strip() for k in t.get("keywords", []) if str(k).strip()])
+                 for i, t in enumerate(targets)]
         if not items:
             return {"ok": False, "error": "숙련목표가 비어 있음"}
+        bad_kw = [t.id for t in items if not 2 <= len(t.keywords) <= 5]
+        if bad_kw:
+            return {"ok": False, "error": f"숙련목표마다 핵심 기술 단어(keywords) 2~5개가 필요: {bad_kw}"}
         unknown = sorted({x for t in items for x in t.subject_ids if not self.subject(x)})
         if unknown:
             return {"ok": False, "error": f"없는 교과 id: {unknown}"}
         self.cur.skill_targets = items
+        if artifact_words:
+            self.cur.artifact_words = [str(w).strip() for w in artifact_words if str(w).strip()]
         for s in self.subs:
             s.skill_target_ids = [t.id for t in items if s.id in t.subject_ids]
         return {"ok": True, "skill_targets": [t.id for t in items]}
+
+    def set_project_plan(self, subject_id: str, milestones: list[dict], deliverables: list[str], rubric: list[dict]) -> dict:
+        s = self.subject(subject_id)
+        if not s:
+            return {"ok": False, "error": f"교과 {subject_id} 없음"}
+        if s.track != "capstone":
+            return {"ok": False, "error": f"{s.name}은 팀 프로젝트(capstone) 교과가 아님. 일반 교과는 deliverable을 쓴다"}
+        if self._locked(s) and s.project_plan:
+            return {"ok": False, "error": f"{s.name}은 잠긴 교과라 계획을 바꿀 수 없음"}
+        try:
+            plan = ProjectPlan(milestones=[Milestone(**m) for m in milestones or []],
+                               deliverables=[str(d).strip() for d in deliverables or [] if str(d).strip()],
+                               rubric=[RubricItem(**r) for r in rubric or []])
+        except Exception as e:  # noqa: BLE001 — 형식 오류를 그대로 돌려준다
+            return {"ok": False, "error": f"형식 오류: {e}"}
+        s.project_plan = plan
+        self.touched.add(subject_id)
+        problems = [i["message"] for i in check_details(self.cur, ac._issue) if i["where"] == subject_id and i["level"] == "FAIL"]
+        return {"ok": True, "id": subject_id, "remaining_problems": problems[:10],
+                "next": "remaining_problems가 있으면 고쳐서 다시 set_project_plan" if problems else "통과"}
 
     def write_quiz(self, subject_id: str, questions: list[dict]) -> dict:
         s = self.subject(subject_id)

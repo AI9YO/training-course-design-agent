@@ -18,6 +18,10 @@ def learner_view(cur: Curriculum) -> str:
     for course in cur.courses:
         for s in course.subjects:
             d = {k: getattr(s, k) for k in LEARNER_FIELDS}
+            if s.deliverable:
+                d["deliverable"] = s.deliverable
+            if s.project_plan:
+                d["project_plan"] = s.project_plan.model_dump()
             d["hours"] = {"theory": s.hours.theory, "practice": s.hours.practice, "project": s.hours.project}
             d["remote_hours"] = s.hours.remote_live + s.hours.remote_async
             rows.append(d)

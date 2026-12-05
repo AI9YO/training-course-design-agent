@@ -28,3 +28,5 @@ PIPELINE = os.environ.get("UCA_PIPELINE", "agent_practitioner")
 STUDENT_PRIORITY_RATIO = float(os.environ.get("UCA_STUDENT_PRIORITY_RATIO", "80"))
 # 현업 우선이어도 학생 사유(수료 불가·학생 3명 이상 '하')로 반려할지. 반려는 현업 지적과 같은 1회 라운드에 합친다 (기본 끔, 과정 data.student_reject가 우선)
 STUDENT_REJECT = os.environ.get("UCA_STUDENT_REJECT", "0") == "1"
+# 검증 에이전트(LLM 검토)를 돌릴지. 끄면 생성·학생·현업 에이전트와 코드 점검만 쓴다 (기본 끔, 켜려면 UCA_VALIDATOR_AGENT=1)
+VALIDATOR_AGENT = os.environ.get("UCA_VALIDATOR_AGENT", "0") == "1"

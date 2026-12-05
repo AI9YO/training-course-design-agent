@@ -17,6 +17,12 @@ SCHEDULE_HEAD = ["과정", "교과", "구분", "시작 주차", "끝 주차", "�
 TRACK = {"common": "공통", "track": "직무", "capstone": "프로젝트"}
 
 
+def _assessment(s) -> str:
+    """평가 방법 칸: 제출물·프로젝트 공통 산출물이 있으면 함께 적는다."""
+    extra = s.deliverable or (" / ".join(s.project_plan.deliverables) if s.project_plan else "")
+    return f"{s.assessment} (제출물: {extra})" if extra else s.assessment
+
+
 def schedule_rows(v: Version) -> list[list]:
     rows = []
     for c in v.curriculum.courses:
@@ -24,7 +30,7 @@ def schedule_rows(v: Version) -> list[list]:
             h = s.hours
             rows.append([c.name, s.name, TRACK.get(s.track, s.track), s.week_start, s.week_end, h.theory, h.practice,
                          h.project, h.total, h.onsite, h.remote_live, h.remote_async, s.instructor_type,
-                         " / ".join(s.objectives), s.assessment, ", ".join(s.prerequisites)])
+                         " / ".join(s.objectives), _assessment(s), ", ".join(s.prerequisites)])
     return rows
 
 

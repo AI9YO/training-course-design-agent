@@ -1,4 +1,4 @@
-"""검증 에이전트(전문가·심사위원)의 도구 9개. 편성표를 고치는 도구는 없다.
+"""검증 에이전트(커리큘럼 평가 전문가)의 도구 9개. 편성표를 고치는 도구는 없다.
 
 숫자는 코드 점검 결과(get_check_results)를 근거로 쓰고 다시 세지 않는다. 설계가 '말이 되는지'와 심사 관점을 본다.
 근거 인용은 코드가 보여 준 편성표 원문과 대조한다 (design.cite). 블라인드 보기만 받는다 (p3).
@@ -13,7 +13,29 @@ from app.agents.design import SEVERITY, cite
 from app.core.models import Conditions, Curriculum, ReviewItem, ReviewResult, Rule
 from app.core.views import reviewer_view
 
-KINDS = ["시간 분배", "순서", "주차 부하", "평가 정렬", "판단형 규정", "트렌드", "기타"]
+KINDS = ["시간 분배", "순서", "주차 부하", "평가 정렬", "판단형 규정", "트렌드", "정보 없음", "기타"]
+NO_INFO = "정보 없음"   # 원본에 없는 칸 때문에 판단할 수 없음 — 위반이 아니므로 항상 '사소함', 반려 사유가 아니다
+
+
+def missing_fields(cur: Curriculum) -> list[str]:
+    """편성표 전체에서 비어 있는 칸. 가져온 편성표면 원본 자료에 없던 정보라 위반으로 보지 않는다."""
+    subs = [s for c in cur.courses for s in c.subjects]
+    out = []
+    if not any(s.assessment.strip() for s in subs):
+        out.append("교과별 평가 방법")
+    if not any(s.quiz for s in subs):
+        out.append("퀴즈 문항")
+    if not any(s.prerequisites for s in subs):
+        out.append("선수 교과")
+    if not any(s.instructor_type.strip() for s in subs):
+        out.append("강사 구분(현직자 여부)")
+    if cur.plan is None or not cur.plan.learning_goals:
+        out.append("과정 학습목표(설계 계획)")
+    if not cur.skill_targets:
+        out.append("숙련목표")
+    if not cur.proficiency_methods:
+        out.append("숙련도 보충 방법")
+    return out
 
 
 def operation_plan(c: Conditions) -> dict[str, str]:
@@ -28,8 +50,10 @@ class ValidatorToolbox(Toolbox):
     agent = "검증 에이전트"
 
     def __init__(self, cur: Curriculum, c: Conditions, rules: list[Rule], criteria: list[dict], check_report: dict,
-                 articles: list[dict] = (), announcement: str = ""):
+                 articles: list[dict] = (), announcement: str = "", imported: bool = False):
         super().__init__()
+        self.imported = imported
+        self.not_in_source = missing_fields(cur) if imported else []
         self.c, self.criteria = c, [x for x in criteria if (x.get("item") or x.get("name"))]
         self.view = student_view(cur)
         self.subjects = {s["id"]: s for s in self.view}
@@ -51,7 +75,8 @@ class ValidatorToolbox(Toolbox):
 
     def tools(self) -> list[Tool]:
         return [
-            Tool("get_criteria", "심사채점표 항목·배점과 판단·기재형 규정을 본다. 처음에 쓴다.", fn=self.get_criteria),
+            Tool("get_criteria", "평가 맥락(대상·목적·직무), 원본에 없는 칸, 판단·기재형 규정, 심사채점표(있을 때)를 본다. 처음에 쓴다.",
+                 fn=self.get_criteria),
             Tool("view_course", "과정 전체 구조(교과 순서·주차·시간·이론/실습/프로젝트)를 본다.", fn=self.view_course),
             Tool("view_subject", "교과 상세(학습목표, 내용, 평가 방법, 선수 개념, 퀴즈 문항)를 본다.",
                  {"subject_id": {"type": "string"}}, ["subject_id"], self.view_subject),
@@ -65,7 +90,8 @@ class ValidatorToolbox(Toolbox):
                  {"item_id": {"type": "string"}, "expected": {"type": "number"}, "quote": {"type": "string"},
                   "reason": {"type": "string"}, "suggestion": {"type": "string"}},
                  ["item_id", "expected", "quote", "reason"], self.score_item),
-            Tool("report_issue", "설계 문제를 보고한다. 치명적은 탈락·필수 규정 위반 수준일 때만. 제안은 교과·주차·시간 단위로.",
+            Tool("report_issue", "설계 문제를 보고한다. 치명적은 학습자가 목표 역량에 도달할 수 없거나 필수 규정 위반일 때만. "
+                 "원본에 없는 칸 때문에 판단할 수 없는 것은 kind '정보 없음'으로 (항상 사소함). 제안은 교과·주차·시간 단위로.",
                  {"kind": {"type": "string", "enum": KINDS}, "subject_id": {"type": "string", "description": "위치 교과 id (전체면 비움)"},
                   "problem": {"type": "string"}, "reason": {"type": "string"},
                   "severity": {"type": "string", "enum": ["치명적", "개선권장", "사소함"]},
@@ -76,9 +102,17 @@ class ValidatorToolbox(Toolbox):
         ]
 
     def get_criteria(self) -> dict:
-        return {"criteria": self._items(), "judge_rules": self.judge_rules,
-                "target": self.c.target, "purpose": self.c.purpose, "target_job": self.c.target_job,
-                "operation_plan": self.plan or "(운영자가 적은 모집·선발·관리 계획 없음 — 편성표 밖 항목은 근거 없음)"}
+        out = {"criteria": self._items(), "judge_rules": self.judge_rules,
+               "target": self.c.target, "purpose": self.c.purpose, "target_job": self.c.target_job,
+               "operation_plan": self.plan or "(운영자가 적은 모집·선발·관리 계획 없음 — 편성표 밖 항목은 근거 없음)"}
+        if self.imported:
+            out["source"] = "가져온 편성표 (외부 커리큘럼 자료를 옮긴 것)"
+            out["not_in_source"] = self.not_in_source
+            out["note"] = ("not_in_source의 칸은 원본 자료에 원래 없던 정보다. 비어 있다는 이유로 위반·치명적으로 보지 말고, "
+                           "꼭 필요하면 kind '정보 없음'으로 한 번만 적는다. 있는 내용(교과·시간·순서·목표·내용)으로 평가한다.")
+        if not self.criteria:
+            out["criteria_note"] = "심사채점표가 없다. score_item 없이 report_issue와 finish만 쓴다."
+        return out
 
     def view_course(self) -> dict:
         return {"subjects": [{k: s[k] for k in ("id", "title", "category", "week_start", "week_end", "hours",
@@ -119,6 +153,8 @@ class ValidatorToolbox(Toolbox):
             return {"ok": False, "error": "severity는 치명적/개선권장/사소함"}
         title = self.subjects.get(subject_id, {}).get("title", "")
         c = cite(quote, self.view_text)
+        if kind == NO_INFO:
+            severity = "사소함"            # 정보 없음은 위반이 아니다
         self.issues.append({"kind": kind if kind in KINDS else "기타", "subject": title, "problem": problem,
                             "reason": reason, "severity": SEVERITY[severity], "suggestion": suggestion, "cite": c})
         return {"ok": True, "quote_matched": bool(c and c["matched"]), "issues": len(self.issues)}

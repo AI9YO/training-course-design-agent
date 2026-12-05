@@ -70,6 +70,8 @@ class AgentInputs:
     max_rejections: int | None = None                         # None = MAX_REJECTIONS
     practitioner: bool = False          # 현업 에이전트 모드 (pipeline == "agent_practitioner")
     student_reject: bool = False        # 현업 우선이어도 학생 사유로 반려 (같은 1회 라운드)
+    imported: bool = False              # 가져온 편성표 검증 (생성 에이전트 전용 칸이 원래 없음)
+    validator: bool = True              # 검증 에이전트 사용 (config.VALIDATOR_AGENT)
 
     @property
     def student_priority(self) -> bool:
@@ -136,7 +138,9 @@ class Pipeline:
         i = self.inp
         gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
                                domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
-                               feedback=i.feedback, locks=i.locks, roster=i.roster, must_fix=i.must_fix)
+                               feedback=i.feedback, locks=i.locks, must_fix=i.must_fix,
+                               # 현업 모드는 원래 파이프라인대로: 가장 약한 커버 대상(design_for) 브리프를 주지 않는다
+                               roster=() if i.practitioner else i.roster)
         rec = self._recorder("생성 에이전트", self.tracer)
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
@@ -163,7 +167,7 @@ class Pipeline:
                 items, must_fix, reasons = self._reject_items(gen.cur, v)
                 if (rank := self._rank(v, reasons)) > best[0]:
                     best = (rank, gen.cur.model_copy(deep=True), v)
-            if best[2] is not v:
+            if best[2] is not v and not i.practitioner:     # 현업 모드는 반려 뒤 수정본을 그대로 쓴다 (되돌리기 없음)
                 notes.append("마지막 반려 뒤 수정본이 더 나빠서(커버 판정·반려 사유 기준) 앞선 더 나은 편성표와 검증 결과를 썼어요.")
                 gen.cur, v = best[1], best[2]
         if gen.unresolved:
@@ -194,7 +198,10 @@ class Pipeline:
         return sum(lv == "low" for lv in p.levels.values()) / max(len(p.levels), 1)
 
     def _edge(self, v: Validation) -> list[PersonaResult]:
-        """수료는 가능하지만 '하' 비율이 경계(JOURNAL_NO - EDGE_MARGIN) 이상인 커버 대상 — 1회차 여유를 위해 한 번 더 다듬는다."""
+        """수료는 가능하지만 '하' 비율이 경계(JOURNAL_NO - EDGE_MARGIN) 이상인 커버 대상 — 1회차 여유를 위해 한 번 더 다듬는다.
+        현업 모드는 원래 파이프라인대로 경계 학생을 반려 사유로 보지 않는다."""
+        if self.inp.practitioner:
+            return []
         return [p for p in self._covered(v) if p.completion != "no" and self._low_share(p) >= JOURNAL_NO - EDGE_MARGIN]
 
     def _rank(self, v: Validation, reasons: list[str]) -> tuple:
@@ -293,12 +300,12 @@ class Pipeline:
     # ── ③ 검증 ──
     async def validate(self, cur: Curriculum, report: dict | None = None) -> Validation:
         i = self.inp
-        report = report or ac.run_all(cur, i.conditions, i.rules)
-        self.progress("③ 검증·학생" + ("·현업" if i.practitioner else "") + " 에이전트 동시 검토 중")
-        review_task = asyncio.create_task(self._validator(cur, report))
+        report = report or ac.run_all(cur, i.conditions, i.rules, imported=i.imported)
+        self.progress("③ " + ("검증·" if i.validator else "") + "학생" + ("·현업" if i.practitioner else "") + " 에이전트 동시 검토 중")
+        review_task = asyncio.create_task(self._validator(cur, report)) if i.validator else None
         prac_task = asyncio.create_task(self._practitioner(cur, report)) if i.practitioner else None
         personas, insufficient, journals, weights = await self._students(cur)
-        review, blocking = await review_task
+        review, blocking = await review_task if review_task else (None, [])
         prac, prac_block, prac_fb = await prac_task if prac_task else (None, [], [])
         warnings = []
         if i.practitioner and not i.student_rejects:
@@ -321,7 +328,7 @@ class Pipeline:
 
     async def _validator(self, cur: Curriculum, report: dict) -> tuple[ReviewResult | None, list[dict]]:
         i = self.inp
-        tb = ValidatorToolbox(cur, i.conditions, i.rules, i.criteria, report, i.articles, i.announcement)
+        tb = ValidatorToolbox(cur, i.conditions, i.rules, i.criteria, report, i.articles, i.announcement, imported=i.imported)
         rec = self._recorder("검증 에이전트", self.tracer)
         policy = self.policies.validator(tb) if self.policies.validator else None
         session = open_session(self.provider, tb, rec, self.ctx("agent:validator"), system=_prompt("validator_agent"),
@@ -370,7 +377,7 @@ class Pipeline:
             if abs(avg - self.inp.threshold) <= BORDERLINE:            # 평균이 기준 근처: 전원 한 번 더
                 self.progress(f"③ 기준 근처({avg:.2f}) — 학생 평가 {rounds + 1}회차")
                 await round_(roster)
-            elif shaky := self._borderline(roster, runs):              # 수료 판정이 경계인 커버 대상만 한 번 더
+            elif not self.inp.practitioner and (shaky := self._borderline(roster, runs)):   # 현업 모드는 생략              # 수료 판정이 경계인 커버 대상만 한 번 더
                 self.progress(f"③ 수료 판정 경계({', '.join(p.name for p in shaky)}) — 학생 평가 {rounds + 1}회차")
                 await round_(shaky)
             else:
@@ -417,6 +424,7 @@ def run_validate(provider: Provider, inp: AgentInputs, cur: Curriculum, ctx: Cal
                  progress: Callable[[str], None], policies: Policies | None = None,
                  trace_meta: dict | None = None) -> tuple[Validation, list[dict]]:
     """가져온 편성표처럼 생성 없이 검증만 (③)."""
+    inp.imported = True
     tracer = Tracer.root("4단계 검증만 (에이전트)", {"course": inp.conditions.course_name}, trace_meta, tags=["validate"])
     pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
     try:

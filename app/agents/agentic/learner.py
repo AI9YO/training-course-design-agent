@@ -44,7 +44,10 @@ def student_view(cur: Curriculum) -> list[dict]:
                         "week_end": s.week_end or 0, "hours": s.hours.total, "theory_hours": s.hours.theory,
                         "practice_hours": s.hours.practice, "project_hours": s.hours.project,
                         "goals": s.objectives, "topics": s.topics, "prerequisites": s.prerequisites,
-                        "assessment": s.assessment, "concepts": s.concepts_taught,
+                        # 가져온 편성표는 concepts_taught가 비어 있다 → topics를 개념으로 보여 준다 (concept_pool과 같은 기준)
+                        "assessment": s.assessment, "concepts": s.concepts_taught or s.topics,
+                        "deliverable": s.deliverable,
+                        "project_plan": s.project_plan.model_dump() if s.project_plan else None,
                         "quiz": [{"question": q.question, "choices": q.choices} for q in s.quiz]})
     return out
 

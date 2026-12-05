@@ -5,6 +5,7 @@ AI를 부르지 않는다. 시연 정책(policies.DEMO)이 정해진 순서로 �
 
 import time
 
+from app import config
 from app.agents.agentic import policies as pol
 from app.agents.agentic.generator import GeneratorToolbox
 from app.agents.agentic.pipeline import Policies
@@ -51,7 +52,8 @@ def rules_of_demo(tmp_path):
 
 # ── 생성 → 검증 → 판정 (전 구간) ──
 
-def test_agent_generation_end_to_end(tmp_path):
+def test_agent_generation_end_to_end(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "VALIDATOR_AGENT", True)
     wf, pid = setup(tmp_path)
     j = wait(wf.store, wf.start_generation(pid))
     assert j["status"] == "done", j
@@ -132,6 +134,26 @@ def test_import_validates_with_agents(tmp_path, regression_curriculum):
     assert not any("코드 점검" in f.problem for f in v.findings)
 
 
+def test_imported_schedule_marks_generator_only_fields_as_no_info(regression_curriculum):
+    """가져온 편성표: 계획·숙련목표·퀴즈·보충 방법이 비어도 FAIL이 아니라 N/A, 검증 에이전트의 '정보 없음'은 치명적이 될 수 없다."""
+    from app.agents.agentic.validator import ValidatorToolbox
+
+    cur, c = regression_curriculum, demo_conditions()
+    gen_only = set(ac.GENERATOR_ONLY)
+    native = ac.run_all(cur, c, [])["results"]["check_coverage"]["issues"]
+    imported = ac.run_all(cur, c, [], imported=True)["results"]["check_coverage"]["issues"]
+    assert any(i["level"] == "FAIL" and i["code"] in gen_only for i in native)
+    assert not any(i["level"] == "FAIL" and i["code"] in gen_only for i in imported)
+    assert any(i["level"] == "N/A" for i in imported)
+
+    tb = ValidatorToolbox(cur, c, [], [], ac.run_all(cur, c, [], imported=True), imported=True)
+    crit = tb.get_criteria()
+    assert "숙련목표" in crit["not_in_source"] and "criteria_note" in crit
+    tb.report_issue("정보 없음", "평가 방법이 없음", "치명적", "평가 방법 기재", "x")
+    assert tb.issues[-1]["severity"] != "critical" and not tb.blocking()
+    assert "not_in_source" not in ValidatorToolbox(cur, c, [], [], {"results": {}}).get_criteria()
+
+
 # ── 생성 에이전트 도구 ──
 
 def _gen(tmp_path):
@@ -166,7 +188,8 @@ def test_check_sequence_and_finish_gate(tmp_path):
 def test_write_quiz_validates_and_spreads_answers(tmp_path):
     g = _gen(tmp_path)
     sid = g.add_subject("C# 기초", "common", ["a", "b"], ["변수"], "과제")["id"]
-    g.set_skill_targets([{"id": "K1", "text": "변수", "subject_ids": [sid]}])
+    assert not g.set_skill_targets([{"id": "K1", "text": "변수", "subject_ids": [sid]}])["ok"]   # keywords 필수
+    g.set_skill_targets([{"id": "K1", "text": "변수", "subject_ids": [sid], "keywords": ["변수", "자료형"]}])
     bad = g.write_quiz(sid, [{"question": "q", "choices": ["a", "a", "b", "c"], "answer": 1, "skill_target_ids": ["K9"]}])
     assert not bad["ok"] and "K9" in bad["error"]
     qs = [{"question": f"q{n}", "choices": ["정답", "x", "y", "z"], "answer": 1, "skill_target_ids": ["K1"]} for n in range(4)]
@@ -398,3 +421,15 @@ def test_check_sequence_counts_entry_knowledge():
     c = Conditions(total_hours=8, months=1)
     assert not ac.check_sequence(cur)["pass"]
     assert ac.run_all(cur, c.model_copy(update={"entry_knowledge": ["변수"]}), [])["results"]["check_sequence"]["pass"]
+
+
+def test_validator_agent_off_skips_review(tmp_path, monkeypatch):
+    """검증 에이전트를 끄면 review 없이 학생·코드 점검만으로 판정까지 간다."""
+    monkeypatch.setattr(config, "VALIDATOR_AGENT", False)
+    wf, pid = setup(tmp_path)
+    j = wait(wf.store, wf.start_generation(pid))
+    assert j["status"] == "done", j
+    v = wf.store.version(pid, 1)
+    assert v.status == "validated"
+    assert v.review is None
+    assert v.persona_results and v.verdict
