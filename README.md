@@ -217,6 +217,7 @@ tests/           pytest (AI 호출 없이 mock으로 전 구간)
 - `data/regulations/`의 PDF는 고용노동부 고시 원문입니다.
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL OFL 1.1, `web/fonts/pretendard/LICENSE.txt`)
 - 아이콘: [Lucide](https://lucide.dev) (ISC, `web/icons.LICENSE.txt`)
+- 이 저장소의 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 위 글꼴·아이콘·규정 원문은 각자의 라이선스와 출처를 따릅니다.
 
 ## 만든 사람
 
