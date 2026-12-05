@@ -17,7 +17,7 @@ RUN_BUDGET_USD = float(os.environ.get("UCA_RUN_BUDGET", "5"))
 BASIC_AUTH = os.environ.get("UCA_BASIC_AUTH", "")
 # 구독 한도 보호: 동시에 띄우는 claude -p 프로세스 수 상한(모든 과정 합산)
 MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
-# 서비스 이름(브랜드). 출시 이름이 정해지면 환경 변수로만 바꾼다(docs/브랜딩_계획.md)
+# 서비스 이름(브랜드). 환경 변수로 바꾼다
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")
 WORKSPACE = Path(os.environ.get("UCA_WORKSPACE", ROOT / "workspace"))   # 업로드 원본·채운 서식 파일

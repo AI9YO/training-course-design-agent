@@ -1,4 +1,4 @@
-/* 짜임 컴포넌트 — docs/디자인_고도화_설계.md §5·§6, docs/UX_리서치.md 적용 결정
+/* 짜임 컴포넌트
    기존 화면 클래스(card·btn·b·row·tabs…)는 이름을 지키고 모양만 바꾼다. */
 
 /* ── 바탕 ── */
@@ -556,7 +556,7 @@ blockquote.q.no .hl { text-decoration: underline wavy var(--status-fail); text-d
 @keyframes check-draw { to { stroke-dashoffset: 0; } }
 @keyframes thread-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
-/* ══ 모션 (docs/디자인_고도화_설계.md §15). 위치·크기·투명도만. 120 작은 반응 · 200 나타남 · 320 큰 전환. 동작 줄이기면 모두 꺼짐 ══ */
+/* ══ 모션. 위치·크기·투명도만. 120 작은 반응 · 200 나타남 · 320 큰 전환. 동작 줄이기면 모두 꺼짐 ══ */
 :root { --dur-in: 200ms; --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-in: cubic-bezier(.4, 0, 1, 1); }
 
 /* ① AI 작업 중: 북 */

@@ -105,7 +105,7 @@ class Ledger:
         return [dict(zip(cols, r)) for r in rows]
 
     def estimate(self, project: str | None = None, step: str | None = None) -> float | None:
-        """c1a 실행 전 예상 비용: 지난 성공 호출 비용의 중앙값 (joupark estimate)."""
+        """c1a 실행 전 예상 비용: 지난 성공 호출 비용의 중앙값 (팀원 B estimate)."""
         sql, args = "SELECT cost_usd FROM llm_calls WHERE error IS NULL", []
         if project:
             sql, args = sql + " AND project=?", [*args, project]

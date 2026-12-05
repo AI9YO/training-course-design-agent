@@ -1,6 +1,6 @@
-"""유일한 실제 공급자: Claude Code 헤드리스 `claude -p` (설계서 §5.4, Q3 결정).
+"""유일한 실제 공급자: Claude Code 헤드리스 `claude -p`.
 
-이식 출처: 이익준 core._parse_cli (`--json-schema` 구조화 출력).
+이식 출처: 팀원 A core._parse_cli (`--json-schema` 구조화 출력).
 API 키를 쓰지 않는다. 호출하는 계정에 Claude Code가 설치·로그인돼 있어야 한다.
 빈 임시 폴더에서 설정·플러그인·MCP 없이 실행해 CLAUDE.md나 훅이 프롬프트에 끼어들지 않게 한다.
 """

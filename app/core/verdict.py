@@ -1,6 +1,6 @@
 """c7a 2축 설계 판정 + 지적(Finding) 정리 + [F] 자동 재시도/운영자 검증 분류 — LLM 없음.
 
-판정 규칙 (이익준 judge + 결정 사항):
+판정 규칙 (팀원 A judge + 결정 사항):
 - 규정 축: 공고·프리셋 규정에 `위반`이 없고, 편성 검사(S-xx)와 숫자 정합성을 모두 통과
 - 학습자 축: 평가 명단 (가중) 평균 ≥ 기준(기본 3.0), 커버 대상 중 수료 '불가'인 페르소나 없음
 - 경고(합격 유지): 개별 페르소나 평균 < 기준(Q13), 수료 '위험', 2점 이하 칸, 미검증·조건부 규정 주의
@@ -32,7 +32,7 @@ _COMPLETION = {"ok": 0, "risk": 1, "no": 2}
 
 
 def aggregate_persona(pid: str, name: str, runs: list[dict]) -> PersonaResult:
-    """같은 페르소나 여러 번 평가 → 점수 평균, 수료·이해도 중앙값, 막힘·지적 합집합 (이익준 aggregate)."""
+    """같은 페르소나 여러 번 평가 → 점수 평균, 수료·이해도 중앙값, 막힘·지적 합집합 (팀원 A aggregate)."""
     scores = {k: round(statistics.mean(r["scores"][k] for r in runs), 2) for k in CRITERIA}
     avg = round(statistics.mean(scores.values()), 3)
     per_run = [statistics.mean(r["scores"][k] for k in CRITERIA) for r in runs]
@@ -65,7 +65,7 @@ _UNDERSTANDING = {"상": 5, "중": 3, "하": 1}
 _LEVEL = {"상": "high", "중": "mid", "하": "low"}
 _COMP_KO = {"가능": "ok", "위험": "risk", "불가": "no"}
 _GAP_SEVERITY = {"높음": "critical", "중간": "major", "낮음": "minor"}
-JOURNAL_NO, JOURNAL_RISK = 0.7, 0.5      # 일지 '하' 비율이 이 이상이면 수료 불가 / 위험 (2026-11-20 운영자 결정: 30%·60% 초과 → 50%·70% 이상)
+JOURNAL_NO, JOURNAL_RISK = 0.7, 0.5      # 일지 '하' 비율이 이 이상이면 수료 불가 / 위험
 
 
 def journal_completion(journal: list[dict]) -> str:
@@ -75,7 +75,7 @@ def journal_completion(journal: list[dict]) -> str:
 
 
 def aggregate_learner(pid: str, name: str, runs: list[dict]) -> PersonaResult | None:
-    """학생 에이전트 실행 결과 → PersonaResult (Content_Agent judge.aggregate + 일지 재계산).
+    """학생 에이전트 실행 결과 → PersonaResult (팀원 C judge.aggregate + 일지 재계산).
 
     학생 점수 = (AI 5개 항목 평균 + 일지 이해도 점수[상 5·중 3·하 1]) ÷ 2.
     수료 = AI 답과 일지 기준 중 나쁜 쪽. 충실도에서 빠졌거나 끝내지 못한 실행은 쓰지 않는다(전부 빠지면 None).
@@ -119,7 +119,7 @@ def aggregate_learner(pid: str, name: str, runs: list[dict]) -> PersonaResult | 
 
 
 def learner_weights(groups: dict[str, str], non_major_ratio: float | None) -> dict[str, float]:
-    """비전공자 비율 가중치 (Content_Agent judge._weights). groups: persona_id → major | non_major."""
+    """비전공자 비율 가중치 (팀원 C judge._weights). groups: persona_id → major | non_major."""
     r = 50.0 if non_major_ratio is None else float(non_major_ratio)
     major = [p for p, g in groups.items() if g == "major"]
     non = [p for p, g in groups.items() if g != "major"]
@@ -158,7 +158,7 @@ def judge(checks: CheckReport, schedule: list[RuleResult], personas: list[Person
 
     weights가 있으면 학습자 평균을 비전공자 비율 가중 평균으로 낸다(에이전트 파이프라인).
     soft_completion: 현업 우선 모드에서 '수료 불가'를 불합격 대신 경고로 보는 학생 이름.
-    roster: 범위(scope)·준비도(level)를 가진 명단 (docs/설계_커버리지_판정.md). 선발 제외는 평가하지 않고,
+    roster: 범위(scope)·준비도(level)를 가진 명단. 선발 제외는 평가하지 않고,
     불가피 포함 학생의 '수료 불가'는 불합격 대신 경고(학습 관리 계획으로 돕는다). 없으면 전원을 커버 대상으로 본다.
     insufficient: 충실도 검사에서 모든 실행이 빠진 학생. extra_rule_fails: check_sequence·check_coverage FAIL."""
     rule_fail = [f"{r.course} · {r.item}: {r.actual}" for c in checks.courses for r in c.results if r.status == "fail"]

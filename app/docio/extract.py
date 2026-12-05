@@ -1,6 +1,6 @@
 """c2a 서류 본문 추출. TXT · MD · CSV · PDF · DOCX · HWPX · HWP(5.x 바이너리).
 
-박지수 원본(c2a)은 `.env`가 든 zip 안에 있어 열지 않았다(보안 결정). 공개 형식 명세대로 새로 구현했다.
+팀원 C 원본(c2a)은 `.env`가 든 zip 안에 있어 열지 않았다(보안 결정). 공개 형식 명세대로 새로 구현했다.
 - HWP: OLE 복합 문서의 BodyText/Section* 스트림(압축 시 raw deflate) → HWPTAG_PARA_TEXT 레코드의 UTF-16 본문
 - HWPX/DOCX: zip 안의 XML 본문
 업로드 파일은 신뢰하지 않는다: 크기 상한, zip 해제 크기 상한, 실행 없음.

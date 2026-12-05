@@ -1,4 +1,4 @@
-"""공통 데이터 모델 (설계서 §5.2).
+"""공통 데이터 모델.
 
 코드 키는 영문 snake_case, 화면 표기는 LABELS 사전으로 분리한다.
 Phase 0은 규칙 검사 경로에 필요한 모델과 §4.1 공존용 필드를 먼저 둔다.
@@ -364,7 +364,7 @@ class PersonaSpec(BaseModel):
     doesnt_know: list[str] = Field(default_factory=list)
     review_hours: float = 2.0                               # 하루 복습 가능 시간
     cares_about: str = ""
-    # 커버 범위 판정 (docs/설계_커버리지_판정.md)
+    # 커버 범위 판정
     level: int = Field(default=2, ge=1, le=5)               # 준비도: 1 = 기초 없음 … 5 = 실무 경험. 명단 정렬·생성 기준
     scope: Literal["cover", "support", "exclude"] = "cover"  # cover = 수료시켜야 함 · support = 불가피 포함(대책 필수) · exclude = 선발에서 제외
 

@@ -189,7 +189,7 @@ def test_locked_subject_cannot_change(tmp_path):
 # ── 학생 점수 (코드) ──
 
 def test_learner_score_recomputed_from_journal():
-    """Content_Agent 첫 실험: 일지 대부분 '하'인데 스스로 4점 → 일지로 다시 계산하면 낮아지고 수료 불가."""
+    """팀원 C 첫 실험: 일지 대부분 '하'인데 스스로 4점 → 일지로 다시 계산하면 낮아지고 수료 불가."""
     journal = [{"title": f"t{i}", "understanding": "하" if i < 7 else "중", "blocked_reason": "어려움"} for i in range(8)]
     run = {"finished": True, "scores": dict.fromkeys(("difficulty", "workload", "flow", "career", "motivation"), 4),
            "completion": "가능", "journal": journal, "gaps": [], "fidelity": {"excluded": False}, "summary": "-"}

@@ -1,6 +1,6 @@
 # 학생 에이전트 프롬프트
 
-이식: Content_Agent validator_agent SYSTEM.
+이식: 팀원 C validator_agent SYSTEM.
 
 ## 역할
 

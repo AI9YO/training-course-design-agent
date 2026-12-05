@@ -1,6 +1,6 @@
 # c8a 수정 지시 프롬프트
 
-이식: 이익준 JUDGE_SYSTEM(에이전트 B) + joupark revision_order.
+이식: 팀원 A JUDGE_SYSTEM(에이전트 B) + 팀원 B revision_order.
 
 ## 역할
 

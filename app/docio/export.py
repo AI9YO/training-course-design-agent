@@ -1,4 +1,4 @@
-"""c10c 편성표·검사 결과 내보내기 (CSV · XLSX). 이식: 이익준 to_excel 구성."""
+"""c10c 편성표·검사 결과 내보내기 (CSV · XLSX). 이식: 팀원 A to_excel 구성."""
 
 from __future__ import annotations
 

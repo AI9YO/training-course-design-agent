@@ -461,7 +461,7 @@ def documents_docx(pid: str, no: int) -> Response:
 
 class MaterialBody(BaseModel):
     subject_id: str
-    cross_check: bool = False      # c9b 기본 꺼짐 (Q1 결정)
+    cross_check: bool = False      # c9b 기본 꺼짐
 
 
 @router.post("/projects/{pid}/versions/{no}/materials", status_code=202, dependencies=WORK)

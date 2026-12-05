@@ -1,6 +1,6 @@
 """에이전트 생성기의 코드 검증 5개 (check_*) — LLM 없음.
 
-이식: Content_Agent generator_agent/checks.py (선수 개념·숙련목표·퀴즈·보충 방법) + 이 서비스의 규정 엔진·S-01~06.
+이식: 팀원 C generator_agent/checks.py (선수 개념·숙련목표·퀴즈·보충 방법) + 이 서비스의 규정 엔진·S-01~06.
 - FAIL: finish를 막는다 (규정 축에 반영)
 - WARN: 막지 않는다. 검증 에이전트에게 판단 근거로 넘긴다 (경험칙이라 기준값이 확정되지 않음)
 """

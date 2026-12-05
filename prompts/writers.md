@@ -1,6 +1,6 @@
 # [G] 공통 서술 블록 · c10b 제출 서류 초안 프롬프트
 
-이식: 신예은 F6 제안서 v0.1 + 박지수 fill_form(서식 채우기) + 이익준 generate_proposal.
+이식: 팀원 D F6 제안서 v0.1 + 팀원 C fill_form(서식 채우기) + 팀원 A generate_proposal.
 
 ## 역할
 
