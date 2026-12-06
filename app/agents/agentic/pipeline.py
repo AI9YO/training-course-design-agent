@@ -113,6 +113,16 @@ class AgentOutcome:
     notes: list[str] = field(default_factory=list)       # 운영자 검토로 넘길 문장 (멈춘 이유 등)
 
 
+def draft_snapshot(cur: Curriculum) -> list[dict]:
+    """반려 당시 초안 요약 (평가 지표용: 반려 사유 사실 확인, 반드시 고칠 교과가 바뀌었는지). sig = 교과 내용 지문."""
+    import hashlib
+    return [{"id": s.id, "name": s.name, "track": s.track, "week_start": s.week_start, "week_end": s.week_end,
+             "hours": {"total": s.hours.total, "theory": s.hours.theory, "practice": s.hours.practice,
+                       "project": s.hours.project},
+             "sig": hashlib.sha1(s.model_dump_json().encode()).hexdigest()[:12]}
+            for c in cur.courses for s in c.subjects]
+
+
 class Pipeline:
     def __init__(self, provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext],
                  progress: Callable[[str], None], policies: Policies | None = None, tracer: Tracer | None = None):
@@ -156,7 +166,8 @@ class Pipeline:
             while len(rejections) < (i.max_rejections or MAX_REJECTIONS) and gen.finished:
                 if not reasons:
                     break
-                rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix})
+                rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix,
+                                   "draft": draft_snapshot(gen.cur)})   # 평가용: 반려 당시 초안 요약 (생성 에이전트는 안 봄)
                 self.progress("④ 반려 → 생성 에이전트가 수정 중")
                 gen.reject(items, must_fix)
                 await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "

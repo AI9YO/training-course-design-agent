@@ -8,7 +8,7 @@ import time
 from app import config
 from app.agents.agentic import policies as pol
 from app.agents.agentic.generator import GeneratorToolbox
-from app.agents.agentic.pipeline import Policies
+from app.agents.agentic.pipeline import Policies, draft_snapshot
 from app.agents.agentic.tracing import Tracer
 from app.core import agent_checks as ac
 from app.core.models import PersonaSpec
@@ -120,6 +120,10 @@ def test_rejection_sends_back_to_generator_once(tmp_path):
     hard_id = next(iter(v.rejections[0]["must_fix"]))
     hard = next(s for c in v.curriculum.courses for s in c.subjects if s.id == hard_id)
     assert pol.SUPPLEMENT in hard.topics                      # 반드시 고칠 교과를 고쳤다
+    # 평가 지표용 반려 당시 초안: 고친 교과만 지문이 바뀐다
+    before = {d["id"]: d["sig"] for d in v.rejections[0]["draft"]}
+    after = {d["id"]: d["sig"] for d in draft_snapshot(v.curriculum)}
+    assert before[hard_id] != after[hard_id]
     assert len({jr["run"] for jr in v.journals}) == 1 and len(v.journals) == 4   # 마지막 검증의 일지만 남김
     assert not any("이해도 '하'" in w for w in v.verdict.warnings)
 
