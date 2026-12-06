@@ -44,3 +44,21 @@ def test_cli_provider_env(monkeypatch):
     monkeypatch.setattr(config, "CLAUDE_AUTH", "api_key")
     p._run(["claude"], "hi")
     assert captured["env"]["ANTHROPIC_API_KEY"] == "sk-test"
+
+
+
+def test_models_from_env():
+    """서버에서 환경 변수로 모델을 바꿔 시험한다. 비우면 기본값. (모듈 재로딩 대신 새 프로세스로 확인)"""
+    import os
+    import subprocess
+    import sys
+
+    def models(**env):
+        e = {k: v for k, v in os.environ.items() if not k.startswith("UCA_MODEL_")} | env
+        code = "from app.llm.base import MODELS; print(MODELS['quick'], MODELS['default'])"
+        return subprocess.run([sys.executable, "-c", code], env=e, capture_output=True, text=True,
+                              check=True).stdout.split()
+
+    assert models() == ["claude-haiku-5-5", "claude-sonnet-5-5"]
+    assert models(UCA_MODEL_DEFAULT="claude-opus-5-5") == ["claude-haiku-5-5", "claude-opus-5-5"]
+    assert models(UCA_MODEL_QUICK="") == ["claude-haiku-5-5", "claude-sonnet-5-5"]

@@ -85,6 +85,9 @@ sudo systemctl restart uca
 | 새 코드 반영 | `sudo bash /opt/uca/deploy/update.sh` |
 | 메모리·스왑 사용량 | `free -h` |
 | HTTPS 로그 | `sudo journalctl -u caddy -f` |
+| 모델 바꿔 시험 | `/etc/uca.env`의 `UCA_MODEL_QUICK`(학생)·`UCA_MODEL_DEFAULT`(생성·현업·마무리)를 고치고 `sudo systemctl restart uca` |
+| 평가 지표 보기 | `cd /opt/uca && sudo -u uca .venv/bin/python scripts/eval/agent_metrics.py --db data/app.db` |
+| 모델별로 비교 | 위 명령 뒤에 `--model claude-sonnet-5-5`처럼 붙임 |
 
 새 코드를 반영하면 앱이 다시 켜집니다. 그때 돌고 있던 생성 작업은 "서버가 다시 시작돼 멈췄어요"로 정리되니, 생성 중이 아닐 때 반영하세요.
 

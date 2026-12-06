@@ -62,6 +62,11 @@ def load(db: str, since: str | None, kinds: list[str], pipeline: str | None) -> 
     return runs
 
 
+def models_of(run: dict) -> list[str]:
+    """이 작업에서 쓴 모델들 (llm_calls 기준)."""
+    return sorted({c["model"] for c in run["calls"]})
+
+
 def _ts(s: str) -> datetime:
     return datetime.fromisoformat(s)
 
@@ -435,7 +440,8 @@ def compute(runs: list[dict], thresholds: dict | None = None) -> dict:
     out = {"1 결과": result_metrics(runs), "2 답변": answer_metrics(runs), "3 도구": tool_metrics(runs),
            "4 경로": path_metrics(runs), "5 지연": latency_metrics(runs), "6 비용": cost_metrics(runs),
            "7 안전": safety_metrics(runs),
-           "대상": {"파이프라인": dict(Counter((r["version"] or {}).get("pipeline", "(버전 없음)") for r in runs))}}
+           "대상": {"파이프라인": dict(Counter((r["version"] or {}).get("pipeline", "(버전 없음)") for r in runs)),
+                    "모델": dict(Counter(" + ".join(models_of(r)) or "(호출 없음)" for r in runs))}}
     return {"판정": verdict(out, thresholds if thresholds is not None else load_thresholds()), **out}
 
 
@@ -506,10 +512,13 @@ def main() -> None:
     ap.add_argument("--since", help="이 날짜(YYYY-MM-DD) 이후 접수된 작업만")
     ap.add_argument("--kind", nargs="+", default=["generate"], help="작업 종류 (기본: generate)")
     ap.add_argument("--pipeline", help="이 파이프라인 버전만 (예: agent_practitioner)")
+    ap.add_argument("--model", help="이 모델을 쓴 작업만 (예: claude-sonnet-5-5). 모델끼리 비교할 때")
     ap.add_argument("--thresholds", default=str(THRESHOLDS), help="기준값 파일 (기본: agent_thresholds.json)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     runs = load(a.db, a.since, a.kind, a.pipeline)
+    if a.model:
+        runs = [r for r in runs if a.model in models_of(r)]
     out = compute(runs, load_thresholds(Path(a.thresholds)))
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))

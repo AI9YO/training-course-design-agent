@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -18,10 +19,11 @@ from app.llm.ledger import Ledger
 Tier = Literal["quick", "default", "complex"]
 T = TypeVar("T", bound=BaseModel)
 
+# 등급별 모델. 서버에서는 환경 변수로 바꿔 시험한다 (Claude 모델만 가능: 에이전트가 Claude Code 위에서 돈다).
 MODELS: dict[str, str] = {
-    "quick": "claude-haiku-5-5",
-    "default": "claude-sonnet-5-5",
-    "complex": "claude-opus-5-5",
+    "quick": os.environ.get("UCA_MODEL_QUICK") or "claude-haiku-5-5",        # 학생 에이전트
+    "default": os.environ.get("UCA_MODEL_DEFAULT") or "claude-sonnet-5-5",   # 생성·현업·마무리
+    "complex": os.environ.get("UCA_MODEL_COMPLEX") or "claude-opus-5-5",
 }
 
 
