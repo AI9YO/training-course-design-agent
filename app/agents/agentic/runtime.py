@@ -101,6 +101,20 @@ class Recorder:
         self.steps.append(step)
         self.tracer.log("AI 판단", "llm", {}, {"text": text, "tool_calls": tool_calls}, {"agent": self.agent})
 
+    def close(self, outputs: dict | None = None, error: str | None = None) -> None:
+        """이 에이전트의 LangSmith 기록을 닫는다 (닫지 않으면 화면에 '실행 중'으로 남는다)."""
+        self.tracer.end({"steps": len(self.steps), **(outputs or {})}, error=error)
+
+    @contextlib.asynccontextmanager
+    async def closing(self):
+        """async with 안에서 끝나면(오류 포함) 기록을 닫는다."""
+        try:
+            yield self
+        except BaseException as e:
+            self.close(error=f"{type(e).__name__}: {e}")
+            raise
+        self.close()
+
 
 class Session:
     """send()로 메시지를 보내면 에이전트가 도구를 쓰며 일하다가 멈춘다. 같은 세션에 다시 보내면 대화가 이어진다."""
@@ -123,6 +137,8 @@ class Session:
             self.provider.ledger.ensure_budget(self.ctx.project, self.ctx.run_id)
 
     def _record(self, usage: Usage, error: str | None = None) -> None:
+        self.recorder.tracer.usage(usage.model, usage.input_tokens, usage.output_tokens, usage.cost_usd,
+                                   usage.duration_s, error)
         if self.provider.ledger:
             self.provider.ledger.record(project=self.ctx.project, step=self.ctx.step, run_id=self.ctx.run_id,
                                         provider=self.provider.name, usage=usage, error=error)

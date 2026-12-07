@@ -75,6 +75,18 @@ class Tracer:
             self.run.end(outputs=_clip(outputs or {}), error=error)
             self.run.patch()
 
+    def usage(self, model: str, input_tokens: int, output_tokens: int, cost_usd: float, duration_s: float,
+              error: str | None = None) -> None:
+        """AI 호출 한 번의 토큰·비용. LangSmith가 위쪽 단계까지 비용을 합산해 보여 준다."""
+        c = self.child("토큰·비용", "llm", {}, {"ls_model_name": model, "ls_provider": "anthropic",
+                                              "duration_s": round(duration_s, 2)})
+        if c.run is None:
+            return
+        with contextlib.suppress(Exception):
+            c.run.set(usage_metadata={"input_tokens": input_tokens, "output_tokens": output_tokens,
+                                      "total_tokens": input_tokens + output_tokens, "total_cost": cost_usd})
+        c.end({"model": model}, error=error)
+
     def log(self, name: str, run_type: str, inputs: dict, outputs: dict, metadata: dict | None = None) -> None:
         """바로 끝나는 자식 기록 하나 (도구 호출·AI 판단)."""
         c = self.child(name, run_type, inputs, metadata)

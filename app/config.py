@@ -28,6 +28,22 @@ MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")
 WORKSPACE = Path(os.environ.get("UCA_WORKSPACE", ROOT / "workspace"))   # 업로드 원본·채운 서식 파일
+
+
+def _code_version() -> str:
+    """지금 돌고 있는 코드의 git 커밋 (예: e974dd6, 커밋 안 한 수정이 있으면 e974dd6-dirty).
+    작업마다 저장해 평가 지표를 '코드 수정 전/후'로 나눠 본다. git이 없으면 UCA_CODE_VERSION 또는 빈 값."""
+    if v := os.environ.get("UCA_CODE_VERSION"):
+        return v
+    import subprocess
+    try:
+        return subprocess.run(["git", "-C", str(ROOT), "describe", "--always", "--dirty", "--abbrev=7"],
+                              capture_output=True, text=True, timeout=5, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+CODE_VERSION = _code_version()   # 앱을 켤 때 한 번 (update.sh가 앱을 다시 켜므로 반영 뒤 새 값)
 # 4단계 생성·검증 방식: agent_practitioner = 생성·검증·학생 + 현업 에이전트(기본, 현업 지적도 1회 반영),
 # agent = 생성·검증·학생 에이전트(비교용), quick = 단발 호출 워크플로(빠르고 싸다)
 PIPELINE = os.environ.get("UCA_PIPELINE", "agent_practitioner")

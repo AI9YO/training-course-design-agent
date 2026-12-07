@@ -36,9 +36,11 @@ Compute Engine → VM 인스턴스 → **인스턴스 만들기**
 콘솔의 인스턴스 목록에서 **SSH** 버튼을 누르면 브라우저에 서버 터미널이 열립니다. 아래를 한 줄씩 입력합니다.
 
 ```bash
-sudo git clone https://github.com/AI9YO/Project.git /opt/uca
+sudo git clone -b feat/agent-pipeline https://github.com/AI9YO/training-course-design-agent.git /opt/uca
 sudo bash /opt/uca/deploy/setup.sh 34-12-56-78.sslip.io
 ```
+
+`-b feat/agent-pipeline`은 받을 브랜치입니다. 빼면 main을 받습니다. 받은 브랜치는 `update.sh`가 계속 따라갑니다. 나중에 main으로 바꾸려면 `sudo -u uca git -C /opt/uca checkout main` 후 `update.sh`를 실행합니다.
 
 `setup.sh`가 하는 일:
 
@@ -88,6 +90,7 @@ sudo systemctl restart uca
 | 모델 바꿔 시험 | `/etc/uca.env`의 `UCA_MODEL_QUICK`(학생)·`UCA_MODEL_DEFAULT`(생성·현업·마무리)를 고치고 `sudo systemctl restart uca` |
 | 평가 지표 보기 | `cd /opt/uca && sudo -u uca .venv/bin/python scripts/eval/agent_metrics.py --db data/app.db` |
 | 모델별로 비교 | 위 명령 뒤에 `--model claude-sonnet-5-5`처럼 붙임 |
+| 코드 수정 전/후 비교 | 위 명령 뒤에 `--commit e974dd6`처럼 붙임 (커밋 번호는 결과의 '대상 → 코드 버전'에 나옴) |
 
 새 코드를 반영하면 앱이 다시 켜집니다. 그때 돌고 있던 생성 작업은 "서버가 다시 시작돼 멈췄어요"로 정리되니, 생성 중이 아닐 때 반영하세요.
 
@@ -101,10 +104,62 @@ sudo systemctl restart uca
 | 생성이 중간에 실패 | `free -h`로 메모리 확인. 부족하면 `/etc/uca.env`의 `UCA_MAX_CONCURRENCY`를 2로 낮추거나 더 큰 서버(e2-small)로 |
 | 비용이 걱정됨 | `/etc/uca.env`의 `UCA_PROJECT_BUDGET`, `UCA_RUN_BUDGET`을 낮춤. Anthropic 콘솔에서 월 사용 한도도 걸 수 있습니다 |
 
+## 백업
+
+DB는 **매일 한국 시각 새벽 4시**와 **`update.sh`로 새 코드를 반영하기 직전**에 자동으로 복사됩니다. 최근 10개만 남습니다.
+
+| 하고 싶은 것 | 명령 |
+|---|---|
+| 백업 목록 | `ls -lh /opt/uca/backups/` |
+| 지금 바로 백업 | `sudo -u uca bash /opt/uca/deploy/backup.sh` |
+| 자동 백업이 켜져 있나 | `systemctl list-timers uca-backup.timer` |
+
+**되돌리기** (예: 12월 8일 새벽 백업으로):
+
+```bash
+sudo systemctl stop uca
+sudo -u uca cp /opt/uca/backups/app-2026-12-08-0400.db /opt/uca/data/app.db
+sudo systemctl start uca
+```
+
+**내 컴퓨터로 내려받기:** 백업도 같은 서버 디스크에 있어서, 서버를 지우면 함께 사라집니다. 중요한 실험이 끝나면 내려받아 두세요. 브라우저 SSH 창 오른쪽 위 **파일 다운로드**를 누르고 경로(예: `/opt/uca/backups/app-2026-12-08-0400.db`)를 넣으면 됩니다.
+
+## LangSmith로 흐름 보기 (선택)
+
+생성 작업 하나가 트레이스 하나로 쌓입니다. 단계마다 걸린 시간·비용·도구 호출을 볼 수 있습니다.
+
+```
+생성 작업 · <과정 이름>
+├ ① 생성 에이전트            도구 호출, AI 판단, 토큰·비용
+├ ③ 검토 1회차               학생 에이전트들 + 현업 에이전트 (동시에)
+├ ④ 반려 1회                 반려 사유, 반드시 고칠 교과
+├ ① 생성 에이전트 · 반려 뒤 수정
+├ ③ 검토 2회차
+└ ⑤ 판정 (코드) · 설계 의도 대조 · 수정 지시 정리
+```
+
+켜는 법:
+
+1. smith.langchain.com 가입 → Settings → API Keys → 키 만들기
+2. `sudo nano /etc/uca.env`에 아래 세 줄 추가 (처음 설치할 때 만든 파일에는 없습니다)
+   ```
+   LANGSMITH_TRACING=true
+   LANGSMITH_API_KEY=lsv2_...
+   LANGSMITH_PROJECT=curriculum-agent
+   ```
+   EU 지역으로 가입했다면 `LANGSMITH_ENDPOINT=https://eu.api.smith.langchain.com`도 넣습니다.
+3. `sudo systemctl restart uca`
+
+- 키를 지우거나 `LANGSMITH_TRACING=false`로 바꾸면 보내지 않습니다.
+- LangSmith에 보내지 못해도 생성은 그대로 진행됩니다.
+- 트레이스의 메타데이터에 `code_version`, `models`, `pipeline`이 있어서, LangSmith에서 이 값으로 걸러 볼 수 있습니다.
+- ⑤ 의도 대조·수정 지시의 비용은 LangSmith에 나오지 않습니다. 전체 비용은 평가 지표 스크립트로 봅니다.
+
 ## 데이터 위치
 
 | 내용 | 위치 |
 |---|---|
 | DB (과정, 버전, 작업 기록, 비용 기록) | `/opt/uca/data/app.db` |
 | 업로드한 원본 파일 | `/opt/uca/workspace/` |
+| DB 백업 | `/opt/uca/backups/` (최근 10개) |
 | 비밀번호와 API 키 | `/etc/uca.env` (저장소에 올리지 않음) |

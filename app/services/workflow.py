@@ -19,6 +19,7 @@ from pathlib import Path
 
 from app import config
 from app.agents.agentic.pipeline import AgentInputs, Policies, run_generate, run_validate
+from app.agents.agentic.tracing import Tracer
 from app.agents.debate_agents import dump, moderate, speak
 from app.agents.design import (
     check_eligibility,
@@ -90,7 +91,7 @@ from app.docio.regulations import builtin_articles, split_articles
 from app.docio.regulations import search as search_regulations
 from app.docio.split import find_parts
 from app.docio.split import split as split_text
-from app.llm.base import CallContext, LLMError, Provider
+from app.llm.base import MODELS, CallContext, LLMError, Provider
 from app.llm.ledger import BudgetExceeded
 from app.store.db import Store
 
@@ -213,7 +214,7 @@ class Workflow:
     def start_job(self, pid: str, kind: str, fn: Callable[[Callable[[str], None], str], object]) -> dict:
         if (active := self.store.active_job(pid)) is not None:
             raise FlowError(f"이미 진행 중인 작업이 있어요: {active['kind']} ({active['progress'] or '대기'})")
-        job = self.store.create_job(pid, kind)
+        job = self.store.create_job(pid, kind, code_version=config.CODE_VERSION)
         jid = job["id"]
 
         def progress(msg: str) -> None:
@@ -602,8 +603,29 @@ class Workflow:
         progress(f"운영 규정 조문 {len(regs)}개 찾음")
         locks = [x for x in (locks or []) if parent and any(s.name == x for c_ in parent.curriculum.courses for s in c_.subjects)]
         inp = self._agent_inputs(project, parent, feedback, locks, must_fix, max_rejections)
+        pipeline = self.pipeline_of(project)
+        # LangSmith: 작업 하나 = 트레이스 하나 (①~④ 에이전트 + ⑤ 마무리). 키가 없으면 아무것도 안 함
+        tracer = Tracer.root(f"생성 작업 · {c.course_name}",
+                             {"mode": "수정" if parent else "생성", "course": c.course_name,
+                              "feedback": list(feedback), "locks": locks},
+                             {"project": pid, "job": jid, "origin": origin, "pipeline": pipeline,
+                              "code_version": config.CODE_VERSION, "models": dict(MODELS),
+                              "non_major_ratio": c.non_major_ratio, "students": len(inp.roster)},
+                             tags=[pipeline, origin])
+        try:
+            v = self._build_agent_traced(project, jid, progress, origin, parent, provider, inp, locks, tracer)
+        except BaseException as e:
+            tracer.end(error=f"{type(e).__name__}: {e}")
+            raise
+        tracer.end({"version": v.no, "passed": v.verdict.passed if v.verdict else None,
+                    "rejections": len(v.rejections), "subjects": sum(len(x.subjects) for x in v.curriculum.courses)})
+        return v
+
+    def _build_agent_traced(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
+                            provider: Provider, inp: AgentInputs, locks: list[str], tracer: Tracer) -> Version:
+        pid = project["id"]
         out = run_generate(provider, inp, lambda step: self._ctx(pid, jid, step), progress, self.policies,
-                           {"project": pid, "job": jid, "mode": project["mode"], "origin": origin})
+                           tracer=tracer)
         cur, lock_log = out.curriculum, []
         if locks:
             cur, lock_log = enforce_locks(cur, parent.curriculum, locks)
@@ -620,7 +642,7 @@ class Workflow:
                     agent_trace=out.trace, journals=out.validation.journals, rejections=out.rejections,
                     operator_review=out.notes + list(dict.fromkeys(lock_log)))
         v = self._apply_agent_validation(project, v, out.validation)
-        return self._finish(provider, project, v, jid, progress, evaluate=False)
+        return self._finish(provider, project, v, jid, progress, evaluate=False, tracer=tracer)
 
     def _apply_agent_validation(self, project: dict, v: Version, val) -> Version:
         """검증 에이전트·학생 에이전트 결과를 버전에 넣고 2축 판정을 낸다 (판정은 코드)."""
@@ -642,17 +664,23 @@ class Workflow:
         return self._judge(project, v, weights=val.weights, insufficient=val.insufficient, extra_rule_fails=extra,
                            soft_completion=soft)
 
-    def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress, evaluate: bool = True) -> Version:
+    def _finish(self, provider: Provider, project: dict, v: Version, jid: str, progress, evaluate: bool = True,
+                tracer: Tracer | None = None) -> Version:
         """학습자 평가 → 의도 대조 → 수정 지시 → 저장. 생성본과 가져온 편성표가 함께 쓴다.
         evaluate=False: 에이전트 파이프라인이 검증을 이미 끝낸 경우."""
         pid = project["id"]
         self.store.save_version(v)  # 학습자 평가 전에 한 번 저장 (예산 중단 대비)
         if evaluate:
             v = self._validate(provider, project, v, jid, progress, with_learners=True)
+        tracer = tracer or Tracer()
+        if v.verdict:
+            tracer.log("⑤ 판정 (코드)", "chain", {}, v.verdict.model_dump(mode="json"))
         if c_intent := Conditions.model_validate(project["data"]["conditions"]).design_intent.strip():
             progress("설계 의도 대조 중 (블라인드 검증 뒤)")
             amb = [f.model_dump(mode="json") for f in v.findings if f.nature == "ambiguous" and not f.merged_into][:20]
+            t = tracer.child("⑤ 설계 의도 대조", "chain", {"design_intent": c_intent, "ambiguous_findings": len(amb)})
             v.intent_check = intent_check(provider, v.curriculum, c_intent, amb, self._ctx(pid, jid, "intent"))
+            t.end(v.intent_check)
             burden = {b["finding_id"]: b["reason"] for b in v.intent_check["burdens"]}
             for f in v.findings:
                 if f.id in burden:
@@ -661,7 +689,9 @@ class Workflow:
                 v.debates.append({"id": "dbt_intent", "subject": "설계 의도", "trigger": "intent",
                                   "findings": list(burden), "reasons": burden})
         progress("수정 지시 정리 중")
+        t = tracer.child("⑤ 수정 지시 정리", "chain")
         v = self._instruct(provider, project, v, jid, self.store.versions(pid)[-3:])
+        t.end({"instructions": [i.text for i in v.instructions]})
         v.status = "validated"
         self.store.save_version(v)
         self.store.update_project(pid, status="in_review")

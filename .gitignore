@@ -57,3 +57,6 @@ data/eval/*/postings.jsonl
 data/eval/*/unmatched.txt
 data/eval/*/candidates_excluded.jsonl
 data/eval/*/fixtures/real_*.json
+
+# 서버 DB 백업 (deploy/backup.sh)
+backups/

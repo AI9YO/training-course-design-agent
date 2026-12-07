@@ -1,0 +1,8 @@
+[Unit]
+Description=UCA DB 백업
+
+[Service]
+Type=oneshot
+User=uca
+EnvironmentFile=/etc/uca.env
+ExecStart=/bin/bash /opt/uca/deploy/backup.sh

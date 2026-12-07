@@ -32,7 +32,7 @@ command -v claude >/dev/null || npm install -g @anthropic-ai/claude-code
 
 echo "== 4/7 앱 사용자와 파이썬 라이브러리"
 id "$APP_USER" >/dev/null 2>&1 || useradd --create-home --shell /usr/sbin/nologin "$APP_USER"
-mkdir -p "$APP_DIR/data" "$APP_DIR/workspace"
+mkdir -p "$APP_DIR/data" "$APP_DIR/workspace" "$APP_DIR/backups"
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 sudo -u "$APP_USER" python3.12 -m venv "$APP_DIR/.venv"
 sudo -u "$APP_USER" "$APP_DIR/.venv/bin/pip" install --quiet --upgrade pip
@@ -48,6 +48,10 @@ echo "== 6/7 자동 실행 등록 (systemd)"
 install -m 644 "$APP_DIR/deploy/uca.service" /etc/systemd/system/uca.service
 systemctl daemon-reload
 systemctl enable uca >/dev/null
+install -m 644 "$APP_DIR/deploy/uca-backup.service" /etc/systemd/system/uca-backup.service   # DB 백업 (매일)
+install -m 644 "$APP_DIR/deploy/uca-backup.timer" /etc/systemd/system/uca-backup.timer
+systemctl daemon-reload
+systemctl enable --now uca-backup.timer >/dev/null
 
 echo "== 7/7 HTTPS (Caddy)"
 if ! command -v caddy >/dev/null; then

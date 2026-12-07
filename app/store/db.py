@@ -104,6 +104,8 @@ class Store:
                 c.execute("ALTER TABLE jobs ADD COLUMN log TEXT NOT NULL DEFAULT '[]'")
             if "cancel" not in cols:
                 c.execute("ALTER TABLE jobs ADD COLUMN cancel INTEGER NOT NULL DEFAULT 0")
+            if "code_version" not in cols:   # 작업을 돌린 코드의 git 커밋 (평가 지표를 수정 전/후로 나눔)
+                c.execute("ALTER TABLE jobs ADD COLUMN code_version TEXT NOT NULL DEFAULT ''")
 
     def _conn(self) -> sqlite3.Connection:
         conn = getattr(self._local, "conn", None)
@@ -228,11 +230,12 @@ class Store:
         return out
 
     # ── 작업 ──
-    def create_job(self, pid: str, kind: str) -> dict:
+    def create_job(self, pid: str, kind: str, code_version: str = "") -> dict:
         jid, now = new_id("j"), _now()
         with self.tx() as c:
-            c.execute("INSERT INTO jobs (id, project_id, kind, status, progress, result, error, created_at, updated_at)"
-                      " VALUES (?,?,?,?,?,?,?,?,?)", (jid, pid, kind, "queued", "", None, None, now, now))
+            c.execute("INSERT INTO jobs (id, project_id, kind, status, progress, result, error, created_at, updated_at,"
+                      " code_version) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                      (jid, pid, kind, "queued", "", None, None, now, now, code_version))
         return self.job(jid)
 
     def job(self, jid: str) -> dict | None:

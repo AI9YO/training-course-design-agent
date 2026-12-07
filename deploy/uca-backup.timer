@@ -1,0 +1,9 @@
+[Unit]
+Description=UCA DB 백업 (매일 한국 시각 새벽 4시)
+
+[Timer]
+OnCalendar=*-*-* 19:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

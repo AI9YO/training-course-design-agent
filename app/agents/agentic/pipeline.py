@@ -129,14 +129,17 @@ class Pipeline:
         self.provider, self.inp, self.ctx, self.progress = provider, inp, ctx, progress
         self.policies = policies or Policies()
         self.tracer = tracer or Tracer()
+        self.stage = self.tracer            # LangSmith에서 지금 검토 회차 묶음 (③ 검토 1회차, 2회차 …)
+        self.reviews = 0
         self.recorders: list[Recorder] = []
         self.sem = asyncio.Semaphore(max(config.MAX_CONCURRENCY, 1))
 
-    def _recorder(self, agent: str, parent: Tracer) -> Recorder:
+    def _recorder(self, agent: str, parent: Tracer, label: str | None = None) -> Recorder:
+        """agent: DB 기록·평가 지표에 쓰는 이름(바꾸지 않음). label: LangSmith 화면 이름."""
         def on_step(step: dict) -> None:
             self.progress(f"{agent} · {step['tool']}")
 
-        r = Recorder(agent, parent.child(agent, "chain"), on_step)
+        r = Recorder(agent, parent.child(label or agent, "chain"), on_step)
         self.recorders.append(r)
         return r
 
@@ -151,13 +154,14 @@ class Pipeline:
                                feedback=i.feedback, locks=i.locks, must_fix=i.must_fix,
                                # 현업 모드는 원래 파이프라인대로: 가장 약한 커버 대상(design_for) 브리프를 주지 않는다
                                roster=() if i.practitioner else i.roster)
-        rec = self._recorder("생성 에이전트", self.tracer)
+        rec = self._recorder("생성 에이전트", self.tracer, "① 생성 에이전트")
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
         async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=_prompt("generator_agent"),
                                 tier="default", max_turns=GEN_MAX_TURNS, policy=policy) as s:
             self.progress("① 생성 에이전트 작업 중")
             await s.send(self._kickoff(gen))
+            rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})
             if not gen.finished:
                 notes.append(f"생성 에이전트가 완료하지 못함({s.stop_reason}) — 그때까지의 편성표로 검증했어요.")
             v = await self.validate(gen.cur, gen.report())
@@ -169,9 +173,12 @@ class Pipeline:
                 rejections.append({"round": len(rejections) + 1, "reasons": reasons, "must_fix": must_fix,
                                    "draft": draft_snapshot(gen.cur)})   # 평가용: 반려 당시 초안 요약 (생성 에이전트는 안 봄)
                 self.progress("④ 반려 → 생성 에이전트가 수정 중")
+                self.tracer.log(f"④ 반려 {len(rejections)}회", "chain", {"reasons": reasons, "must_fix": must_fix}, {})
+                rec.tracer = self.tracer.child("① 생성 에이전트 · 반려 뒤 수정", "chain")
                 gen.reject(items, must_fix)
                 await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "
                              "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons) + self._priority_note())
+                rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})
                 if not gen.finished:
                     notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
                 v = await self.validate(gen.cur, gen.report())
@@ -313,6 +320,21 @@ class Pipeline:
         i = self.inp
         report = report or ac.run_all(cur, i.conditions, i.rules, imported=i.imported)
         self.progress("③ " + ("검증·" if i.validator else "") + "학생" + ("·현업" if i.practitioner else "") + " 에이전트 동시 검토 중")
+        self.reviews += 1
+        self.stage = self.tracer.child(f"③ 검토 {self.reviews}회차", "chain")
+        try:
+            v = await self._review(cur, report)
+        except BaseException as e:
+            self.stage.end(error=f"{type(e).__name__}: {e}")
+            raise
+        self.stage.end({"students": {p.name: p.completion for p in v.personas},
+                        "practitioner_blocking": len(v.blocking_practitioner),
+                        "practitioner_feedback": len(v.practitioner_feedback), "warnings": v.student_warnings})
+        self.stage = self.tracer
+        return v
+
+    async def _review(self, cur: Curriculum, report: dict) -> Validation:
+        i = self.inp
         review_task = asyncio.create_task(self._validator(cur, report)) if i.validator else None
         prac_task = asyncio.create_task(self._practitioner(cur, report)) if i.practitioner else None
         personas, insufficient, journals, weights = await self._students(cur)
@@ -329,32 +351,32 @@ class Pipeline:
 
     async def _practitioner(self, cur: Curriculum, report: dict) -> tuple[dict, list[dict], list[dict]]:
         tb = PractitionerToolbox(cur, self.inp.conditions, report)
-        rec = self._recorder("현업 에이전트", self.tracer)
+        rec = self._recorder("현업 에이전트", self.stage)
         policy = self.policies.practitioner(tb) if self.policies.practitioner else None
         session = open_session(self.provider, tb, rec, self.ctx("agent:practitioner"), system=_prompt("practitioner_agent"),
                                tier="default", max_turns=PRACTITIONER_MAX_TURNS, policy=policy)
-        async with self.sem, session as s:
+        async with self.sem, rec.closing(), session as s:
             await s.send("검토를 시작하세요. get_brief와 get_check_results부터 보세요.")
         return tb.result(), tb.blocking(), tb.feedback()
 
     async def _validator(self, cur: Curriculum, report: dict) -> tuple[ReviewResult | None, list[dict]]:
         i = self.inp
         tb = ValidatorToolbox(cur, i.conditions, i.rules, i.criteria, report, i.articles, i.announcement, imported=i.imported)
-        rec = self._recorder("검증 에이전트", self.tracer)
+        rec = self._recorder("검증 에이전트", self.stage)
         policy = self.policies.validator(tb) if self.policies.validator else None
         session = open_session(self.provider, tb, rec, self.ctx("agent:validator"), system=_prompt("validator_agent"),
                                tier="default", max_turns=VALIDATOR_MAX_TURNS, policy=policy)
-        async with self.sem, session as s:
+        async with self.sem, rec.closing(), session as s:
             await s.send("검토를 시작하세요. get_criteria와 get_check_results부터 보세요.")
         return tb.review_result(), tb.blocking()
 
     async def _student_run(self, cur: Curriculum, p: PersonaSpec, n: int) -> dict:
         tb = LearnerToolbox(cur, self.inp.conditions, p)
-        rec = self._recorder(f"학생 에이전트 · {p.name}" + (f" #{n}" if n > 1 else ""), self.tracer)
+        rec = self._recorder(f"학생 에이전트 · {p.name}" + (f" #{n}" if n > 1 else ""), self.stage)
         policy = self.policies.student(tb) if self.policies.student else None
         session = open_session(self.provider, tb, rec, self.ctx(f"agent:student:{p.id}"), system=_prompt("student_agent"),
                                tier="quick", max_turns=STUDENT_MAX_TURNS, policy=policy)
-        async with self.sem, session as s:
+        async with self.sem, rec.closing(), session as s:
             await s.send("수강을 시작하세요. 내 프로필부터 확인하세요.")
         return tb.run_result()
 
@@ -416,18 +438,24 @@ def _borderline_runs(rs: list[dict]) -> bool:
 
 
 def run_generate(provider: Provider, inp: AgentInputs, ctx: Callable[[str], CallContext], progress: Callable[[str], None],
-                 policies: Policies | None = None, trace_meta: dict | None = None) -> AgentOutcome:
-    tracer = Tracer.root("4단계 생성·검증 (에이전트)", {"mode": "수정" if inp.parent else "생성",
-                                                   "course": inp.conditions.course_name, "feedback": inp.feedback},
-                         trace_meta, tags=["generate"])
+                 policies: Policies | None = None, trace_meta: dict | None = None,
+                 tracer: Tracer | None = None) -> AgentOutcome:
+    """tracer를 넘기면(작업 전체 기록) 그 아래에 ①~④를 남기고 닫지 않는다. 닫는 건 넘긴 쪽(workflow)."""
+    own = tracer is None
+    if own:
+        tracer = Tracer.root("4단계 생성·검증 (에이전트)", {"mode": "수정" if inp.parent else "생성",
+                                                       "course": inp.conditions.course_name, "feedback": inp.feedback},
+                             trace_meta, tags=["generate"])
     pipe = Pipeline(provider, inp, ctx, progress, policies, tracer)
     try:
         out = asyncio.run(pipe.generate())
     except BaseException as e:
-        tracer.end(error=f"{type(e).__name__}: {e}")
+        if own:
+            tracer.end(error=f"{type(e).__name__}: {e}")
         raise
-    tracer.end({"subjects": [s.name for c in out.curriculum.courses for s in c.subjects],
-                "rejections": out.rejections, "notes": out.notes})
+    if own:
+        tracer.end({"subjects": [s.name for c in out.curriculum.courses for s in c.subjects],
+                    "rejections": out.rejections, "notes": out.notes})
     return out
 
 

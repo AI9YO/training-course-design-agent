@@ -441,7 +441,8 @@ def compute(runs: list[dict], thresholds: dict | None = None) -> dict:
            "4 경로": path_metrics(runs), "5 지연": latency_metrics(runs), "6 비용": cost_metrics(runs),
            "7 안전": safety_metrics(runs),
            "대상": {"파이프라인": dict(Counter((r["version"] or {}).get("pipeline", "(버전 없음)") for r in runs)),
-                    "모델": dict(Counter(" + ".join(models_of(r)) or "(호출 없음)" for r in runs))}}
+                    "모델": dict(Counter(" + ".join(models_of(r)) or "(호출 없음)" for r in runs)),
+                    "코드 버전": dict(Counter(r["job"].get("code_version") or "(기록 없음)" for r in runs))}}
     return {"판정": verdict(out, thresholds if thresholds is not None else load_thresholds()), **out}
 
 
@@ -512,6 +513,7 @@ def main() -> None:
     ap.add_argument("--since", help="이 날짜(YYYY-MM-DD) 이후 접수된 작업만")
     ap.add_argument("--kind", nargs="+", default=["generate"], help="작업 종류 (기본: generate)")
     ap.add_argument("--pipeline", help="이 파이프라인 버전만 (예: agent_practitioner)")
+    ap.add_argument("--commit", nargs="+", help="이 코드 버전(git 커밋)으로 돈 작업만. 앞부분만 써도 됨 (예: e974dd6)")
     ap.add_argument("--model", help="이 모델을 쓴 작업만 (예: claude-sonnet-5-5). 모델끼리 비교할 때")
     ap.add_argument("--thresholds", default=str(THRESHOLDS), help="기준값 파일 (기본: agent_thresholds.json)")
     ap.add_argument("--json", action="store_true")
@@ -519,6 +521,8 @@ def main() -> None:
     runs = load(a.db, a.since, a.kind, a.pipeline)
     if a.model:
         runs = [r for r in runs if a.model in models_of(r)]
+    if a.commit:
+        runs = [r for r in runs if any((r["job"].get("code_version") or "").startswith(c) for c in a.commit)]
     out = compute(runs, load_thresholds(Path(a.thresholds)))
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))

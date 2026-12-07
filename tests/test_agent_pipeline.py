@@ -437,3 +437,62 @@ def test_validator_agent_off_skips_review(tmp_path, monkeypatch):
     assert v.status == "validated"
     assert v.review is None
     assert v.persona_results and v.verdict
+
+
+class _FakeRun:
+    """LangSmith RunTree 대역: 보낸 기록을 트리로 모은다."""
+
+    def __init__(self, name, run_type="chain", inputs=None, **kw):
+        self.name, self.run_type, self.children, self.ended, self.usage = name, run_type, [], False, None
+        self.error = None
+
+    def post(self):
+        pass
+
+    def patch(self):
+        pass
+
+    def create_child(self, name, run_type="chain", inputs=None, **kw):
+        c = _FakeRun(name, run_type)
+        self.children.append(c)
+        return c
+
+    def set(self, usage_metadata=None, **kw):
+        self.usage = usage_metadata
+
+    def end(self, outputs=None, error=None):
+        self.ended, self.error = True, error
+
+
+def test_langsmith_trace_tree(tmp_path, monkeypatch):
+    """작업 하나 = 트레이스 하나: ① 생성 → ③ 검토 1회차 → ④ 반려 → ① 수정 → ③ 2회차 → ⑤ 마무리. 모든 기록이 닫힌다."""
+    from app.agents.agentic import tracing
+
+    roots = []
+
+    class Root(_FakeRun):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            roots.append(self)
+
+    monkeypatch.setattr(tracing, "RunTree", Root)
+    monkeypatch.setenv("LANGSMITH_TRACING", "true")
+    monkeypatch.setenv("LANGSMITH_API_KEY", "test")
+    wf, pid = setup(tmp_path, Policies(generator=pol.generator_policy, student=_scored_student(2, 4),
+                                       validator=pol.validator_policy))
+    assert wait(wf.store, wf.start_generation(pid))["status"] == "done"
+    assert len(roots) == 1 and roots[0].name.startswith("생성 작업")
+    top = [c.name for c in roots[0].children]
+    assert top[:5] == ["① 생성 에이전트", "③ 검토 1회차", "④ 반려 1회", "① 생성 에이전트 · 반려 뒤 수정", "③ 검토 2회차"]
+    assert "⑤ 판정 (코드)" in top and "⑤ 수정 지시 정리" in top
+    review = roots[0].children[1]
+    assert any(c.name.startswith("학생 에이전트") for c in review.children)
+
+    def walk(r):
+        yield r
+        for c in r.children:
+            yield from walk(c)
+
+    runs = list(walk(roots[0]))
+    assert all(r.ended for r in runs), [r.name for r in runs if not r.ended]
+    assert any(r.usage and "total_cost" in r.usage for r in runs)          # 에이전트 비용이 LangSmith로 감

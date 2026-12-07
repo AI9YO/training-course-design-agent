@@ -97,3 +97,19 @@ def test_thresholds_file_matches_metrics():
         for key in rules:
             if not key.startswith("*."):
                 assert key in out[area], (area, key)
+
+
+def test_job_records_code_version(tmp_path):
+    """작업마다 코드 버전(git 커밋)을 저장하고, 예전 DB에도 칸이 추가된다."""
+    import sqlite3
+
+    from app.store.db import Store
+
+    db = tmp_path / "old.db"
+    with sqlite3.connect(db) as c:   # code_version 칸이 없던 예전 jobs 표
+        c.execute("CREATE TABLE jobs (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, kind TEXT NOT NULL, "
+                  "status TEXT NOT NULL, progress TEXT NOT NULL DEFAULT '', result TEXT, error TEXT, "
+                  "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)")
+    s = Store(str(db))
+    assert s.create_job("p1", "generate", code_version="e974dd6")["code_version"] == "e974dd6"
+    assert s.create_job("p1", "generate")["code_version"] == ""
