@@ -1,11 +1,6 @@
-"""에이전트 평가 지표 스크립트 (scripts/eval/agent_metrics.py) — 판정 규칙 확인."""
+"""에이전트 평가 지표 (app/eval/agent_metrics.py) — 판정 규칙 확인."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "eval"))
-
-import agent_metrics as m
+from app.eval import agent_metrics as m
 
 SUBJECTS = [
     {"id": "S01", "name": "파이썬 데이터 분석 기초", "track": "common", "week_start": 1, "week_end": 1,

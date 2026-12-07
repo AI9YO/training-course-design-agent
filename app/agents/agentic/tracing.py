@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import sys
 from typing import Any
 
 try:  # pragma: no cover - 설치 여부에 따라
@@ -20,6 +21,28 @@ except ImportError:  # pragma: no cover
     RunTree = None  # type: ignore[assignment]
 
 MAX_TEXT = 4000
+
+
+_warned: set[str] = set()
+
+
+def _warn(where: str, e: BaseException) -> None:
+    """보내기 실패를 서버 로그에 남긴다 (같은 곳은 한 번만). 생성은 멈추지 않는다."""
+    if where not in _warned:
+        _warned.add(where)
+        print(f"[LangSmith] {where} 실패: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+
+
+def status() -> str:
+    """켜졌는지와 꺼진 이유 (앱 시작 로그용). 키 값은 보여 주지 않는다."""
+    if RunTree is None:
+        return "꺼짐 (langsmith 라이브러리 없음)"
+    if os.environ.get("LANGSMITH_TRACING", "").lower() != "true":
+        return "꺼짐 (LANGSMITH_TRACING이 true가 아님)"
+    if not os.environ.get("LANGSMITH_API_KEY"):
+        return "꺼짐 (LANGSMITH_API_KEY 없음)"
+    return (f"켜짐 (프로젝트 {os.environ.get('LANGSMITH_PROJECT', 'curriculum-agent')}, "
+            f"주소 {os.environ.get('LANGSMITH_ENDPOINT', '기본(미국)')})")
 
 
 def enabled() -> bool:
@@ -53,7 +76,8 @@ class Tracer:
                           project_name=os.environ.get("LANGSMITH_PROJECT", "curriculum-agent"))
             run.post()
             return cls(run)
-        except Exception:  # noqa: BLE001 — 기록 실패는 무시
+        except Exception as e:  # noqa: BLE001 — 기록 실패는 로그만 남기고 넘어간다
+            _warn("트레이스 시작", e)
             return cls()
 
     def child(self, name: str, run_type: str = "chain", inputs: dict | None = None,
@@ -65,15 +89,18 @@ class Tracer:
                                       extra={"metadata": metadata or {}})
             c.post()
             return Tracer(c)
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            _warn("하위 기록", e)
             return Tracer()
 
     def end(self, outputs: dict | None = None, error: str | None = None) -> None:
         if self.run is None:
             return
-        with contextlib.suppress(Exception):
+        try:
             self.run.end(outputs=_clip(outputs or {}), error=error)
             self.run.patch()
+        except Exception as e:  # noqa: BLE001
+            _warn("기록 닫기", e)
 
     def usage(self, model: str, input_tokens: int, output_tokens: int, cost_usd: float, duration_s: float,
               error: str | None = None) -> None:
@@ -87,7 +114,19 @@ class Tracer:
                                       "total_tokens": input_tokens + output_tokens, "total_cost": cost_usd})
         c.end({"model": model}, error=error)
 
-    def log(self, name: str, run_type: str, inputs: dict, outputs: dict, metadata: dict | None = None) -> None:
-        """바로 끝나는 자식 기록 하나 (도구 호출·AI 판단)."""
+    def feedback(self, scores: dict[str, float]) -> None:
+        """평가 점수를 이 트레이스에 붙인다 (LangSmith 트레이스 목록에 칸으로 보임)."""
+        if self.run is None:
+            return
+        for key, score in scores.items():
+            try:
+                self.run.client.create_feedback(self.run.id, key, score=score, trace_id=self.run.trace_id,
+                                                stop_after_attempt=2)
+            except Exception as e:  # noqa: BLE001
+                _warn("평가 점수", e)
+
+    def log(self, name: str, run_type: str, inputs: dict, outputs: dict, metadata: dict | None = None,
+            error: str | None = None) -> None:
+        """바로 끝나는 자식 기록 하나 (도구 호출·AI 판단). error가 있으면 LangSmith에 오류(빨간색)로 보인다."""
         c = self.child(name, run_type, inputs, metadata)
-        c.end(outputs)
+        c.end(outputs, error=error)

@@ -91,6 +91,7 @@ from app.docio.regulations import builtin_articles, split_articles
 from app.docio.regulations import search as search_regulations
 from app.docio.split import find_parts
 from app.docio.split import split as split_text
+from app.eval import agent_metrics
 from app.llm.base import MODELS, CallContext, LLMError, Provider
 from app.llm.ledger import BudgetExceeded
 from app.store.db import Store
@@ -191,6 +192,7 @@ class Workflow:
         policies: 시연·테스트 공급자에서 에이전트 대신 도구를 부르는 정책 (live에서는 쓰지 않음)."""
         self.store = store
         self.provider_for = provider_for
+        self.traces: dict[str, Tracer] = {}     # 작업 id → LangSmith 트레이스 (끝나면 평가 점수를 붙이고 지움)
         self.pipeline = pipeline
         self.policies = policies
 
@@ -237,9 +239,22 @@ class Workflow:
             except Exception as e:  # noqa: BLE001 — 예상 못한 오류도 작업 상태로 남긴다
                 traceback.print_exc()
                 self.store.update_job(jid, status="failed", error=f"내부 오류: {type(e).__name__}: {e}")
+            self._send_scores(jid, kind)
 
         threading.Thread(target=run, name=f"job-{jid}", daemon=True).start()
         return self.store.job(jid)
+
+    def _send_scores(self, jid: str, kind: str) -> None:
+        """작업이 끝나면(실패 포함) 평가 지표를 계산해 LangSmith 트레이스에 점수로 붙인다. 실패해도 작업에는 영향 없음."""
+        tracer = self.traces.pop(jid, None)
+        if tracer is None or tracer.run is None:
+            return
+        try:
+            runs = agent_metrics.load(self.store.path, None, [kind], None, job_ids=[jid])
+            if runs:
+                tracer.feedback(agent_metrics.job_scores(runs[0]))
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
 
     # ── 2단계 규정 ──
     def start_rule_extraction(self, pid: str) -> dict:
@@ -612,6 +627,7 @@ class Workflow:
                               "code_version": config.CODE_VERSION, "models": dict(MODELS),
                               "non_major_ratio": c.non_major_ratio, "students": len(inp.roster)},
                              tags=[pipeline, origin])
+        self.traces[jid] = tracer
         try:
             v = self._build_agent_traced(project, jid, progress, origin, parent, provider, inp, locks, tracer)
         except BaseException as e:

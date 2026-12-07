@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app import config, deps, tour
+from app.agents.agentic import tracing
 from app.api.projects import router as projects_router
 from app.api.templates import router as templates_router
 from app.api.timetable import router as timetable_router
@@ -29,6 +30,7 @@ from app.services.rule_check import RuleCheckResult, notice_to_check
 from app.services.workflow import list_domains
 
 app = FastAPI(title=config.BRAND_NAME)
+print(f"LangSmith 기록: {tracing.status()}", flush=True)   # 서버 로그(journalctl)에서 켜졌는지 확인
 MAX_REQUEST_BYTES = 25 * 1024 * 1024   # 업로드 20MB + 여유. 큰 요청은 본문을 읽기 전에 거절
 
 

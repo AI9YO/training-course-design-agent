@@ -294,6 +294,9 @@ def test_tracer_is_noop_without_key(monkeypatch):
     assert t.run is None
     t.child("y").log("z", "tool", {}, {})
     t.end({})
+    from app.agents.agentic import tracing
+    monkeypatch.setenv("LANGSMITH_TRACING", "true")
+    assert tracing.status() == "꺼짐 (LANGSMITH_API_KEY 없음)"          # 앱 시작 로그에 꺼진 이유가 나온다
 
 
 # ── 반려 기준을 판정과 맞춤 ──
@@ -444,7 +447,11 @@ class _FakeRun:
 
     def __init__(self, name, run_type="chain", inputs=None, **kw):
         self.name, self.run_type, self.children, self.ended, self.usage = name, run_type, [], False, None
-        self.error = None
+        self.error, self.id, self.trace_id, self.feedback = None, name, "trace", {}
+        self.client = self
+
+    def create_feedback(self, run_id, key, score=None, trace_id=None, **kw):
+        self.feedback[key] = score
 
     def post(self):
         pass
@@ -496,3 +503,14 @@ def test_langsmith_trace_tree(tmp_path, monkeypatch):
     runs = list(walk(roots[0]))
     assert all(r.ended for r in runs), [r.name for r in runs if not r.ended]
     assert any(r.usage and "total_cost" in r.usage for r in runs)          # 에이전트 비용이 LangSmith로 감
+    root = _FakeRun("r")
+    tracing.Tracer(root).log("write_journal", "tool", {}, {"ok": False}, error="퀴즈를 먼저 보세요")
+    assert root.children[0].error == "퀴즈를 먼저 보세요"                   # 실패한 도구는 LangSmith에 오류로 표시
+    for _ in range(100):                                                    # 점수는 작업이 끝난 뒤 붙는다
+        if roots[0].feedback:
+            break
+        time.sleep(0.02)
+    fb = roots[0].feedback
+    assert fb["성공"] in (0.0, 1.0) and fb["반려"] == 1.0 and fb["완전성"] == 1.0
+    assert "학생 형식 오류율" in fb and "생성 반복률" in fb and fb["비용($)"] >= 0
+    assert not wf.traces                                                    # 보낸 뒤 지움

@@ -89,7 +89,8 @@ class Recorder:
         step = {"agent": self.agent, "n": len(self.steps) + 1, "kind": "tool", "tool": name, "why": why,
                 "args": _short(args), "ok": result.get("ok", True) is not False, "result": _short(result)}
         self.steps.append(step)
-        self.tracer.log(name, "tool", {"why": why, **args}, result, {"why": why, "agent": self.agent})
+        self.tracer.log(name, "tool", {"why": why, **args}, result, {"why": why, "agent": self.agent},
+                        error=None if step["ok"] else str(result.get("error") or "도구 실패"))
         self.on_step(step)
         return result
 
