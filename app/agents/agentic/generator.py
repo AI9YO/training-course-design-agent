@@ -1,4 +1,4 @@
-"""생성 에이전트의 도구 24개와 작업 공간.
+"""생성 에이전트의 도구 25개와 작업 공간.
 
 이식: Content_Agent generator_agent (tools.py · workspace.py). 저장 형식은 이 서비스의 Curriculum.
 AI는 편성표를 한 번에 글로 쓰지 않고 도구로 교과를 하나씩 쓰고 고친다. 숫자(시간·주차)는 allocate_hours가 계산한다.
@@ -34,6 +34,7 @@ from app.core.models import (
 from app.core.preflight import end_date, project_ratio_floor, total_weeks, weekly_hours
 
 QUIZ_CHOICES = 4
+OUTSIDE_REASON_MIN = 15         # 반려 뒤 '반드시 고칠 교과'가 아닌 교과를 고칠 때 이유 최소 글자 수
 MAX_FINISH_OVERRIDE = 3          # finish가 이만큼 거부되면 unresolved에 이유를 적고 끝낼 수 있다
 CONTENT_FIELDS = {"name", "objectives", "topics", "concepts_taught"}
 EDITABLE = {"name", "track", "objectives", "topics", "assessment", "deliverable", "prerequisites", "concepts_taught",
@@ -76,11 +77,13 @@ class GeneratorToolbox(Toolbox):
     def __init__(self, c: Conditions, rules: list[Rule], *, notice_summary: dict | None = None,
                  criteria: list[dict] | None = None, domain: dict | None = None, articles: list[dict] = (),
                  announcement: str = "", parent: Curriculum | None = None, feedback: list[str] = (),
-                 locks: list[str] = (), roster: list[PersonaSpec] = (), must_fix: dict[str, str] | None = None):
+                 locks: list[str] = (), roster: list[PersonaSpec] = (), must_fix: dict[str, str] | None = None,
+                 market: dict | None = None):
         super().__init__()
         self.c, self.rules = c, rules
         self.roster = [p for p in roster if p.status == "active"]
         self.notice_summary, self.criteria, self.domain = notice_summary or {}, criteria or [], domain or {}
+        self.market = market                           # 채용 시장 요약 (app/market/trend.py) — 참고 자료
         self.articles = list(articles)                 # 조문 검색 풀 (내장 + 올린 규정)
         self.passages = [{"text": p.strip()} for p in re.split(r"\n\s*\n", announcement or "") if p.strip()]
         self.revise = parent is not None
@@ -93,6 +96,8 @@ class GeneratorToolbox(Toolbox):
         self.changes: list[dict] = []
         self.failed_finish = 0
         self.summary, self.unresolved = "", ""
+        self.rejected = False                          # 자동 반려 뒤 수정 중 (지정 밖 수정에 이유를 요구한다)
+        self.outside_edits: list[dict] = []            # 반려 뒤 반드시 고칠 교과 밖에서 고친 것 (운영자 확인용)
         if parent is not None:
             self.cur = parent.model_copy(deep=True)
             for s in self.subs:
@@ -148,8 +153,10 @@ class GeneratorToolbox(Toolbox):
                  {"query": {"type": "string", "description": "찾을 주제 (예: 프로젝트, 원격, 평가)"}}, ["query"], self.search_regulations),
             Tool("search_announcement", "업로드한 공고·심사기준에서 관련 구절을 찾는다. 공고의 요구사항·심사 기준을 확인할 때 쓴다.",
                  {"query": {"type": "string"}}, ["query"], self.search_announcement),
-            Tool("get_reference", "분야·트랙의 핵심 기술과 참고 과정 흐름을 본다. 교과 구성을 잡을 때 참고만 한다(베끼지 않는다).",
+            Tool("get_reference", "분야·트랙의 핵심 기술 목록을 본다. 교과 구성은 정해진 흐름 없이 직접 설계한다.",
                  {"track": {"type": "string", "description": "트랙 이름. 비우면 과정 조건의 트랙"}}, [], self.get_reference),
+            Tool("get_market_trend", "채용 시장 참고 자료를 본다: 최근 공고의 지원 자격·우대사항 기술, 실무에서 하는 일. "
+                 "교과 구성과 프로젝트를 잡을 때 참고한다(무조건 넣을 목록이 아니다).", fn=self.get_market_trend),
             Tool("get_persona_feedback", "수정 모드: 반려 사유나 운영자가 고른 지적, 반드시 고칠 교과를 본다. 수정을 시작할 때 쓴다.",
                  fn=self.get_persona_feedback),
             Tool("get_draft", "지금 초안을 본다. scope='summary'는 전체 요약, 교과 id를 넣으면 그 교과 상세.",
@@ -308,7 +315,11 @@ class GeneratorToolbox(Toolbox):
         tracks = d.get("tracks") or {}
         t = tracks.get(track or self.c.track)
         return {"field": d.get("name", ""), "description": d.get("description", ""), "tracks": list(tracks),
-                "selected": {"core_skills": t.get("core_skills"), "reference_courses": t.get("reference_courses")} if t else None}
+                # 참고 과정 흐름(reference_courses)은 주지 않는다: 결과가 매번 그 흐름 하나로 모였다 (2026-12-09)
+                "selected": {"core_skills": t.get("core_skills")} if t else None}
+
+    def get_market_trend(self) -> dict:
+        return self.market or {"available": False, "message": "채용 시장 데이터가 없어요. 직무 지식으로 판단하세요"}
 
     def get_persona_feedback(self) -> dict:
         if not self.revise:
@@ -374,6 +385,11 @@ class GeneratorToolbox(Toolbox):
             return {"ok": False, "error": f"바꿀 수 없는 항목: {bad}. 시간은 allocate_hours로"}
         if "track" in fields and fields["track"] not in TRACKS:
             return {"ok": False, "error": f"track은 {TRACKS} 중 하나"}
+        outside = self.rejected and subject_id not in self.must_fix
+        if outside and len((reason or "").strip()) < OUTSIDE_REASON_MIN:
+            return {"ok": False, "error": f"{subject_id}는 반드시 고칠 교과({sorted(self.must_fix) or '없음'})가 아니에요. 고쳐야 한다면 reason에 "
+                                          f"어느 지적 때문인지, 또는 어느 수정에 맞추려는 것인지 {OUTSIDE_REASON_MIN}자 이상 적으세요. "
+                                          "필요 없으면 고치지 마세요."}
         data = s.model_dump()
         data.update(fields)
         new = Subject.model_validate(data)
@@ -381,7 +397,9 @@ class GeneratorToolbox(Toolbox):
         self.touched.add(subject_id)
         if s.quiz and set(fields) & CONTENT_FIELDS:
             self.stale_quiz.add(subject_id)
-        self._log(subject_id, "수정", reason, source)
+        self._log(subject_id, "수정(지정 밖)" if outside else "수정", reason, source)
+        if outside:   # 운영자가 직접 보고 판단하게 따로 모은다
+            self.outside_edits.append({"subject_id": subject_id, "name": new.name, "fields": sorted(fields), "reason": reason})
         return {"ok": True, "id": subject_id, "quiz_needs_rewrite": subject_id in self.stale_quiz}
 
     def remove_subject(self, subject_id: str, reason: str) -> dict:
@@ -575,6 +593,7 @@ class GeneratorToolbox(Toolbox):
     # ── 반려 (파이프라인이 부른다) ──
     def reject(self, items: list[dict], must_fix: dict[str, str]) -> None:
         self.revise = True
+        self.rejected = True
         self.feedback = items
         self.must_fix = must_fix
         self.touched = set()

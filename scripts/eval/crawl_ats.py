@@ -79,7 +79,7 @@ SENIOR = re.compile(r"(senior|시니어|\bsr\.?\b|lead\b|리드|head of|principa
                     re.IGNORECASE)
 
 SECTION = [  # (구역, 머리말 패턴) — 짧은 줄에서만 찾는다
-    ("responsibility", re.compile(r"(주요\s?업무|담당\s?업무|업무\s?내용|이런 일을|하게 될 일|합류하면|what you('ll| will)|responsibilit|"
+    ("responsibility", re.compile(r"(주요\s?업무|담당\s?업무|수행\s?업무|주요\s?역할|업무\s?내용|이런 일을|하게 될 일|합류하면|what you('ll| will)|responsibilit|"
                                   r"the role|role overview|업무 소개|직무 내용)", re.IGNORECASE)),
     ("preferred", re.compile(r"(우대|더 좋|가산|preferred|nice to have|bonus|plus|추가로)", re.IGNORECASE)),
     ("qualifications", re.compile(r"(자격\s?요건|필수|지원\s?자격|이런 분을 찾|이런 분과|찾고 있|requirement|qualification|"
@@ -112,7 +112,8 @@ def html_lines(h: str) -> list[str]:
     t = html.unescape(re.sub(r"<[^>]+>", "", h))
     out = []
     for ln in t.splitlines():
-        ln = re.sub(r"^[\s•·\-\*▪■□◦●○※>✔✓☑️✅🔹🔸💡📣🧑🏻‍💻👨‍👦‍👦\d\.\)]+", "", ln).strip()
+        # 앞 기호·번호('1.', '2)')만 지운다. '2D 입력'의 2처럼 내용인 숫자는 남긴다
+        ln = re.sub(r"^(?:[\s•·\-\*▪■□◦●○※>✔✓☑️✅🔹🔸💡📣🧑🏻‍💻👨‍👦‍👦]|\d{1,2}[\.\)](?!\d))+", "", ln).strip()
         ln = re.sub(r"\s+", " ", ln)
         if ln:
             out.append(ln)
@@ -258,7 +259,21 @@ def greenhouse(name: str, slug: str):
                "location": (j.get("location") or {}).get("name", "")}  # noqa
 
 
-SOURCES = {"greeting": greeting, "ninehire": ninehire, "greenhouse": greenhouse}
+def lever(name: str, slug: str):
+    st, body = fetch(f"https://api.lever.co/v0/postings/{slug}?mode=json")
+    if st != 200:
+        return None
+    for j in json.loads(body):
+        lines = html_lines(j.get("description") or "")
+        for part in j.get("lists") or []:                  # [{"text": "Responsibilities", "content": "<li>…"}]
+            lines += [part.get("text") or ""] + html_lines(part.get("content") or "")
+        lines += html_lines(j.get("additional") or "")
+        yield {"key": f"lever-{slug}-{j['id']}", "title": j.get("text") or "", "career_text": "",
+               "url": j.get("hostedUrl"), "career_block": False, "_lines": [ln for ln in lines if ln],
+               "location": (j.get("categories") or {}).get("location") or ""}
+
+
+SOURCES = {"greeting": greeting, "ninehire": ninehire, "greenhouse": greenhouse, "lever": lever}
 
 
 def career_from_text(lines: list[str]) -> tuple[int | None, str]:
@@ -285,23 +300,17 @@ def dedupe(rows: dict, excluded: list) -> dict:
     return keep
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--segment", choices=["sme", "large"])
-    args = ap.parse_args()
+def collect(rows: dict | None = None, segment: str | None = None, companies: list | None = None,
+            target=None) -> tuple[dict, list[dict], list[str], set[str]]:
+    """회사 채용 페이지에서 지금 열려 있는 대상 공고를 모은다. rows(이전 결과)가 있으면 그 위에 더하고 마감·제외된 건 뺀다.
+    companies: (이름, 구분, 시스템, 주소 이름) 목록 (기본 AI 회사 COMPANIES). target: 제목 → '' 또는 제외 이유 (기본 AI 직무 is_target).
+    반환: (공고 {id: row}, 제외 목록, 회사별 보고, 공고가 있던 회사 이름) — 파일에 쓰지 않는다."""
     today = date.today().isoformat()
-    path = OUT / "postings_raw_crawl.jsonl"
-    rows = {}
-    if path.exists():
-        for ln in path.read_text(encoding="utf-8").splitlines():
-            if ln.strip():
-                r = json.loads(ln)
-                rows[r["id"]] = r
-    seg_path = OUT / "company_segments.json"
-    segs = json.loads(seg_path.read_text(encoding="utf-8"))
-    excluded, report = [], []
-    for name, seg, src, slug in COMPANIES:
-        if args.segment and seg != args.segment:
+    rows = dict(rows or {})
+    target = target or is_target
+    excluded, report, hit = [], [], set()
+    for name, seg, src, slug in companies or COMPANIES:
+        if segment and seg != segment:
             continue
         gen = SOURCES[src](name, slug)
         if gen is None:
@@ -310,7 +319,7 @@ def main() -> None:
         n_all = n_keep = 0
         for c in gen:
             n_all += 1
-            why = is_target(c["title"]) or ("경력직(경력 구분)" if c.get("career_block") else "") or \
+            why = target(c["title"]) or ("경력직(경력 구분)" if c.get("career_block") else "") or \
                 ("해외 근무" if is_overseas(c["title"], c.get("location", "")) else "")
             if why:
                 excluded.append({"company": name, "title": c["title"], "url": c["url"], "reason": why})
@@ -340,10 +349,29 @@ def main() -> None:
                 "responsibility": sec["responsibility"], "qualifications": sec["qualifications"], "preferred": sec["preferred"],
             }
         report.append(f"{name} ({src}:{slug}) 공고 {n_all}건 → 대상 {n_keep}건")
-        if n_keep and name not in segs["companies"]:
-            segs["companies"][name] = {"segment": seg, "group": GROUPS.get(name, name)}
+        if n_keep:
+            hit.add(name)
         print(report[-1], flush=True)
-    rows = dedupe(rows, excluded)
+    return dedupe(rows, excluded), excluded, report, hit
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--segment", choices=["sme", "large"])
+    args = ap.parse_args()
+    path = OUT / "postings_raw_crawl.jsonl"
+    rows = {}
+    if path.exists():
+        for ln in path.read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                r = json.loads(ln)
+                rows[r["id"]] = r
+    seg_path = OUT / "company_segments.json"
+    segs = json.loads(seg_path.read_text(encoding="utf-8"))
+    rows, excluded, report, hit = collect(rows, args.segment)
+    for name, seg, _src, _slug in COMPANIES:
+        if name in hit and name not in segs["companies"]:
+            segs["companies"][name] = {"segment": seg, "group": GROUPS.get(name, name)}
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()), encoding="utf-8")
     (OUT / "crawl_excluded.jsonl").write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in excluded),
                                                encoding="utf-8")

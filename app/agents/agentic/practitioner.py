@@ -14,6 +14,7 @@ from app.agents.design import SEVERITY, cite
 from app.core.models import Conditions, Curriculum
 from app.core.views import reviewer_view
 
+REJECT_AT = 3   # 포트폴리오 경쟁력이 이 점수 이하면 반려 (5 상위권 · 4 경쟁력 있음 · 3 평균 · 2 불리함 · 1 쓸 수 없음)
 KINDS = ["실무 깊이", "빠진 실무 흐름", "신입 수준", "포트폴리오", "기타"]
 
 
@@ -47,9 +48,11 @@ class PractitionerToolbox(Toolbox):
                   "severity": {"type": "string", "enum": ["치명적", "개선권장", "사소함"]},
                   "suggestion": {"type": "string"}, "quote": {"type": "string", "description": "근거가 된 편성표 문구 그대로 5~60자"}},
                  ["kind", "problem", "severity", "suggestion", "quote"], self.report_issue),
-            Tool("finish", "검토를 끝낸다. 종합 의견과 포트폴리오 경쟁력 점수(1~5, 참고용)를 낸다.",
+            Tool("finish", "검토를 끝낸다. 종합 의견과 포트폴리오 경쟁력 점수(1~5, 프롬프트의 기준표대로)를 낸다. "
+                 "3점 이하면 반려되어 생성 에이전트가 지적을 반영해 한 번 고친다.",
                  {"overall": {"type": "string", "description": "종합 의견 2~3문장"},
-                  "portfolio_score": {"type": "integer", "description": "이 과정을 마친 신입의 포트폴리오 경쟁력 1~5"}},
+                  "portfolio_score": {"type": "integer", "description": "이 과정을 마친 신입의 포트폴리오 경쟁력 1~5: "
+                                      "5 상위권 차별점 · 4 경쟁력 있음 · 3 평균 · 2 불리함 · 1 쓸 수 없음"}},
                  ["overall", "portfolio_score"], self.finish),
         ]
 
@@ -96,13 +99,24 @@ class PractitionerToolbox(Toolbox):
     # ── 결과 ──
     def result(self) -> dict:
         return {"summary": self.overall or "(현업 에이전트가 끝내지 못함)", "portfolio_score": self.portfolio_score,
-                "finished": self.finished,
+                "finished": self.finished, "rejects": self.rejects(),
                 "issues": [{"severity": i["severity"], "kind": i["kind"], "subject": i["subject"],
                             "problem": (f"[{i['subject']}] " if i["subject"] else "") + f"{i['kind']}: {i['problem']}",
                             "reason": i["reason"], "suggestion": i["suggestion"], "cite": i["cite"]} for i in self.issues]}
 
+    def rejects(self) -> bool:
+        """반려 여부 (2026-12-10 결정): 포트폴리오 경쟁력 3점 이하(평균 이하)면 반려. 근거 있는 치명적 지적도 반려.
+        점수를 못 냈으면(끝내지 못함) 예전처럼 지적이 있으면 반려한다."""
+        if self.blocking():
+            return True
+        if self.portfolio_score is None:
+            return any(i["severity"] in ("critical", "major") for i in self.issues)
+        return self.portfolio_score <= REJECT_AT
+
     def feedback(self) -> list[dict]:
-        """현업 피드백 반영 라운드로 보낼 지적: 치명적(근거 대조 통과) + 개선권장. 사소함은 운영자 화면에만."""
+        """반려 라운드로 보낼 지적: 반려일 때만 치명적 + 개선권장. 4점 이상이면 지적은 운영자 화면에만 남는다."""
+        if not self.rejects():
+            return []
         return [i for i in self.issues if i["severity"] in ("critical", "major")]
 
     def blocking(self) -> list[dict]:

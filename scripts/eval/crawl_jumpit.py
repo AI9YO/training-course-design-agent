@@ -40,13 +40,16 @@ def get(path: str, **params) -> dict:
     return data["result"]
 
 
-def search() -> dict[int, dict]:
+def search(keywords: list[str] | None = None, careers: tuple[int, ...] = (0,)) -> dict[int, dict]:
+    """careers: 점핏 career 값 — N이면 '경력 N년인 사람이 지원할 수 있는 공고' (0 = 신입만)."""
     found: dict[int, dict] = {}
-    for kw in KEYWORDS:
+    for kw, career in [(k, c) for k in keywords or KEYWORDS for c in careers]:
         for page in range(1, MAX_PAGES + 1):
-            r = get("positions", keyword=kw, career=0, page=page)
+            r = get("positions", keyword=kw, career=career, page=page)
             ps = r.get("positions") or []
             for p in ps:
+                # 검색 결과는 검색어에 강조 태그를 붙여 준다 ('서버/<span>백엔드</span> 개발자') → 지워야 분류 비교가 된다
+                p = {**p, **{k: re.sub(r"<[^>]+>", "", p.get(k) or "") for k in ("title", "jobCategory", "companyName")}}
                 found.setdefault(p["id"], {**p, "_keywords": []})["_keywords"].append(kw)
             if len(ps) == 0 or page * len(ps) >= r.get("totalCount", 0):
                 break
@@ -71,19 +74,20 @@ def classify(p: dict) -> str:
 def lines(text: str | None) -> list[str]:
     out = []
     for ln in re.split(r"[\n\r]+", text or ""):
-        ln = re.sub(r"^[\s•·\-\*▪■□◦●○※>✔✓\d\.\)]+", "", ln).strip()
+        ln = re.sub(r"^(?:[\s•·\-\*▪■□◦●○※>✔✓]|\d{1,2}[\.\)](?!\d))+", "", ln).strip()   # '2D'의 2는 남긴다
         if ln:
             out.append(re.sub(r"\s+", " ", ln))
     return out
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def collect(keywords: list[str] | None = None, judge=None, careers: tuple[int, ...] = (0,)) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """지금 열려 있는 신입 공고를 모은다. 기본은 AI·ML (검색어 KEYWORDS, 판정 classify).
+    다른 직무는 keywords와 judge(공고 → '' 또는 제외 이유)를 넘긴다. 반환: (포함 공고, [(제외 후보, 이유)]) — 파일에 쓰지 않는다."""
     print("1) 신입 공고 검색")
-    found = search()
+    found = search(keywords, careers)
     keep, excluded = [], []
     for p in found.values():
-        why = classify(p)
+        why = (judge or classify)(p)
         (excluded if why else keep).append((p, why))
     print(f"2) 후보 {len(found)}건 → 포함 {len(keep)}건, 제외 {len(excluded)}건. 상세 수집")
     today = date.today().isoformat()
@@ -101,6 +105,12 @@ def main() -> None:
             "preferred": lines(d.get("preferredRequirements")),
             "matched_keywords": p["_keywords"],
         })
+    return rows, excluded
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows, excluded = collect()
     # 이전에 모은 공고는 마감돼도 남긴다 (같은 id면 새로 받은 내용으로 바꿈)
     old = {}
     if (OUT / "postings_raw.jsonl").exists():

@@ -72,6 +72,7 @@ class AgentInputs:
     student_reject: bool = False        # 현업 우선이어도 학생 사유로 반려 (같은 1회 라운드)
     imported: bool = False              # 가져온 편성표 검증 (생성 에이전트 전용 칸이 원래 없음)
     validator: bool = True              # 검증 에이전트 사용 (config.VALIDATOR_AGENT)
+    market: dict | None = None          # 채용 시장 요약 (app/market/trend.py) — 생성 에이전트 참고용
 
     @property
     def student_priority(self) -> bool:
@@ -151,7 +152,7 @@ class Pipeline:
         i = self.inp
         gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
                                domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
-                               feedback=i.feedback, locks=i.locks, must_fix=i.must_fix,
+                               feedback=i.feedback, locks=i.locks, must_fix=i.must_fix, market=i.market,
                                # 현업 모드는 원래 파이프라인대로: 가장 약한 커버 대상(design_for) 브리프를 주지 않는다
                                roster=() if i.practitioner else i.roster)
         rec = self._recorder("생성 에이전트", self.tracer, "① 생성 에이전트")
@@ -179,9 +180,10 @@ class Pipeline:
                 await s.send("검증 결과 반려됐어요(자동 반려 1회). get_persona_feedback으로 사유와 반드시 고칠 교과를 확인하고 "
                              "고친 뒤 다시 finish 하세요.\n사유:\n" + "\n".join(f"- {r}" for r in reasons) + self._priority_note())
                 rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})
+                rejections[-1]["outside_edits"] = list(gen.outside_edits)   # 반드시 고칠 교과 밖 수정 (운영자 확인용)
                 if not gen.finished:
                     notes.append(f"반려 뒤 생성 에이전트가 완료하지 못함({s.stop_reason}).")
-                v = await self.validate(gen.cur, gen.report())
+                v = await self.validate(gen.cur, gen.report())   # 재검토도 학생·현업 모두 처음부터 전체를 본다 (2026-12-11 결정)
                 items, must_fix, reasons = self._reject_items(gen.cur, v)
                 if (rank := self._rank(v, reasons)) > best[0]:
                     best = (rank, gen.cur.model_copy(deep=True), v)
@@ -240,8 +242,22 @@ class Pipeline:
         """반려 사유는 판정(verdict.judge)의 학습자 축과 같은 기준(학생은 커버 대상만). 현업 모드는 우선순위에 따라 학생 사유를 건너뛰고 현업 지적을 더한다."""
         ids = {s.name: s.id for c in cur.courses for s in c.subjects}
         items, must_fix, reasons = [], {}, []
-        if not self.inp.student_rejects:       # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
+        # 판정 미통과면 1회 고친다 (2026-12-11): 현업 우선이어도 학생 가중 평균이 기준 미만이면 학생 사유로 반려
+        learner_fail = (self.inp.practitioner and not self.inp.student_rejects and bool(v.personas)
+                        and (avg := learner_avg(v.personas, v.weights)) < self.inp.threshold)
+        if not (self.inp.student_rejects or learner_fail):   # 현업 우선: 학생 사유는 반려하지 않는다 (경고는 validate에서 남김)
             return self._practitioner_reject(ids, v, items, must_fix, reasons)
+        if learner_fail:
+            reasons.append(f"학습자 축 미달: 학생 가중 평균 {avg:.2f} < 기준 {self.inp.threshold}")
+            votes: dict[str, float] = {}
+            for p in self._covered(v):
+                for title, lv in p.levels.items():
+                    if lv == "low" and title in ids:
+                        votes[title] = votes.get(title, 0) + v.weights.get(p.persona_id, 0)
+            for title, _w in sorted(votes.items(), key=lambda kv: -kv[1])[:MAX_MUST_FIX_LOW]:
+                must_fix.setdefault(ids[title], "학습자 축 미달: 학생 이해도 '하'")
+            items += [{"source": f"학생 · {p.name}", "problem": g["problem"], "suggestion": g["suggestion"]}
+                      for p in self._covered(v) for g in p.issues if g.get("severity") in ("critical", "major")]
 
         def gap_items(ps, label=""):
             return [{"source": f"학생 · {p.name}{label}", "problem": g["problem"], "suggestion": g["suggestion"]}

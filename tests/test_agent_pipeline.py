@@ -514,3 +514,45 @@ def test_langsmith_trace_tree(tmp_path, monkeypatch):
     assert fb["성공"] in (0.0, 1.0) and fb["반려"] == 1.0 and fb["완전성"] == 1.0
     assert "학생 형식 오류율" in fb and "생성 반복률" in fb and fb["비용($)"] >= 0
     assert not wf.traces                                                    # 보낸 뒤 지움
+
+
+# ── 판정 미통과면 1회 고친다 (2026-12-11) ──
+def _cur3():
+    from app.core.models import Course, Curriculum, HourSplit, Subject
+
+    return Curriculum(courses=[Course(name="c", subjects=[
+        Subject(id="S1", name="파이썬", topics=["문법"], concepts_taught=["파이썬"], hours=HourSplit(theory=8, onsite=8)),
+        Subject(id="S2", name="머신러닝", prerequisites=["파이썬"], concepts_taught=["머신러닝"], hours=HourSplit(theory=8, onsite=8)),
+        Subject(id="S3", name="배포", prerequisites=["Docker"], hours=HourSplit(theory=8, onsite=8))])])
+
+
+def test_learner_axis_fail_rejects_even_when_practitioner_first():
+    """판정 미통과면 1회 고친다: 현업 우선(비전공자 비율 낮음)이어도 학생 가중 평균이 기준 미만이면 반려."""
+    from app.agents.agentic.pipeline import AgentInputs, Pipeline, Validation
+    from app.core.models import PersonaResult
+
+    cur = _cur3()
+    c = demo_conditions().model_copy(update={"non_major_ratio": 30})
+    persona = PersonaResult(persona_id="n1", name="n1", runs=1, scores={}, avg=2.5, completion="risk",
+                            levels={"파이썬": "low", "머신러닝": "mid", "배포": "low"}, issues=[])
+    pipe = Pipeline.__new__(Pipeline)
+    pipe.inp = AgentInputs(conditions=c, rules=[], roster=[], threshold=3.1, practitioner=True)
+    v = Validation(check_report={}, personas=[persona], insufficient=[], weights={"n1": 1.0}, review=None,
+                   journals=[], blocking_review=[])
+    _, must_fix, reasons = pipe._reject_items(cur, v)
+    assert reasons[0].startswith("학습자 축 미달") and set(must_fix) == {"S1", "S3"}
+    v.personas = [persona.model_copy(update={"avg": 3.5})]
+    assert pipe._reject_items(cur, v)[2] == []                 # 기준 이상이면 현업 우선 그대로 (학생 사유 반려 없음)
+
+
+def test_outside_edit_after_rejection_needs_reason(tmp_path):
+    """반려 뒤 '반드시 고칠 교과'가 아닌 교과를 고치려면 이유(15자 이상)를 적어야 하고, 따로 모아 운영자에게 보인다."""
+    gen = _gen(tmp_path)
+    gen.add_subject("파이썬", "common", ["코드를 작성한다", "디버깅한다"], ["문법", "함수"], "실습")
+    gen.add_subject("배포", "track", ["API를 배포한다", "로그를 본다"], ["FastAPI", "Docker"], "실습")
+    gen.reject([], {"S01": "학생 이해도 '하'"})
+    assert gen.update_subject("S01", {"topics": ["문법", "함수", "예외"]}, "학생 지적 반영")["ok"]
+    r = gen.update_subject("S02", {"topics": ["FastAPI"]}, "조정")
+    assert not r["ok"] and "반드시 고칠 교과" in r["error"]
+    assert gen.update_subject("S02", {"topics": ["FastAPI"]}, "S01에 예외 처리를 넣느라 S02 범위를 줄임")["ok"]
+    assert [e["subject_id"] for e in gen.outside_edits] == ["S02"]
