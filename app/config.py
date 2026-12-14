@@ -24,6 +24,16 @@ if CLAUDE_AUTH == "api_key" and not os.environ.get("ANTHROPIC_API_KEY"):
     raise SystemExit("UCA_CLAUDE_AUTH=api_key인데 ANTHROPIC_API_KEY가 없어요.")
 # 구독 한도 보호: 동시에 띄우는 claude -p 프로세스 수 상한(모든 과정 합산)
 MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
+# 에이전트 실행 방식: api = Anthropic API 직접 호출(프로세스를 띄우지 않아 메모리가 적게 든다) | cli = Claude Code(claude -p)
+# api는 학생·현업 에이전트에만 쓰고 ANTHROPIC_API_KEY가 있어야 한다. 키가 없으면(로컬 구독 로그인) cli로 돈다.
+# 생성·검증 에이전트는 이번 변경에서 cli 그대로.
+AGENT_RUNTIME = os.environ.get("UCA_AGENT_RUNTIME", "api")
+if AGENT_RUNTIME not in ("api", "cli"):
+    raise SystemExit(f"UCA_AGENT_RUNTIME은 api 또는 cli여야 해요: {AGENT_RUNTIME!r}")
+# api 방식 에이전트의 동시 실행 상한 (claude -p 프로세스 상한 MAX_CONCURRENCY와 따로)
+API_CONCURRENCY = int(os.environ.get("UCA_API_CONCURRENCY", "8"))
+# api 방식 일시 오류(429·529·5xx·네트워크) 재시도 횟수 — SDK의 max_retries
+API_MAX_RETRIES = int(os.environ.get("UCA_API_MAX_RETRIES", "4"))
 # 서비스 이름(브랜드). 출시 이름이 정해지면 환경 변수로만 바꾼다(docs/브랜딩_계획.md)
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")

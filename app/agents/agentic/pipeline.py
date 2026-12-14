@@ -134,6 +134,14 @@ class Pipeline:
         self.reviews = 0
         self.recorders: list[Recorder] = []
         self.sem = asyncio.Semaphore(max(config.MAX_CONCURRENCY, 1))
+        # 학생·현업이 API 방식이면 claude -p 프로세스 상한(MAX_CONCURRENCY) 대신 따로 정한 상한을 쓴다
+        self.api_sem = asyncio.Semaphore(max(config.API_CONCURRENCY, 1))
+
+    def _sem_for(self, session) -> asyncio.Semaphore:
+        """API 방식 세션은 프로세스를 띄우지 않으니 claude -p 상한과 따로 센다."""
+        from app.agents.agentic.runtime import ApiSession
+
+        return self.api_sem if isinstance(session, ApiSession) else self.sem
 
     def _recorder(self, agent: str, parent: Tracer, label: str | None = None) -> Recorder:
         """agent: DB 기록·평가 지표에 쓰는 이름(바꾸지 않음). label: LangSmith 화면 이름."""
@@ -370,8 +378,8 @@ class Pipeline:
         rec = self._recorder("현업 에이전트", self.stage)
         policy = self.policies.practitioner(tb) if self.policies.practitioner else None
         session = open_session(self.provider, tb, rec, self.ctx("agent:practitioner"), system=_prompt("practitioner_agent"),
-                               tier="default", max_turns=PRACTITIONER_MAX_TURNS, policy=policy)
-        async with self.sem, rec.closing(), session as s:
+                               tier="default", max_turns=PRACTITIONER_MAX_TURNS, policy=policy, api=True)
+        async with self._sem_for(session), rec.closing(), session as s:
             await s.send("검토를 시작하세요. get_brief와 get_check_results부터 보세요.")
         return tb.result(), tb.blocking(), tb.feedback()
 
@@ -391,8 +399,8 @@ class Pipeline:
         rec = self._recorder(f"학생 에이전트 · {p.name}" + (f" #{n}" if n > 1 else ""), self.stage)
         policy = self.policies.student(tb) if self.policies.student else None
         session = open_session(self.provider, tb, rec, self.ctx(f"agent:student:{p.id}"), system=_prompt("student_agent"),
-                               tier="quick", max_turns=STUDENT_MAX_TURNS, policy=policy)
-        async with self.sem, rec.closing(), session as s:
+                               tier="quick", max_turns=STUDENT_MAX_TURNS, policy=policy, api=True)
+        async with self._sem_for(session), rec.closing(), session as s:
             await s.send("수강을 시작하세요. 내 프로필부터 확인하세요.")
         return tb.run_result()
 

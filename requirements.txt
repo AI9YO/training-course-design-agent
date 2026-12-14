@@ -5,6 +5,7 @@ python-multipart>=0.0.9
 pypdf>=4
 olefile>=0.47
 openpyxl>=3.1
+anthropic>=2.20             # 학생·현업 에이전트 API 방식(UCA_AGENT_RUNTIME=api)
 claude-agent-sdk>=0.2.182   # 4단계 에이전트 파이프라인 (기본 Claude Code 로그인, 서버는 UCA_CLAUDE_AUTH=api_key)
 langsmith>=0.14             # 선택: 에이전트 도구 호출 기록 (LANGSMITH_* 환경 변수가 있을 때만 전송)
 # dev
