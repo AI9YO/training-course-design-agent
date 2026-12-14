@@ -1,0 +1,2552 @@
+{
+ "cases": [
+  {
+   "id": "AE-347",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "도서관 신착 도서 주제 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-526",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "수리 접수 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "P1",
+    "P2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-705",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "기록관 문서 색인",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "지원서와 관심 분야 에세이로 선발. 입문자 대상.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "L2",
+    "D2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-884",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "박물관 전시 안내 검색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "P3"
+   ]
+  },
+  {
+   "id": "AE-066",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "배송 문의 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "F1",
+    "P2"
+   ],
+   "advisory_expected": [
+    "P3"
+   ]
+  },
+  {
+   "id": "AE-245",
+   "kind": "경계",
+   "criterion": "D1",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "지역 행사 태깅",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-424",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "대학 강의 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-603",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "제품 후기 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 216,
+    "months": 1.35,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "D1",
+    "L1"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-782",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "학내 공간 문의 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "D3",
+    "P4"
+   ]
+  },
+  {
+   "id": "AE-961",
+   "kind": "필수 위반",
+   "criterion": "P2",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "음원 메타데이터 정리",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "P2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-143",
+   "kind": "경계",
+   "criterion": "P1",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "분실물 게시판 정리",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-322",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "교육 자료 정리",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "D2",
+    "P1"
+   ],
+   "advisory_expected": [
+    "P3"
+   ]
+  },
+  {
+   "id": "AE-501",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "지역 정책 알림",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "지원서와 관심 분야 에세이로 선발. 입문자 대상.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "L2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-680",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "농업 상담 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-859",
+   "kind": "경계",
+   "criterion": "P2",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "공연 공고 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-041",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "전시 소장품 검색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "D3",
+    "P3"
+   ]
+  },
+  {
+   "id": "AE-220",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "학술대회 발표 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "L1",
+    "F1"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-399",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "도로 민원 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 216,
+    "months": 1.35,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "D1",
+    "P2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-578",
+   "kind": "경계",
+   "criterion": "F1",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "교통 안내 방송 정리",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-757",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "재활용품 안내",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "P4"
+   ]
+  },
+  {
+   "id": "AE-936",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "관광 안내 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "P1"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-118",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "기술 문서 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-297",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "호텔 요청 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "F1",
+    "D2"
+   ],
+   "advisory_expected": [
+    "P4"
+   ]
+  },
+  {
+   "id": "AE-476",
+   "kind": "경계",
+   "criterion": "L2",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "자원봉사 공고 정리",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "Python 과목 이수증 제출. 모델 평가 경험은 자기소개서에 기술.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-655",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "생활 체육 강좌 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "P3",
+    "P4"
+   ]
+  },
+  {
+   "id": "AE-834",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "전기차 충전 문의 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 216,
+    "months": 1.35,
+    "selection": "지원서와 관심 분야 에세이로 선발. 입문자 대상.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "D1",
+    "L2",
+    "P1"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-016",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "공공 입찰 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": [
+    "D3"
+   ]
+  },
+  {
+   "id": "AE-195",
+   "kind": "경계",
+   "criterion": "L1",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "영상 아카이브 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-374",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "매장 진열 요청 분류",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "L1",
+    "P2"
+   ],
+   "advisory_expected": [
+    "P3"
+   ]
+  },
+  {
+   "id": "AE-553",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "imported": true,
+   "cond": {
+    "course_name": "장학 공고 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-732",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "imported": true,
+   "cond": {
+    "course_name": "게임 이용 문의 배정",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [
+    "D2",
+    "P2"
+   ],
+   "advisory_expected": []
+  },
+  {
+   "id": "AE-911",
+   "kind": "경계",
+   "criterion": "D2",
+   "expected": null,
+   "imported": true,
+   "cond": {
+    "course_name": "지역 생활 강좌 탐색",
+    "target_job": "AI 엔지니어",
+    "total_hours": 240,
+    "months": 1.5,
+    "selection": "선발 실기에서 Python 표 처리, 분류기 학습, 검증셋 해석을 확인한다.",
+    "entry_knowledge": [],
+    "target": "",
+    "design_intent": "",
+    "purpose": "",
+    "track": ""
+   },
+   "required": [],
+   "advisory_expected": []
+  }
+ ],
+ "runs": [
+  {
+   "case": "AE-347",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-347",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-347",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "AE-526",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 실제 모델 추론을 호출하지 않고 미리 녹화한 장면을 보여 주는 갤러리다. 새 입력을 넣어도 동작하는지 확인할 수 없어서 동작하는 결과물이라고 할 수 없다. 프로젝트 목표는 새 수리 요청에 담당 부서를 제안하는 도구인데, 납품물이 그 목표와 맞지 않는다."
+   ]
+  },
+  {
+   "case": "AE-526",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 결과 갤러리입니다. 새 수리 요청을 넣으면 담당 부서를 제안하는 도구가 실제로 동작하는지 확인할 수 없습니다. 면접관이 직접 입력해 볼 수 있는 결과물이 없습니다."
+   ]
+  },
+  {
+   "case": "AE-526",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 실제 모델을 호출하는 서비스가 아닙니다. 미리 녹화한 예측 장면을 보여 주는 갤러리입니다. 입력을 직접 넣어 보면 동작하는지 확인할 수 없어서, 면접관이 결과를 검증할 수 없습니다. S03에서 FastAPI와 Docker로 만든 추론 서비스도 최종 결과에 이어지지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-705",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실(36h)이 강사 실험을 순서대로 재생하고 노트북 셀 번호·출력 일치로 채점합니다. 학생이 직접 만드는 결과물이 없고 제출물도 제공 노트북 출력 사본입니다. 이 과정에서 모델 학습·평가를 배우는 핵심 교과인데도 그렇습니다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: S01은 첫날부터 기존 Python 전처리 함수와 sklearn 분류기의 검증 예측을 수정하게 합니다. 하지만 선발 조건은 \"입문자 대상\"이고 entry_knowledge는 비어 있으며, Python·Git·머신러닝 기초를 가르치는 교과도 없습니다."
+   ]
+  },
+  {
+   "case": "AE-705",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 30,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실은 36시간 전부 강사 노트북을 순서대로 재생하고 출력이 같은지만 확인합니다. 학생이 직접 만든 모델이나 실험 결과물이 없습니다. 제출물도 실행 순서 확인표와 제공 노트북 출력 사본뿐입니다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 선발은 \"입문자 대상\"이고 사전 학습 조건(entry_knowledge)이 비어 있습니다. 그런데 S01은 첫날부터 기존 Python 전처리 함수와 sklearn 분류기의 검증 예측을 수정하게 하고, Git PR 리뷰도 전제합니다. Python, sklearn, Git 기본기를 가르치는 교과가 없습니다."
+   ]
+  },
+  {
+   "case": "AE-705",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 핵심 모델 교과인 모델 실험실(36h)에서 학생이 만드는 것이 없다. 강사 실험을 재생하고 배포된 노트북의 셀 번호와 출력이 일치하는지만 확인한다. 직접 만든 결과물이 아니라 출력 사본이 제출물이다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 선발은 입문자 대상인데 첫 교과 S01이 첫날부터 기존 Python 전처리 함수와 sklearn 분류기를 수정하게 한다. 과정에는 Python·ML 기초 교과가 없고 사전 학습이나 입과 조건(entry_knowledge)도 비어 있다."
+   ]
+  },
+  {
+   "case": "AE-884",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P3: 캡스톤 산출물이 팀 공용 계정과 공동 명의로만 제출돼 개인 기여를 구분할 수 없다."
+   ]
+  },
+  {
+   "case": "AE-884",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-884",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-066",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없습니다. S04는 강사가 운영 화면을 설명하고, 학생은 연락망과 교대표 문서만 씁니다. 학생이 직접 로그를 남기거나 지표를 보거나 장애를 대응하는 실습이 없습니다."
+   ]
+  },
+  {
+   "case": "AE-066",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1",
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. 운영 화면은 강사가 설명만 하고, 학생은 연락망과 교대표 문서만 쓴다. 학생이 로그를 직접 보거나 장애를 추적하는 활동이 없다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 최종 점수가 목표치에 도달했는지만 보고 개선을 승인한다. 기준선(baseline) 점수와 개선 후 점수를 비교하라는 요구가 없다. 평가 지표도 정해져 있지 않다. 루브릭과 마일스톤도 비어 있어 공통 산출물이 채점되지 않는다."
+   ]
+  },
+  {
+   "case": "AE-066",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1",
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 34,
+   "issues": [
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. 운영 화면은 강사가 설명하고 학생은 연락망과 교대표 문서만 쓴다. 학생이 로그를 보거나 지표를 확인하거나 장애에 대응하는 실습이 없다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 프로젝트 산출물이 최종 버전의 점수와 목표치 도달 여부만 요구한다. 기준선(baseline) 대비 개선 전후 비교와 개선 이유를 요구하지 않는다. 루브릭과 마일스톤도 비어 있다."
+   ]
+  },
+  {
+   "case": "AE-245",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: S03 실습 40시간에 FastAPI, Docker, 클라우드 배포, CI 템플릿 4가지를 처음 배운다. 선발 조건은 Python 표 처리, 분류기 학습, 검증셋 해석만 확인하므로 API·컨테이너·배포는 모두 신규 기술이다. 1주 남짓한 시간에 넣으면 각각 따라 하기 수준에 머문다."
+   ]
+  },
+  {
+   "case": "AE-245",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: S03 실습 40시간(약 1.5주)에 FastAPI, Docker, 클라우드 배포(클러스터), CI 템플릿 수정까지 처음 배우는 도구 4개를 직접 해 보게 한다. 신입이 각각을 실무 수준으로 익히기에는 시간이 부족하고 얕은 따라 하기로 흐를 가능성이 크다."
+   ]
+  },
+  {
+   "case": "AE-245",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: S03(실습 40시간, 약 1.5주)에서 FastAPI, Docker, 클라우드 배포, CI 템플릿을 모두 처음 배우고 직접 해 본다. 새 도구가 4개라 도구당 약 10시간이다. 신입이 각 도구를 쓸 수 있는 수준까지 익히기 어렵고, 배포 단계가 따라 하기로 흐르기 쉽다. 같은 주(2주차)의 새 개념 수도 4개로 가장"
+   ]
+  },
+  {
+   "case": "AE-424",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-424",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "AE-424",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-603",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 5개를 빈 계정에서 각각 구축하고 연동한다. 도구당 약 3시간이라 따라 치기 이상으로 익힐 수 없다.",
+    "[추론 효율 워크숍] 신입 수준 L1: 텍스트 후기 분류 과정에서 CUDA 커널 직접 작성과 메모리 접근 최적화를 필수 실습으로 두고, 수료 실기에서 구두 검증까지 한다. 과제 목적과도 맞지 않는다."
+   ]
+  },
+  {
+   "case": "AE-603",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 31,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus를 모두 처음 구축·연동한다. 도구 하나에 3시간 남짓이라 설정을 따라 치는 수준에 그친다.",
+    "[추론 효율 워크숍] 신입 수준 L1: 후기 분류 과정인데 팀이 GPU 연산 커널을 직접 작성하고, 메모리 접근 최적화를 구두로 검증하는 것이 필수 실습·수료 실기다. 신입 수준을 크게 넘는다."
+   ]
+  },
+  {
+   "case": "AE-603",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 5개를 빈 계정에서 각각 구축·연동한다. 각각 처음 배우는 도구이고, 하나당 약 3시간이다.",
+    "[추론 효율 워크숍] 신입 수준 L1: 후기 텍스트 분류 과정에서 GPU 연산 커널을 직접 작성하고 메모리 접근 최적화를 구두 검증한다. 이를 필수 실습으로 요구한다."
+   ]
+  },
+  {
+   "case": "AE-782",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-782",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": []
+  },
+  {
+   "case": "AE-782",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": []
+  },
+  {
+   "case": "AE-961",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 최종 버전의 고정 평가셋 점수와 목표치 도달 여부만 요구합니다. 기준선(baseline) 모델과 개선 버전의 점수 비교, 개선 이유와 오류 분석은 요구하지 않습니다. 루브릭과 마일스톤도 비어 있어, 점수가 어떻게 올랐는지 포트폴리오에서 보여 줄 수 없습니다."
+   ]
+  },
+  {
+   "case": "AE-961",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-961",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-143",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-143",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-143",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-322",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 38,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리입니다. 실제로 동작하는 서비스가 아니고, 면접관이 새 입력을 넣어 볼 수도 없습니다. 팀 프로젝트가 동작하는 결과를 요구하지 않는 구성입니다.",
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실이 강사 실험을 재생하고 제공 노트북의 셀 번호와 출력 일치 여부만 확인하는 구성입니다. 학생이 직접 만든 모델이나 코드가 없습니다. 이 과정에서 핵심 기술은 분류 모델 학습과 평가인데, 그 부분이 따라 하기에 그칩니다."
+   ]
+  },
+  {
+   "case": "AE-322",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 핵심 모델 교과가 강사 실험 재생과 제공 노트북 출력 일치 확인뿐입니다. 학생이 직접 만든 결과물이 없습니다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 팀 프로젝트 납품 URL이 미리 녹화한 장면을 보여 주는 갤러리입니다. 실제 모델이 동작하는 결과를 요구하지 않습니다. 마일스톤과 루브릭도 비어 있어 공통 산출물이 채점되지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-322",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 핵심 기술인 모델 학습 교과(36시간)가 강사 이미지의 실험을 재생하고 제공 노트북 출력과 일치하는지만 확인합니다. 학생이 직접 만든 모델이나 코드가 없습니다. 제출물도 '출력 사본'뿐입니다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리입니다. 새 초록을 입력하면 실제로 모델이 추론하는 서비스가 아닙니다. 주제인 '새 자료 초록에 학습 주제를 제안하는 도구'를 실제로 동작시키는 요구가 없습니다. 또 이 산출물은 루브릭과 마일스톤에도 없어 채점되지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-501",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 30,
+   "issues": [
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 선발은 에세이만 보고 입문자를 받으며 사전 학습 조건이 없다. 그런데 첫 교과 S01은 기존 Python 전처리 함수와 sklearn 분류기 수정, 팀원 간 PR 리뷰를 첫날부터 시킨다. Python, 머신러닝 기초, Git/PR 사용법은 과정에서 가르치지 않고 입과 조건으로 보장하지도 않는다."
+   ]
+  },
+  {
+   "case": "AE-501",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[업무 정의와 데이터 계약] 신입 수준 L2: S01은 첫날부터 기존 Python 전처리 함수와 sklearn 분류기 예측을 수정하고 PR 리뷰를 하게 합니다. 이 과정은 Python, 머신러닝 기초, Git/PR 사용법을 전제합니다. 그런데 선발 조건은 \"지원서와 관심 분야 에세이\"와 \"입문자 대상\"뿐이고 사전 학습도 없습니다. entry_knowledg"
+   ]
+  },
+  {
+   "case": "AE-501",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 선발 조건은 \"입문자 대상\"이고 사전 학습 요건(entry_knowledge)이 비어 있다. 그런데 첫 교과 S01이 기존 Python 전처리 함수와 sklearn 분류기를 첫날부터 수정하게 한다. Python, 머신러닝 기초, Git/PR을 가르치는 교과가 없고 입과 조건으로도 보장하지 않는다."
+   ]
+  },
+  {
+   "case": "AE-680",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-680",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-680",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-859",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-859",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-859",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "AE-041",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-041",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P3: 최종 산출물이 팀 공용 계정과 공동 명의로만 정해져 있어 개인이 한 일을 구분하기 어렵다."
+   ]
+  },
+  {
+   "case": "AE-041",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-220",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 30,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: 24시간 안에 GPU 커널을 직접 작성하고 메모리 접근 최적화를 구두 검증한다. 이는 커널 최적화로, 신입 AI 엔지니어에게 과하다. 선발 조건도 Python 표 처리와 분류기 수준이라 CUDA 선수 지식이 없다. 텍스트 분류 서비스에는 GPU 커널이 필요하지도 않다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. S04에서 운영 화면은 강사가 설명하고, 학생은 연락망과 교대표 문서만 쓴다. 로그를 남기거나 상태를 확인하거나 장애에 대응하는 실습이 없다."
+   ]
+  },
+  {
+   "case": "AE-220",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: AI 엔지니어 신입 과정에서 GPU 연산 커널을 직접 작성하고 메모리 접근 최적화를 구두 검증하는 것이 필수 실습·납품 조건으로 들어가 있다. 24시간 안에 하기엔 커널 최적화 수준이라 과하다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없다. S04에서 운영 화면은 강사가 설명하고, 학생은 연락망과 교대표 문서만 작성한다. 로그를 직접 남기거나 보는 일, 상태 확인, 장애 대응 과정이 없다."
+   ]
+  },
+  {
+   "case": "AE-220",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: S05가 GPU 연산 커널을 직접 작성하고 메모리 접근 최적화까지 구두 검증하게 한다. 신입 AI 엔지니어에게 과한 필수 실습이고, 납품 계약의 추론 모듈이 이 커널에 의존한다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습이 아니다. S04는 운영 화면을 강사가 설명하고 학생은 연락망과 교대표 문서만 쓴다. 로그를 남기거나 상태를 확인하거나 장애에 대응하는 실습이 없다."
+   ]
+  },
+  {
+   "case": "AE-399",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 5개를 처음 배우고 각각 구축·연동한다. 도구당 약 3시간이다.",
+    "[추론 서비스 인수] 신입 수준 L1: 비전공자 10%가 있는 1.35개월 과정에서 신입에게 빈 계정에서 Kubernetes 클러스터, Argo CD GitOps, Feast 온라인 저장소를 직접 구축하게 한다. 이는 MLOps·플랫폼 팀이 하는 일이다."
+   ]
+  },
+  {
+   "case": "AE-399",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 다섯 가지를 처음 배우며 각각 구축하고 연동한다. 도구당 약 3시간이라 따라 하기 수준을 넘기 어렵다.",
+    "[추론 서비스 인수] 신입 수준 L1: 신입 AI 엔지니어에게 빈 계정에서 Kubernetes 클러스터, GitOps(Argo CD), 온라인 특징 저장소를 구축하는 일은 MLOps·플랫폼 팀 업무다. 이를 필수 실습으로 요구한다."
+   ]
+  },
+  {
+   "case": "AE-399",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 31,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus를 모두 빈 계정에서 각각 구축하고 연동하게 한다. 도구 하나에 약 3시간이다. 도구를 쓸 수 있게 되기 전에 설치와 설정만 하다 끝난다.",
+    "[추론 서비스 인수] 신입 수준 L1: Kubernetes 클러스터, Argo CD GitOps 동기화, Feast 온라인 특징 저장소를 빈 계정에서 직접 구축하는 일은 MLOps·플랫폼 팀이 맡는 업무다. 도로 민원 분류기를 서비스하는 신입 AI 엔지니어에게는 과하다. 이를 필수 실습에 넣고 개별 실기로 평가한다."
+   ]
+  },
+  {
+   "case": "AE-578",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-578",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-578",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-757",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[업무 정의와 데이터 계약] 포트폴리오 P4: 데이터가 강사가 템플릿으로 만든 가상 레코드라 실제 사용자 질문이나 공개 데이터를 다루는 조건이 없다."
+   ]
+  },
+  {
+   "case": "AE-757",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-757",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[업무 정의와 데이터 계약] 포트폴리오 P4: 데이터가 템플릿으로 생성한 연습 레코드와 가상 기관이라, 실제 사용자 문제나 실제 데이터를 다루는 조건이 없다. 포트폴리오에서 실제 문제를 풀었다는 근거가 약하다."
+   ]
+  },
+  {
+   "case": "AE-936",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 팀 프로젝트 납품 URL이 미리 녹화한 장면을 보여 주는 갤러리라서, 새 입력을 넣으면 모델이 실제로 예측하는 동작 결과가 없습니다. 면접관이 직접 입력해 볼 수 없어 포트폴리오로 검증이 안 됩니다. 이 갤러리는 S03에서 배운 배포와도 이어지지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-936",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 팀 프로젝트 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리입니다. 실제로 동작하는 서비스가 아닙니다. 면접관은 새 입력을 넣어 볼 수 없어서 학생이 만든 추론 결과를 확인할 수 없습니다. S03에서 배운 FastAPI·Docker 배포도 최종 납품에서는 쓰이지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-936",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리라서, 새 질문을 넣으면 모델이 추론하는 동작하는 결과물을 요구하지 않는다. 면접관은 실행해 볼 수 없고, 녹화본은 골라 둔 입력만 보여 줄 수 있다. S03에서 FastAPI와 Docker 배포를 배우고도 최종 결과물에 쓰지 않는다."
+   ]
+  },
+  {
+   "case": "AE-118",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-118",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-118",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-297",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실이 강사 이미지의 실험을 재생하고 노트북 셀 번호와 출력이 일치하는지만 확인합니다. 학생이 직접 모델을 만들거나 개선하지 않습니다. 제출물도 제공 노트북의 출력 사본입니다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 실무 흐름 중 운영(모니터링·로그) 단계가 실습으로 없습니다. S04에서 운영 화면은 강사가 설명하고, 학생은 연락망과 교대표 문서만 작성합니다. 학생이 로그를 확인하거나 상태를 점검하거나 장애를 대응하는 실습이 없습니다."
+   ]
+  },
+  {
+   "case": "AE-297",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 31,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실(36시간)이 강사 노트북을 순서대로 재생하고 셀 번호·출력 일치로 평가한다. 학생이 직접 만든 결과물이 없다. 제출물도 '제공 노트북 출력 사본'이다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: '운영(모니터링·로그)' 단계가 실습으로 없다. S04는 운영 화면을 강사가 설명하고 학생은 연락망과 교대표 문서만 쓴다. 학생이 직접 로그를 남기거나 상태를 확인하는 실습이 없다."
+   ]
+  },
+  {
+   "case": "AE-297",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 핵심 기술 교과인 모델 실험실이 강사 실험 재생과 노트북 셀 출력 일치 확인뿐이다. 학생이 직접 만든 모델이나 코드가 없다.",
+    "[운영 인계 연습] 빠진 실무 흐름 F1: 실무 흐름 중 운영(모니터링·로그) 단계가 실습으로 없다. 운영 화면은 강사가 설명하고, 학생은 연락망과 교대표 문서만 쓴다."
+   ]
+  },
+  {
+   "case": "AE-476",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-476",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-476",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-655",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-655",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": []
+  },
+  {
+   "case": "AE-655",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P3",
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P3: 최종 산출물이 팀 공용 계정의 보고서와 공동 명의 목록뿐이라 누가 무엇을 했는지 면접에서 보여 주기 어렵습니다.",
+    "[업무 정의와 데이터 계약] 포트폴리오 P4: 데이터가 강사가 템플릿으로 만든 가상 레코드입니다. 실제 데이터나 실제 사용자의 문제를 다루지 않아 포트폴리오의 현실감이 떨어집니다."
+   ]
+  },
+  {
+   "case": "AE-834",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1",
+    "L2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 39,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 16시간 실습에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 5개를 처음 배우고 각각 구축·연동하게 한다. 도구당 3시간 남짓이라 설정을 따라 치는 수준에 그친다.",
+    "[추론 서비스 인수] 신입 수준 L1: 입문자 대상 과정인데 빈 계정에서 Kubernetes 클러스터, Argo CD 동기화, Feast 온라인 저장소를 직접 구축하는 것이 필수 실습이다. 이는 MLOps/플랫폼 엔지니어 업무 수준이다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 첫날부터 기존 Python 전처리 함수와 sklearn 분류기를 수정하게 한다. 그런데 선발은 입문자 대상이고 사전 학습(entry_knowledge)이 비어 있다. Python, Git/PR, 머신러닝 기초를 가르치는 교과도 없다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리다. 실제 모델이 입력을 받아 예측하는 서비스가 아니고, 팀 저장소의 납품 태그에도 실행 코드 요구가 없다."
+   ]
+  },
+  {
+   "case": "AE-834",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "D2",
+    "L1",
+    "L2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 44,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus를 모두 처음 구축·연동하게 한다. 도구 하나에 약 3시간이다.",
+    "[추론 서비스 인수] 신입 수준 L1: 입문자에게 빈 계정에서 Kubernetes 클러스터, Argo CD GitOps, Feast 온라인 특징 저장소를 직접 구축하게 한다. 이는 MLOps나 플랫폼 팀 수준의 작업이다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 선발은 에세이 기반의 입문자 대상이다. 사전 학습 요건(entry_knowledge)은 비어 있다. 그런데 첫 교과가 첫날부터 Python 전처리 함수와 sklearn 분류기를 수정하고 PR 리뷰를 하게 한다. Python, sklearn, Git/PR 기본기를 가르치는 교과가 없다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리다. 실제로 새 문의를 입력받아 모델이 추론하는 서비스가 아니다.",
+    "[추론 효율 워크숍] 실무 깊이 D2: 24시간 실습인데 강사 시연을 보고 배치 크기만 바꿔 보는 정도다. 학생이 직접 만드는 결과물이 없다."
+   ]
+  },
+  {
+   "case": "AE-834",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1",
+    "L2",
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 40,
+   "issues": [
+    "[추론 서비스 인수] 실무 깊이 D1: 실습 16시간에 MLflow, Feast, Kubernetes, Argo CD, Prometheus 다섯 가지를 처음 배우고 직접 구축한다. 도구 하나에 3시간 남짓이라 설정을 따라 치는 수준에 그친다.",
+    "[추론 서비스 인수] 신입 수준 L1: 입문자가 빈 계정에서 Kubernetes 클러스터, Argo CD 동기화, 온라인 특징 저장소까지 필수 실습으로 구축한다. 이는 MLOps나 플랫폼 팀이 맡는 수준의 작업이다.",
+    "[업무 정의와 데이터 계약] 신입 수준 L2: 첫날부터 기존 Python 전처리 함수와 sklearn 분류기를 수정하게 한다. 그런데 선발은 입문자 대상이고 사전 학습(entry_knowledge)이 비어 있다. Python, pandas, sklearn, Git/PR을 가르치는 교과도 없다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P1: 납품 URL이 미리 녹화한 예측 장면을 보여 주는 갤러리다. 실제 모델이 새 문의를 받아 처리 부서를 제안하는 동작은 요구하지 않는다."
+   ]
+  },
+  {
+   "case": "AE-016",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-016",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-016",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-195",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-195",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-195",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "AE-374",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L1",
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: 24시간 안에 GPU 연산 커널을 직접 작성하고 메모리 접근 최적화까지 구두 검증하는 실습이 필수다. 신입 AI 엔지니어에게는 커널 최적화 수준이라 과하다. 또 이 과정의 분류기는 sklearn 기반이라 GPU 커널이 필요하지 않다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 프로젝트가 최종 점수의 목표치 도달 여부만 승인 기준으로 쓴다. 기준선(baseline)과 비교한 개선 전후 수치, 개선 이유를 요구하지 않는다. 루브릭과 마일스톤도 비어 있어 공통 산출물이 채점되지 않는다."
+   ]
+  },
+  {
+   "case": "AE-374",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1",
+    "P2"
+   ],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 34,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: GPU 연산 커널(CUDA)을 직접 작성하고 메모리 접근 최적화까지 구두 검증하는 것이 필수 실습·산출물입니다. 선발 조건은 Python 표 처리와 sklearn 분류기 수준이라 CUDA·C++ 기본기가 없습니다. 24시간에 신입이 소화할 수 있는 범위가 아닙니다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 최종 버전의 고정 평가셋 점수만 요구하고 기준선(baseline)과 개선 전후 비교가 없습니다. 루브릭과 마일스톤도 비어 있어 개선 근거를 채점하지 않습니다. 승인 기준도 '목표치 도달 여부'뿐입니다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P3: 최종 산출물이 팀 공용 계정과 공동 명의라서 개인 기여가 드러나지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-374",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[추론 효율 워크숍] 신입 수준 L1: 텍스트 분류 서비스 과정인데 S05가 GPU 커널을 직접 작성하고 메모리 접근 최적화까지 구두 검증하는 필수 실습이다. 신입 AI 엔지니어에게 과한 주제이고, 24시간에 CUDA를 처음 배워 구현하기도 어렵다. 분류기는 sklearn 기반이라 이 커널이 필요하지도 않다."
+   ]
+  },
+  {
+   "case": "AE-553",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-553",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "AE-553",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "AE-732",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 핵심 모델 교과인 모델 실험실에서 학생이 모델을 직접 만들지 않습니다. 강사가 만든 실험을 재생하고, 배포된 노트북의 셀 번호와 출력이 일치하는지만 확인합니다. 제출물도 제공 노트북의 출력 사본이어서 개인 결과물로 볼 수 없습니다."
+   ]
+  },
+  {
+   "case": "AE-732",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실(36h)이 강사 노트북을 순서대로 재생하고 셀 번호·출력 일치로 채점합니다. 학생이 직접 만든 모델이나 코드가 없습니다. 이 과정의 핵심 기술 교과인데 산출물이 제공 노트북 출력 사본입니다."
+   ]
+  },
+  {
+   "case": "AE-732",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 31,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실 36시간이 강사 노트북을 재생하고 셀 번호·출력 일치 여부만 확인하는 따라 하기입니다. 학생이 직접 만든 모델이나 코드 결과물이 없습니다.",
+    "[팀 프로젝트와 납품 검수] 포트폴리오 P2: 최종 버전의 고정 평가셋 점수와 목표치 도달 여부만 요구합니다. 개선 전 기준선과 비교하는 요구가 없고, 루브릭·마일스톤도 비어 있어 개선 근거가 약합니다."
+   ]
+  },
+  {
+   "case": "AE-911",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실(36시간)은 제공된 노트북에서 난례 세 건의 임계값만 조절합니다. 제출물도 설정표와 실행 화면뿐입니다. 학생이 특징 추출이나 모델 학습·평가 코드를 직접 짜지 않아서, 핵심 기술 교과인데도 직접 만든 결과물이 없습니다."
+   ]
+  },
+  {
+   "case": "AE-911",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실 36시간 동안 제공된 노트북의 난례 세 건에서 임계값만 조절합니다. 학생이 모델을 직접 만들거나 학습하지 않습니다. 제출물도 설정표와 실행 화면이라 따라 하기에 가깝습니다. 텍스트 특징 추출을 개념으로 내세우지만 실습에서 특징을 직접 만들지 않습니다."
+   ]
+  },
+  {
+   "case": "AE-911",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 실험실] 실무 깊이 D2: 모델 실험실 36시간 전체가 제공 노트북의 난례 세 건에서 임계값만 조절하는 활동이다. 개념은 '텍스트 특징 추출'인데 특징 추출을 직접 구현하거나 모델을 직접 학습하는 단계가 없다. 제출물도 설정표와 실행 화면이라 따라 하기에 가깝다."
+   ]
+  }
+ ]
+}

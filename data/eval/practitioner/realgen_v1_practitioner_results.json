@@ -1,0 +1,1503 @@
+{
+ "cases": [
+  {
+   "id": "g01",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g02",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 70,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g03",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 50,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "코딩 테스트로 Python 기초를 확인한다",
+    "entry_knowledge": [
+     "Python"
+    ],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g04",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 0,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "선발 과제로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "support_plan": "",
+    "design_intent": "기초 교과 없이 실무 프로젝트 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g05",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 480,
+    "months": 4.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 30,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g06",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 480,
+    "months": 4.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 80,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g07",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "생성형 AI와 LLM 서비스 개발을 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g08",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "컴퓨터 비전과 제조 현장 문제를 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g09",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "추천 시스템과 데이터 분석을 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g10",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 20,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "모델 배포와 운영(MLOps)을 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g11",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "개발 경력 2년 이하 직무 전환자",
+    "non_major_ratio": 0,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "개발 경력 확인",
+    "entry_knowledge": [
+     "Python",
+     "Git"
+    ],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g12",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "인문계 대학 졸업 미취업 청년",
+    "non_major_ratio": 100,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g13",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 40,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "LLM 에이전트 서비스를 만드는 실무 역량을 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g14",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.5,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+   }
+  },
+  {
+   "id": "g15",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 40,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "",
+    "entry_knowledge": [],
+    "support_plan": "",
+    "design_intent": "공공데이터와 민원 데이터를 다루는 AI 서비스를 중심으로 짠다."
+   }
+  },
+  {
+   "id": "g16",
+   "kind": "실제 생성본",
+   "criterion": null,
+   "expected": null,
+   "imported": false,
+   "cond": {
+    "course_name": "ai 엔지니어 과정",
+    "target_job": "ai 엔지니어",
+    "total_hours": 350,
+    "months": 3.0,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "start_date": null,
+    "class_size": null,
+    "job_code": null,
+    "min_project_ratio": 0.3,
+    "target": "만 34세 이하 미취업 청년",
+    "non_major_ratio": 10,
+    "purpose": "",
+    "track": "",
+    "required_subjects": [],
+    "selection": "사전 과정으로 Python과 딥러닝 기초를 이수한다",
+    "entry_knowledge": [
+     "Python",
+     "딥러닝 기초"
+    ],
+    "support_plan": "",
+    "design_intent": "온디바이스 AI와 모델 경량화를 중심으로 짠다."
+   }
+  }
+ ],
+ "runs": [
+  {
+   "case": "g01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[Model Serving과 추론 최적화·MLOps] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배우고 직접 해 보게 한다. 도구 6개를 하루 반 정도에 하는 것이라 어느 것도 실무 수준에 이르지 못한다.",
+    "[Model Serving과 추론 최적화·MLOps] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 어느 교과에도 실습으로 없다. 배포까지만 있고, 배포한 뒤 요청 로그, 지연시간·오류율 모니터링, 입력 데이터나 성능 변화 점검은 다루지 않는다."
+   ]
+  },
+  {
+   "case": "g01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 31,
+   "issues": [
+    "[Model Serving과 추론 최적화·MLOps] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배우고 직접 해 본다. 도구마다 4시간 안팎이라 실무 수준으로 익히기 어렵다.",
+    "[Model Serving과 추론 최적화·MLOps] 신입 수준 L1: TensorRT 추론 최적화가 필수 실습이고 프로젝트 루브릭에서도 평가 대상이다. 신입 3개월 과정에는 과하다. GPU 환경, 변환 오류 대응, 정밀도 비교가 모두 필요하다.",
+    "[Model Serving과 추론 최적화·MLOps] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습에 없다. 배포 후 요청 로그, 오류, 지연시간 모니터링과 장애 대응을 다루지 않는다. 코드 리뷰도 실습으로 명시되지 않았다."
+   ]
+  },
+  {
+   "case": "g01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[Model Serving과 추론 최적화·MLOps] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배운다. 신규 도구가 6개로, 하나당 4시간이다. 직접 만들어 보기엔 부족하고 따라 하기로 끝날 가능성이 크다.",
+    "[Model Serving과 추론 최적화·MLOps] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, Git 협업은 있다. 운영 단계(모니터링·로그)는 어느 교과에도 실습으로 없다. 배포에서 끝나고, 서비스 로그 수집이나 장애·성능 확인이 없다. 팀 프로젝트의 코드 리뷰(PR 리뷰)도 요구하지 않는다."
+   ]
+  },
+  {
+   "case": "g02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 16시간에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링, ONNX, TensorRT를 모두 처음 배우게 한다. 도구가 7개 안팎이라 하나도 깊이 못 다루고 따라 하기로 끝날 가능성이 크다. 비전공자가 70%인 과정이기도 하다."
+   ]
+  },
+  {
+   "case": "g02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: S06은 실습 16시간에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링, ONNX, TensorRT를 모두 처음 배우게 합니다. 도구마다 2시간 남짓 쓰는 셈이라 직접 만들어 보기 어렵고, 시연을 따라 하는 수준에 그칠 가능성이 큽니다."
+   ]
+  },
+  {
+   "case": "g02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 16시간에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링, ONNX·TensorRT를 모두 처음 배우게 한다. 신입이 하나도 제대로 익히기 어렵고, 팀 프로젝트 배포가 부실해질 위험이 크다."
+   ]
+  },
+  {
+   "case": "g03",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[Model Serving과 추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환, TensorRT, Docker 배포, CI/CD, 클라우드 배포를 모두 처음 배우게 한다. 신입은 하나도 깊이 못 다루고 따라 치기로 끝난다.",
+    "[Model Serving과 추론 최적화] 빠진 실무 흐름 F1: 운영 단계(모니터링·로그)가 빠졌다. 배포까지만 있고 배포한 API의 요청 로그, 에러율, 지연시간을 보는 실습이 없다."
+   ]
+  },
+  {
+   "case": "g03",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[Model Serving과 추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX, TensorRT, Docker 배포, CI/CD, 클라우드 배포를 모두 처음 배웁니다. 한 도구에 4시간 정도만 쓸 수 있어 따라 하기에 그칩니다.",
+    "[AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없습니다. 배포 후 요청 로그, 지연시간, 오류 확인이나 장애 대응을 다루는 교과가 없습니다. S06과 S07은 배포에서 끝납니다."
+   ]
+  },
+  {
+   "case": "g03",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[Model Serving과 추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환, TensorRT, Docker 배포, CI/CD, 클라우드 배포를 모두 처음 배우게 한다. 신입이 어느 하나도 실무 수준으로 다루기 어렵다.",
+    "[Model Serving과 추론 최적화] 빠진 실무 흐름 F1: 배포까지만 있고 운영(모니터링·로그) 단계가 어느 교과나 프로젝트에도 실습으로 없다. 배포한 API의 요청 로그, 오류, 지연시간을 보는 과정이 없다."
+   ]
+  },
+  {
+   "case": "g04",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙·추론 최적화·배포] 실무 깊이 D1: 실습 32시간에 FastAPI, ONNX, TensorRT, Linux 서버, Docker, CI/CD를 모두 처음 직접 해 보게 한다. 새 도구가 5~6개라 하나도 깊이 있게 못 다룬다.",
+    "[AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 운영 단계(모니터링·로그)가 실습에 없다. 협업 단계(Git 브랜치·PR·코드 리뷰)도 팀 프로젝트에 실습으로 명시돼 있지 않다. Git은 S04의 CI/CD 주제에만 나온다."
+   ]
+  },
+  {
+   "case": "g04",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙·추론 최적화·배포] 실무 깊이 D1: 실습 32시간에 FastAPI, ONNX, TensorRT, Linux 서버, Docker, Git 기반 CI/CD를 모두 처음 배운다. 신규 도구가 5~6개라 하나도 실무 수준으로 다루기 어렵다.",
+    "[모델 서빙·추론 최적화·배포] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계 실습이 과정 어디에도 없다. 배포로 끝나고, 요청 로그·지연시간·오류율 확인, LLM 호출 비용과 응답 로깅도 없다. 협업도 Git CI/CD 언급뿐이고 PR·코드 리뷰 실습이 없다."
+   ]
+  },
+  {
+   "case": "g04",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙·추론 최적화·배포] 실무 깊이 D1: 실습 32시간에 FastAPI, ONNX 변환, TensorRT, Linux 서버, Docker, Git CI/CD를 모두 처음 배우고 직접 해 보게 한다. 도구 단위로 6개라 각각 깊이 있게 다룰 수 없고, 따라 하기에 그칠 위험이 크다.",
+    "[AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포는 있다. 그러나 운영 단계(배포 후 로그 수집, 요청·지연시간·오류 모니터링, 장애 대응)를 실습하는 곳이 어디에도 없다. 협업 단계도 Git 기반 CI/CD 언급뿐이다. 팀 프로젝트에 브랜치 전략, PR, 코드 리뷰 요구가 없다."
+   ]
+  },
+  {
+   "case": "g05",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[모델 서빙·추론 최적화·MLOps] 실무 깊이 D1: 실습 32시간에 FastAPI, Docker, ONNX, TensorRT, CI/CD, 클라우드 배포, 모니터링을 모두 처음 배우게 한다. 새 도구가 7개 안팎이라 각각 직접 만들어 볼 시간이 없고, 따라 하기에 그칠 가능성이 크다."
+   ]
+  },
+  {
+   "case": "g05",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙·추론 최적화·MLOps] 실무 깊이 D1: 실습 32시간에 FastAPI·Docker, ONNX·TensorRT, CI/CD, 클라우드 배포, 모니터링을 모두 처음 배워 직접 해 보게 한다. 도구마다 깊이 있게 다룰 시간이 없다."
+   ]
+  },
+  {
+   "case": "g05",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[모델 서빙·추론 최적화·MLOps] 실무 깊이 D1: 실습 32시간 안에 FastAPI·Docker, ONNX 변환·TensorRT, CI/CD, 클라우드 배포, 모니터링을 모두 처음 배웁니다. 새 도구가 5개 이상이라 각각 따라 하기 수준에 머뭅니다."
+   ]
+  },
+  {
+   "case": "g06",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 28시간에 FastAPI, Docker, 클라우드 배포, ONNX·TensorRT, GitHub Actions CI/CD를 모두 처음 배운다. 새 도구가 5개다. 각각 맛보기에 그치고, 신입이 직접 설명할 수 있는 수준까지 가지 못한다.",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업은 있다. 운영 단계인 로그·모니터링 실습은 어느 교과나 프로젝트에도 없다. 배포가 끝나면 과정도 끝난다."
+   ]
+  },
+  {
+   "case": "g06",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 28시간에 FastAPI, Docker, 클라우드 배포, ONNX·TensorRT 변환, GitHub Actions CI/CD를 모두 처음 배우게 한다. 각각 따라 하기 수준에 그칠 가능성이 크다.",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없다. 배포 후 요청 로그, 에러·지연시간 모니터링, 장애 대응을 해 보는 시간이 전혀 없다."
+   ]
+  },
+  {
+   "case": "g06",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 28시간에 FastAPI, Docker, 클라우드 배포, ONNX·TensorRT 변환, GitHub Actions CI/CD를 모두 처음 배우게 한다. 새 도구가 5개이고 도구당 약 5시간이다. 비전공자가 80%인 과정이라 따라 하기에 그칠 가능성이 크다.</LX>\n<parameter name=\"re",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 빠져 있다. 에이전트 실행 로그를 보는 실습은 있다. 하지만 배포한 모델 서비스의 요청 로그, 오류율, 지연시간 모니터링, 장애 대응은 어느 교과에도 실습으로 없다."
+   ]
+  },
+  {
+   "case": "g07",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 서빙과 추론 최적화·배포] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, 클라우드 배포, CI/CD, ONNX, TensorRT를 모두 처음 배우게 한다. 도구마다 직접 만들어 볼 시간이 부족해 따라 하기로 흐를 가능성이 크다.",
+    "[생성형 AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, Git 협업은 있다. 배포 후 운영(요청·오류 로그 수집, 지연시간·비용 모니터링, 장애 대응)을 실습하는 곳이 없다. 프로젝트도 배포와 발표에서 끝난다."
+   ]
+  },
+  {
+   "case": "g07",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙과 추론 최적화·배포] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, 클라우드 배포, CI/CD, ONNX, TensorRT 6개를 처음 배우고 직접 해 보게 한다. 하나당 약 4시간이라 따라 하기에 그치고 실무에서 쓸 수준이 되지 않는다.",
+    "[모델 서빙과 추론 최적화·배포] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 어느 교과에도 실습으로 없다. 배포로 끝나고 배포 후 로그 수집, 요청 지연·오류 확인, LLM 호출 비용·실패 추적이 없다."
+   ]
+  },
+  {
+   "case": "g07",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 서빙과 추론 최적화·배포] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, 클라우드 배포, CI/CD, ONNX, TensorRT를 모두 처음 배우게 한다. 도구마다 실습 시간이 4시간 안팎이라 따라 치기에 그친다.",
+    "[모델 서빙과 추론 최적화·배포] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습에 없다. 배포 URL이 열리는지 확인하고 지연시간을 재는 데서 끝난다. 요청 로그, 오류 추적, 장애 대응을 다루지 않는다."
+   ]
+  },
+  {
+   "case": "g08",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)] 실무 깊이 D1: 실습 28시간에 ONNX, TensorRT, FastAPI, Docker, 영상 스트림 추론 파이프라인을 모두 처음 배우고 직접 해 보게 한다. 새 도구가 4~5개라서 각각 겨우 맛만 보게 된다. 비전공자와 신입에게는 특히 부담이 크다.",
+    "[모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, Git 협업은 있다. 배포 후 운영 단계인 로그 기록과 모니터링 실습이 없다. 서빙 API의 요청 로그, 에러 로그, 추론 지연시간 기록, 입력 이미지 분포 변화 확인 같은 내용이 없다."
+   ]
+  },
+  {
+   "case": "g08",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)] 실무 깊이 D1: 실습 28시간에 ONNX 변환, TensorRT 최적화, FastAPI, Docker, 영상 스트림 파이프라인을 모두 처음 배우고 직접 해 본다. 도구마다 깊이 없이 훑고 지나가기 쉽다.",
+    "[제조 비전 AI 팀 프로젝트] 빠진 실무 흐름 F1: 배포까지만 있고 운영 단계가 빠졌다. 서빙 API의 요청 로그, 지연시간·오류율 모니터링, 모델 성능 저하 확인이 어느 교과에도 없다. 코드 리뷰(PR 리뷰)도 Git 기초 수준에서 끝나고 팀 프로젝트 요구에는 없다."
+   ]
+  },
+  {
+   "case": "g08",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)] 실무 깊이 D1: 실습 28시간에 ONNX, TensorRT, FastAPI, Docker, 영상 스트림 추론 파이프라인을 모두 처음 배우고 직접 해 본다. 신입이 각각을 실무 수준으로 다루기엔 시간이 부족하다. S05도 실습 24시간에 프롬프트·VLM·LLM API·에이전트·RAG",
+    "[모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업(Git)은 있다. 운영 단계인 모니터링·로그 실습은 어느 교과에도 없다. 배포 후 요청 로그, 지연시간·오류 기록, 입력 데이터 이상 확인이 빠져 있다."
+   ]
+  },
+  {
+   "case": "g09",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[모델 서빙과 배포(Docker·API)] 실무 깊이 D1: 실습 12시간에 FastAPI, Docker, A/B 테스트·모니터링을 처음 배운다. 신입이 하루 반나절 안에 셋을 직접 해 보기는 어렵고 결국 따라 하기로 끝난다.",
+    "[모델 서빙과 배포(Docker·API)] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 빠졌다. S07의 목표는 A/B 테스트와 로그 모니터링을 \"설명한다\"에 그친다. 프로젝트 마일스톤과 루브릭에도 로그나 모니터링 항목이 없다."
+   ]
+  },
+  {
+   "case": "g09",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[LLM·RAG 활용 추천과 에이전트 맛보기] 실무 깊이 D1: 실습 16시간에 LLM API·프롬프트, 임베딩 검색(벡터 DB)·RAG, 에이전트 도구 호출을 모두 처음 만들게 한다. 각각 따로 배워야 하는 기술이라 얕은 따라 하기로 끝나기 쉽다.",
+    "[모델 서빙과 배포(Docker·API)] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. S07에서 A/B 테스트와 로그 모니터링을 '설명한다'로만 다루고, 프로젝트 루브릭과 산출물에도 로그·지연시간 확인이 없다."
+   ]
+  },
+  {
+   "case": "g09",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[모델 서빙과 배포(Docker·API)] 실무 깊이 D1: 실습 12시간에 FastAPI, Docker, A/B 테스트·모니터링을 모두 처음 배운다. 비전공자가 섞인 신입이 이 시간에 셋을 직접 해 보기는 어렵고, 결국 따라 하기로 끝난다.",
+    "[모델 서빙과 배포(Docker·API)] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)'이 실습으로 없다. S07 목표가 \"설명한다\"에 그치고, 프로젝트 마일스톤과 산출물에도 로그나 모니터링이 없다. 테스트도 모델 평가만 있고 API 테스트는 없다."
+   ]
+  },
+  {
+   "case": "g10",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[MLOps 파이프라인과 CI/CD] 실무 깊이 D1: S05는 실습 32시간에 MLflow(추적·레지스트리), GitHub Actions, 클라우드 배포, Kubernetes를 모두 처음 배워 직접 해 보게 합니다. 도구 4개를 각각 얕게 따라 하는 수준에 그칠 가능성이 큽니다. S04도 실습 24시간에 Docker, FastAPI, ONNX, Tenso"
+   ]
+  },
+  {
+   "case": "g10",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[MLOps 파이프라인과 CI/CD] 실무 깊이 D1: 실습 32시간에 MLflow, 모델 레지스트리, GitHub Actions, 클라우드 배포, Kubernetes를 모두 처음 배운다. 도구마다 깊이 있게 실습하기 어렵고, 학생은 따라 하기에 그칠 가능성이 크다.",
+    "[Docker와 모델 서빙 API] 실무 깊이 D1: 실습 24시간에 Docker, FastAPI, 부하 테스트, ONNX 변환, TensorRT를 모두 처음 배운다. 이 교과에는 서빙의 핵심인 Docker와 FastAPI가 있는데, 거기에 추론 최적화 도구가 두 개 더 얹혀 있다."
+   ]
+  },
+  {
+   "case": "g10",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[MLOps 파이프라인과 CI/CD] 실무 깊이 D1: 실습 32시간에 MLflow(추적·레지스트리), GitHub Actions CI/CD, 클라우드 배포, Kubernetes를 모두 처음 배우게 한다. 각각을 직접 만들 시간이 부족해 따라 하기로 끝날 가능성이 크다.",
+    "[Docker와 모델 서빙 API] 실무 깊이 D1: 실습 24시간에 Docker, FastAPI, 부하 테스트, ONNX 변환, TensorRT를 모두 처음 다룬다. 신입이 한 교과에서 소화하기에는 많다.",
+    "[MLOps 파이프라인과 CI/CD] 신입 수준 L1: Kubernetes 배포가 필수 실습 목표(모델을 클라우드와 Kubernetes에 배포한다)로 들어가 있다. 3개월 신입 과정에서는 과한 주제이고, 신입 AI 엔지니어에게 요구하는 수준도 아니다."
+   ]
+  },
+  {
+   "case": "g11",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환·최적화, Linux, Docker, 클라우드 배포, CI/CD, 모니터링을 모두 처음 배우고 직접 해 보게 되어 있다. 새 도구가 6~7개라 각각 따라 하기 수준에 그칠 가능성이 크다."
+   ]
+  },
+  {
+   "case": "g11",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 24시간에 FastAPI, ONNX 변환·최적화, Linux, Docker, 클라우드 배포, CI/CD, 모니터링을 모두 처음 배우게 한다. 새 도구가 7개라 하나도 실무 수준으로 다루기 어렵다."
+   ]
+  },
+  {
+   "case": "g11",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 24시간에 FastAPI, Linux, Docker, ONNX 변환, 클라우드 배포, CI/CD, 모니터링을 모두 처음 배운다. 도구마다 얕게 따라 하는 수준이 되고, 직접 만들어 본 경험이 남지 않는다."
+   ]
+  },
+  {
+   "case": "g12",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 32시간에 FastAPI, Docker, GitHub Actions CI/CD, 클라우드 배포, ONNX, TensorRT를 모두 처음 배우게 한다. 100% 비전공 학습자에게는 하나도 깊이 있게 다루기 어렵다.",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 실무 흐름 중 운영(모니터링·로그) 단계가 어느 교과에도 실습으로 없다. 배포에서 끝나고, 배포 후 요청 로그나 지연시간·오류를 확인하고 대응하는 실습이 없다."
+   ]
+  },
+  {
+   "case": "g12",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 32시간에 FastAPI, Docker, GitHub Actions CI/CD, 클라우드 배포, ONNX, TensorRT를 모두 처음 배운다. 인문계 비전공자 100%라서 도구마다 얕게 따라 하는 수준에 그칠 가능성이 크다.",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업(Git PR)은 있다. 배포 후 운영 단계가 없다. 요청 로그 수집, 지연시간·에러율 모니터링, 장애 대응 실습이 어디에도 없다.",
+    "[모델 서빙과 MLOps 배포] 신입 수준 L1: TensorRT는 GPU 환경 구성과 엔진 빌드가 필요해 신입에게 과하다. 그런데 필수 산출물이 ONNX·TensorRT 추론 속도 비교표이고, 프로젝트 루브릭에도 추론 최적화 수치가 들어 있다."
+   ]
+  },
+  {
+   "case": "g12",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙과 MLOps 배포] 실무 깊이 D1: 실습 32시간에 FastAPI, Docker, GitHub Actions CI/CD, 클라우드 배포, ONNX, TensorRT를 모두 처음 배운다. 비전공 100% 대상이라 각각 따라 하기 수준에 그친다.",
+    "[모델 서빙과 MLOps 배포] 빠진 실무 흐름 F1: 배포까지만 있고 운영(모니터링·로그) 단계 실습이 과정 어디에도 없다. 배포 후 요청 로그, 에러율, 지연시간 확인과 장애 대응 경험이 없다."
+   ]
+  },
+  {
+   "case": "g13",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 실무 깊이 D1: 실습 16시간에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링을 모두 처음 배운다. 비전공자가 40%인데도 각 도구를 직접 해 볼 시간이 없어, 따라 하기에 그칠 가능성이 크다."
+   ]
+  },
+  {
+   "case": "g13",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 실무 깊이 D1: 실습 16시간 안에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링 다섯 가지를 처음 배우게 합니다. 신입이 각각을 직접 해 볼 시간이 없어 시연을 따라 하는 수준에 그칩니다."
+   ]
+  },
+  {
+   "case": "g13",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 실무 깊이 D1: 실습 16시간에 FastAPI, Docker, 클라우드 배포, CI/CD, 모니터링을 모두 처음 배운다. 각각 직접 해 보기에는 시간이 부족해서, 시연을 따라 하는 수준에 그칠 가능성이 크다."
+   ]
+  },
+  {
+   "case": "g14",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 서빙·추론 최적화와 배포] 실무 깊이 D1: 실습 12시간에 FastAPI, ONNX, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배우게 한다. 도구당 2시간 정도라 직접 만들고 디버깅할 시간이 없고, 따라 하기에 그칠 가능성이 크다.",
+    "[AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업(Git PR)은 있다. 배포 후 운영 단계인 로그·모니터링·장애 대응 실습이 어느 교과와 프로젝트에도 없다. 마일스톤이 배포 URL과 발표에서 끝난다."
+   ]
+  },
+  {
+   "case": "g14",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 서빙·추론 최적화와 배포] 실무 깊이 D1: 실습 12시간에 FastAPI, ONNX, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배운다. 도구가 6개라 각각 따라 하기 수준에 그친다.",
+    "[AI 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업(Git·PR)은 있다. 운영 단계(로그·모니터링)는 어느 교과에도 실습이 없다. 배포 후 요청 로그와 지연시간·오류를 확인하고 대응하는 활동이 없다."
+   ]
+  },
+  {
+   "case": "g14",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙·추론 최적화와 배포] 실무 깊이 D1: 실습 12시간에 FastAPI, ONNX 변환, TensorRT, Docker, CI/CD, 클라우드 배포를 모두 처음 배운다. 각각 따로 세면 5개 이상이고, 하나씩 직접 해 보기에는 시간이 부족하다.",
+    "[모델 서빙·추론 최적화와 배포] 빠진 실무 흐름 F1: 배포까지는 있다. 하지만 배포 뒤 운영 단계인 로그 수집, 지연시간·오류 모니터링, 장애 대응을 실습하는 곳이 과정 어디에도 없다."
+   ]
+  },
+  {
+   "case": "g15",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [
+    "D1"
+   ],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 32,
+   "issues": [
+    "[모델 서빙과 Docker 배포·추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, CI/CD, ONNX 변환, TensorRT, 부하 테스트를 모두 처음 배운다. 1주(32시간)에 끝내기에는 도구가 너무 많아 대부분 따라 하기에 그친다.",
+    "[모델 서빙과 Docker 배포·추론 최적화] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업은 있다. 배포 뒤 운영 단계(로그 수집, 요청·오류·지연시간 모니터링, 장애 대응)를 실습하는 곳이 없다.",
+    "[모델 서빙과 Docker 배포·추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, CI/CD, ONNX 변환, TensorRT, 부하 테스트를 모두 처음 배운다. 1주(32시간)에 끝내기에는 도구가 너무 많아 대부분 따라 하기에 그친다."
+   ]
+  },
+  {
+   "case": "g15",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙과 Docker 배포·추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, CI/CD, ONNX, TensorRT, 부하 테스트를 처음 배운다. 깊이 있게 해 볼 시간이 없다.",
+    "[모델 서빙과 Docker 배포·추론 최적화] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. 배포 후 요청 로그, 오류 확인, 지연시간 모니터링을 하는 곳이 과정 어디에도 없다."
+   ]
+  },
+  {
+   "case": "g15",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[모델 서빙과 Docker 배포·추론 최적화] 실무 깊이 D1: 실습 24시간에 FastAPI, Docker, CI/CD, ONNX 변환, TensorRT를 모두 처음 배우게 한다. 신입이 하나도 제대로 못 익힌 채 지나갈 위험이 크다.",
+    "[모델 서빙과 Docker 배포·추론 최적화] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 어느 교과에도 실습으로 없다. 배포에서 끝나고, 배포 뒤 로그 확인이나 장애 대응, 응답시간 추적이 없다."
+   ]
+  },
+  {
+   "case": "g16",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[추론 최적화와 온디바이스 배포: ONNX·TensorRT·Model Serving] 실무 깊이 D1: 실습 40시간에 ONNX Runtime, TensorRT(FP16·INT8), Jetson/모바일 엣지 배포, Docker, FastAPI, Triton을 모두 처음 배운다. 각각 환경 설정과 디버깅만으로 하루가 걸리는 도구라 깊이 있는 실습이 불가능하다",
+    "[추론 최적화와 온디바이스 배포: ONNX·TensorRT·Model Serving] 빠진 실무 흐름 F1: 배포까지는 있지만 운영(모니터링·로그) 단계가 어느 교과나 프로젝트에도 실습으로 없다. 서빙 API의 요청 로그, 지연시간·메모리·온도 같은 디바이스 상태 모니터링, 장애 대응을 다루지 않는다."
+   ]
+  },
+  {
+   "case": "g16",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 30,
+   "issues": [
+    "[추론 최적화와 온디바이스 배포: ONNX·TensorRT·Model Serving] 실무 깊이 D1: 실습 40시간에 ONNX/ONNX Runtime, TensorRT(FP16·INT8), Jetson·모바일 배포, Docker, FastAPI, Triton을 모두 처음 배운다. 각각이 별개의 도구인데 깊이 있게 다룰 시간이 없다.",
+    "[온디바이스 LLM·VLM과 에이전트 시스템] 실무 깊이 D1: 실습 28시간에 GGUF/llama.cpp, AWQ, 소형 VLM 추론, 에이전트 도구 호출, 프롬프트 엔지니어링, RAG를 모두 처음 다룬다.",
+    "빠진 실무 흐름 F1: 실무 흐름 중 운영(모니터링·로그) 단계가 어느 교과에도 실습으로 없다. 배포 후 서비스 상태를 확인하거나 로그를 남기는 실습이 없고, 평가도 시연 중심이다."
+   ]
+  },
+  {
+   "case": "g16",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[추론 최적화와 온디바이스 배포: ONNX·TensorRT·Model Serving] 실무 깊이 D1: 실습 40시간에 ONNX/ONNX Runtime, TensorRT(FP16·INT8), Jetson·모바일 엣지 배포, Docker, FastAPI, Triton을 모두 처음 직접 다루게 한다. 도구 6개 이상이라 각각 얕게 따라 하기만 하게 된다.",
+    "[온디바이스 AI 팀 프로젝트] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업(Git)은 있다. 배포 후 운영(로그 수집, 추론 지연시간·메모리·오류 모니터링) 실습은 어느 교과에도 없다."
+   ]
+  }
+ ]
+}

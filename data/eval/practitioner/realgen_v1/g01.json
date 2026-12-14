@@ -1,0 +1,933 @@
+{
+ "id": "g01",
+ "description": "기본 과정 그대로 (비전공 10%)",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 10,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "",
+  "entry_knowledge": [],
+  "support_plan": "",
+  "design_intent": "ai 엔지니어가 실무에서 겪을만한 기술과 프로젝트를 중심으로 커리큘럼을 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 92,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "비전공자도 따라올 수 있게 Python·Linux·Git 기초에서 시작해 머신러닝, 딥러닝, 컴퓨터 비전·VLM, LLM·RAG·에이전트, 모델 서빙 순으로 쌓는다. 마지막은 팀이 기술을 골라 평가, 개선 전후 비교, 배포까지 내는 실무형 팀 프로젝트다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Python·Linux·Git 개발환경 기초",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 1,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [],
+      "objectives": [
+       "Python 문법과 NumPy·pandas로 데이터를 가공한다",
+       "Linux 터미널로 파일·프로세스·가상환경을 다룬다",
+       "Git으로 브랜치 협업을 한다"
+      ],
+      "assessment": "코딩 실습 평가와 Git 저장소 점검",
+      "topics": [
+       "Python 기초와 NumPy·pandas",
+       "Linux 명령어와 가상환경",
+       "Git·GitHub 협업"
+      ],
+      "rationale": "비전공자를 위해 모든 교과 앞에 기본 도구를 둔다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Python",
+       "Linux",
+       "Git",
+       "pandas"
+      ],
+      "quiz": [
+       {
+        "question": "pandas에서 결측치를 평균으로 채우는 메서드는?",
+        "choices": [
+         "df.fillna(df.mean())",
+         "df.drop_duplicates()",
+         "df.merge()",
+         "df.pivot()"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Linux에서 현재 디렉터리의 파일을 자세히 나열하는 명령은?",
+        "choices": [
+         "cd -l",
+         "ls -l",
+         "mkdir -l",
+         "rm -l"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 새 브랜치를 만들어 이동하는 명령은?",
+        "choices": [
+         "git commit -b",
+         "git push -b",
+         "git checkout -b feature",
+         "git merge -n"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "pandas로 공개 데이터를 정제하는 Python 스크립트와 Linux 환경 설정 문서를 Git 저장소에 제출",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "Machine Learning 모델링과 평가",
+      "track": "common",
+      "week_start": 2,
+      "week_end": 2,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python",
+       "pandas"
+      ],
+      "objectives": [
+       "실무 요구를 ML 문제로 정의한다",
+       "scikit-learn으로 분류·회귀·이상탐지 모델을 만든다",
+       "지표로 모델을 평가하고 개선한다"
+      ],
+      "assessment": "모델 성능 비교 보고서와 코드 리뷰",
+      "topics": [
+       "문제 정의와 데이터셋·라벨 기준",
+       "지도학습·시계열 이상탐지",
+       "교차검증과 평가 지표"
+      ],
+      "rationale": "딥러닝 전에 ML 평가 개념을 확립한다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Machine Learning",
+       "평가 지표",
+       "scikit-learn"
+      ],
+      "quiz": [
+       {
+        "question": "불균형 이진 분류에서 정확도보다 적절한 지표는?",
+        "choices": [
+         "결정계수만",
+         "F1-score",
+         "평균 제곱근",
+         "에포크 수"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "과적합 여부를 확인하기 위한 방법은?",
+        "choices": [
+         "학습 데이터로만 평가",
+         "변수 삭제 금지",
+         "교차검증",
+         "라벨 제거"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "ML 문제 정의에서 가장 먼저 정할 것은?",
+        "choices": [
+         "GPU 종류",
+         "서버 주소",
+         "UI 색상",
+         "예측 대상과 성공 지표"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "센서 데이터 이상탐지 Machine Learning 모델 노트북과 평가 지표 비교 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "Deep Learning과 PyTorch 실습",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 3,
+      "hours": {
+       "theory": 12.0,
+       "practice": 26.0,
+       "project": 0.0,
+       "onsite": 38.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Machine Learning",
+       "평가 지표"
+      ],
+      "objectives": [
+       "PyTorch로 신경망 학습 루프를 구현한다",
+       "CNN 등 모델을 설계하고 과적합을 제어한다",
+       "Distributed Training 개념과 DDP를 체험한다"
+      ],
+      "assessment": "모델 학습 결과 평가와 실습 점검",
+      "topics": [
+       "텐서·역전파·학습 루프",
+       "CNN과 정규화·튜닝",
+       "Distributed Training 개념과 소규모 DDP"
+      ],
+      "rationale": "ML 평가를 익힌 뒤 딥러닝으로 확장",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "PyTorch",
+       "Deep Learning",
+       "Distributed Training"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 학습 루프에서 기울기를 계산하는 호출은?",
+        "choices": [
+         "optimizer.zero()",
+         "model.eval()",
+         "loss.backward()",
+         "torch.save()"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "매 배치 전에 optimizer.zero_grad()를 하는 이유는?",
+        "choices": [
+         "학습률 증가",
+         "모델 저장",
+         "데이터 섞기",
+         "이전 기울기 누적 방지"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "DDP(Distributed Data Parallel)의 핵심 아이디어는?",
+        "choices": [
+         "GPU마다 모델 복제본이 서로 다른 배치를 처리하고 기울기를 동기화",
+         "한 GPU에 모든 데이터 저장",
+         "추론만 병렬화",
+         "라벨을 분산"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "PyTorch Deep Learning 이미지 분류 학습 코드와 학습 곡선·DDP 실험 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "Computer Vision과 VLM 응용",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 4,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "PyTorch",
+       "Deep Learning"
+      ],
+      "objectives": [
+       "객체 탐지 모델을 미세조정한다",
+       "사전학습 VLM을 산업 도메인 이미지에 적용하고 평가한다",
+       "라벨이 부족한 데이터에 대응하는 방법을 적용한다"
+      ],
+      "assessment": "탐지 모델 성능 평가와 VLM 비교 실습",
+      "topics": [
+       "Computer Vision 탐지·분할",
+       "VLM 활용과 평가",
+       "데이터 증강·라벨 부족 대응"
+      ],
+      "rationale": "딥러닝 이후 도메인 응용",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Computer Vision",
+       "VLM",
+       "객체 탐지"
+      ],
+      "quiz": [
+       {
+        "question": "객체 탐지 평가에 쓰이는 대표 지표는?",
+        "choices": [
+         "BLEU",
+         "perplexity",
+         "RMSE만",
+         "mAP"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "VLM의 입력으로 알맞은 것은?",
+        "choices": [
+         "이미지와 텍스트 프롬프트",
+         "오디오만",
+         "SQL",
+         "로그 파일만"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "라벨이 부족할 때 쓸 수 있는 방법은?",
+        "choices": [
+         "모델 삭제",
+         "데이터 증강과 사전학습 모델 미세조정",
+         "테스트셋으로 학습",
+         "에포크 0"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4"
+      ],
+      "deliverable": "산업 안전 이미지 Computer Vision 객체 탐지 모델과 VLM 활용 결과 비교 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "LLM·RAG·에이전트 서비스 개발",
+      "track": "track",
+      "week_start": 4,
+      "week_end": 6,
+      "hours": {
+       "theory": 16.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 48.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python",
+       "Deep Learning"
+      ],
+      "objectives": [
+       "LLM API와 프롬프트로 기능을 구현한다",
+       "RAG 파이프라인을 만들고 평가한다",
+       "도구를 호출하는 에이전트를 개발한다"
+      ],
+      "assessment": "RAG 평가셋 점검과 에이전트 시연",
+      "topics": [
+       "LLM API·프롬프트·LangChain",
+       "임베딩·벡터DB·RAG",
+       "에이전트와 도구 호출"
+      ],
+      "rationale": "서비스 개발 핵심으로 딥러닝 이후 배치",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM",
+       "RAG",
+       "에이전트"
+      ],
+      "quiz": [
+       {
+        "question": "RAG에서 검색 단계가 하는 일은?",
+        "choices": [
+         "질문과 유사한 문서 조각을 찾아 컨텍스트로 제공",
+         "모델 가중치 갱신",
+         "이미지 분류",
+         "데이터 삭제"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "임베딩 벡터를 저장하고 유사도 검색하는 곳은?",
+        "choices": [
+         "스프레드시트 서식",
+         "벡터DB",
+         "프린터",
+         "CSS"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "에이전트가 일반 LLM 호출과 다른 점은?",
+        "choices": [
+         "항상 한 번만 응답",
+         "학습 불가",
+         "도구를 호출하며 여러 단계를 반복 수행",
+         "입력 불가"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "사내 문서 LLM RAG 질의응답 앱과 도구 호출 에이전트 시연 코드",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "Model Serving과 추론 최적화·MLOps",
+      "track": "track",
+      "week_start": 6,
+      "week_end": 6,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "PyTorch",
+       "Linux",
+       "Git"
+      ],
+      "objectives": [
+       "모델을 FastAPI로 Model Serving 한다",
+       "ONNX 변환과 TensorRT로 추론을 최적화한다",
+       "Docker와 CI/CD로 배포한다"
+      ],
+      "assessment": "배포 시연과 지연시간 측정 점검",
+      "topics": [
+       "FastAPI Model Serving",
+       "ONNX·TensorRT 추론 최적화",
+       "Docker·CI/CD·클라우드 배포"
+      ],
+      "rationale": "프로젝트 배포를 위해 프로젝트 직전에 배치",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Model Serving",
+       "TensorRT",
+       "Docker",
+       "CI/CD"
+      ],
+      "quiz": [
+       {
+        "question": "모델을 HTTP API로 제공하기 위해 쓰는 프레임워크는?",
+        "choices": [
+         "Matplotlib",
+         "FastAPI",
+         "pandas",
+         "Excel"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "PyTorch 모델을 TensorRT로 최적화하기 전 흔히 거치는 포맷은?",
+        "choices": [
+         "CSV",
+         "PDF",
+         "ONNX",
+         "HTML"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "Docker를 쓰는 주된 이유는?",
+        "choices": [
+         "모델 정확도 증가",
+         "라벨링 자동화",
+         "GPU 제거",
+         "환경을 동일하게 재현해 배포"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "end-to-end AI 서비스 프로젝트에서 개선 전후를 비교할 때 가장 적절한 방식은?",
+        "choices": [
+         "같은 평가 데이터와 지표로 수치 비교",
+         "느낌으로 비교",
+         "서로 다른 데이터로 비교",
+         "시연 영상만 비교"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K7"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K6"
+      ],
+      "deliverable": "Docker 기반 Model Serving API와 TensorRT 추론 지연시간 비교표",
+      "project_plan": null
+     },
+     {
+      "id": "S07",
+      "name": "AI 서비스 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Model Serving",
+       "RAG",
+       "Computer Vision"
+      ],
+      "objectives": [
+       "ML 모델, 비전·VLM, RAG·에이전트 중 하나 이상으로 서비스를 기획·구현한다",
+       "평가 지표로 개선 전후를 비교한다",
+       "API로 배포하고 시연한다"
+      ],
+      "assessment": "마일스톤 점검과 최종 발표 루브릭 평가",
+      "topics": [
+       "문제 정의와 데이터 구축",
+       "모델·서비스 구현",
+       "평가·배포·발표"
+      ],
+      "rationale": "배운 기술을 통합하는 프로젝트 30% 이상",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "end-to-end 프로젝트"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K6",
+       "K7"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "문제 정의와 기술 선택(ML, 비전·VLM, RAG·에이전트 중 하나 이상)",
+         "output": "기획서와 평가 지표·평가 데이터 계획"
+        },
+        {
+         "weeks": "2",
+         "goal": "데이터 구축과 베이스라인 모델 구현",
+         "output": "데이터셋과 베이스라인 평가 결과"
+        },
+        {
+         "weeks": "3",
+         "goal": "모델 개선과 서비스 API 구현",
+         "output": "개선 전후 비교표와 Model Serving API"
+        },
+        {
+         "weeks": "4",
+         "goal": "배포, 최종 평가와 발표",
+         "output": "Docker 배포본, 최종 보고서, 시연 발표"
+        }
+       ],
+       "deliverables": [
+        "평가 지표와 개선 전후 비교가 담긴 AI 모델 성능 평가 보고서",
+        "Docker로 배포한 end-to-end AI 서비스 API와 소스 저장소",
+        "AI 서비스 시연 영상과 최종 발표 자료 파일"
+       ],
+       "rubric": [
+        {
+         "name": "문제 정의와 end-to-end 구현",
+         "points": 30,
+         "skill_target_ids": [
+          "K7"
+         ],
+         "good": "실무 문제를 정의하고 end-to-end 서비스를 완성해 시연한다"
+        },
+        {
+         "name": "평가와 개선 전후 비교",
+         "points": 35,
+         "skill_target_ids": [
+          "K7",
+          "K6"
+         ],
+         "good": "평가 지표와 서비스 기준으로 개선 전후를 수치로 비교하고 TensorRT 등 최적화 효과를 해석한다"
+        },
+        {
+         "name": "Model Serving 배포",
+         "points": 35,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "Docker 기반 Model Serving API를 배포하고 지연시간을 측정한다"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "비전공자도 따라오도록 Python·Linux 기초에서 ML, 딥러닝, 비전, LLM·에이전트, 서빙 순으로 쌓고, 실무형 팀 프로젝트(30% 이상)로 마무리한다.",
+   "learning_goals": [
+    "Python과 Linux 환경에서 데이터를 다루고 ML 문제를 정의·평가한다",
+    "PyTorch로 딥러닝·비전 모델을 학습하고 평가한다",
+    "LLM·RAG·에이전트 서비스를 구현한다",
+    "모델을 API로 서빙하고 최적화하며 팀 프로젝트로 end-to-end 결과를 낸다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "자격요건 최다 기술이며 기초 교과에서 다룬다",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "서버 작업 기본기로 기초 교과에서 다룬다",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "ML 문제 정의와 평가는 직무 핵심",
+     "subject_ids": [
+      "S02"
+     ],
+     "written_as": "Machine Learning"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "딥러닝 구현 표준 프레임워크",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "모델 설계·학습·평가가 주요 업무",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "Deep Learning"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "반영",
+     "reason": "산업 도메인 AI의 대표 영역",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "Computer Vision"
+    },
+    {
+     "item": "VLM",
+     "decision": "일부 반영",
+     "reason": "신입 수준은 사전학습 VLM 활용·평가로 제한",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "VLM"
+    },
+    {
+     "item": "LLM",
+     "decision": "반영",
+     "reason": "LLM API 활용과 RAG는 서비스 개발 핵심",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Agent System",
+     "decision": "반영",
+     "reason": "에이전트 개발이 우대·실무에 반복 등장",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "에이전트"
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "배포가 실무 핵심이며 프로젝트 산출물과 연결",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "Model Serving"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "일부 반영",
+     "reason": "350시간 내 ONNX 변환과 추론 최적화 맛보기로 제한",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "TensorRT"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "일부 반영",
+     "reason": "다중 GPU 환경이 제한적이라 개념과 소규모 DDP 체험으로 제한",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "Distributed Training"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "Python·pandas로 데이터를 정제하고 Linux·Git 환경에서 작업한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01"
+    ],
+    "keywords": [
+     "Python",
+     "pandas",
+     "Linux",
+     "Git"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "ML 문제를 정의하고 평가 지표로 모델을 비교·개선한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S02"
+    ],
+    "keywords": [
+     "Machine Learning",
+     "평가 지표",
+     "scikit-learn"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "PyTorch로 딥러닝 모델을 학습·평가하고 분산 학습 개념을 설명한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S03"
+    ],
+    "keywords": [
+     "PyTorch",
+     "Deep Learning",
+     "Distributed Training"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "Computer Vision 모델과 VLM을 산업 이미지에 적용·평가한다",
+    "level": "응용",
+    "subject_ids": [
+     "S04"
+    ],
+    "keywords": [
+     "Computer Vision",
+     "VLM",
+     "객체 탐지"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "LLM 기반 RAG와 에이전트 서비스를 구현한다",
+    "level": "응용",
+    "subject_ids": [
+     "S05"
+    ],
+    "keywords": [
+     "LLM",
+     "RAG",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "모델을 Model Serving API로 배포하고 TensorRT로 추론을 최적화한다",
+    "level": "응용",
+    "subject_ids": [
+     "S06",
+     "S07"
+    ],
+    "keywords": [
+     "Model Serving",
+     "TensorRT",
+     "Docker"
+    ]
+   },
+   {
+    "id": "K7",
+    "text": "팀 프로젝트로 end-to-end AI 서비스를 기획·구현·평가·시연한다",
+    "level": "응용",
+    "subject_ids": [
+     "S07"
+    ],
+    "keywords": [
+     "end-to-end",
+     "평가",
+     "서비스"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "퀴즈 기반 보충 실습",
+    "description": "교과 말미 퀴즈에서 미달한 숙련목표를 튜터가 소그룹 실습으로 재점검한다",
+    "timing": "각 교과 종료 후 다음 주 초",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06"
+    ]
+   },
+   {
+    "method": "프로젝트 멘토링",
+    "description": "마일스톤 점검에서 뒤처진 팀을 현직자 멘토가 코드 리뷰와 범위 조정으로 지원한다",
+    "timing": "프로젝트 매주 점검 후",
+    "subject_ids": [
+     "S07"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

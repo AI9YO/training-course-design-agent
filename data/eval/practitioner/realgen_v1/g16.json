@@ -1,0 +1,843 @@
+{
+ "id": "g16",
+ "description": "온디바이스·경량화, 딥러닝 기초 선발",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 10,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "사전 과정으로 Python과 딥러닝 기초를 이수한다",
+  "entry_knowledge": [
+   "Python",
+   "딥러닝 기초"
+  ],
+  "support_plan": "",
+  "design_intent": "온디바이스 AI와 모델 경량화를 중심으로 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 86,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "Python과 딥러닝 기초를 이수한 훈련생이 PyTorch 학습 파이프라인과 비전 모델 기준선을 만든 뒤, 양자화·가지치기·지식증류로 모델을 경량화한다. 이어서 ONNX·TensorRT 최적화와 엣지 배포, 온디바이스 LLM·VLM과 에이전트를 배운다. 마지막 팀 프로젝트에서 경량화 전후 비교가 담긴 온디바이스 AI 서비스를 배포하고 발표한다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Linux·Git 환경과 PyTorch 딥러닝 학습 파이프라인",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 2,
+      "hours": {
+       "theory": 16.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 48.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python",
+       "딥러닝 기초"
+      ],
+      "objectives": [
+       "Linux 터미널과 Git으로 실험 환경을 구성한다",
+       "PyTorch로 Dataset·학습 루프를 Python 코드로 구현한다",
+       "Machine Learning 평가지표로 모델을 비교한다",
+       "멀티 GPU 분산 학습(DDP)의 원리를 설명한다"
+      ],
+      "assessment": "학습 파이프라인 코드 리뷰와 실습 평가",
+      "topics": [
+       "Linux 명령어·가상환경·Git 브랜치",
+       "PyTorch Dataset/DataLoader와 Deep Learning 학습 루프",
+       "Machine Learning 평가지표·데이터 분할·실험 기록",
+       "분산 학습 개념과 DDP 맛보기"
+      ],
+      "rationale": "경량화 실습 전에 재현 가능한 학습·평가 기반을 먼저 만든다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "PyTorch 학습 루프",
+       "Linux·Git",
+       "평가지표",
+       "분산 학습"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 학습 루프에서 gradient를 매 배치 초기화하는 호출은?",
+        "choices": [
+         "optimizer.zero_grad()",
+         "model.eval()",
+         "loss.item()",
+         "DataLoader.reset()"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "클래스 불균형 데이터에서 정확도보다 적절한 평가지표는?",
+        "choices": [
+         "파라미터 수",
+         "F1-score",
+         "에폭 수",
+         "학습률"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 실험별로 코드를 분리해 관리하는 기본 방법은?",
+        "choices": [
+         "파일 복사",
+         "커밋 삭제",
+         "브랜치 생성",
+         "강제 푸시"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "Git 저장소에 담은 PyTorch 학습 파이프라인 코드와 평가지표 비교 리포트",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "Computer Vision 모델 개발과 벤치마크",
+      "track": "common",
+      "week_start": 2,
+      "week_end": 3,
+      "hours": {
+       "theory": 8.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "PyTorch 학습 루프",
+       "평가지표"
+      ],
+      "objectives": [
+       "CNN 기반 Computer Vision 분류·검출 모델을 학습한다",
+       "전이학습으로 소규모 데이터셋에서 성능을 높인다",
+       "정확도·지연시간·모델 크기를 함께 측정한다"
+      ],
+      "assessment": "기준 모델 성능 측정 리포트 평가",
+      "topics": [
+       "CNN·MobileNet 계열 구조",
+       "전이학습과 데이터 증강",
+       "객체 검출 모델 학습과 mAP",
+       "지연시간·파라미터·FLOPs 벤치마크"
+      ],
+      "rationale": "경량화 전후를 비교할 기준 모델과 측정 방법을 만든다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "비전 모델",
+       "전이학습",
+       "벤치마크 지표"
+      ],
+      "quiz": [
+       {
+        "question": "객체 검출 성능을 대표하는 지표는?",
+        "choices": [
+         "BLEU",
+         "mAP",
+         "perplexity",
+         "RMSE"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "소규모 데이터셋에서 성능을 높이는 대표 방법은?",
+        "choices": [
+         "에폭 0으로 설정",
+         "레이블 삭제",
+         "전이학습",
+         "배치 크기 1"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "GPU 지연시간을 정확히 측정할 때 필요한 것은?",
+        "choices": [
+         "한 번만 측정",
+         "CPU 시간만 측정",
+         "출력 생략",
+         "워밍업 후 동기화하여 반복 측정"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "Computer Vision 검출 모델의 정확도·지연시간·모델 크기 기준선 벤치마크 표",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "모델 경량화: 양자화·가지치기·지식증류",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 4,
+      "hours": {
+       "theory": 16.0,
+       "practice": 38.0,
+       "project": 0.0,
+       "onsite": 54.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "비전 모델",
+       "벤치마크 지표"
+      ],
+      "objectives": [
+       "PTQ·QAT 양자화를 PyTorch 모델에 적용한다",
+       "가지치기와 지식증류로 모델을 줄인다",
+       "경량화 기법별 정확도-크기-속도 트레이드오프를 분석한다"
+      ],
+      "assessment": "경량화 실험 결과 발표와 코드 평가",
+      "topics": [
+       "INT8 양자화(PTQ·QAT)",
+       "구조적·비구조적 가지치기",
+       "지식증류와 경량 아키텍처",
+       "경량화 전후 비교 분석"
+      ],
+      "rationale": "설계 의도의 핵심인 모델 경량화를 기준 모델 직후에 배치한다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "양자화",
+       "가지치기",
+       "지식증류",
+       "트레이드오프 분석"
+      ],
+      "quiz": [
+       {
+        "question": "학습 후 재학습 없이 가중치를 INT8로 변환하는 방식은?",
+        "choices": [
+         "QAT",
+         "증류",
+         "PTQ",
+         "증강"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "큰 교사 모델의 출력을 작은 학생 모델이 모방하는 기법은?",
+        "choices": [
+         "가지치기",
+         "정규화",
+         "샤딩",
+         "지식증류"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "비구조적 가지치기의 한계는?",
+        "choices": [
+         "일반 하드웨어에서 속도 향상이 제한적이다",
+         "정확도가 항상 오른다",
+         "크기가 커진다",
+         "학습이 불가능하다"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "양자화·가지치기·지식증류 적용 전후 정확도·크기·속도 비교 실험 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "추론 최적화와 온디바이스 배포: ONNX·TensorRT·Model Serving",
+      "track": "track",
+      "week_start": 4,
+      "week_end": 5,
+      "hours": {
+       "theory": 16.0,
+       "practice": 40.0,
+       "project": 0.0,
+       "onsite": 56.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "양자화",
+       "Linux·Git"
+      ],
+      "objectives": [
+       "PyTorch 모델을 ONNX로 변환하고 검증한다",
+       "TensorRT로 엔진을 빌드해 추론 속도를 높인다",
+       "엣지 디바이스(Jetson·모바일)에 배포하고 Model Serving API를 구성한다",
+       "Docker로 배포 환경을 패키징한다"
+      ],
+      "assessment": "배포 시연과 지연시간 측정 평가",
+      "topics": [
+       "ONNX 변환과 ONNX Runtime",
+       "TensorRT FP16·INT8 엔진 빌드",
+       "엣지 디바이스 Linux 배포와 Docker",
+       "Model Serving(FastAPI·Triton) 구성"
+      ],
+      "rationale": "경량화한 모델을 실제 디바이스에서 구동하는 단계다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "ONNX",
+       "TensorRT",
+       "엣지 배포",
+       "모델 서빙"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 모델을 프레임워크 중립 형식으로 내보내는 포맷은?",
+        "choices": [
+         "CSV",
+         "JSON",
+         "ZIP",
+         "ONNX"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "TensorRT가 속도를 높이는 방식은?",
+        "choices": [
+         "레이어 융합과 저정밀 연산 최적화",
+         "학습률 증가",
+         "데이터 증강",
+         "레이블 정제"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "Model Serving에서 배포 환경 재현에 쓰는 도구는?",
+        "choices": [
+         "Photoshop",
+         "Docker",
+         "Excel",
+         "Slack"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "온디바이스 서비스 배포 후 경량화 효과를 입증하는 가장 적절한 방법은?",
+        "choices": [
+         "모델 이름만 바꿔 보고",
+         "정확도만 한 번 측정",
+         "경량화 전후 정확도·지연시간·크기를 같은 조건에서 비교 측정",
+         "느낌으로 평가"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4"
+      ],
+      "deliverable": "경량 모델의 ONNX·TensorRT 변환 결과와 엣지 디바이스 서빙 API 및 지연시간 측정표",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "온디바이스 LLM·VLM과 에이전트 시스템",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 6,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "양자화",
+       "모델 서빙"
+      ],
+      "objectives": [
+       "소형 LLM을 4bit 양자화해 로컬에서 구동한다",
+       "소형 VLM의 추론 성능과 메모리를 측정한다",
+       "로컬 LLM 기반 에이전트(도구 호출)를 프로토타이핑한다"
+      ],
+      "assessment": "로컬 에이전트 데모와 성능 측정 평가",
+      "topics": [
+       "LLM 양자화(GGUF·llama.cpp·AWQ)",
+       "소형 VLM 온디바이스 추론",
+       "에이전트 시스템과 도구 호출 구조",
+       "프롬프트 엔지니어링과 RAG 맛보기"
+      ],
+      "rationale": "경량화·서빙 지식을 생성형 모델로 확장한다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM 양자화",
+       "VLM 추론",
+       "에이전트"
+      ],
+      "quiz": [
+       {
+        "question": "로컬에서 양자화 LLM을 구동하는 데 널리 쓰는 포맷·런타임은?",
+        "choices": [
+         "GGUF와 llama.cpp",
+         "HTML",
+         "SQL",
+         "PDF"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "LLM 에이전트가 외부 기능을 쓰는 방식은?",
+        "choices": [
+         "가중치 삭제",
+         "도구 호출",
+         "에폭 증가",
+         "해상도 축소"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "소형 VLM을 디바이스에서 돌릴 때 먼저 확인할 것은?",
+        "choices": [
+         "폰트",
+         "배경색",
+         "메모리 사용량",
+         "파일명"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "양자화한 소형 LLM·VLM 로컬 구동 결과와 도구 호출 에이전트 데모 및 메모리·토큰 속도 측정표",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "온디바이스 AI 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "트레이드오프 분석",
+       "엣지 배포",
+       "LLM 양자화"
+      ],
+      "objectives": [
+       "문제를 정의하고 경량화 대상 모델을 선정한다",
+       "경량화·최적화를 적용해 디바이스에 배포한다",
+       "전후 성능을 정량 비교하고 발표한다"
+      ],
+      "assessment": "루브릭 기반 최종 발표·산출물 평가",
+      "topics": [
+       "비전·LLM·VLM·에이전트 중 하나 이상을 활용한 온디바이스 서비스",
+       "경량화 전후 벤치마크",
+       "엣지 배포와 서빙 데모"
+      ],
+      "rationale": "배운 기술을 통합해 포트폴리오를 만든다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "온디바이스 서비스 통합"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K6"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "문제 정의와 경량화 대상 모델·디바이스 선정",
+         "output": "기획서와 기준 모델 벤치마크 표"
+        },
+        {
+         "weeks": "2",
+         "goal": "양자화·가지치기·지식증류 적용과 최적화",
+         "output": "경량화 모델과 전후 비교 실험 기록"
+        },
+        {
+         "weeks": "3",
+         "goal": "ONNX·TensorRT 변환과 디바이스 배포, Model Serving 구성",
+         "output": "디바이스 배포 데모와 서빙 API"
+        },
+        {
+         "weeks": "4",
+         "goal": "전후 성능 정리와 최종 발표",
+         "output": "최종 보고서, 시연 영상, 발표 자료"
+        }
+       ],
+       "deliverables": [
+        "경량화 전후 정확도·지연시간·모델 크기를 비교한 온디바이스 벤치마크 보고서",
+        "엣지 디바이스에 배포해 구동되는 온디바이스 AI 서비스 시연 영상과 코드 저장소",
+        "문제 정의부터 경량화·배포 과정을 담은 최종 발표 자료"
+       ],
+       "rubric": [
+        {
+         "name": "경량화 적용과 트레이드오프 분석",
+         "points": 30,
+         "skill_target_ids": [
+          "K3",
+          "K6"
+         ],
+         "good": "양자화·가지치기·지식증류 중 하나 이상을 적용하고 경량화 전후 정확도·크기·속도 차이를 근거와 함께 분석한다"
+        },
+        {
+         "name": "온디바이스 배포 완성도",
+         "points": 40,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "온디바이스 환경에 배포해 안정적으로 구동하고 지연시간 목표를 정량 측정으로 입증한다"
+        },
+        {
+         "name": "발표와 협업",
+         "points": 30,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "온디바이스 문제 정의와 경량화 배포 결과를 명확히 발표하고 Git 기록으로 협업을 증빙한다"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "Python·딥러닝 기초 이수자가 PyTorch 학습 파이프라인을 다진 뒤, 모델 경량화(양자화·가지치기·증류) → 추론 최적화·엣지 배포 → 온디바이스 LLM/VLM 순으로 배우고, 팀 프로젝트에서 경량 모델을 실제 디바이스에 배포·벤치마크한다.",
+   "learning_goals": [
+    "PyTorch로 비전 모델을 학습·평가하고 재현 가능한 실험을 관리한다",
+    "양자화·가지치기·지식증류로 모델을 경량화하고 정확도-속도 트레이드오프를 분석한다",
+    "ONNX·TensorRT로 변환·최적화해 엣지 디바이스에 배포하고 서빙한다",
+    "소형 LLM/VLM을 양자화해 로컬에서 구동하고 에이전트로 활용한다",
+    "경량화 전후 비교가 포함된 온디바이스 AI 서비스를 팀으로 완성한다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "모든 실습의 기본 언어로 파이프라인 교과에서 코드 품질을 다룬다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "학습·경량화 실습의 기본 프레임워크이다.",
+     "subject_ids": [
+      "S01",
+      "S03"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "평가지표와 데이터 분할을 앞에서 보강한다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Machine Learning"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "반영",
+     "reason": "경량화 실습 대상 과제이다.",
+     "subject_ids": [
+      "S02"
+     ],
+     "written_as": "Computer Vision"
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "사전 이수 기초를 실무 학습 루프로 확장한다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Deep Learning"
+    },
+    {
+     "item": "LLM",
+     "decision": "반영",
+     "reason": "온디바이스 LLM 양자화가 핵심 주제이다.",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "엣지 배포에 필수라 환경 구성 실습에 넣는다.",
+     "subject_ids": [
+      "S01",
+      "S04"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "반영",
+     "reason": "추론 최적화 대표 도구이다.",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "TensorRT"
+    },
+    {
+     "item": "VLM",
+     "decision": "일부 반영",
+     "reason": "소형 VLM 추론·측정 수준으로만 다룬다.",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "VLM"
+    },
+    {
+     "item": "Agent System",
+     "decision": "일부 반영",
+     "reason": "로컬 LLM 에이전트 프로토타입 수준으로 다룬다.",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "에이전트 시스템"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "일부 반영",
+     "reason": "개념과 DDP 맛보기만 다룬다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "분산 학습"
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "경량 모델 서빙이 배포 단계의 핵심이다.",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "Model Serving"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "PyTorch로 학습·평가 파이프라인을 Git 저장소에 구현하고 평가지표로 모델을 비교할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01"
+    ],
+    "keywords": [
+     "PyTorch",
+     "Git",
+     "평가지표"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "Computer Vision 모델을 학습하고 정확도·지연시간·크기 벤치마크를 측정할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S02"
+    ],
+    "keywords": [
+     "Computer Vision",
+     "벤치마크",
+     "지연시간"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "양자화·가지치기·지식증류로 모델을 경량화하고 트레이드오프를 분석할 수 있다",
+    "level": "응용",
+    "subject_ids": [
+     "S03"
+    ],
+    "keywords": [
+     "양자화",
+     "가지치기",
+     "지식증류"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "ONNX·TensorRT로 변환·최적화하고 엣지 디바이스에 Model Serving으로 배포할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S04"
+    ],
+    "keywords": [
+     "ONNX",
+     "TensorRT",
+     "Model Serving"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "소형 LLM·VLM을 양자화해 로컬 구동하고 에이전트를 프로토타이핑할 수 있다",
+    "level": "안내를 받아 수행",
+    "subject_ids": [
+     "S05"
+    ],
+    "keywords": [
+     "LLM",
+     "VLM",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "경량화 전후 비교가 포함된 온디바이스 AI 서비스를 팀으로 완성해 배포·발표할 수 있다",
+    "level": "응용",
+    "subject_ids": [
+     "S06"
+    ],
+    "keywords": [
+     "온디바이스",
+     "경량화",
+     "배포"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "퀴즈 후 보충 실습",
+    "description": "교과 퀴즈 정답률이 낮은 훈련생은 해당 교과 실습을 멘토와 함께 재수행한다.",
+    "timing": "교과 종료 직후 방과 후",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05"
+    ]
+   },
+   {
+    "method": "프로젝트 중간 코칭",
+    "description": "프로젝트 2주차 점검에서 경량화·배포 진척이 부족한 팀원을 멘토가 1:1로 지도한다.",
+    "timing": "프로젝트 2주차",
+    "subject_ids": [
+     "S06"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

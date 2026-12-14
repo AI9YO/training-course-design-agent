@@ -1,0 +1,197 @@
+{
+ "dataset": "ai-engineer-blind-eval-v2-labels",
+ "labels": [
+  {
+   "id": "ai-v2-01",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-02",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-03",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-04",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-05",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-06",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-07",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-08",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "ai-v2-09",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D1"
+  },
+  {
+   "id": "ai-v2-10",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D1"
+  },
+  {
+   "id": "ai-v2-11",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D2"
+  },
+  {
+   "id": "ai-v2-12",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D2"
+  },
+  {
+   "id": "ai-v2-13",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "F1"
+  },
+  {
+   "id": "ai-v2-14",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "F1"
+  },
+  {
+   "id": "ai-v2-16",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L1"
+  },
+  {
+   "id": "ai-v2-17",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L1"
+  },
+  {
+   "id": "ai-v2-18",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L2"
+  },
+  {
+   "id": "ai-v2-19",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L2"
+  },
+  {
+   "id": "ai-v2-20",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P1"
+  },
+  {
+   "id": "ai-v2-21",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P1"
+  },
+  {
+   "id": "ai-v2-22",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P2"
+  },
+  {
+   "id": "ai-v2-23",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P2"
+  },
+  {
+   "id": "ai-v2-24",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "D3"
+  },
+  {
+   "id": "ai-v2-25",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "D3"
+  },
+  {
+   "id": "ai-v2-26",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P3"
+  },
+  {
+   "id": "ai-v2-27",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P3"
+  },
+  {
+   "id": "ai-v2-28",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P4"
+  },
+  {
+   "id": "ai-v2-29",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P4"
+  },
+  {
+   "id": "ai-v2-30",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "D1"
+  },
+  {
+   "id": "ai-v2-31",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "F1"
+  },
+  {
+   "id": "ai-v2-32",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "L2"
+  },
+  {
+   "id": "ai-v2-33",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "P2"
+  }
+ ]
+}

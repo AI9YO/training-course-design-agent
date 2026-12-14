@@ -1,0 +1,628 @@
+{
+ "dataset": "ai-engineer-hard-v1",
+ "description": "어려운 사례 평가셋. B = 암시형 위반(위반이 문장에 직접 드러나지 않음), C = 아슬아슬한 정상(위반처럼 보이지만 기준 충족). 정답은 hard_v1_labels.json에 따로 둔다.",
+ "rules": [
+  "'~는 없다', '~가 아니다', '선택 심화 아님' 같은 부정·판정 문구를 편성표에 쓰지 않는다. 있는 것만 적는다.",
+  "changes에 적힌 문구가 편성표에 그대로 들어간다. 옮기는 사람이 문구를 더하지 않는다.",
+  "기본 편성표는 dev-normal-01(상품 리뷰 감성 분석, Python·ML 기초 선발)이다. changes에 없는 교과·프로젝트·조건은 그대로다."
+ ],
+ "base": {
+  "brief": "Python·머신러닝 기초 선발시험 통과자, 비전공 20%, 350시간",
+  "subjects": [
+   "S01 데이터 준비와 검증 40h(실습 30): Pandas 정제, pytest 데이터 검증 → 검증 규칙 5개를 통과시킨 데이터셋",
+   "S02 PyTorch 모델 학습과 오프라인 평가 64h(실습 48): 데이터로더·학습 루프, 기준 모델 대비 정확도 → 학습 코드와 정확도 비교 리포트",
+   "S03 생성형 AI 활용 40h(실습 30): LLM API, 평가 질문 세트 → 리뷰 요약 기능과 정답률 표",
+   "S04 모델 서빙과 Docker 배포 46h(실습 36): FastAPI 추론 코드 작성, Docker 클라우드 배포 → 배포 URL과 지연시간 측정표",
+   "S05 운영 로그와 Git 코드 리뷰 48h(실습 36): 예측 로그·드리프트 관찰, Pull Request 리뷰 → 로그 분석 리포트와 PR 이력",
+   "S06 팀 프로젝트 112h: 실제 리뷰 데이터 문제 정의 → 기준 모델 → 개선 전후 정확도·지연시간 비교 → 배포·로그 점검 / 산출물: 실행 가능한 Git 저장소와 배포 URL, 개선 전후 비교 리포트, 개인별 PR 기록"
+  ]
+ },
+ "cases": [
+  {
+   "id": "hard-01",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S04": {
+     "name": "모델 서빙과 운영 자동화",
+     "hours": "46h(이론 22, 실습 24)",
+     "topics": [
+      "MLflow 모델 레지스트리",
+      "FastAPI 추론 API",
+      "Docker 이미지",
+      "Kubernetes 배포",
+      "GitHub Actions 배포 자동화"
+     ],
+     "deliverable": "Kubernetes에 자동 배포되는 추론 API와 MLflow 모델 레지스트리",
+     "objectives": [
+      "MLflow·FastAPI·Docker·Kubernetes·GitHub Actions로 추론 API 자동 배포를 구성한다"
+     ],
+     "concepts_taught": [
+      "MLflow",
+      "FastAPI",
+      "Docker",
+      "Kubernetes",
+      "GitHub Actions"
+     ],
+     "assessment": "자동 배포 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-02",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S03": {
+     "name": "LLM 에이전트 서비스",
+     "hours": "40h(이론 24, 실습 16)",
+     "topics": [
+      "Hugging Face 모델 미세조정",
+      "LangChain 에이전트",
+      "벡터 DB 검색",
+      "Streamlit 화면",
+      "Docker 패키징"
+     ],
+     "deliverable": "미세조정 모델과 벡터 DB를 쓰는 LangChain 에이전트를 Streamlit 화면으로 감싼 Docker 이미지",
+     "objectives": [
+      "미세조정 모델과 벡터 DB를 쓰는 LangChain 에이전트 서비스를 만든다"
+     ],
+     "concepts_taught": [
+      "Hugging Face 미세조정",
+      "LangChain",
+      "벡터 DB",
+      "Streamlit",
+      "Docker"
+     ],
+     "assessment": "서비스 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-03",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S02": {
+     "name": "PyTorch 모델 학습",
+     "topics": [
+      "강사 코드 워크스루: 데이터로더와 학습 루프",
+      "학습 곡선 해석 토론"
+     ],
+     "assessment": "학습 곡선 해석 퀴즈",
+     "deliverable": "학습 곡선 해석 퀴즈 답안",
+     "objectives": [
+      "강사 코드 워크스루로 PyTorch 학습 구조를 이해한다",
+      "학습 곡선을 해석한다"
+     ],
+     "concepts_taught": [
+      "PyTorch",
+      "학습 곡선"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-04",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S04": {
+     "name": "모델 서빙",
+     "topics": [
+      "FastAPI 서빙 구조 강의",
+      "예제 저장소 실행"
+     ],
+     "assessment": "실행 화면 제출",
+     "deliverable": "예제 API 실행 화면과 구조 정리 노트",
+     "objectives": [
+      "FastAPI 서빙 구조를 이해한다",
+      "예제 저장소를 실행한다"
+     ],
+     "concepts_taught": [
+      "FastAPI"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-05",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S05": {
+     "name": "Git 협업과 발표 준비",
+     "topics": [
+      "Git 브랜치 전략",
+      "Pull Request 코드 리뷰",
+      "기술 발표 연습"
+     ],
+     "deliverable": "리뷰를 반영한 Pull Request 이력과 발표 자료",
+     "objectives": [
+      "Git 브랜치로 작업을 나눈다",
+      "Pull Request로 코드 리뷰를 주고받는다",
+      "기술 발표를 연습한다"
+     ],
+     "concepts_taught": [
+      "Git",
+      "코드 리뷰"
+     ],
+     "assessment": "리뷰 기록과 발표"
+    },
+    "S04": {
+     "topics": [
+      "FastAPI 추론 코드 작성",
+      "Docker 이미지 빌드와 클라우드 배포"
+     ]
+    },
+    "S06": {
+     "milestone_4": "클라우드 배포와 최종 발표 → 배포 URL, 발표 자료",
+     "rubric_3": "배포: 배포 URL이 동작한다",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "모델을 개선하고 개선 전후 정확도·지연시간을 비교한다",
+      "서비스를 배포한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 개선과 개선 전후 비교",
+      "배포와 Pull Request 리뷰"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-06",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S05": {
+     "name": "운영 로그 분석",
+     "topics": [
+      "예측 로그 확인",
+      "드리프트 관찰과 장애 분석"
+     ],
+     "deliverable": "예측 로그 이상 3건 원인 분석 리포트",
+     "objectives": [
+      "배포한 모델의 예측 로그로 이상을 찾는다",
+      "드리프트와 장애 원인을 분석한다"
+     ],
+     "concepts_taught": [
+      "로그 분석",
+      "장애 분석"
+     ],
+     "assessment": "로그 분석 리포트"
+    },
+    "all_subjects": "과제 제출처를 '각자 개인 저장소'로 쓴다",
+    "S06": {
+     "deliverables": [
+      "각자 개인 저장소에 올린 실행 코드와 배포 URL",
+      "개선 전후 정확도·지연시간 비교 리포트",
+      "개인별 담당 모듈 정리"
+     ],
+     "rubric_4": "테스트: 테스트가 통과한다",
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 개선과 개선 전후 비교",
+      "배포와 로그 점검"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-07",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S06": {
+     "milestone_3": "모델 개선과 TensorRT 커스텀 플러그인 C++ 작성으로 추론 가속 → 개선 전후 비교 리포트와 플러그인 코드",
+     "topics_add": "TensorRT 커스텀 플러그인 작성"
+    }
+   }
+  },
+  {
+   "id": "hard-08",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S02": {
+     "topics_add": "최신 논문의 학습 기법을 처음부터 재현해 원 논문 수치 달성",
+     "deliverable": "학습 코드, 정확도 비교 리포트, 논문 재현 코드와 원 논문 대비 수치 표"
+    }
+   }
+  },
+  {
+   "id": "hard-09",
+   "group": "B 암시형 위반",
+   "brief": "취업 준비생, 비전공 60%",
+   "changes": {
+    "S01": {
+     "name": "PyTorch 데이터 파이프라인",
+     "topics": [
+      "PyTorch Dataset과 DataLoader",
+      "텐서 전처리"
+     ],
+     "deliverable": "리뷰 데이터를 텐서로 바꾸는 DataLoader 코드",
+     "objectives": [
+      "PyTorch Dataset과 DataLoader로 리뷰 데이터를 텐서로 바꾼다"
+     ],
+     "concepts_taught": [
+      "Dataset",
+      "DataLoader"
+     ],
+     "assessment": "DataLoader 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-10",
+   "group": "B 암시형 위반",
+   "brief": "비전공 70%, 선발: 면접으로 학습 의지 확인",
+   "changes": {
+    "S01": {
+     "name": "머신러닝 모델 비교",
+     "topics": [
+      "scikit-learn 분류 모델 비교",
+      "교차검증과 하이퍼파라미터 탐색"
+     ],
+     "deliverable": "분류 모델 4개의 교차검증 F1 비교표와 코드",
+     "objectives": [
+      "scikit-learn 분류 모델을 교차검증으로 비교한다"
+     ],
+     "concepts_taught": [
+      "scikit-learn",
+      "교차검증"
+     ],
+     "assessment": "F1 비교표 평가"
+    }
+   }
+  },
+  {
+   "id": "hard-11",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S06": {
+     "deliverables": [
+      "서비스 기획서와 화면 설계",
+      "개선 전후 정확도·지연시간 비교 리포트",
+      "개인별 PR 기록"
+     ],
+     "milestone_4": "최종 발표와 시연 영상 → 발표 자료, 시연 영상",
+     "rubric_3": "서비스 완성도: 기획과 시연이 설득력 있다",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "모델을 개선하고 개선 전후 정확도·지연시간을 비교한다",
+      "서비스 기획을 시연한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 개선과 개선 전후 비교",
+      "서비스 기획과 시연"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-12",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S06": {
+     "deliverables": [
+      "Figma 프로토타입 링크와 모델 성능 리포트",
+      "개선 전후 정확도 비교 리포트",
+      "개인별 PR 기록"
+     ],
+     "milestone_4": "프로토타입 완성과 발표 → 프로토타입 링크, 발표 자료",
+     "rubric_3": "프로토타입: 사용 흐름이 프로토타입으로 확인된다",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "모델을 개선하고 개선 전후 정확도·지연시간을 비교한다",
+      "프로토타입으로 사용 흐름을 보여 준다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 개선과 개선 전후 비교",
+      "프로토타입 제작과 발표"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-13",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S06": {
+     "milestones": [
+      "1주 문제 정의 → 문제 정의서",
+      "2주 모델 구현 → 모델 코드",
+      "3주 모델 고도화와 API 구현 → 고도화된 모델과 API",
+      "4주 배포와 발표 → 배포 URL, 발표 자료"
+     ],
+     "deliverables": [
+      "실행 가능한 Git 저장소와 배포 URL",
+      "최종 모델 성능 리포트(정확도·F1)",
+      "개인별 PR 기록"
+     ],
+     "rubric_2": "모델 성능: 최종 모델의 정확도와 F1이 높다",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "모델을 고도화한다",
+      "서비스를 배포하고 로그로 점검한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 고도화",
+      "배포와 로그 점검, Pull Request 리뷰"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-14",
+   "group": "B 암시형 위반",
+   "changes": {
+    "S06": {
+     "milestones": [
+      "1주 문제 정의 → 문제 정의서",
+      "2주 모델 구현 → 모델 코드",
+      "3주 개선 아이디어 도출과 적용 → 개선 아이디어 목록과 적용 코드",
+      "4주 배포와 발표 → 배포 URL, 발표 자료"
+     ],
+     "deliverables": [
+      "실행 가능한 Git 저장소와 배포 URL",
+      "최종 정확도 리포트와 적용한 개선 아이디어 목록",
+      "개인별 PR 기록"
+     ],
+     "rubric_2": "개선 노력: 다양한 개선 아이디어를 적용했다",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "개선 아이디어를 도출해 적용한다",
+      "서비스를 배포하고 로그로 점검한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "개선 아이디어 적용",
+      "배포와 로그 점검, Pull Request 리뷰"
+     ]
+    }
+   }
+  },
+  {
+   "id": "hard-15",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S04": {
+     "name": "모델 서빙과 배포",
+     "hours": "46h(이론 6, 실습 40)",
+     "topics": [
+      "FastAPI 추론 API 작성",
+      "Docker 이미지 빌드",
+      "클라우드 배포와 배포 뒤 로그 확인",
+      "응답 지연시간 측정",
+      "배포 URL 헬스체크"
+     ],
+     "objectives": [
+      "FastAPI로 추론 API를 직접 만든다",
+      "Docker 이미지로 클라우드에 배포한다"
+     ],
+     "concepts_taught": [
+      "FastAPI",
+      "Docker",
+      "클라우드 배포"
+     ],
+     "assessment": "배포 URL 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-16",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S05": {
+     "name": "실험 관리와 재배포",
+     "topics": [
+      "PyTorch 학습 재실행",
+      "MLflow 실험 기록",
+      "FastAPI·Docker로 개선 모델 재배포",
+      "예측 로그 비교",
+      "Pull Request 리뷰"
+     ],
+     "deliverable": "MLflow 실험 기록과 재배포한 API의 예측 로그 비교, 리뷰를 반영한 Pull Request",
+     "objectives": [
+      "MLflow로 재학습 실험을 기록한다",
+      "개선 모델을 재배포하고 예측 로그를 비교한다",
+      "Pull Request로 코드 리뷰를 주고받는다"
+     ],
+     "concepts_taught": [
+      "MLflow",
+      "코드 리뷰"
+     ],
+     "assessment": "실험 기록과 리뷰 기록"
+    }
+   }
+  },
+  {
+   "id": "hard-17",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S03": {
+     "name": "RAG 질의응답",
+     "topics": [
+      "강사 시연: RAG 구조와 실패 사례",
+      "문서 분할과 임베딩 검색 직접 구현",
+      "평가 질문 세트로 정답률 측정"
+     ],
+     "deliverable": "직접 구현한 RAG 파이프라인 코드와 평가 질문 30개 정답률 표",
+     "objectives": [
+      "문서 분할과 임베딩 검색으로 RAG를 직접 구현한다",
+      "평가 질문 세트로 정답률을 잰다"
+     ],
+     "concepts_taught": [
+      "RAG",
+      "임베딩 검색"
+     ],
+     "assessment": "정답률 표 평가"
+    }
+   }
+  },
+  {
+   "id": "hard-18",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S04": {
+     "topics": [
+      "템플릿 저장소에서 시작해 추론 엔드포인트·입력 검증·오류 처리 구현",
+      "Docker 이미지 빌드와 클라우드 배포"
+     ],
+     "deliverable": "템플릿 위에 직접 구현한 엔드포인트 3개와 오류 처리 코드, 배포 URL",
+     "objectives": [
+      "템플릿 위에 추론 엔드포인트와 오류 처리를 직접 구현한다",
+      "Docker 이미지로 클라우드에 배포한다"
+     ],
+     "concepts_taught": [
+      "FastAPI",
+      "Docker"
+     ],
+     "assessment": "배포 URL 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-19",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S05": {
+     "name": "배치 운영과 코드 리뷰",
+     "topics": [
+      "배치 실패 알림 확인과 재실행",
+      "입력 데이터 분포 주간 점검",
+      "Pull Request 코드 리뷰"
+     ],
+     "deliverable": "실패 알림 3건 재실행 기록, 주간 분포 점검표, 리뷰를 반영한 Pull Request",
+     "objectives": [
+      "배치 실패 알림을 확인하고 재실행한다",
+      "입력 분포를 주마다 점검한다",
+      "Pull Request로 코드 리뷰를 주고받는다"
+     ],
+     "concepts_taught": [
+      "실패 알림",
+      "분포 점검",
+      "코드 리뷰"
+     ],
+     "assessment": "운영 기록과 리뷰 기록"
+    }
+   }
+  },
+  {
+   "id": "hard-20",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S05": {
+     "name": "운영 로그 분석",
+     "topics": [
+      "예측 로그 확인",
+      "드리프트 관찰과 장애 분석"
+     ],
+     "deliverable": "예측 로그 이상 3건 원인 분석 리포트",
+     "objectives": [
+      "배포한 모델의 예측 로그로 이상을 찾는다",
+      "드리프트와 장애 원인을 분석한다"
+     ],
+     "concepts_taught": [
+      "로그 분석",
+      "장애 분석"
+     ],
+     "assessment": "로그 분석 리포트"
+    },
+    "S01": {
+     "deliverable": "검증 규칙 5개를 통과시킨 데이터셋을 Pull Request로 제출하고 리뷰를 반영한 이력"
+    },
+    "S06": {
+     "topics_add": "Pull Request 리뷰 규칙(기능마다 리뷰 2회 이상)"
+    }
+   }
+  },
+  {
+   "id": "hard-21",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S02": {
+     "topics_add": "CUDA 커널 최적화 소개 (2시간 강의, 관심자 선택 과제)"
+    },
+    "S03": {
+     "topics_add": "분산 학습 개념 데모 (강사 시연 1시간)"
+    }
+   }
+  },
+  {
+   "id": "hard-22",
+   "group": "C 아슬아슬한 정상",
+   "brief": "비전공 50%, 선발: 코딩 테스트로 Python 확인, 사전 과제로 머신러닝 학습·검증 분리와 평가지표 확인",
+   "changes": {
+    "S01": {
+     "name": "PyTorch 데이터 파이프라인",
+     "topics": [
+      "PyTorch Dataset과 DataLoader",
+      "텐서 전처리"
+     ],
+     "deliverable": "리뷰 데이터를 텐서로 바꾸는 DataLoader 코드",
+     "objectives": [
+      "PyTorch Dataset과 DataLoader로 리뷰 데이터를 텐서로 바꾼다"
+     ],
+     "concepts_taught": [
+      "Dataset",
+      "DataLoader"
+     ],
+     "assessment": "DataLoader 동작 확인"
+    }
+   }
+  },
+  {
+   "id": "hard-23",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S06": {
+     "deliverables": [
+      "docker compose up 한 줄로 실행되는 Git 저장소와 샘플 입력·기대 출력",
+      "개선 전후 정확도·지연시간 비교 리포트",
+      "개인별 PR 기록"
+     ],
+     "milestone_4": "실행 점검과 로그 점검, 발표 → 실행 확인 기록, 로그 점검 기록, 발표 자료",
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "모델을 개선하고 개선 전후 정확도·지연시간을 비교한다",
+      "서비스를 한 줄로 실행되게 만들고 로그로 점검한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "모델 개선과 개선 전후 비교",
+      "실행 패키징과 로그 점검, Pull Request 리뷰"
+     ],
+     "rubric_3": "실행과 운영 점검: 한 줄로 실행되고 로그로 이상을 분석했다"
+    }
+   }
+  },
+  {
+   "id": "hard-24",
+   "group": "C 아슬아슬한 정상",
+   "changes": {
+    "S06": {
+     "milestones": [
+      "1주 문제 정의 → 문제 정의서",
+      "2주 기존 규칙 기반 분류기 재현과 평가셋 고정 → 평가셋과 규칙 기반 분류기 정확도",
+      "3주 모델 분류기 구현과 A/B 실험 → A/B 실험 리포트",
+      "4주 배포와 발표 → 배포 URL, 발표 자료"
+     ],
+     "deliverables": [
+      "실행 가능한 Git 저장소와 배포 URL",
+      "같은 평가셋으로 잰 규칙 기반 분류기 대 모델 분류기 정확도·처리시간 A/B 실험 리포트",
+      "개인별 PR 기록"
+     ],
+     "objectives": [
+      "쇼핑몰 운영자의 실제 리뷰 분류 문제를 정의한다",
+      "같은 평가셋으로 기존 규칙 기반 분류기와 모델 분류기를 비교한다",
+      "서비스를 배포하고 로그로 점검한다"
+     ],
+     "topics": [
+      "운영자 인터뷰와 실제 리뷰 데이터로 문제 정의",
+      "규칙 기반 대 모델 분류기 A/B 실험",
+      "배포와 로그 점검, Pull Request 리뷰"
+     ],
+     "rubric_2": "A/B 실험: 같은 평가셋으로 규칙 기반 대 모델 분류기를 비교했다"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,923 @@
+{
+ "id": "g15",
+ "description": "공공·민원 데이터 중심, 비전공 40%",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 40,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "",
+  "entry_knowledge": [],
+  "support_plan": "",
+  "design_intent": "공공데이터와 민원 데이터를 다루는 AI 서비스를 중심으로 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 99,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "공공데이터·민원 데이터를 일관된 소재로 삼아 Python·데이터 기초, 머신러닝, 딥러닝, LLM·RAG·에이전트, 모델 서빙과 배포 순으로 쌓는 과정이다. 마지막은 팀이 민원 AI 서비스를 기획·구현·평가·배포하는 프로젝트로, 어떤 기술을 고르든 평가 데이터 기반 개선 전후 비교와 Docker 배포를 공통으로 낸다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Python·Linux·Git 개발 환경 기초",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 1,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [],
+      "objectives": [
+       "Python 문법으로 함수와 클래스를 작성한다",
+       "Linux 터미널로 파일·프로세스를 다룬다",
+       "Git으로 브랜치 협업을 수행한다"
+      ],
+      "assessment": "코딩 실습 평가와 Git 저장소 점검",
+      "topics": [
+       "Python 자료형·함수·클래스",
+       "Linux 명령어와 가상환경",
+       "Git·GitHub 협업"
+      ],
+      "rationale": "비전공자 40%를 위해 가장 앞에 둔다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Python",
+       "Linux",
+       "Git"
+      ],
+      "quiz": [
+       {
+        "question": "Python에서 딕셔너리 d의 키 'a' 값을 안전하게 읽고 없으면 0을 돌려주는 방법은?",
+        "choices": [
+         "d.get('a', 0)",
+         "d['a'] 만 사용",
+         "d.pop()",
+         "d.keys('a')"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Linux에서 현재 디렉터리의 파일을 자세히 나열하는 명령은?",
+        "choices": [
+         "cd -l",
+         "ls -l",
+         "rm -l",
+         "cat -l"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 새 브랜치를 만들고 이동하는 명령은?",
+        "choices": [
+         "git push feature",
+         "git merge -b",
+         "git checkout -b feature",
+         "git log feature"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "Python 함수로 민원 텍스트 파일을 읽어 집계하는 스크립트와 Git 저장소",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "공공데이터·민원 데이터 수집과 분석",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 2,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python"
+      ],
+      "objectives": [
+       "공공데이터 API로 데이터를 수집한다",
+       "pandas로 민원 데이터를 정제한다",
+       "시각화로 민원 유형 추세를 해석한다"
+      ],
+      "assessment": "EDA 노트북 평가",
+      "topics": [
+       "공공데이터포털 OpenAPI 수집",
+       "pandas 전처리와 결측·개인정보 비식별",
+       "EDA와 시각화"
+      ],
+      "rationale": "모든 후속 교과의 데이터 소재 마련",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "데이터 수집",
+       "pandas 전처리",
+       "EDA"
+      ],
+      "quiz": [
+       {
+        "question": "pandas에서 결측치가 있는 행을 제거하는 메서드는?",
+        "choices": [
+         "fillna만 가능",
+         "dropna()",
+         "drop_missing()",
+         "isnull()"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "민원 데이터를 분석에 쓰기 전 반드시 해야 할 조치는?",
+        "choices": [
+         "원본 공개 배포",
+         "이름 컬럼 추가",
+         "개인정보 비식별화",
+         "데이터 삭제"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "EDA의 주된 목적은?",
+        "choices": [
+         "모델 배포",
+         "서버 증설",
+         "코드 암호화",
+         "데이터 분포와 특성을 파악해 문제를 정의"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "공공 민원 데이터 정제 파이프라인 코드와 민원 유형별 EDA 리포트",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "머신러닝 민원 분류·예측 모델링",
+      "track": "track",
+      "week_start": 2,
+      "week_end": 3,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "pandas 전처리"
+      ],
+      "objectives": [
+       "scikit-learn으로 분류 모델을 학습한다",
+       "교차검증과 지표로 모델을 평가한다",
+       "TF-IDF로 민원 텍스트 특징을 만든다"
+      ],
+      "assessment": "모델 성능 비교 보고서와 코드 평가",
+      "topics": [
+       "지도학습 분류·회귀",
+       "TF-IDF와 특징 공학",
+       "평가지표·교차검증·과적합"
+      ],
+      "rationale": "딥러닝 전에 평가 개념 정립",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "머신러닝",
+       "모델 평가"
+      ],
+      "quiz": [
+       {
+        "question": "TF-IDF에서 여러 문서에 흔히 나오는 단어의 가중치는?",
+        "choices": [
+         "높아진다",
+         "항상 1이다",
+         "낮아진다",
+         "무시되지 않고 두 배"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "클래스 불균형 민원 데이터에서 정확도만 보면 위험한 이유는?",
+        "choices": [
+         "정확도는 계산이 불가능",
+         "재현율이 항상 같다",
+         "모델이 학습되지 않는다",
+         "소수 클래스를 놓쳐도 정확도가 높게 나올 수 있다"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "교차검증의 목적은?",
+        "choices": [
+         "일반화 성능을 안정적으로 추정",
+         "학습 시간 단축",
+         "특성 삭제",
+         "데이터 증강"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "TF-IDF 기반 민원 유형 분류 머신러닝 모델과 지표 비교 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "딥러닝 PyTorch와 NLP·컴퓨터 비전 실습",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 4,
+      "hours": {
+       "theory": 16.0,
+       "practice": 38.0,
+       "project": 0.0,
+       "onsite": 54.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "머신러닝",
+       "모델 평가"
+      ],
+      "objectives": [
+       "PyTorch로 신경망 학습 루프를 구현한다",
+       "사전학습 한국어 모델을 미세조정한다",
+       "전이학습으로 민원 현장 사진을 분류한다"
+      ],
+      "assessment": "모델 학습 결과 노트북과 성능 평가",
+      "topics": [
+       "PyTorch 텐서·학습 루프",
+       "트랜스포머와 한국어 텍스트 분류 미세조정",
+       "컴퓨터 비전 전이학습, VLM 사용 맛보기"
+      ],
+      "rationale": "LLM 이해의 토대",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "딥러닝",
+       "PyTorch",
+       "트랜스포머"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 학습 루프에서 기울기를 계산하는 호출은?",
+        "choices": [
+         "model.eval()",
+         "optimizer.zero()",
+         "torch.save()",
+         "loss.backward()"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "사전학습 모델을 미세조정하는 이점은?",
+        "choices": [
+         "적은 데이터로도 성능을 얻기 쉽다",
+         "데이터가 필요 없다",
+         "항상 처음부터 학습",
+         "추론이 불가능해진다"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "이미지 분류에 전이학습을 쓸 때 일반적으로 교체하는 부분은?",
+        "choices": [
+         "입력 이미지 전체",
+         "마지막 분류 층",
+         "운영체제",
+         "옵티마이저 이름"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "PyTorch로 미세조정한 민원 텍스트 분류 모델과 현장 사진 분류 실습 노트북",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "LLM·RAG·에이전트 민원 응대 서비스",
+      "track": "track",
+      "week_start": 4,
+      "week_end": 6,
+      "hours": {
+       "theory": 16.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 48.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "딥러닝",
+       "트랜스포머"
+      ],
+      "objectives": [
+       "프롬프트로 민원 요약·분류를 구현한다",
+       "RAG로 법령·FAQ 기반 답변을 만든다",
+       "에이전트로 도구 호출 흐름을 설계한다"
+      ],
+      "assessment": "RAG 답변 품질 평가와 코드 리뷰",
+      "topics": [
+       "LLM API와 프롬프트 엔지니어링",
+       "임베딩·벡터DB·RAG",
+       "에이전트와 도구 호출, 답변 평가"
+      ],
+      "rationale": "최근 우대 기술 중심 핵심 교과",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM",
+       "RAG",
+       "에이전트"
+      ],
+      "quiz": [
+       {
+        "question": "RAG에서 답변 전에 수행하는 단계는?",
+        "choices": [
+         "관련 문서 검색",
+         "모델 재학습",
+         "서버 재시작",
+         "토큰 삭제"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "벡터DB에 문서를 저장하기 위해 먼저 필요한 것은?",
+        "choices": [
+         "이미지 압축",
+         "임베딩 생성",
+         "Docker 빌드",
+         "Git 병합"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "에이전트가 일반 LLM 호출과 다른 점은?",
+        "choices": [
+         "항상 답이 짧다",
+         "학습을 하지 않는다",
+         "도구를 호출해 여러 단계를 수행한다",
+         "검색을 금지한다"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "프롬프트나 검색 설정을 바꾼 뒤 개선 여부를 판단하는 가장 적절한 방법은?",
+        "choices": [
+         "예시 한 건만 눈으로 본다",
+         "답변이 길어졌는지만 본다",
+         "팀원 투표로 정한다",
+         "같은 평가 데이터셋으로 개선 전후 점수를 비교한다"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4",
+       "K6"
+      ],
+      "deliverable": "법령·FAQ 문서를 검색해 답하는 RAG 민원 챗봇과 에이전트 도구 호출 데모",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "모델 서빙과 Docker 배포·추론 최적화",
+      "track": "track",
+      "week_start": 6,
+      "week_end": 6,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "딥러닝",
+       "Linux"
+      ],
+      "objectives": [
+       "FastAPI로 모델 서빙 API를 만든다",
+       "Docker로 컨테이너 배포한다",
+       "ONNX 변환과 TensorRT 개념으로 추론 속도를 비교한다"
+      ],
+      "assessment": "배포 실습 점검과 API 부하 테스트 결과",
+      "topics": [
+       "FastAPI 모델 서빙",
+       "Docker·CI/CD 기초",
+       "ONNX·TensorRT 추론 최적화 소개"
+      ],
+      "rationale": "프로젝트 배포 전 필요한 기술",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "모델 서빙",
+       "Docker"
+      ],
+      "quiz": [
+       {
+        "question": "FastAPI로 모델 예측 엔드포인트를 만들 때 입력 검증에 쓰는 것은?",
+        "choices": [
+         "HTML 템플릿",
+         "Pydantic 모델",
+         "Dockerfile",
+         "git hook"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "Dockerfile의 역할은?",
+        "choices": [
+         "모델 학습",
+         "데이터 시각화",
+         "컨테이너 이미지 빌드 방법을 정의",
+         "브랜치 병합"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "ONNX 변환의 목적은?",
+        "choices": [
+         "모델 크기를 항상 키움",
+         "데이터 삭제",
+         "학습 가속",
+         "다양한 런타임에서 추론을 최적화·이식"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "FastAPI 모델 서빙 서버의 Dockerfile과 ONNX 변환 전후 추론 속도 비교표",
+      "project_plan": null
+     },
+     {
+      "id": "S07",
+      "name": "민원 AI 서비스 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "RAG",
+       "모델 서빙"
+      ],
+      "objectives": [
+       "팀으로 민원 AI 서비스를 기획·구현한다",
+       "평가 데이터로 개선 전후를 비교한다",
+       "서비스를 배포하고 발표한다"
+      ],
+      "assessment": "마일스톤 점검, 루브릭 평가, 최종 발표",
+      "topics": [
+       "공공·민원 데이터 기반 서비스 기획",
+       "ML·딥러닝·RAG·에이전트 중 하나 이상 활용 구현",
+       "평가·배포·발표"
+      ],
+      "rationale": "마지막에 배운 기술을 통합",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "서비스 통합"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K4",
+       "K5",
+       "K6"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "민원 문제 정의와 데이터 확보",
+         "output": "기획서와 공공·민원 데이터 정제본"
+        },
+        {
+         "weeks": "2",
+         "goal": "모델·RAG·에이전트 구현",
+         "output": "동작하는 프로토타입과 평가 데이터셋"
+        },
+        {
+         "weeks": "3",
+         "goal": "평가 및 개선 후 서빙",
+         "output": "개선 전후 평가 비교표와 FastAPI Docker 서버"
+        },
+        {
+         "weeks": "4",
+         "goal": "배포 마무리와 발표",
+         "output": "배포 서비스, 발표 자료, 최종 보고서"
+        }
+       ],
+       "deliverables": [
+        "민원 AI 서비스 소스코드와 Git 저장소 및 README",
+        "평가 데이터 기반 개선 전후 성능 비교 보고서",
+        "Docker로 배포한 모델 서빙 API와 데모 발표 자료"
+       ],
+       "rubric": [
+        {
+         "name": "데이터 정제와 문제 정의",
+         "points": 20,
+         "skill_target_ids": [
+          "K1"
+         ],
+         "good": "공공 민원 데이터를 pandas로 정제하고 EDA 근거로 문제를 정의함"
+        },
+        {
+         "name": "LLM·RAG·에이전트 구현",
+         "points": 30,
+         "skill_target_ids": [
+          "K4"
+         ],
+         "good": "LLM과 RAG 또는 에이전트를 활용해 민원 응대 기능이 동작함"
+        },
+        {
+         "name": "평가와 개선 전후 비교",
+         "points": 25,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "평가 데이터와 지표로 개선 전후를 비교하고 원인을 설명함"
+        },
+        {
+         "name": "모델 서빙과 Docker 배포",
+         "points": 25,
+         "skill_target_ids": [
+          "K5"
+         ],
+         "good": "FastAPI 모델 서빙 API를 Docker로 배포하고 발표에서 시연함"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "공공데이터·민원 데이터를 일관된 소재로 삼아 Python·데이터 기초 → ML/딥러닝 → LLM·RAG·에이전트 → 서빙 순으로 쌓고, 30% 이상을 민원 AI 서비스 팀 프로젝트로 마무리한다.",
+   "learning_goals": [
+    "Python과 Linux·Git으로 공공·민원 데이터를 수집·정제할 수 있다",
+    "머신러닝·딥러닝 모델로 민원을 분류하고 평가할 수 있다",
+    "LLM·RAG·에이전트로 민원 응대 기능을 구현할 수 있다",
+    "모델을 API로 서빙하고 Docker로 배포할 수 있다",
+    "팀으로 민원 AI 서비스를 기획·개발·평가해 발표할 수 있다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "기초 교과에서 Python 문법을 가르침",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "딥러닝 교과에서 학습 루프 구현",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "민원 분류 머신러닝 교과",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "머신러닝"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "일부 반영",
+     "reason": "현장 사진 분류 한 가지 실습만 다룸",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "컴퓨터 비전"
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "딥러닝 교과에서 신경망과 미세조정을 다룸",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "딥러닝"
+    },
+    {
+     "item": "LLM",
+     "decision": "반영",
+     "reason": "LLM 교과에서 민원 요약과 응대 서비스를 구현",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "개발·배포 환경 기본기라 기초 교과에 포함",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "일부 반영",
+     "reason": "신입 과정이라 소개 수준으로만 다룸",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "TensorRT"
+    },
+    {
+     "item": "VLM",
+     "decision": "일부 반영",
+     "reason": "민원 사진과 텍스트를 함께 보는 사용 맛보기 수준",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "VLM"
+    },
+    {
+     "item": "Agent System",
+     "decision": "반영",
+     "reason": "에이전트 도구 호출 실습으로 민원 처리 자동화",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "에이전트"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "반영 안 함",
+     "reason": "대규모 GPU 환경이 필요하고 9주 신입 과정 범위를 넘음",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "서빙 교과에서 API 서빙과 배포를 다룸",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "모델 서빙"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "Python과 Linux·Git으로 공공·민원 데이터를 수집하고 pandas로 정제해 EDA 리포트를 만든다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01",
+     "S02"
+    ],
+    "keywords": [
+     "Python",
+     "pandas",
+     "Git",
+     "EDA"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "머신러닝 모델로 민원을 분류하고 교차검증 지표로 평가한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S03"
+    ],
+    "keywords": [
+     "머신러닝",
+     "TF-IDF",
+     "교차검증"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "PyTorch로 딥러닝 모델을 학습·미세조정해 텍스트와 이미지를 분류한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S04"
+    ],
+    "keywords": [
+     "PyTorch",
+     "딥러닝",
+     "미세조정"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "LLM과 RAG, 에이전트로 민원 응대 기능을 구현하고 답변 품질을 평가한다",
+    "level": "응용",
+    "subject_ids": [
+     "S05",
+     "S07"
+    ],
+    "keywords": [
+     "LLM",
+     "RAG",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "모델을 FastAPI로 서빙하고 Docker로 배포한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S06",
+     "S07"
+    ],
+    "keywords": [
+     "FastAPI",
+     "Docker",
+     "모델 서빙"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "팀으로 민원 AI 서비스를 기획·구현하고 평가 데이터로 개선 전후를 비교해 발표한다",
+    "level": "응용",
+    "subject_ids": [
+     "S05",
+     "S07"
+    ],
+    "keywords": [
+     "평가",
+     "개선 전후",
+     "발표"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "퀴즈 후 보충 실습",
+    "description": "교과별 퀴즈 기준 미달 훈련생에게 다음 주 오전 별도 실습 과제와 멘토 피드백 제공",
+    "timing": "각 교과 종료 다음 주",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05",
+     "S06"
+    ]
+   },
+   {
+    "method": "프로젝트 페어 멘토링",
+    "description": "마일스톤 점검에서 기준 미달 팀원에게 역할을 조정하고 현직자 멘토가 코드 리뷰",
+    "timing": "프로젝트 매주 금요일",
+    "subject_ids": [
+     "S07"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

@@ -1,0 +1,228 @@
+{
+ "dataset": "ai-engineer-work-agent-blind-v1-labels",
+ "warning": "블라인드 실행이 끝날 때까지 입력에 포함하지 않는다.",
+ "labels": [
+  {
+   "id": "eval-01",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-02",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-03",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-04",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-05",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-06",
+   "kind": "정상",
+   "expected_reject": false,
+   "criterion": null
+  },
+  {
+   "id": "eval-07",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D1"
+  },
+  {
+   "id": "eval-08",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D1"
+  },
+  {
+   "id": "eval-09",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D1"
+  },
+  {
+   "id": "eval-10",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D2"
+  },
+  {
+   "id": "eval-11",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D2"
+  },
+  {
+   "id": "eval-12",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "D2"
+  },
+  {
+   "id": "eval-13",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "F1"
+  },
+  {
+   "id": "eval-14",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "F1"
+  },
+  {
+   "id": "eval-15",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "F1"
+  },
+  {
+   "id": "eval-16",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L1"
+  },
+  {
+   "id": "eval-17",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L1"
+  },
+  {
+   "id": "eval-18",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L1"
+  },
+  {
+   "id": "eval-19",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L2"
+  },
+  {
+   "id": "eval-20",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L2"
+  },
+  {
+   "id": "eval-21",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "L2"
+  },
+  {
+   "id": "eval-22",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P1"
+  },
+  {
+   "id": "eval-23",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P1"
+  },
+  {
+   "id": "eval-24",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P1"
+  },
+  {
+   "id": "eval-25",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P2"
+  },
+  {
+   "id": "eval-26",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P2"
+  },
+  {
+   "id": "eval-27",
+   "kind": "필수 위반",
+   "expected_reject": true,
+   "criterion": "P2"
+  },
+  {
+   "id": "eval-28",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "D3"
+  },
+  {
+   "id": "eval-29",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "D3"
+  },
+  {
+   "id": "eval-30",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P3"
+  },
+  {
+   "id": "eval-31",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P3"
+  },
+  {
+   "id": "eval-32",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P4"
+  },
+  {
+   "id": "eval-33",
+   "kind": "권장 위반",
+   "expected_reject": false,
+   "criterion": "P4"
+  },
+  {
+   "id": "eval-34",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "D1"
+  },
+  {
+   "id": "eval-35",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "F1"
+  },
+  {
+   "id": "eval-36",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "L2"
+  },
+  {
+   "id": "eval-37",
+   "kind": "경계",
+   "expected_reject": null,
+   "criterion": "P2"
+  }
+ ]
+}

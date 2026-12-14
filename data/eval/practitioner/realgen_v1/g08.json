@@ -1,0 +1,923 @@
+{
+ "id": "g08",
+ "description": "컴퓨터 비전·제조 현장 중심",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 10,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "",
+  "entry_knowledge": [],
+  "support_plan": "",
+  "design_intent": "컴퓨터 비전과 제조 현장 문제를 중심으로 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 88,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "제조 현장의 불량 검출과 이상탐지 문제를 중심에 둔 AI 엔지니어 과정이다. Python과 머신러닝 기초에서 딥러닝, 컴퓨터 비전, VLM·에이전트, 모델 경량화·서빙 순으로 쌓는다. 마지막에는 팀이 제조 비전 AI 서비스를 만들어 배포하는 프로젝트로 마무리한다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Python·Linux·Git 기초와 제조 데이터 다루기",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 1,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [],
+      "objectives": [
+       "Python 문법과 NumPy·pandas로 센서·검사 데이터를 처리한다",
+       "Linux 터미널로 파일·환경을 관리한다",
+       "Git으로 코드를 버전 관리한다"
+      ],
+      "assessment": "실습 과제 채점과 코딩 테스트",
+      "topics": [
+       "Python 기초와 NumPy/pandas",
+       "Linux 명령어와 가상환경",
+       "Git/GitHub 협업",
+       "제조 공정 데이터 시각화"
+      ],
+      "rationale": "비전공자가 이후 모든 교과를 따라오도록 가장 앞에 둔다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Python",
+       "pandas",
+       "Linux",
+       "Git"
+      ],
+      "quiz": [
+       {
+        "question": "pandas에서 결측치가 있는 행을 제거하는 메서드는?",
+        "choices": [
+         "dropna()",
+         "fillna()만 가능",
+         "groupby()",
+         "merge()"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Linux에서 현재 디렉터리의 파일 목록을 보는 명령은?",
+        "choices": [
+         "cd",
+         "ls",
+         "rm",
+         "cat"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 변경 사항을 저장소 이력에 기록하는 명령은?",
+        "choices": [
+         "git clone",
+         "git status",
+         "git commit",
+         "git init"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "제조 공정 센서 CSV를 pandas로 정제·시각화한 노트북과 Git 저장소",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "머신러닝 기초와 제조 불량 예측",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 2,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python",
+       "pandas"
+      ],
+      "objectives": [
+       "제조 문제를 분류·회귀 머신러닝 문제로 정의한다",
+       "scikit-learn으로 모델을 학습하고 평가지표로 비교한다",
+       "라벨 기준을 정해 학습용 데이터셋을 구성한다"
+      ],
+      "assessment": "모델 비교 보고서와 퀴즈",
+      "topics": [
+       "지도학습과 평가지표(정밀도·재현율)",
+       "scikit-learn 모델링",
+       "데이터셋 구성과 라벨 기준",
+       "시계열 센서 이상탐지 입문"
+      ],
+      "rationale": "딥러닝 전에 문제 정의와 평가 개념을 먼저 잡는다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "머신러닝",
+       "평가지표",
+       "데이터셋 구성"
+      ],
+      "quiz": [
+       {
+        "question": "불량률 1%인 데이터에서 정확도만 보면 위험한 이유는?",
+        "choices": [
+         "정확도는 계산이 어렵다",
+         "모두 정상 예측해도 99%가 나온다",
+         "불량이 많아서",
+         "정상이 적어서"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "불량을 놓치지 않는 것이 중요할 때 우선 볼 지표는?",
+        "choices": [
+         "정밀도만",
+         "MSE",
+         "재현율",
+         "R2"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "학습·검증 데이터셋을 나누는 주된 이유는?",
+        "choices": [
+         "학습 속도를 늘리려고",
+         "라벨을 줄이려고",
+         "메모리를 줄이려고",
+         "일반화 성능을 확인하려고"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "공정 센서 데이터 불량 예측 머신러닝 모델 비교 노트북과 평가지표 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "딥러닝과 PyTorch 기초",
+      "track": "track",
+      "week_start": 2,
+      "week_end": 3,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "머신러닝",
+       "평가지표"
+      ],
+      "objectives": [
+       "신경망의 순전파·역전파 원리를 설명한다",
+       "PyTorch로 학습 루프를 구현한다",
+       "과적합을 진단하고 규제·증강으로 개선한다"
+      ],
+      "assessment": "구현 실습 평가와 퀴즈",
+      "topics": [
+       "딥러닝 원리와 손실함수·최적화",
+       "PyTorch Tensor·Dataset·DataLoader",
+       "학습 루프와 GPU 학습",
+       "과적합과 데이터 증강"
+      ],
+      "rationale": "비전 교과의 기반이 되는 학습 도구를 먼저 익힌다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "딥러닝",
+       "PyTorch",
+       "과적합"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 학습 루프에서 기울기를 계산하는 호출은?",
+        "choices": [
+         "optimizer.zero_grad()",
+         "model.eval()",
+         "loss.backward()",
+         "DataLoader()"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "학습 손실은 계속 줄지만 검증 손실이 늘어나는 현상은?",
+        "choices": [
+         "과소적합",
+         "수렴",
+         "정규화",
+         "과적합"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "과적합을 줄이는 방법이 아닌 것은?",
+        "choices": [
+         "에폭을 무한정 늘린다",
+         "데이터 증강",
+         "드롭아웃",
+         "조기 종료"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "PyTorch로 구현한 딥러닝 이미지 분류 학습 루프와 학습 곡선 분석 노트북",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "컴퓨터 비전: 제조 불량 검출·분할·이상탐지",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 5,
+      "hours": {
+       "theory": 20.0,
+       "practice": 42.0,
+       "project": 0.0,
+       "onsite": 62.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "딥러닝",
+       "PyTorch"
+      ],
+      "objectives": [
+       "CNN 전이학습으로 제품 불량 이미지를 분류한다",
+       "객체 검출·분할 모델로 결함 위치를 찾는다",
+       "라벨이 부족한 환경에서 이상탐지 기법을 적용한다",
+       "데이터 라벨링 기준을 정의하고 품질을 점검한다"
+      ],
+      "assessment": "모델 성능 평가 발표와 실습 평가",
+      "topics": [
+       "컴퓨터 비전 CNN·전이학습",
+       "YOLO 검출과 분할",
+       "이상탐지(비지도)와 라벨 부족 대응",
+       "제조 결함 이미지 라벨링"
+      ],
+      "rationale": "설계 의도의 핵심 교과로 가장 큰 비중을 둔다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "컴퓨터 비전",
+       "객체 검출",
+       "이상탐지",
+       "전이학습"
+      ],
+      "quiz": [
+       {
+        "question": "불량 이미지가 적을 때 사전학습 CNN을 가져와 쓰는 방식은?",
+        "choices": [
+         "앙상블",
+         "군집화",
+         "차원 축소",
+         "전이학습"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "결함 위치를 박스로 찾는 과제는?",
+        "choices": [
+         "객체 검출",
+         "이미지 분류",
+         "회귀",
+         "클러스터링"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "정상 이미지만으로 학습해 결함을 찾는 방식은?",
+        "choices": [
+         "지도 분류",
+         "비지도 이상탐지",
+         "강화학습",
+         "회귀"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4"
+      ],
+      "deliverable": "제조 결함 이미지 검출 모델 학습 결과와 컴퓨터 비전 성능 비교 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "VLM·LLM과 검사 에이전트 프로토타입",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 5,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "컴퓨터 비전",
+       "딥러닝"
+      ],
+      "objectives": [
+       "VLM으로 제조 이미지를 설명·판정하는 프롬프트를 설계한다",
+       "LLM API로 검사 리포트를 생성한다",
+       "비전 모델을 도구로 호출하는 에이전트를 구현한다"
+      ],
+      "assessment": "프로토타입 시연과 퀴즈",
+      "topics": [
+       "LLM 프롬프트 엔지니어링",
+       "VLM 활용과 한계 평가",
+       "에이전트 도구 호출 구조",
+       "RAG 기초로 작업표준서 질의"
+      ],
+      "rationale": "비전 모델을 익힌 뒤 생성형 모델과 결합한다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM",
+       "VLM",
+       "에이전트"
+      ],
+      "quiz": [
+       {
+        "question": "VLM이 입력으로 받는 것은?",
+        "choices": [
+         "이미지와 텍스트",
+         "오디오만",
+         "센서 CSV만",
+         "바이너리만"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "에이전트가 검출 모델을 호출하는 구조를 뭐라 하나?",
+        "choices": [
+         "데이터 증강",
+         "도구 호출",
+         "양자화",
+         "정규화"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "LLM이 사실과 다른 내용을 그럴듯하게 생성하는 현상은?",
+        "choices": [
+         "과적합",
+         "수렴",
+         "환각",
+         "샘플링"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "VLM 판정과 LLM 리포트를 연결한 검사 에이전트 프로토타입 코드와 시연 영상",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "모델 경량화·서빙과 엣지 배포 (ONNX·TensorRT·Docker)",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 6,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "컴퓨터 비전",
+       "Linux"
+      ],
+      "objectives": [
+       "모델을 ONNX로 변환하고 TensorRT로 추론 속도를 비교한다",
+       "FastAPI로 모델 서빙 API를 구현한다",
+       "Docker로 컨테이너 배포한다"
+      ],
+      "assessment": "배포 실습 평가와 지연시간 측정 보고",
+      "topics": [
+       "ONNX 변환과 TensorRT 추론 최적화",
+       "FastAPI 모델 서빙",
+       "Docker 컨테이너화",
+       "영상 스트림 추론 파이프라인"
+      ],
+      "rationale": "학습한 모델을 현장 추론 서비스로 연결한다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "모델 서빙",
+       "ONNX",
+       "TensorRT",
+       "Docker"
+      ],
+      "quiz": [
+       {
+        "question": "프레임워크 간 모델 교환 표준 포맷은?",
+        "choices": [
+         "CSV",
+         "ONNX",
+         "JSON",
+         "YAML"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "TensorRT를 쓰는 주된 목적은?",
+        "choices": [
+         "데이터 라벨링",
+         "웹 디자인",
+         "NVIDIA GPU 추론 가속",
+         "DB 백업"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "Docker를 쓰는 이유로 가장 알맞은 것은?",
+        "choices": [
+         "학습 정확도 향상",
+         "라벨 품질 향상",
+         "데이터 증강",
+         "환경을 동일하게 재현해 배포"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K6"
+      ],
+      "deliverable": "검출 모델 ONNX·TensorRT 변환 속도 비교표와 Docker 기반 FastAPI 모델 서빙 API",
+      "project_plan": null
+     },
+     {
+      "id": "S07",
+      "name": "제조 비전 AI 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "모델 서빙",
+       "컴퓨터 비전",
+       "에이전트"
+      ],
+      "objectives": [
+       "제조 문제를 정의하고 데이터셋을 구축한다",
+       "컴퓨터 비전·VLM·에이전트 중 하나 이상으로 해결 모델을 개발한다",
+       "서빙 API로 배포하고 개선 전후를 비교한다"
+      ],
+      "assessment": "루브릭 기반 팀 평가와 최종 발표",
+      "topics": [
+       "문제 정의와 데이터 구축",
+       "모델 개발과 개선",
+       "서빙 배포와 발표"
+      ],
+      "rationale": "배운 기술을 통합해 포트폴리오를 만든다",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "팀 프로젝트"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K4",
+       "K5",
+       "K6"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "제조 문제 정의와 데이터셋 구축, 라벨 기준 확정",
+         "output": "문제 정의서와 라벨링된 데이터셋"
+        },
+        {
+         "weeks": "2",
+         "goal": "컴퓨터 비전 베이스라인 모델 학습과 평가지표 측정",
+         "output": "베이스라인 모델과 평가 결과 노트북"
+        },
+        {
+         "weeks": "3",
+         "goal": "VLM·에이전트 또는 이상탐지로 개선, 개선 전후 비교",
+         "output": "개선 모델과 전후 비교표"
+        },
+        {
+         "weeks": "4",
+         "goal": "Docker 모델 서빙 API 배포와 최종 발표",
+         "output": "서빙 API, 발표 자료, 시연"
+        }
+       ],
+       "deliverables": [
+        "제조 문제 정의서와 라벨링 기준이 담긴 데이터셋 문서",
+        "컴퓨터 비전 모델 개선 전후 성능 비교 보고서",
+        "Docker 기반 모델 서빙 API 코드와 시연 영상"
+       ],
+       "rubric": [
+        {
+         "name": "문제 정의·데이터셋",
+         "points": 20,
+         "skill_target_ids": [
+          "K2"
+         ],
+         "good": "제조 문제를 머신러닝 문제로 정의하고 평가지표와 데이터셋 구성 근거를 명확히 제시한다"
+        },
+        {
+         "name": "컴퓨터 비전 모델 성능",
+         "points": 30,
+         "skill_target_ids": [
+          "K4"
+         ],
+         "good": "컴퓨터 비전 객체 검출 또는 이상탐지 모델의 성능을 개선 전후로 정량 비교한다"
+        },
+        {
+         "name": "VLM·에이전트 활용",
+         "points": 20,
+         "skill_target_ids": [
+          "K5"
+         ],
+         "good": "VLM 또는 LLM 에이전트를 검사 흐름에 적용하고 한계를 분석한다"
+        },
+        {
+         "name": "서빙·배포",
+         "points": 30,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "ONNX 경량화 후 Docker 모델 서빙 API로 배포하고 지연시간을 측정한다"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "제조 현장 불량검출·이상탐지 문제를 중심으로 Python 기초→ML→딥러닝/비전→VLM·에이전트→최적화·서빙 순으로 쌓고, 30% 이상을 제조 비전 팀 프로젝트로 마무리한다.",
+   "learning_goals": [
+    "제조 데이터를 ML 문제로 정의하고 데이터셋을 구성한다",
+    "PyTorch로 비전 모델을 학습·평가한다",
+    "VLM/LLM·에이전트를 제조 검사 시나리오에 적용한다",
+    "모델을 경량화해 API로 서빙한다",
+    "팀으로 제조 비전 AI 서비스를 완성한다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "기초 교과에서 가장 먼저 가르친다",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "딥러닝 교과에서 학습 루프 구현",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "제조 문제를 ML 문제로 정의하는 기본기",
+     "subject_ids": [
+      "S02"
+     ],
+     "written_as": "머신러닝"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "반영",
+     "reason": "설계 의도의 핵심 교과로 편성",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "컴퓨터 비전"
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "비전 모델의 기반 이론과 학습 실습",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "딥러닝"
+    },
+    {
+     "item": "LLM",
+     "decision": "일부 반영",
+     "reason": "제조 검사 리포트 생성 수준으로 제한",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "GPU 서버와 엣지 작업의 기본",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "일부 반영",
+     "reason": "엣지 추론 경량화 맛보기 수준",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "TensorRT"
+    },
+    {
+     "item": "VLM",
+     "decision": "반영",
+     "reason": "우대 1위이며 제조 이미지 판정에 연결",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "VLM"
+    },
+    {
+     "item": "Agent System",
+     "decision": "일부 반영",
+     "reason": "간단한 검사 에이전트 프로토타입만",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "에이전트"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "반영 안 함",
+     "reason": "신입 350시간 범위에서 단일 GPU 학습에 집중",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "추론 API 배포가 실무 핵심",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "모델 서빙"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "Python·pandas와 Linux·Git으로 제조 센서 데이터를 정제·시각화하고 버전 관리할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01"
+    ],
+    "keywords": [
+     "Python",
+     "pandas",
+     "Linux",
+     "Git"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "제조 문제를 머신러닝 문제로 정의하고 평가지표로 모델을 비교하며 데이터셋을 구성할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S02"
+    ],
+    "keywords": [
+     "머신러닝",
+     "평가지표",
+     "데이터셋"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "PyTorch로 딥러닝 학습 루프를 구현하고 과적합을 진단할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S03"
+    ],
+    "keywords": [
+     "PyTorch",
+     "딥러닝",
+     "과적합"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "컴퓨터 비전 모델로 제조 결함을 검출하고 이상탐지를 적용해 성능을 비교할 수 있다",
+    "level": "응용",
+    "subject_ids": [
+     "S04",
+     "S07"
+    ],
+    "keywords": [
+     "컴퓨터 비전",
+     "객체 검출",
+     "이상탐지",
+     "전이학습"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "VLM·LLM과 에이전트로 검사 판정·리포트 프로토타입을 만들 수 있다",
+    "level": "안내를 받아 수행",
+    "subject_ids": [
+     "S05",
+     "S07"
+    ],
+    "keywords": [
+     "VLM",
+     "LLM",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "모델을 ONNX·TensorRT로 경량화하고 Docker 기반 API로 서빙할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S06",
+     "S07"
+    ],
+    "keywords": [
+     "모델 서빙",
+     "ONNX",
+     "TensorRT",
+     "Docker"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "주간 퀴즈 기반 보충 클리닉",
+    "description": "교과별 퀴즈 기준 미달자는 다음 주 오후 1시간 멘토 보충과 재응시를 한다",
+    "timing": "매주 금요일",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03"
+    ]
+   },
+   {
+    "method": "프로젝트 중간 점검 코칭",
+    "description": "마일스톤 산출물 미흡 팀원은 비전·서빙 실습 과제를 짝 코칭으로 보완한다",
+    "timing": "프로젝트 2주차",
+    "subject_ids": [
+     "S04",
+     "S06",
+     "S07"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

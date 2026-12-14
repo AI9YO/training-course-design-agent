@@ -1,0 +1,1009 @@
+{
+ "id": "g09",
+ "description": "추천·데이터 중심",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 10,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "",
+  "entry_knowledge": [],
+  "support_plan": "",
+  "design_intent": "추천 시스템과 데이터 분석을 중심으로 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 94,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "비전공자도 따라올 수 있도록 Python·데이터 분석 기초를 앞에 두고, 머신러닝, 추천 시스템, 딥러닝 추천, LLM·RAG 활용, 모델 서빙 순으로 쌓았습니다. 추천 시스템과 데이터 분석이라는 설계 의도에 맞춰 해당 교과에 시간을 많이 배정했습니다. 과정은 팀이 기술을 골라 쓰는 추천·분석 서비스 프로젝트로 마무리합니다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Python·Linux·Git 개발환경 기초",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 1,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [],
+      "objectives": [
+       "Python 문법으로 함수와 자료구조를 작성한다",
+       "Linux 터미널로 파일과 환경을 다룬다",
+       "Git으로 코드를 버전 관리한다"
+      ],
+      "assessment": "코딩 실습 평가와 Git 저장소 점검",
+      "topics": [
+       "Python 변수·반복·함수·자료구조",
+       "Linux 명령어와 가상환경",
+       "Git·GitHub 협업"
+      ],
+      "rationale": "비전공자를 위해 가장 앞에 둔다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Python",
+       "Linux",
+       "Git"
+      ],
+      "quiz": [
+       {
+        "question": "Python에서 key-value 쌍을 저장하는 자료구조는?",
+        "choices": [
+         "dict",
+         "list",
+         "tuple",
+         "set"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 변경 내용을 저장소 이력에 기록하는 명령은?",
+        "choices": [
+         "git clone",
+         "git commit",
+         "git status",
+         "git diff"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Linux에서 현재 디렉터리 파일 목록을 보는 명령은?",
+        "choices": [
+         "cd",
+         "pwd",
+         "ls",
+         "rm"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "Python 함수로 만든 영화 평점 집계 스크립트와 Git 저장소",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "데이터 분석과 SQL·시각화",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 2,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python"
+      ],
+      "objectives": [
+       "pandas로 데이터를 정제하고 집계한다",
+       "SQL로 로그 데이터를 조회한다",
+       "시각화로 사용자 행동 패턴을 해석한다"
+      ],
+      "assessment": "EDA 보고서 평가와 SQL 실기",
+      "topics": [
+       "pandas 전처리와 EDA",
+       "SQL 조인·집계",
+       "시각화와 지표 해석(코호트·리텐션)"
+      ],
+      "rationale": "추천의 입력인 사용자 로그를 읽는 능력이 핵심이라 일찍 둔다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "pandas",
+       "EDA",
+       "SQL",
+       "시각화"
+      ],
+      "quiz": [
+       {
+        "question": "pandas에서 그룹별 평균을 구하는 방법은?",
+        "choices": [
+         "merge",
+         "groupby().mean()",
+         "drop",
+         "pivot_table 없이 불가"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "두 테이블을 키로 합치는 SQL 구문은?",
+        "choices": [
+         "LIMIT",
+         "ORDER",
+         "JOIN",
+         "DISTINCT"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "가입 시점별 사용자 잔존을 보는 분석은?",
+        "choices": [
+         "PCA",
+         "선형회귀",
+         "이미지 증강",
+         "코호트·리텐션 분석"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "사용자 구매 로그 EDA 노트북과 SQL 쿼리 모음 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "머신러닝 기초와 모델 평가",
+      "track": "common",
+      "week_start": 2,
+      "week_end": 3,
+      "hours": {
+       "theory": 12.0,
+       "practice": 28.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "pandas",
+       "EDA"
+      ],
+      "objectives": [
+       "지도·비지도 머신러닝 모델을 학습시킨다",
+       "교차검증과 지표로 모델을 평가한다",
+       "특성 공학으로 성능을 개선한다"
+      ],
+      "assessment": "모델 성능 비교 보고서와 퀴즈",
+      "topics": [
+       "scikit-learn 회귀·분류·군집",
+       "교차검증·과적합·평가지표",
+       "특성 공학"
+      ],
+      "rationale": "추천 모델 평가의 기반이다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "머신러닝",
+       "평가지표",
+       "군집"
+      ],
+      "quiz": [
+       {
+        "question": "학습 데이터는 높고 검증 데이터는 낮은 성능일 때 문제는?",
+        "choices": [
+         "과소적합",
+         "데이터 누수 없음",
+         "과적합",
+         "정상"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "클래스 불균형 분류에서 정확도보다 적절한 지표는?",
+        "choices": [
+         "MSE",
+         "R2",
+         "거리",
+         "F1-score"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "교차검증의 목적은?",
+        "choices": [
+         "일반화 성능을 안정적으로 추정",
+         "학습 속도 향상",
+         "특성 삭제",
+         "라벨 생성"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "사용자 이탈 예측 머신러닝 모델 노트북과 지표 비교표",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "추천 시스템 I: 협업 필터링과 행렬 분해",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 5,
+      "hours": {
+       "theory": 16.0,
+       "practice": 38.0,
+       "project": 0.0,
+       "onsite": 54.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "머신러닝",
+       "평가지표",
+       "pandas"
+      ],
+      "objectives": [
+       "콘텐츠 기반·협업 필터링 추천을 구현한다",
+       "행렬 분해로 잠재 요인 추천을 만든다",
+       "Precision@K·NDCG 등 추천 지표로 평가한다"
+      ],
+      "assessment": "추천 모델 구현 실기와 지표 보고서",
+      "topics": [
+       "콘텐츠 기반·협업 필터링",
+       "행렬 분해(SVD, ALS)",
+       "추천 평가지표와 콜드스타트"
+      ],
+      "rationale": "설계 의도의 핵심 교과.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "협업 필터링",
+       "행렬 분해",
+       "추천 평가지표",
+       "콜드스타트"
+      ],
+      "quiz": [
+       {
+        "question": "신규 사용자에게 이력이 없어 추천하기 어려운 문제는?",
+        "choices": [
+         "과적합",
+         "정규화",
+         "차원 축소",
+         "콜드스타트"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "행렬 분해가 학습하는 것은?",
+        "choices": [
+         "사용자·아이템 잠재 요인",
+         "이미지 특징",
+         "SQL 인덱스",
+         "토큰"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "추천 순위의 품질을 위치까지 반영해 평가하는 지표는?",
+        "choices": [
+         "RMSE만",
+         "NDCG",
+         "정확도",
+         "분산"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "MovieLens 협업 필터링·행렬 분해 추천기와 NDCG 평가 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "딥러닝과 PyTorch 추천 모델",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 5,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "행렬 분해",
+       "추천 평가지표"
+      ],
+      "objectives": [
+       "PyTorch로 신경망을 학습시킨다",
+       "임베딩 기반 딥러닝 추천 모델을 구현한다",
+       "학습 결과를 기존 추천과 비교한다"
+      ],
+      "assessment": "모델 구현 실기와 비교 보고서",
+      "topics": [
+       "PyTorch 텐서·역전파·학습 루프",
+       "임베딩과 Neural CF",
+       "두 타워 모델과 후보 생성"
+      ],
+      "rationale": "행렬 분해를 이해한 뒤 신경망으로 확장한다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "딥러닝",
+       "PyTorch",
+       "임베딩"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch에서 기울기를 계산하는 호출은?",
+        "choices": [
+         "loss.backward()",
+         "model.eval()",
+         "optimizer.load()",
+         "tensor.sum()"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "임베딩 층의 역할은?",
+        "choices": [
+         "이미지 확대",
+         "ID를 밀집 벡터로 변환",
+         "데이터 삭제",
+         "SQL 실행"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "매 배치마다 기울기를 0으로 초기화하는 이유는?",
+        "choices": [
+         "속도 감소",
+         "정확도 하락",
+         "누적 방지",
+         "데이터 섞기"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4"
+      ],
+      "deliverable": "PyTorch Neural CF 추천 모델 코드와 행렬 분해 대비 성능 비교표",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "LLM·RAG 활용 추천과 에이전트 맛보기",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 6,
+      "hours": {
+       "theory": 8.0,
+       "practice": 16.0,
+       "project": 0.0,
+       "onsite": 24.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "임베딩",
+       "Python"
+      ],
+      "objectives": [
+       "LLM API로 추천 이유 설명을 생성한다",
+       "RAG로 상품·콘텐츠 검색 추천을 만든다",
+       "추천기를 도구로 호출하는 에이전트를 구성한다"
+      ],
+      "assessment": "RAG 추천 데모 시연과 코드 리뷰",
+      "topics": [
+       "LLM API와 프롬프트",
+       "임베딩 검색과 RAG",
+       "에이전트 도구 호출"
+      ],
+      "rationale": "임베딩 개념 이후 LLM 활용을 붙인다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM",
+       "RAG",
+       "에이전트"
+      ],
+      "quiz": [
+       {
+        "question": "RAG의 핵심 흐름은?",
+        "choices": [
+         "이미지 생성",
+         "검색한 문서를 LLM 프롬프트에 넣어 답변",
+         "모델 압축",
+         "SQL 튜닝"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "문서 검색에 쓰는 벡터는?",
+        "choices": [
+         "로그",
+         "쿠키",
+         "임베딩",
+         "포트"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "에이전트가 추천기를 사용하는 방식은?",
+        "choices": [
+         "파일 삭제",
+         "GPU 교체",
+         "모델 폐기",
+         "도구 호출"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "RAG 기반 상품 추천 챗봇과 에이전트 도구 호출 데모",
+      "project_plan": null
+     },
+     {
+      "id": "S07",
+      "name": "모델 서빙과 배포(Docker·API)",
+      "track": "track",
+      "week_start": 6,
+      "week_end": 6,
+      "hours": {
+       "theory": 4.0,
+       "practice": 12.0,
+       "project": 0.0,
+       "onsite": 16.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Linux",
+       "PyTorch"
+      ],
+      "objectives": [
+       "FastAPI로 추천 모델 서빙 API를 만든다",
+       "Docker로 컨테이너화한다",
+       "A/B 테스트와 로그 모니터링 방법을 설명한다"
+      ],
+      "assessment": "배포 실습 점검",
+      "topics": [
+       "FastAPI 모델 서빙",
+       "Docker 배포",
+       "A/B 테스트와 모니터링"
+      ],
+      "rationale": "프로젝트 배포 전에 필요한 기술이다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "모델 서빙",
+       "Docker",
+       "A/B 테스트"
+      ],
+      "quiz": [
+       {
+        "question": "FastAPI로 모델 서빙 시 요청을 받는 단위는?",
+        "choices": [
+         "컬럼",
+         "커밋",
+         "엔드포인트",
+         "에폭"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "Docker 이미지를 만드는 파일은?",
+        "choices": [
+         "README",
+         "setup.cfg만",
+         "notebook",
+         "Dockerfile"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "추천 알고리즘 개선 전후를 사용자 그룹으로 나눠 지표로 비교하는 방법은?",
+        "choices": [
+         "A/B 테스트",
+         "교차검증",
+         "PCA",
+         "정규화"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K7"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K6",
+       "K7"
+      ],
+      "deliverable": "Docker로 배포한 FastAPI 추천 모델 서빙 API와 호출 문서",
+      "project_plan": null
+     },
+     {
+      "id": "S08",
+      "name": "추천·데이터 분석 기반 AI 서비스 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "모델 서빙",
+       "RAG",
+       "추천 평가지표"
+      ],
+      "objectives": [
+       "팀이 선택한 데이터로 문제를 정의한다",
+       "추천·ML·RAG 중 하나 이상으로 서비스를 구현한다",
+       "평가 지표로 개선 전후를 비교하고 배포한다"
+      ],
+      "assessment": "마일스톤 점검과 루브릭 발표 평가",
+      "topics": [
+       "문제 정의와 데이터 분석",
+       "모델 개발과 평가",
+       "서비스 배포와 발표"
+      ],
+      "rationale": "전체를 통합하는 프로젝트.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "프로젝트"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K6",
+       "K7"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "문제 정의와 데이터 분석",
+         "output": "문제 정의서와 EDA 노트북"
+        },
+        {
+         "weeks": "2",
+         "goal": "베이스라인 추천·ML 모델 구현",
+         "output": "베이스라인 모델 코드와 평가 지표 결과"
+        },
+        {
+         "weeks": "3",
+         "goal": "모델 개선과 서빙 API 구현",
+         "output": "개선 모델과 Docker FastAPI 모델 서빙 API"
+        },
+        {
+         "weeks": "4",
+         "goal": "개선 전후 비교와 최종 발표",
+         "output": "최종 보고서, 배포 데모, 발표 자료"
+        }
+       ],
+       "deliverables": [
+        "문제 정의서와 데이터 분석 EDA 노트북",
+        "추천 모델 코드와 개선 전후 평가 지표 비교 보고서",
+        "Docker FastAPI로 배포한 모델 서빙 API와 발표 데모"
+       ],
+       "rubric": [
+        {
+         "name": "데이터 분석과 문제 정의",
+         "points": 20,
+         "skill_target_ids": [
+          "K1"
+         ],
+         "good": "pandas와 SQL로 데이터를 분석해 시각화하고 문제를 명확히 정의함"
+        },
+        {
+         "name": "모델 구현과 추천 평가",
+         "points": 30,
+         "skill_target_ids": [
+          "K7"
+         ],
+         "good": "선택한 추천 기술로 평가 지표를 계산하고 개선 전후를 비교함"
+        },
+        {
+         "name": "모델 서빙 배포",
+         "points": 25,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "Docker와 FastAPI로 모델 서빙 API를 배포하고 호출 문서를 제공함"
+        },
+        {
+         "name": "발표와 협업",
+         "points": 25,
+         "skill_target_ids": [
+          "K7"
+         ],
+         "good": "프로젝트 결과와 평가 근거를 설명하고 Git으로 협업한 이력을 제시함"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "비전공자도 따라오도록 Python·데이터 분석 기초를 앞에 두고, 머신러닝→추천 시스템→딥러닝 추천/LLM 활용→서빙 순으로 쌓아 추천 서비스 팀 프로젝트로 마무리한다.",
+   "learning_goals": [
+    "Python과 pandas로 데이터를 분석하고 시각화한다",
+    "머신러닝 모델을 만들고 지표로 평가한다",
+    "협업필터링·행렬분해·딥러닝 추천 모델을 구현하고 비교한다",
+    "추천 모델을 API로 서빙하고 팀 프로젝트로 완성한다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "모든 교과의 기본 도구라 앞에 둔다",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "딥러닝 추천 모델 구현에 사용한다",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "추천과 분석의 기반이 되는 교과다",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "머신러닝"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "반영 안 함",
+     "reason": "설계 의도가 추천 시스템과 데이터 분석 중심이고 350시간이라 영상 분야는 다루지 않는다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "신경망 추천 모델의 기초로 필요하다",
+     "subject_ids": [
+      "S05"
+     ],
+     "written_as": "딥러닝"
+    },
+    {
+     "item": "LLM",
+     "decision": "일부 반영",
+     "reason": "RAG 활용 수준으로만 다룬다",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "배포 실습의 기본기로 필요하다",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "반영 안 함",
+     "reason": "GPU 추론 최적화는 신입 기초 범위와 추천 중심 의도를 벗어난다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "VLM",
+     "decision": "반영 안 함",
+     "reason": "비전-언어 모델은 추천·분석 중심 과정과 거리가 멀고 시간이 부족하다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Agent System",
+     "decision": "일부 반영",
+     "reason": "도구 호출 맛보기 수준으로 다룬다",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "에이전트"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "반영 안 함",
+     "reason": "대규모 학습 인프라는 신입·비전공자 대상 단기 과정 범위를 넘는다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "추천 모델 API 배포 경험이 필요하다",
+     "subject_ids": [
+      "S07"
+     ],
+     "written_as": "모델 서빙"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "Python과 SQL, pandas로 로그 데이터를 정제·분석하고 시각화한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01",
+     "S02"
+    ],
+    "keywords": [
+     "Python",
+     "pandas",
+     "SQL",
+     "시각화"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "머신러닝 모델을 학습하고 평가지표로 비교한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S03"
+    ],
+    "keywords": [
+     "머신러닝",
+     "평가지표",
+     "교차검증"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "협업 필터링과 행렬 분해 추천기를 구현하고 NDCG 등 추천 지표로 평가한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S04"
+    ],
+    "keywords": [
+     "협업 필터링",
+     "행렬 분해",
+     "NDCG"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "PyTorch로 임베딩 기반 딥러닝 추천 모델을 구현한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S05"
+    ],
+    "keywords": [
+     "PyTorch",
+     "딥러닝",
+     "임베딩"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "RAG와 에이전트로 LLM 기반 추천 기능을 구성한다",
+    "level": "안내를 받아 수행",
+    "subject_ids": [
+     "S06"
+    ],
+    "keywords": [
+     "LLM",
+     "RAG",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "추천 모델을 Docker와 FastAPI로 서빙한다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S07",
+     "S08"
+    ],
+    "keywords": [
+     "모델 서빙",
+     "Docker",
+     "FastAPI"
+    ]
+   },
+   {
+    "id": "K7",
+    "text": "팀이 고른 기술로 추천·분석 서비스를 개발하고 개선 전후를 지표로 비교한다",
+    "level": "응용",
+    "subject_ids": [
+     "S07",
+     "S08"
+    ],
+    "keywords": [
+     "추천",
+     "개선 전후",
+     "평가",
+     "프로젝트"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "주간 퀴즈 후 보충 실습",
+    "description": "퀴즈에서 기준 미달인 훈련생은 해당 교과 실습 노트북을 멘토와 함께 다시 풀고 재평가한다.",
+    "timing": "매주 금요일 오후",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03",
+     "S04",
+     "S05"
+    ]
+   },
+   {
+    "method": "프로젝트 코드 리뷰",
+    "description": "마일스톤마다 멘토가 코드와 지표를 검토해 부족한 숙련목표를 1:1로 보완한다.",
+    "timing": "프로젝트 주차별 마감 후",
+    "subject_ids": [
+     "S08"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

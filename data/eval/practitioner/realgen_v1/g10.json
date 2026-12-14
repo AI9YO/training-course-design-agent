@@ -1,0 +1,1008 @@
+{
+ "id": "g10",
+ "description": "MLOps·모델 운영 중심, 비전공 20%",
+ "conditions": {
+  "course_name": "ai 엔지니어 과정",
+  "target_job": "ai 엔지니어",
+  "total_hours": 350,
+  "months": 3.0,
+  "days_per_week": 5,
+  "daily_hours": 8.0,
+  "start_date": null,
+  "class_size": null,
+  "job_code": null,
+  "min_project_ratio": 0.3,
+  "target": "만 34세 이하 미취업 청년",
+  "non_major_ratio": 20,
+  "purpose": "",
+  "track": "",
+  "required_subjects": [],
+  "selection": "",
+  "entry_knowledge": [],
+  "support_plan": "",
+  "design_intent": "모델 배포와 운영(MLOps)을 중심으로 짠다."
+ },
+ "finished": true,
+ "stop_reason": "",
+ "seconds": 88,
+ "code_fail_count": 0,
+ "curriculum": {
+  "title": "ai 엔지니어 과정",
+  "summary": "Python·머신러닝·딥러닝 기초를 앞쪽에 압축해 비전공자도 따라오게 하고, 이어 Docker 서빙, CI/CD와 MLflow, LLM 서비스, 모니터링과 재학습까지 MLOps 중심 교과를 쌓았다. 마지막은 팀이 모델을 골라 서빙·자동화·모니터링 파이프라인을 완성하는 프로젝트로 마무리한다.",
+  "courses": [
+   {
+    "name": "ai 엔지니어 과정",
+    "job_code": null,
+    "start_date": null,
+    "end_date": null,
+    "days_per_week": 5,
+    "daily_hours": 8.0,
+    "class_size": null,
+    "subjects": [
+     {
+      "id": "S01",
+      "name": "Python·Linux·Git 개발환경 기초",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 1,
+      "hours": {
+       "theory": 8.0,
+       "practice": 16.0,
+       "project": 0.0,
+       "onsite": 24.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [],
+      "objectives": [
+       "Python 문법과 함수·클래스로 데이터 처리 스크립트를 작성한다",
+       "Linux 터미널로 파일·프로세스를 다루고 가상환경을 구성한다",
+       "Git으로 브랜치 협업과 PR을 수행한다"
+      ],
+      "assessment": "주차 말 코딩 테스트와 Git 협업 실습 평가",
+      "topics": [
+       "Python 기본 문법과 NumPy·Pandas",
+       "Linux 셸 명령과 가상환경",
+       "Git 브랜치·PR 협업"
+      ],
+      "rationale": "비전공자를 위해 모든 교과의 기본 도구를 맨 앞에 둔다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Python",
+       "Pandas",
+       "Linux",
+       "Git"
+      ],
+      "quiz": [
+       {
+        "question": "Pandas에서 결측치가 있는 행을 제거하는 메서드는?",
+        "choices": [
+         "dropna",
+         "fillna",
+         "drop_duplicates",
+         "isna"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Git에서 새 브랜치를 만들고 이동하는 명령은?",
+        "choices": [
+         "git merge",
+         "git checkout -b",
+         "git clone",
+         "git stash"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       },
+       {
+        "question": "Python 가상환경을 쓰는 가장 큰 이유는?",
+        "choices": [
+         "실행 속도 향상",
+         "코드 암호화",
+         "프로젝트별 패키지 의존성 분리",
+         "GPU 사용"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K1"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1"
+      ],
+      "deliverable": "Pandas로 공개 데이터를 정리하는 Python 스크립트와 Git 저장소",
+      "project_plan": null
+     },
+     {
+      "id": "S02",
+      "name": "머신러닝 모델링과 평가",
+      "track": "common",
+      "week_start": 1,
+      "week_end": 2,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Python",
+       "Pandas"
+      ],
+      "objectives": [
+       "데이터를 전처리하고 특징을 만든다",
+       "회귀·분류 머신러닝 모델을 학습한다",
+       "교차검증과 지표로 모델을 평가한다"
+      ],
+      "assessment": "모델 성능 비교 보고서와 퀴즈",
+      "topics": [
+       "전처리와 특징 공학",
+       "scikit-learn 지도학습",
+       "평가 지표와 교차검증"
+      ],
+      "rationale": "배포할 모델을 만드는 기초 단계.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "머신러닝",
+       "전처리",
+       "평가 지표"
+      ],
+      "quiz": [
+       {
+        "question": "클래스 불균형 분류에서 정확도보다 적절한 평가 지표는?",
+        "choices": [
+         "평균 제곱 오차",
+         "F1 점수",
+         "결정계수",
+         "학습률"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "교차검증을 쓰는 주된 이유는?",
+        "choices": [
+         "학습 속도 증가",
+         "데이터 증강",
+         "일반화 성능을 안정적으로 추정",
+         "특징 삭제"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "데이터 누수를 막는 올바른 방법은?",
+        "choices": [
+         "전체 데이터로 스케일링",
+         "테스트 데이터로 튜닝",
+         "타깃을 특징에 포함",
+         "분할 후 학습 데이터로만 스케일러를 fit"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K1",
+       "K2"
+      ],
+      "deliverable": "scikit-learn 분류 모델 학습·평가 노트북과 지표 비교표",
+      "project_plan": null
+     },
+     {
+      "id": "S03",
+      "name": "딥러닝(PyTorch)과 컴퓨터 비전",
+      "track": "common",
+      "week_start": 2,
+      "week_end": 3,
+      "hours": {
+       "theory": 12.0,
+       "practice": 26.0,
+       "project": 0.0,
+       "onsite": 38.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "머신러닝",
+       "평가 지표"
+      ],
+      "objectives": [
+       "PyTorch로 신경망을 구현하고 학습한다",
+       "CNN으로 이미지 분류 모델을 만든다",
+       "학습 곡선으로 과적합을 진단한다"
+      ],
+      "assessment": "이미지 분류 모델 정확도와 코드 리뷰",
+      "topics": [
+       "텐서와 신경망 학습 루프",
+       "CNN과 전이학습",
+       "과적합 진단과 저장 포맷"
+      ],
+      "rationale": "서빙 대상이 되는 딥러닝 모델을 만든다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "딥러닝",
+       "PyTorch",
+       "컴퓨터 비전",
+       "모델 체크포인트"
+      ],
+      "quiz": [
+       {
+        "question": "PyTorch 학습 루프에서 gradient를 초기화하는 호출은?",
+        "choices": [
+         "loss.backward()",
+         "model.eval()",
+         "optimizer.zero_grad()",
+         "optimizer.step()"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "학습 손실은 줄지만 검증 손실이 증가하면 무엇인가?",
+        "choices": [
+         "과소적합",
+         "정상 수렴",
+         "데이터 부족 없음",
+         "과적합"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       },
+       {
+        "question": "전이학습의 장점은?",
+        "choices": [
+         "적은 데이터로 높은 성능",
+         "모델 크기 증가",
+         "라벨 불필요",
+         "GPU 불필요"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K2"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K2"
+      ],
+      "deliverable": "PyTorch 전이학습 이미지 분류 모델 가중치와 학습 곡선 보고서",
+      "project_plan": null
+     },
+     {
+      "id": "S04",
+      "name": "Docker와 모델 서빙 API",
+      "track": "track",
+      "week_start": 3,
+      "week_end": 4,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "PyTorch",
+       "모델 체크포인트",
+       "Linux"
+      ],
+      "objectives": [
+       "Docker 이미지로 모델 실행 환경을 패키징한다",
+       "FastAPI로 모델 서빙 API를 구현한다",
+       "ONNX 변환과 TensorRT로 추론 속도를 비교한다"
+      ],
+      "assessment": "컨테이너 실행 시연과 지연시간 측정 평가",
+      "topics": [
+       "Docker 이미지와 컨테이너",
+       "FastAPI 모델 서빙과 부하 테스트",
+       "ONNX 변환과 TensorRT 추론 최적화 소개"
+      ],
+      "rationale": "MLOps의 첫 단계인 패키징과 서빙.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "Docker",
+       "모델 서빙",
+       "FastAPI",
+       "ONNX",
+       "추론 최적화"
+      ],
+      "quiz": [
+       {
+        "question": "Docker 이미지와 컨테이너의 관계는?",
+        "choices": [
+         "같은 것이다",
+         "컨테이너가 이미지를 만든다",
+         "이미지는 실행 중 프로세스",
+         "이미지는 실행 템플릿, 컨테이너는 실행 인스턴스"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "서빙 시 모델을 요청마다 로드하지 않고 시작 시 한 번 로드하는 이유는?",
+        "choices": [
+         "지연시간 감소",
+         "정확도 향상",
+         "보안 강화",
+         "용량 감소"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       },
+       {
+        "question": "ONNX 변환의 목적은?",
+        "choices": [
+         "학습 속도 향상",
+         "프레임워크 독립적 추론과 최적화",
+         "데이터 정제",
+         "라벨링"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K3"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K3"
+      ],
+      "deliverable": "이미지 분류 모델의 FastAPI Dockerfile 서빙 코드와 지연시간 측정표",
+      "project_plan": null
+     },
+     {
+      "id": "S05",
+      "name": "MLOps 파이프라인과 CI/CD",
+      "track": "track",
+      "week_start": 4,
+      "week_end": 5,
+      "hours": {
+       "theory": 8.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "Docker",
+       "모델 서빙",
+       "Git"
+      ],
+      "objectives": [
+       "MLflow로 실험과 모델 버전을 추적한다",
+       "GitHub Actions로 테스트·빌드·배포를 자동화한다",
+       "클라우드와 Kubernetes에 모델을 배포한다"
+      ],
+      "assessment": "파이프라인 자동 실행 시연과 체크리스트 평가",
+      "topics": [
+       "MLflow 실험 추적과 모델 레지스트리",
+       "GitHub Actions CI/CD",
+       "클라우드 배포와 Kubernetes 기초"
+      ],
+      "rationale": "설계 의도의 중심인 자동화 파이프라인.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "MLflow",
+       "CI/CD",
+       "Kubernetes",
+       "모델 레지스트리"
+      ],
+      "quiz": [
+       {
+        "question": "MLflow 추적이 해결하는 문제는?",
+        "choices": [
+         "실험 파라미터·지표의 재현 가능한 기록",
+         "GPU 부족",
+         "데이터 라벨링",
+         "네트워크 지연"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "CI/CD에서 CI의 핵심 활동은?",
+        "choices": [
+         "수동 배포",
+         "커밋마다 자동 테스트와 빌드",
+         "서버 증설",
+         "데이터 수집"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       },
+       {
+        "question": "모델 레지스트리의 역할은?",
+        "choices": [
+         "데이터 저장",
+         "코드 포맷팅",
+         "모델 버전과 단계 관리",
+         "로그 삭제"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K4"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K4"
+      ],
+      "deliverable": "MLflow 추적과 GitHub Actions CI/CD 워크플로 파일이 포함된 학습·배포 파이프라인 저장소",
+      "project_plan": null
+     },
+     {
+      "id": "S06",
+      "name": "LLM 서비스 배포와 에이전트 맛보기",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 5,
+      "hours": {
+       "theory": 8.0,
+       "practice": 24.0,
+       "project": 0.0,
+       "onsite": 32.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "FastAPI",
+       "Docker"
+      ],
+      "objectives": [
+       "LLM API로 프롬프트 기반 기능과 RAG를 구현한다",
+       "도구 호출 에이전트를 간단히 구현한다",
+       "LLM 서비스의 비용·지연을 측정한다"
+      ],
+      "assessment": "RAG 챗봇 시연과 비용·지연 측정 보고",
+      "topics": [
+       "LLM API와 프롬프트 엔지니어링",
+       "RAG와 벡터DB",
+       "도구 호출 에이전트와 LLM 서빙 비용 관리"
+      ],
+      "rationale": "LLM 서비스도 서빙·운영 관점으로 다룬다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "LLM",
+       "RAG",
+       "에이전트",
+       "프롬프트 엔지니어링"
+      ],
+      "quiz": [
+       {
+        "question": "RAG의 핵심 구조는?",
+        "choices": [
+         "모델 전체 재학습",
+         "검색한 문서를 프롬프트에 넣어 답 생성",
+         "이미지 생성",
+         "데이터 삭제"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "LLM 서비스 비용을 줄이는 방법은?",
+        "choices": [
+         "온도 올리기",
+         "응답 늘리기",
+         "프롬프트 길이 축소와 캐싱",
+         "로그 끄기"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       },
+       {
+        "question": "도구 호출 에이전트에서 모델이 하는 일은?",
+        "choices": [
+         "도구 코드 컴파일",
+         "DB 백업",
+         "GPU 할당",
+         "어떤 도구를 어떤 인자로 호출할지 결정"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K5"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K5"
+      ],
+      "deliverable": "RAG와 도구 호출 에이전트를 포함한 LLM API 챗봇 서비스와 비용·지연 측정표",
+      "project_plan": null
+     },
+     {
+      "id": "S07",
+      "name": "모델 모니터링과 운영 자동화",
+      "track": "track",
+      "week_start": 5,
+      "week_end": 6,
+      "hours": {
+       "theory": 8.0,
+       "practice": 32.0,
+       "project": 0.0,
+       "onsite": 40.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "CI/CD",
+       "모델 서빙"
+      ],
+      "objectives": [
+       "Prometheus·Grafana로 서빙 지표를 수집해 대시보드를 만든다",
+       "데이터 드리프트를 탐지한다",
+       "드리프트 시 재학습을 트리거하는 흐름을 설계한다"
+      ],
+      "assessment": "대시보드 시연과 장애 대응 시나리오 평가",
+      "topics": [
+       "Prometheus·Grafana 모니터링",
+       "데이터 드리프트 탐지",
+       "재학습 트리거와 롤백 전략"
+      ],
+      "rationale": "배포 이후 운영 단계를 마지막 이론 교과로 둔다.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "모니터링",
+       "드리프트",
+       "재학습"
+      ],
+      "quiz": [
+       {
+        "question": "데이터 드리프트란?",
+        "choices": [
+         "학습률 변화",
+         "코드 버그",
+         "운영 입력 분포가 학습 때와 달라지는 현상",
+         "서버 장애"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "Prometheus의 역할은?",
+        "choices": [
+         "모델 학습",
+         "이미지 빌드",
+         "코드 리뷰",
+         "지표 수집과 저장"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       },
+       {
+        "question": "재학습 트리거의 적절한 조건은?",
+        "choices": [
+         "드리프트 지표가 임계값 초과",
+         "매 분마다",
+         "코드 커밋 시만",
+         "서버 재부팅"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "skill_target_ids": [
+         "K6"
+        ]
+       }
+      ],
+      "skill_target_ids": [
+       "K6"
+      ],
+      "deliverable": "Grafana 모니터링 대시보드와 드리프트 탐지 재학습 트리거 설계서",
+      "project_plan": null
+     },
+     {
+      "id": "S08",
+      "name": "MLOps 팀 프로젝트",
+      "track": "capstone",
+      "week_start": 6,
+      "week_end": 9,
+      "hours": {
+       "theory": 0.0,
+       "practice": 0.0,
+       "project": 112.0,
+       "onsite": 112.0,
+       "remote_live": 0.0,
+       "remote_async": 0.0
+      },
+      "instructor_type": "현직자",
+      "prerequisites": [
+       "모니터링",
+       "CI/CD",
+       "MLflow"
+      ],
+      "objectives": [
+       "팀이 고른 ML·딥러닝·LLM 모델의 서빙 파이프라인을 구축한다",
+       "CI/CD와 모니터링을 포함한 운영 환경을 완성한다",
+       "결과를 발표하고 개선 전후를 비교한다"
+      ],
+      "assessment": "마일스톤 점검과 최종 발표 루브릭 평가",
+      "topics": [
+       "문제 정의와 모델 개발",
+       "컨테이너·CI/CD·모니터링 구축",
+       "발표와 회고"
+      ],
+      "rationale": "배운 기술을 통합하는 30% 이상 프로젝트.",
+      "compliance_notes": [],
+      "predicted": {},
+      "observed": null,
+      "concepts_taught": [
+       "MLOps 통합"
+      ],
+      "quiz": [],
+      "skill_target_ids": [
+       "K4",
+       "K6"
+      ],
+      "deliverable": "",
+      "project_plan": {
+       "milestones": [
+        {
+         "weeks": "1",
+         "goal": "문제 정의와 모델 선정, 데이터 준비",
+         "output": "기획서와 베이스라인 모델 노트북"
+        },
+        {
+         "weeks": "2",
+         "goal": "MLflow 실험 추적과 모델 서빙 구현",
+         "output": "Docker FastAPI 서빙 코드와 MLflow 실험 기록"
+        },
+        {
+         "weeks": "3",
+         "goal": "CI/CD 파이프라인과 모니터링 구축",
+         "output": "GitHub Actions 워크플로와 Grafana 대시보드"
+        },
+        {
+         "weeks": "4",
+         "goal": "드리프트 대응 시연과 개선 전후 비교, 최종 발표",
+         "output": "최종 발표 자료와 개선 전후 비교 보고서"
+        }
+       ],
+       "deliverables": [
+        "MLflow 실험 기록이 담긴 모델 학습 코드와 평가 보고서",
+        "Docker 컨테이너와 CI/CD 워크플로로 배포된 모델 서빙 API",
+        "Grafana 모니터링 대시보드와 드리프트 대응 개선 전후 비교 보고서"
+       ],
+       "rubric": [
+        {
+         "name": "파이프라인 자동화(CI/CD·MLflow)",
+         "points": 30,
+         "skill_target_ids": [
+          "K4"
+         ],
+         "good": "MLflow 실험 추적과 CI/CD 파이프라인이 커밋부터 배포까지 자동으로 동작한다"
+        },
+        {
+         "name": "모니터링과 재학습 대응",
+         "points": 30,
+         "skill_target_ids": [
+          "K6"
+         ],
+         "good": "모니터링 대시보드로 드리프트를 탐지하고 재학습 흐름을 시연한다"
+        },
+        {
+         "name": "서빙 완성도와 개선 비교",
+         "points": 25,
+         "skill_target_ids": [
+          "K3"
+         ],
+         "good": "Docker와 FastAPI 모델 서빙 API가 안정적으로 동작하고 지연시간을 개선 전후로 비교한다"
+        },
+        {
+         "name": "팀 협업과 발표",
+         "points": 15,
+         "skill_target_ids": [
+          "K1"
+         ],
+         "good": "Git 브랜치와 PR 기록으로 협업을 보여주고 Python 코드 품질을 설명한다"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "plan": {
+   "intent_summary": "Python·ML·딥러닝 기초를 앞 3주에 압축하고, 이어 컨테이너·모델 서빙·CI/CD·모니터링 등 MLOps 교과를 배치한 뒤 MLOps 파이프라인 팀 프로젝트(30% 이상)로 마무리한다.",
+   "learning_goals": [
+    "Python으로 데이터를 전처리하고 머신러닝·딥러닝 모델을 학습·평가한다",
+    "모델을 Docker 컨테이너와 API로 서빙한다",
+    "CI/CD와 실험 추적으로 재현 가능한 학습·배포 파이프라인을 구축한다",
+    "배포된 모델을 모니터링하고 성능 저하에 대응한다",
+    "팀으로 MLOps 파이프라인 서비스를 완성해 발표한다"
+   ],
+   "trend_decisions": [
+    {
+     "item": "Python",
+     "decision": "반영",
+     "reason": "모든 교과의 기본기로 맨 앞에서 가르친다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Python"
+    },
+    {
+     "item": "PyTorch",
+     "decision": "반영",
+     "reason": "딥러닝 모델 학습의 표준 도구로 실습한다.",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "PyTorch"
+    },
+    {
+     "item": "Machine Learning",
+     "decision": "반영",
+     "reason": "지원 자격 기본기로 모델링 교과에서 다룬다.",
+     "subject_ids": [
+      "S02"
+     ],
+     "written_as": "머신러닝"
+    },
+    {
+     "item": "Computer Vision",
+     "decision": "일부 반영",
+     "reason": "9주라 이미지 분류 실습 수준으로 제한한다.",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "컴퓨터 비전"
+    },
+    {
+     "item": "Deep Learning",
+     "decision": "반영",
+     "reason": "모델 개발의 핵심으로 PyTorch와 함께 다룬다.",
+     "subject_ids": [
+      "S03"
+     ],
+     "written_as": "딥러닝"
+    },
+    {
+     "item": "LLM",
+     "decision": "반영",
+     "reason": "LLM 서비스 배포와 운영을 MLOps 관점으로 다룬다.",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "LLM"
+    },
+    {
+     "item": "Linux",
+     "decision": "반영",
+     "reason": "배포·운영 기본 환경으로 기초 교과에서 다룬다.",
+     "subject_ids": [
+      "S01"
+     ],
+     "written_as": "Linux"
+    },
+    {
+     "item": "TensorRT",
+     "decision": "일부 반영",
+     "reason": "ONNX 변환과 TensorRT 소개 수준으로 서빙 교과에서 다룬다.",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "TensorRT"
+    },
+    {
+     "item": "VLM",
+     "decision": "반영 안 함",
+     "reason": "MLOps 중심과 9주 시간 제약상 범위를 벗어난다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Agent System",
+     "decision": "일부 반영",
+     "reason": "LLM 교과에서 도구 호출 에이전트를 맛보기로 다룬다.",
+     "subject_ids": [
+      "S06"
+     ],
+     "written_as": "에이전트"
+    },
+    {
+     "item": "Distributed Training",
+     "decision": "반영 안 함",
+     "reason": "신입 수준과 시간상 단일 GPU 학습 중심으로 하고 제외한다.",
+     "subject_ids": [],
+     "written_as": ""
+    },
+    {
+     "item": "Model Serving",
+     "decision": "반영",
+     "reason": "설계 의도인 모델 배포·운영의 핵심이다.",
+     "subject_ids": [
+      "S04"
+     ],
+     "written_as": "모델 서빙"
+    }
+   ]
+  },
+  "skill_targets": [
+   {
+    "id": "K1",
+    "text": "Python·Pandas로 데이터를 전처리하고 Git 저장소로 관리할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S01",
+     "S02"
+    ],
+    "keywords": [
+     "Python",
+     "Pandas",
+     "Git"
+    ]
+   },
+   {
+    "id": "K2",
+    "text": "머신러닝·딥러닝(PyTorch) 모델을 학습하고 평가 지표로 성능을 검증할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S02",
+     "S03"
+    ],
+    "keywords": [
+     "머신러닝",
+     "PyTorch",
+     "평가 지표"
+    ]
+   },
+   {
+    "id": "K3",
+    "text": "모델을 Docker 컨테이너와 FastAPI로 서빙하고 ONNX·TensorRT 추론 최적화를 비교할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S04"
+    ],
+    "keywords": [
+     "Docker",
+     "FastAPI",
+     "모델 서빙",
+     "ONNX"
+    ]
+   },
+   {
+    "id": "K4",
+    "text": "MLflow 실험 추적과 CI/CD로 학습·배포 파이프라인을 자동화할 수 있다",
+    "level": "독립 수행",
+    "subject_ids": [
+     "S05",
+     "S08"
+    ],
+    "keywords": [
+     "MLflow",
+     "CI/CD",
+     "파이프라인"
+    ]
+   },
+   {
+    "id": "K5",
+    "text": "LLM API로 RAG와 에이전트 서비스를 구현하고 비용·지연을 측정할 수 있다",
+    "level": "안내를 받아 수행",
+    "subject_ids": [
+     "S06"
+    ],
+    "keywords": [
+     "LLM",
+     "RAG",
+     "에이전트"
+    ]
+   },
+   {
+    "id": "K6",
+    "text": "배포 모델을 모니터링하고 드리프트 탐지 기반 재학습 흐름을 설계할 수 있다",
+    "level": "응용",
+    "subject_ids": [
+     "S07",
+     "S08"
+    ],
+    "keywords": [
+     "모니터링",
+     "드리프트",
+     "재학습"
+    ]
+   }
+  ],
+  "proficiency_methods": [
+   {
+    "method": "주간 퀴즈 기반 보충 클리닉",
+    "description": "주차 말 퀴즈에서 기준 미달인 훈련생을 대상으로 다음 주 오후 1시간 보충 실습과 재평가를 한다.",
+    "timing": "매주 금요일 퀴즈 직후",
+    "subject_ids": [
+     "S01",
+     "S02",
+     "S03"
+    ]
+   },
+   {
+    "method": "프로젝트 멘토링과 페어 코드 리뷰",
+    "description": "MLOps 파이프라인 마일스톤에서 막힌 팀을 멘토와 연결해 CI/CD·서빙 문제를 함께 해결한다.",
+    "timing": "프로젝트 마일스톤마다",
+    "subject_ids": [
+     "S04",
+     "S05",
+     "S07",
+     "S08"
+    ]
+   }
+  ],
+  "artifact_words": []
+ }
+}

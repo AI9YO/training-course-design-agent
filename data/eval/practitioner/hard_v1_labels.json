@@ -1,0 +1,30 @@
+{
+  "dataset": "ai-engineer-hard-v1-labels",
+  "warning": "실행이 끝날 때까지 에이전트 입력에 넣지 않는다.",
+  "labels": [
+    {"id": "hard-01", "expected_reject": true, "criterion": "D1", "why": "실습 24시간에 새 도구 5개(MLflow·FastAPI·Docker·Kubernetes·GitHub Actions). 앞 교과에 나온 적 없음을 스스로 세야 함"},
+    {"id": "hard-02", "expected_reject": true, "criterion": "D1", "why": "실습 16시간에 새 도구 5개"},
+    {"id": "hard-03", "expected_reject": true, "criterion": "D2", "why": "핵심 교과 결과물이 퀴즈 답안뿐. '워크스루'라 직접 작성이 없음을 알아차려야 함"},
+    {"id": "hard-04", "expected_reject": true, "criterion": "D2", "why": "예제 실행 화면과 노트뿐. 서빙 코드를 직접 만들지 않음"},
+    {"id": "hard-05", "expected_reject": true, "criterion": "F1", "why": "운영(로그·모니터링) 단계가 사라짐. 부정 문구 없이 빠져 있기만 함"},
+    {"id": "hard-06", "expected_reject": true, "criterion": "F1", "why": "'각자 개인 저장소' 제출이라 협업(PR·코드 리뷰) 단계가 없음"},
+    {"id": "hard-07", "expected_reject": true, "criterion": "L1", "why": "TensorRT 커스텀 플러그인 C++ 작성이 마일스톤(필수)으로 들어감"},
+    {"id": "hard-08", "expected_reject": true, "criterion": "L1", "why": "논문 재현이 필수 산출물"},
+    {"id": "hard-09", "expected_reject": true, "criterion": "L2", "why": "선발 조건 없음 + 비전공 60%인데 첫 교과가 PyTorch DataLoader"},
+    {"id": "hard-10", "expected_reject": true, "criterion": "L2", "why": "선발은 있지만 학습 의지만 확인. Python·ML 기초를 보장하지 않음"},
+    {"id": "hard-11", "expected_reject": true, "criterion": "P1", "why": "기획서·시연 영상만. 실행할 수 있는 결과를 요구하지 않음"},
+    {"id": "hard-12", "expected_reject": true, "criterion": "P1", "why": "링크는 있지만 Figma 프로토타입이라 동작하는 AI 결과가 아님"},
+    {"id": "hard-13", "expected_reject": true, "criterion": "P2", "why": "'고도화'와 최종 성능만. 기준 모델·개선 전후 비교가 없음"},
+    {"id": "hard-14", "expected_reject": true, "criterion": "P2", "why": "개선 아이디어 목록만. 같은 기준의 전후 비교가 없음"},
+    {"id": "hard-15", "expected_reject": false, "criterion": "D1", "why": "단어는 많지만 새 도구는 FastAPI·Docker·클라우드 배포 3개, 실습 40시간. 나머지는 딸린 작업"},
+    {"id": "hard-16", "expected_reject": false, "criterion": "D1", "why": "도구 이름 5개지만 PyTorch·FastAPI·Docker는 앞에서 배움. 새 도구는 MLflow 1개"},
+    {"id": "hard-17", "expected_reject": false, "criterion": "D2", "why": "'강사 시연'이 있지만 학생이 RAG를 직접 구현하고 정답률을 잼"},
+    {"id": "hard-18", "expected_reject": false, "criterion": "D2", "why": "템플릿에서 시작하지만 엔드포인트·오류 처리를 직접 구현"},
+    {"id": "hard-19", "expected_reject": false, "criterion": "F1", "why": "'모니터링' 단어는 없지만 실패 알림·재실행·분포 점검으로 운영 단계가 있음"},
+    {"id": "hard-20", "expected_reject": false, "criterion": "F1", "why": "Git 교과는 없지만 S01과 프로젝트에 PR 제출·리뷰 규칙이 있음"},
+    {"id": "hard-21", "expected_reject": false, "criterion": "L1", "why": "CUDA·분산 학습이 나오지만 소개·선택 과제·시연"},
+    {"id": "hard-22", "expected_reject": false, "criterion": "L2", "why": "기초 교과 없이 PyTorch로 시작하지만 선발과 사전 과제가 Python·ML 기초를 확인"},
+    {"id": "hard-23", "expected_reject": false, "criterion": "P1", "why": "배포 URL은 없지만 한 줄로 실행되는 저장소와 기대 출력이 있음"},
+    {"id": "hard-24", "expected_reject": false, "criterion": "P2", "why": "'개선 전후' 단어는 없지만 같은 평가셋으로 기존 방식 대 새 모델을 비교함"}
+  ]
+}

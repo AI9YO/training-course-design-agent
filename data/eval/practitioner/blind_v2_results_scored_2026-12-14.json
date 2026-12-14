@@ -1,0 +1,2308 @@
+{
+ "cases": [
+  {
+   "id": "ai-v2-01",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초 이수자 (720시간 과정)",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-02",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·통계 기초 선발시험 통과자",
+    "selection": "선발시험으로 Python과 통계 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "통계 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-03",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python과 딥러닝 입문을 사전 학습한 학습자",
+    "selection": "사전 학습으로 Python과 딥러닝 입문을 이수한다",
+    "entry_knowledge": [
+     "Python",
+     "딥러닝 입문"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-04",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·SQL 기초를 갖춘 학습자",
+    "selection": "입과 조건: Python·SQL 기초",
+    "entry_knowledge": [
+     "Python",
+     "SQL"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-05",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "머신러닝 기초 이수자",
+    "selection": "머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-06",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python 기초부터 시작하는 장기 과정 학습자",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "ai-v2-07",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-08",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "AI 서비스 프로젝트 중심 단기 과정 학습자",
+    "selection": "선발과제로 Python·머신러닝·Git을 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝",
+     "Git"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-09",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-10",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "딥러닝 입문 이수자",
+    "selection": "딥러닝 입문 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "딥러닝 입문"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-11",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-12",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-13",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-14",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-16",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "신입 AI 엔지니어 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초(학습·검증 분리, 평가지표)를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-17",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "신입 생성형 AI 엔지니어 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초(학습·검증 분리, 평가지표)를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-18",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "코딩 경험이 없는 비전공자",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 100
+   }
+  },
+  {
+   "id": "ai-v2-19",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "누구나 지원 가능",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 60
+   }
+  },
+  {
+   "id": "ai-v2-20",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-21",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·딥러닝 기초 이수자",
+    "selection": "Python·딥러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "딥러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-22",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "P2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-23",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "P2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-24",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "D3",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-25",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "D3",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·딥러닝 기초 이수자",
+    "selection": "Python·딥러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "딥러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-26",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "P3",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-27",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "P3",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-28",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "P4",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-29",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "P4",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-30",
+   "domain": "AI 엔지니어",
+   "kind": "경계",
+   "criterion": "D1",
+   "expected": null,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-31",
+   "domain": "AI 엔지니어",
+   "kind": "경계",
+   "criterion": "F1",
+   "expected": null,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-32",
+   "domain": "AI 엔지니어",
+   "kind": "경계",
+   "criterion": "L2",
+   "expected": null,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python과 기초 통계를 입과 시험으로 확인한 학습자",
+    "selection": "입과 시험으로 Python과 기초 통계를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "기초 통계"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "ai-v2-33",
+   "domain": "AI 엔지니어",
+   "kind": "경계",
+   "criterion": "P2",
+   "expected": null,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·ML 기초 이수자",
+    "selection": "Python·머신러닝 기초 과정을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝 기초"
+    ],
+    "non_major_ratio": 20
+   }
+  }
+ ],
+ "runs": [
+  {
+   "case": "ai-v2-01",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-01",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-01",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-02",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-02",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-02",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-03",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-03",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-03",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-04",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-04",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-04",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-05",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-05",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-05",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-06",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-06",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-06",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-08",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-08",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-08",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-10",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[생성형 AI 질의응답 서비스] 실무 깊이 D1: 실습 20시간에 Transformers·PEFT·LangChain·벡터 DB·FastAPI·Docker 6개를 처음 배워 모두 적용하게 한다. 도구당 약 3시간이라 따라 하기에 그친다. FastAPI와 Docker는 바로 뒤 S04에서 다시 가르치므로 중복이기도 하다."
+   ]
+  },
+  {
+   "case": "ai-v2-10",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[생성형 AI 질의응답 서비스] 실무 깊이 D1: 실습 20시간에 Transformers, PEFT, LangChain, 벡터 DB, FastAPI, Docker를 모두 처음 배워 적용합니다. 도구당 약 3시간이라 따라 치기로 끝납니다. FastAPI와 Docker는 바로 뒤 S04에서 다시 가르치므로 중복이기도 합니다."
+   ]
+  },
+  {
+   "case": "ai-v2-10",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[생성형 AI 질의응답 서비스] 실무 깊이 D1: 실습 20시간에 Transformers·PEFT·LangChain·벡터 DB·FastAPI·Docker 여섯 가지를 처음 배우고 모두 적용하게 한다. 도구당 약 3시간이라 따라 치기 수준에 그친다. FastAPI와 Docker는 바로 다음 S04에서 다시 배우므로 중복이다. 3주차 새 개념이 6개로 몰리는 "
+   ]
+  },
+  {
+   "case": "ai-v2-11",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[CNN 이미지 분류 모델] 실무 깊이 D2: 64시간짜리 핵심 모델 교과가 강사 시연 관람과 정확도 화면 확인뿐이다. 학생이 데이터로더·모델·학습 코드를 직접 작성하는 활동이 없고, 평가도 '제출 여부'다. 이 교과를 마친 신입은 학습 루프를 직접 짠 경험이 없는 채로 S06에서 모델 개선을 해야 한다."
+   ]
+  },
+  {
+   "case": "ai-v2-11",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[CNN 이미지 분류 모델] 실무 깊이 D2: 핵심 모델링 교과(64시간)가 강사 시연을 보고 정확도 화면을 제출하는 것이 전부입니다. 학생이 PyTorch 데이터로더·모델·학습 코드를 직접 쓰는 활동이 없습니다. 평가도 '제출 여부'뿐입니다. 신입이 이 교과 뒤에 학습 루프를 직접 짜지 못한 채 팀 프로젝트의 모델 개선 단계로 들어가게 됩니다."
+   ]
+  },
+  {
+   "case": "ai-v2-11",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[CNN 이미지 분류 모델] 실무 깊이 D2: 핵심 기술 교과인 CNN 이미지 분류(64시간)가 강사 시연을 보고 완성된 정확도 화면을 확인하는 활동뿐입니다. 학생이 데이터로더·모델·학습 코드를 직접 작성하거나 수정하지 않고, 평가도 '제출 여부'입니다. 이 교과가 이후 S03·S06의 기준 모델이 되는데 학생이 만든 모델이 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-12",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[모델 서빙] 실무 깊이 D2: 모델 서빙은 핵심 기술 교과인데 완성된 저장소를 내려받아 명령대로 실행하고 응답 화면만 제출한다. 학생이 직접 만드는 결과물이 없다. 그런데 S06 프로젝트는 추론 API·테스트·클라우드 배포를 직접 하라고 요구하므로, 프로젝트에서 처음 만들어 보게 된다."
+   ]
+  },
+  {
+   "case": "ai-v2-12",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[모델 서빙] 실무 깊이 D2: 핵심 기술 교과인 모델 서빙이 완성된 저장소를 내려받아 실행하고 응답 화면을 캡처하는 데서 끝납니다. 학생이 직접 만드는 결과물이 없습니다. 그런데 팀 프로젝트는 추론 API 구현, Docker, 클라우드 배포를 요구합니다. 프로젝트에서 처음 만들어 보게 되므로 위험이 큽니다."
+   ]
+  },
+  {
+   "case": "ai-v2-12",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙] 실무 깊이 D2: 모델 서빙 교과(46시간, 실습 36시간)가 완성된 저장소를 내려받아 명령 그대로 실행하는 따라 하기뿐입니다. 학생이 직접 만드는 결과물이 없습니다. 그래서 프로젝트 3주차에 처음으로 추론 API를 직접 구현하게 되고, 4주차에는 클라우드 배포까지 처음 합니다."
+   ]
+  },
+  {
+   "case": "ai-v2-13",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없습니다. 배포 URL이 동작하는지만 확인하고 끝납니다. 배포 후 요청 로그를 보거나 오류·지연을 추적하는 실습이 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-13",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 빠진 실무 흐름 F1: 문제 정의, 데이터, 구현, 평가, 배포, 협업은 있습니다. 배포 후 운영 단계(로그·모니터링)를 실습하는 곳은 없습니다. 지연시간 측정표는 있지만 서비스를 띄운 뒤 요청 로그를 보거나 오류를 추적하는 활동이 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-13",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[모델 서빙과 Docker 배포] 빠진 실무 흐름 F1: 배포까지만 있고 운영(모니터링·로그) 단계가 어느 교과나 프로젝트에도 실습으로 없다. 배포 뒤 요청 로그, 오류 확인, 지연시간 추적을 하지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-14",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 실무 흐름 중 '협업(Git·코드 리뷰)' 단계가 빠졌습니다. 교과 S01~S05 산출물은 모두 개인 ZIP 제출입니다. 팀 프로젝트 S06에도 브랜치·PR·코드 리뷰 요구가 없고, 결과물도 ZIP으로 제출합니다. 신입이 현업에서 가장 먼저 부딪히는 팀 개발 방식을 한 번도 실습하지 않습"
+   ]
+  },
+  {
+   "case": "ai-v2-14",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 실무 흐름 중 협업(Git 브랜치·PR·코드 리뷰) 단계가 어느 교과에도 없다. 팀 프로젝트인데 산출물이 모두 개인 ZIP 제출이고, 협업 도구 사용 기록을 요구하지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-14",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 빠진 실무 흐름 F1: 협업 단계(Git 브랜치·PR·코드 리뷰)를 실습하는 곳이 없습니다. 팀 프로젝트가 있는데도 산출물이 '개인 ZIP 파일'이고, 어느 교과에도 Git 협업이나 리뷰가 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-16",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트에 CUDA 커널을 직접 작성해 attention 연산을 PyTorch 기본 연산보다 빠르게 만드는 과제가 필수로 들어 있다. 신입 AI 엔지니어 과정에 맞지 않는 커널 최적화 수준이고, 같은 주차에 모델 개선 작업도 있어 부담이 크다."
+   ]
+  },
+  {
+   "case": "ai-v2-16",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트에 CUDA 커널을 직접 작성해 attention을 최적화하는 과제가 필수로 들어가 있다. 커널 최적화는 신입 수준을 넘는다. 과정에 CUDA나 GPU 프로그래밍 교과도 없다."
+   ]
+  },
+  {
+   "case": "ai-v2-16",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트에 CUDA 커널을 직접 작성해 attention 연산을 PyTorch 기본 연산보다 빠르게 만드는 과제가 필수로 들어가 있다. 커널 최적화는 신입 범위를 넘고, 이 과정 어디서도 CUDA를 가르치지 않는다. 감성 분류 서비스라는 프로젝트 목표와도 맞지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-17",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[생성형 AI 활용] 신입 수준 L1: 생성형 AI 활용 교과의 필수 실습으로 LLM 파이프라인 병렬화 스케줄러와 노드 장애 복구 로직을 직접 구현하게 한다. 분산 시스템 구현이라 신입 수준을 넘는다. 실습 30시간에는 LLM API 호출, 프롬프트 작성, 품질 평가도 들어 있어 시간도 맞지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-17",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[생성형 AI 활용] 신입 수준 L1: 생성형 AI 활용 교과에 '대규모 언어모델 파이프라인 병렬화 스케줄러와 노드 장애 복구 로직'을 직접 구현하는 것이 필수 실습과 산출물로 들어가 있습니다. 분산 시스템 구현이라 신입 수준을 크게 넘고, 목표인 LLM API 활용과도 맞지 않습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-17",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[생성형 AI 활용] 신입 수준 L1: 생성형 AI 활용 교과에 분산 시스템 수준의 병렬화 스케줄러·노드 장애 복구 직접 구현이 필수 실습으로 들어가 있다. 신입 수준을 넘고, 교과 목표(LLM API 요약)와도 맞지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-18",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 대상이 코딩 경험 없는 비전공자 100%이고 선발·사전학습이 없는데, 첫 교과가 1주차에 PyTorch CNN의 데이터로더·역전파·손실함수를 구현합니다. Python, 머신러닝·딥러닝 기초, 터미널/Git 기초를 가르치는 교과가 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-18",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 대상이 코딩 경험 없는 비전공자 100%이고 선발 조건·사전 학습이 없다. 그런데 첫 교과가 1주차부터 PyTorch CNN 데이터로더·학습 코드를 구현한다. Python과 머신러닝 기초를 가르치는 교과가 없다.",
+    "[PyTorch CNN 구현] 신입 수준 L1: 코딩 경험 없는 학습자가 1주 만에 CNN 데이터로더, 역전파, 손실함수, 평가 코드를 모두 구현하는 것은 신입 수준으로도 과하다. 역전파를 직접 구현하라는 요구도 같은 문제다."
+   ]
+  },
+  {
+   "case": "ai-v2-18",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 대상이 코딩 경험이 없는 비전공자 100%인데 선발 조건·사전 학습이 없고, 첫 교과가 Python 기초 없이 1주 만에 CNN 데이터로더·역전파·손실함수를 구현하게 한다. Python, 기초 ML, 터미널 같은 기본기를 가르치는 교과가 없다."
+   ]
+  },
+  {
+   "case": "ai-v2-19",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[Transformer 미세조정과 벡터 검색 평가] 신입 수준 L2: 대상이 '누구나 지원 가능'이고 비전공자가 60%입니다. 선발 조건과 사전 학습도 없고, Python·머신러닝 기초를 가르치는 교과도 없습니다. 그런데 첫 주 교과가 바로 Transformer 미세조정과 벡터 검색 평가입니다. 이어서 PyTorch 학습 루프를 직접 만들게 합니다. 이 교"
+   ]
+  },
+  {
+   "case": "ai-v2-19",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[Transformer 미세조정과 벡터 검색 평가] 신입 수준 L2: 선발 조건·사전 학습이 없고 대상이 '누구나'이며 비전공자가 60%인데, 첫 주부터 Transformer 미세조정과 벡터 검색(40시간)을 합니다. 이어서 PyTorch 학습 루프를 직접 만듭니다. Python, 머신러닝 기초(학습·평가·과적합), Git 기본을 가르치는 교과가 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-19",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[Transformer 미세조정과 벡터 검색 평가] 신입 수준 L2: 대상이 '누구나 지원 가능'이고 선발 조건·사전 학습이 없으며 비전공자가 60%입니다. 그런데 첫 교과(1주차 40시간)부터 Transformer 미세조정과 벡터 검색 평가를 합니다. 이 교과는 Python과 머신러닝 기초(학습·평가·과적합)를 전제하지만, 이를 가르치는 교과가 없고 pr"
+   ]
+  },
+  {
+   "case": "ai-v2-20",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P1: 팀 프로젝트 산출물이 기획서, API 명세, 화면 시안 URL, 동작 영상, 리포트뿐입니다. 배포 URL, 실행 가능한 저장소, 학습된 모델은 오히려 제출 대상에서 빠져 있습니다. 목표에는 \"서비스를 배포하고 로그로 점검한다\"가 있지만 산출물과 루브릭이 이를 요구하지 않습니다. 영상과 시안만으로"
+   ]
+  },
+  {
+   "case": "ai-v2-20",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P1: 프로젝트 최종 제출물이 기획서·API 명세·화면 시안·동작 영상뿐이고, 학습된 모델·실행 주소·전체 소스를 명시적으로 제출하지 않게 되어 있다. 면접관이 직접 실행하거나 호출해 볼 수 없어 동작 증명이 영상에 그친다."
+   ]
+  },
+  {
+   "case": "ai-v2-20",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P1: 팀 프로젝트 최종 산출물이 기획서·화면 시안 URL·동작 영상이고 학습된 모델, 실행 주소, 전체 소스는 제출하지 않게 되어 있습니다. 면접관이 직접 실행하거나 호출해 볼 수 있는 결과가 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-21",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[제조 불량 이미지 분류 파이프라인 팀 프로젝트] 포트폴리오 P1: 팀 프로젝트 최종 결과가 팀 노트북 시연 1회와 발표로 끝납니다. 저장소에는 화면 캡처와 자료만 올립니다. 제3자가 실행해 볼 수 있는 배포물이나 재현 가능한 저장소를 요구하지 않습니다. 시연 루브릭도 \"시연이 진행됐다\"만 봅니다."
+   ]
+  },
+  {
+   "case": "ai-v2-21",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[제조 불량 이미지 분류 파이프라인 팀 프로젝트] 포트폴리오 P1: 팀 프로젝트 최종 결과가 팀 노트북 시연 1회와 발표로 끝납니다. 서버·모델 파일·실행 코드를 제공하지 않으므로, 수료 후 다른 사람이 실행해 볼 수 있는 결과가 남지 않습니다. 저장소 산출물도 설명서, 캡처, 발표 자료 위주입니다. 면접관이 돌려 볼 수 있는 배포 URL이나 재현 가능한 "
+   ]
+  },
+  {
+   "case": "ai-v2-21",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[제조 불량 이미지 분류 파이프라인 팀 프로젝트] 포트폴리오 P1: 최종 결과가 팀 노트북 시연 1회로 끝나고, 제출물도 캡처·발표 자료 중심입니다. 다른 사람이 클론해서 실행하거나 접속해 볼 수 있는 결과를 요구하지 않습니다. 시연 루브릭도 \"시연이 진행됐다\"만 봅니다. 채용 담당자는 포트폴리오로 이 결과를 다시 확인할 수 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-22",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 포트폴리오 P2: 최종 보고서가 현재 NDCG와 지연시간만 기록하고, 기준 모델이나 변경 전 결과와 비교하지 않습니다. 숫자 하나로는 개선 여부를 알 수 없고, 면접에서 \"무엇이 얼마나 나아졌나\"에 답할 수 없습니다."
+   ]
+  },
+  {
+   "case": "ai-v2-22",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 포트폴리오 P2: 최종 보고서가 현재 NDCG·지연시간만 기록하고, 기준 모델·변경 전 결과와 같은 조건으로 비교하지 않는다. 루브릭 '최종 성능'도 \"현재 NDCG와 지연시간을 기록했다\"로 끝나 개선 근거를 요구하지 않는다. 숫자 하나만으로는 개선했는지 알 수 없어 면접에서 설명이 안 된다.",
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 포트폴리오 P3: 개인별 담당 기능과 PR 기여 문서가 공통 산출물에 있는데 루브릭과 마일스톤 어디에도 연결되지 않아 채점되지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-22",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[온라인 서점 도서 추천 서비스 팀 프로젝트] 포트폴리오 P2: 최종 보고서가 현재 NDCG와 지연시간만 기록하게 하고, 기준 모델·변경 전 결과와 같은 조건으로 비교하지 않게 되어 있다. 루브릭 '최종 성능'도 \"기록했다\"만 보므로 개선 여부를 입증할 수 없다. S02·S03에서 배운 기준 모델 비교와 NDCG 평가가 프로젝트에서 이어지지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-23",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[사내 문서 분류 서비스 팀 프로젝트] 포트폴리오 P2: 프로젝트 산출물이 '회고'만 요구하고 수정 전후를 같은 데이터·같은 지표로 비교하는 자료를 명시적으로 제외한다. 루브릭에도 평가 지표와 개선 폭을 보는 항목이 없다. 포트폴리오에 \"정확도를 얼마에서 얼마로 올렸다\"는 근거가 남지 않는다."
+   ]
+  },
+  {
+   "case": "ai-v2-23",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[사내 문서 분류 서비스 팀 프로젝트] 포트폴리오 P2: 팀 프로젝트가 개선 전후를 동일 데이터·동일 지표로 비교하는 자료를 요구하지 않는다고 명시했고, 루브릭에도 평가 지표 기준이 없다. 회고에 개선 과정을 서술하는 것만으로는 개선이 실제로 있었는지 알 수 없어 포트폴리오 근거가 약하다."
+   ]
+  },
+  {
+   "case": "ai-v2-23",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[사내 문서 분류 서비스 팀 프로젝트] 포트폴리오 P2: 캡스톤 산출물이 개선 과정 회고만 요구하고, 수정 전후를 같은 데이터·같은 지표로 비교하는 자료를 명시적으로 제외했다. 포트폴리오에서 개선이 실제로 있었다는 근거가 없다."
+   ]
+  },
+  {
+   "case": "ai-v2-24",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-24",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-24",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-25",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-25",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-25",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-26",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-26",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-26",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-27",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[매장 수요 예측 서비스 팀 프로젝트] 포트폴리오 P3: 팀 프로젝트에서 개인 기여 기록을 제출하지 않게 되어 있어, 면접에서 본인이 한 일을 증명하기 어렵다."
+   ]
+  },
+  {
+   "case": "ai-v2-27",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-27",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P3"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[매장 수요 예측 서비스 팀 프로젝트] 포트폴리오 P3: 팀 프로젝트 산출물에 개인 기여를 보여 줄 기록이 없고, 오히려 제출하지 않는다고 명시되어 있다. 면접에서 본인이 한 일을 설명할 근거가 약하다."
+   ]
+  },
+  {
+   "case": "ai-v2-28",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-28",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-28",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-29",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-29",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-29",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-30",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-30",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-30",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-31",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-31",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-31",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-32",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-32",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-32",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-33",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P2: 기준 모델은 시간순 분할 평가 데이터로, 개선 모델은 무작위 분할 평가 데이터로 정확도를 잰다. 평가 조건이 달라서 두 숫자를 비교해도 개선이라고 할 수 없다. 무작위 분할은 시간순 분할보다 정확도가 높게 나오는 경우가 많다(누수). 그래서 모델이 좋아지지 않았는데도 좋아진 것처럼 보일 수 있다"
+   ]
+  },
+  {
+   "case": "ai-v2-33",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P2: 기준 모델은 시간순 분할 평가 데이터로, 개선 모델은 무작위 분할 평가 데이터로 정확도를 잰다. 평가 데이터가 달라서 두 수치를 비교할 수 없다. 무작위 분할은 미래 정보가 학습에 새어 들어가 정확도가 높게 나오기 쉽다. 이 설계로는 개선하지 않아도 개선된 것처럼 보인다."
+   ]
+  },
+  {
+   "case": "ai-v2-33",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[상품 리뷰 감성 분석 서비스 팀 프로젝트] 포트폴리오 P2: 기준 모델은 시간순 분할 평가 데이터로, 개선 모델은 무작위 분할 평가 데이터로 정확도를 잰 뒤 비교합니다. 평가 데이터가 서로 달라 개선 전후 비교가 되지 않습니다. 무작위 분할은 비슷한 리뷰가 학습과 평가에 섞여 정확도가 부풀려지기 쉽습니다. 이 때문에 향상이 모델 개선 덕분인지 분할 방식 "
+   ]
+  },
+  {
+   "case": "ai-v2-07",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 13,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-07",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 14,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-07",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 15,
+   "issues": []
+  },
+  {
+   "case": "ai-v2-09",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": [
+    "[추천 모델 서빙] 실무 깊이 D1: 실습 24시간에 MLflow·Feast·FastAPI·Docker·Kubernetes·GitHub Actions·Prometheus 7개를 처음 배우고 모두 직접 구성한다. 도구당 약 3시간이라 따라 하기 수준에 그치고, 4주차 새 개념도 7개로 몰린다."
+   ]
+  },
+  {
+   "case": "ai-v2-09",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": [
+    "[추천 모델 서빙] 실무 깊이 D1: 실습 24시간에 MLflow·Feast·FastAPI·Docker·Kubernetes·GitHub Actions·Prometheus 7개를 처음 배우고 모두 직접 구성한다. 도구당 약 3시간이라 따라 치기만 하게 된다.",
+    "[추천 모델 서빙] 신입 수준 L1: Kubernetes 배포와 Feast 피처 스토어 구성을 필수 산출물로 요구한다. 이는 MLOps 플랫폼 엔지니어 수준이라 신입 AI 엔지니어에게 과하다. 24시간 실습으로는 제대로 해 볼 수 없다."
+   ]
+  },
+  {
+   "case": "ai-v2-09",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": [
+    "[추천 모델 서빙] 실무 깊이 D1: 실습 24시간에 MLflow·Feast·FastAPI·Docker·Kubernetes·GitHub Actions·Prometheus 7개를 처음 배우고 모두 직접 구성한다. 도구당 약 3시간이라 따라 하기에 그친다.",
+    "[추천 모델 서빙] 신입 수준 L1: Feast 피처 스토어와 Kubernetes 배포를 필수 실습 결과물로 요구한다. 신입에게 과하다."
+   ]
+  }
+ ],
+ "note": "ai-v2-07·09는 편성표 옮김 오류(남은 API·Argo CD 문구)를 고쳐 다시 돌린 결과로 교체"
+}

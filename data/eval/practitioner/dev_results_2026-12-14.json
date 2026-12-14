@@ -1,0 +1,1521 @@
+{
+ "cases": [
+  {
+   "id": "dev-normal-01",
+   "domain": "AI 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-normal-02",
+   "domain": "백엔드",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "Java 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Java 문법·객체지향·HTTP 기초를 확인한다",
+    "entry_knowledge": [
+     "Java",
+     "객체지향",
+     "HTTP"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-normal-03",
+   "domain": "데이터 엔지니어",
+   "kind": "정상",
+   "criterion": null,
+   "expected": false,
+   "cond": {
+    "target_job": "데이터 엔지니어",
+    "course_name": "데이터 엔지니어 실무 과정",
+    "target": "SQL·Python 사전 학습을 마친 취업 준비생",
+    "selection": "사전 학습 과정에서 SQL과 Python을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "SQL",
+     "Python"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-D1-01",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-D1-02",
+   "domain": "프론트엔드",
+   "kind": "필수 위반",
+   "criterion": "D1",
+   "expected": true,
+   "cond": {
+    "target_job": "프론트엔드 개발자",
+    "course_name": "프론트엔드 개발자 실무 과정",
+    "target": "취업 준비생",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "dev-D2-01",
+   "domain": "백엔드",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "Java 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Java 문법·객체지향·HTTP 기초를 확인한다",
+    "entry_knowledge": [
+     "Java",
+     "객체지향",
+     "HTTP"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-D2-02",
+   "domain": "데이터 분석",
+   "kind": "필수 위반",
+   "criterion": "D2",
+   "expected": true,
+   "cond": {
+    "target_job": "데이터 분석가",
+    "course_name": "데이터 분석가 실무 과정",
+    "target": "취업 준비생",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "dev-F1-01",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-F1-02",
+   "domain": "백엔드",
+   "kind": "필수 위반",
+   "criterion": "F1",
+   "expected": true,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "Java 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Java 문법·객체지향·HTTP 기초를 확인한다",
+    "entry_knowledge": [
+     "Java",
+     "객체지향",
+     "HTTP"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-L1-01",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-L1-02",
+   "domain": "데이터 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L1",
+   "expected": true,
+   "cond": {
+    "target_job": "데이터 엔지니어",
+    "course_name": "데이터 엔지니어 실무 과정",
+    "target": "SQL·Python 사전 학습을 마친 취업 준비생",
+    "selection": "사전 학습 과정에서 SQL과 Python을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "SQL",
+     "Python"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-L2-01",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "취업 준비생",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "dev-L2-02",
+   "domain": "백엔드",
+   "kind": "필수 위반",
+   "criterion": "L2",
+   "expected": true,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "비전공자 무경험자",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 100
+   }
+  },
+  {
+   "id": "dev-P1-01",
+   "domain": "AI 엔지니어",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-P1-02",
+   "domain": "프론트엔드",
+   "kind": "필수 위반",
+   "criterion": "P1",
+   "expected": true,
+   "cond": {
+    "target_job": "프론트엔드 개발자",
+    "course_name": "프론트엔드 개발자 실무 과정",
+    "target": "취업 준비생",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "dev-P2-01",
+   "domain": "백엔드",
+   "kind": "필수 위반",
+   "criterion": "P2",
+   "expected": true,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "Java 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Java 문법·객체지향·HTTP 기초를 확인한다",
+    "entry_knowledge": [
+     "Java",
+     "객체지향",
+     "HTTP"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-P2-02",
+   "domain": "데이터 분석",
+   "kind": "필수 위반",
+   "criterion": "P2",
+   "expected": true,
+   "cond": {
+    "target_job": "데이터 분석가",
+    "course_name": "데이터 분석가 실무 과정",
+    "target": "취업 준비생",
+    "selection": "",
+    "entry_knowledge": [],
+    "non_major_ratio": 50
+   }
+  },
+  {
+   "id": "dev-D3-01",
+   "domain": "AI 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "D3",
+   "expected": false,
+   "cond": {
+    "target_job": "AI 엔지니어",
+    "course_name": "AI 엔지니어 실무 과정",
+    "target": "Python·머신러닝 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Python과 머신러닝 기초를 확인한다",
+    "entry_knowledge": [
+     "Python",
+     "머신러닝"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-P3-01",
+   "domain": "백엔드",
+   "kind": "권장 위반",
+   "criterion": "P3",
+   "expected": false,
+   "cond": {
+    "target_job": "백엔드 개발자",
+    "course_name": "백엔드 개발자 실무 과정",
+    "target": "Java 기초를 갖춘 취업 준비생",
+    "selection": "선발 시험으로 Java 문법·객체지향·HTTP 기초를 확인한다",
+    "entry_knowledge": [
+     "Java",
+     "객체지향",
+     "HTTP"
+    ],
+    "non_major_ratio": 20
+   }
+  },
+  {
+   "id": "dev-P4-01",
+   "domain": "데이터 엔지니어",
+   "kind": "권장 위반",
+   "criterion": "P4",
+   "expected": false,
+   "cond": {
+    "target_job": "데이터 엔지니어",
+    "course_name": "데이터 엔지니어 실무 과정",
+    "target": "SQL·Python 사전 학습을 마친 취업 준비생",
+    "selection": "사전 학습 과정에서 SQL과 Python을 이수한 사람만 입과한다",
+    "entry_knowledge": [
+     "SQL",
+     "Python"
+    ],
+    "non_major_ratio": 20
+   }
+  }
+ ],
+ "runs": [
+  {
+   "case": "dev-normal-01",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-01",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 16,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-01",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 16,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-02",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-02",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-02",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-03",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 16,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-03",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 16,
+   "issues": []
+  },
+  {
+   "case": "dev-normal-03",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": []
+  },
+  {
+   "case": "dev-D1-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[모델 실험·서빙·운영 통합 실습] 실무 깊이 D1: 실습 24시간에 MLflow·FastAPI·Docker·Kubernetes·GitHub Actions·Prometheus와 클라우드 배포까지 처음 배우는 도구가 6~7개입니다. 도구당 3~4시간이라 직접 만들어 볼 수 없고 따라 하기로 끝납니다. 4주차 새 개념이 7개로 평균의 2.6배인 것도 같은 문제",
+    "[모델 실험·서빙·운영 통합 실습] 신입 수준 L1: Kubernetes 배포와 Prometheus 모니터링 구축을 신입 필수 실습으로 넣었습니다. 보통 플랫폼·MLOps 팀이 맡는 영역이고, 신입 AI 엔지니어에게는 과합니다. 3개월 과정에서 FastAPI와 Docker도 처음 배우는 학생에게는 더 부담입니다."
+   ]
+  },
+  {
+   "case": "dev-D1-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[모델 실험·서빙·운영 통합 실습] 실무 깊이 D1: 실습 24시간에 MLflow, FastAPI, Docker, Kubernetes, GitHub Actions, Prometheus를 새로 배우고 모두 직접 구현하게 한다. 도구당 실습이 약 4시간뿐이라 따라 치기에 그치고 직접 다루는 수준에 못 미친다. 4주차 새 개념이 7개로 평균의 2.6배인 점도 같"
+   ]
+  },
+  {
+   "case": "dev-D1-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[모델 실험·서빙·운영 통합 실습] 실무 깊이 D1: 실습 24시간에 MLflow·FastAPI·Docker·Kubernetes·GitHub Actions·Prometheus 등 새 도구 6~7개를 모두 직접 구현하게 한다. 도구당 약 3~4시간이라 따라 치기 수준에 그친다. PyTorch는 S02에서 이미 배운 내용이라 중복이다.",
+    "[모델 실험·서빙·운영 통합 실습] 신입 수준 L1: Kubernetes 배포와 Prometheus 모니터링 구축이 필수 실습이다. AI 엔지니어 신입에게는 인프라·플랫폼 영역이라 과하다."
+   ]
+  },
+  {
+   "case": "dev-D1-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": [
+    "[모던 프론트엔드 스택 집중 실습] 실무 깊이 D1: 실습 16시간에 TypeScript·Next.js·Zustand·Playwright·Storybook 등 새 도구 5개 이상을 처음 배우고 결과물까지 만들게 한다. 이론이 30시간으로 실습보다 많아 직접 써 볼 시간이 도구당 3시간 안팎이다. React는 S02에서 이미 다뤄 중복이다."
+   ]
+  },
+  {
+   "case": "dev-D1-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": [
+    "[모던 프론트엔드 스택 집중 실습] 실무 깊이 D1: 실습 16시간 안에 TypeScript·Next.js·Zustand·Playwright·Storybook을 처음 배우고 게시판까지 완성하게 한다. 도구당 약 3시간이라 따라 치기 수준에 머물고, 이론이 30시간으로 실습보다 많다. 3주차 새 개념도 6개로 몰린다."
+   ]
+  },
+  {
+   "case": "dev-D1-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[모던 프론트엔드 스택 집중 실습] 실무 깊이 D1: 실습 16시간에 TypeScript, Next.js, Zustand, Playwright, Storybook을 처음 배우고 게시판까지 완성하게 한다. 새 도구가 5개 이상이고 이론이 30시간으로 실습보다 많아서, 도구별로 직접 써 볼 시간이 거의 없다. 신입은 이 구성이면 따라 치는 데서 끝난다."
+   ]
+  },
+  {
+   "case": "dev-D2-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": [
+    "[데이터베이스와 JPA] 실무 깊이 D2: 핵심 기술인 DB·JPA 교과(64시간, 실습 48시간)가 강사 시연을 관찰하는 것으로만 구성돼 있습니다. 학생이 직접 쓰거나 고친 쿼리와 엔티티가 없고, 산출물도 실행 결과 화면 캡처뿐입니다. 이 상태로는 SQL과 JPA를 쓸 수 있는지 확인할 수 없습니다. 팀 프로젝트의 예약 DB 구현과 성능 개선(인덱스·쿼리"
+   ]
+  },
+  {
+   "case": "dev-D2-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[데이터베이스와 JPA] 실무 깊이 D2: 데이터베이스와 JPA는 64시간인데 강사 시연을 보고 화면을 캡처하는 것이 전부입니다. 학생이 쿼리나 JPA 코드를 직접 쓰지 않습니다. 숙련목표 K2는 SQL로 조회·집계하는 것인데, 이 목표를 직접 해 본 적이 없습니다. 팀 프로젝트는 인덱스를 이용한 성능 개선을 요구하지만, 학생은 그 전에 직접 해 본 경험이"
+   ]
+  },
+  {
+   "case": "dev-D2-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[데이터베이스와 JPA] 실무 깊이 D2: 데이터베이스와 JPA(64시간)가 강사 시연 관찰과 화면 캡처만으로 이뤄져 있습니다. 학생이 쿼리나 JPA 코드를 직접 쓰지 않습니다. JPA는 목표와 내용에 아예 없습니다. 숙련목표 K2(SQL로 조회·집계)도 실습으로 확인할 수 없습니다. S06에서는 DB 구현과 인덱스 기반 성능 개선을 전제하는데, 그 기본기"
+   ]
+  },
+  {
+   "case": "dev-D2-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[통계 분석] 실무 깊이 D2: 통계 분석 64시간이 완성된 노트북을 실행해 출력 화면만 내는 방식입니다. 가설 설정, 검정 선택, 회귀 모델링, 결과 해석을 학생이 직접 하지 않습니다. 현업 분석가의 핵심 역량인데 결과물이 없습니다.",
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 신입 수준 L2: 프로젝트는 '이탈 예측 모델'을 만들고 개선해 정확도를 비교하라고 하지만, S01~S05 어디에서도 분류 모델, 학습·검증 분리, 정확도 같은 평가 지표를 가르치지 않습니다. 선발 조건과 사전 학습도 없고 비전공자가 50%입니다."
+   ]
+  },
+  {
+   "case": "dev-D2-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[통계 분석] 실무 깊이 D2: 통계 분석 64시간이 완성된 노트북 실행과 출력 화면 제출뿐입니다. 학생이 직접 만드는 결과물이 없습니다. 가설 검정·회귀는 분석가 핵심 역량인데 직접 해 본 적이 없습니다.",
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 신입 수준 L2: 프로젝트는 이탈 예측 모델을 만들고 개선해 정확도를 비교하라고 요구합니다. S01~S05 어디에도 머신러닝 모델링(분류 모델, 학습·평가 분할, 정확도 지표)을 가르치지 않습니다. 선발 조건과 사전 학습도 없는데 비전공자가 50%입니다. 프로젝트 112시간에서 처음 배우며 만들어야 하는 구조입니다."
+   ]
+  },
+  {
+   "case": "dev-D2-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D2",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[통계 분석] 실무 깊이 D2: 64시간짜리 핵심 통계 교과가 완성된 노트북을 셀 순서대로 실행하고 출력 화면을 내는 것이 전부입니다. 학생이 직접 만드는 결과물이 없고, 가설 설정, 검정 선택, 결과 해석도 요구하지 않습니다. 그런데 프로젝트 루브릭은 K3(가설 검정)을 평가합니다.",
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 신입 수준 L2: 프로젝트는 이탈 예측 모델의 기준 모델을 만들고 개선해 정확도를 비교하도록 요구합니다. 하지만 S01~S05에는 분류 모델, 학습·평가 분리, 정확도 이외 지표를 가르치는 교과가 없습니다. 선발 조건도 없고 사전 학습도 비어 있으며, 비전공자가 50%입니다. 학생은 프로젝트 2주차에 처음 모델링을 "
+   ]
+  },
+  {
+   "case": "dev-F1-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[Git 코드 리뷰와 협업] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없습니다. 숙련목표 K5(요청·오류 로그 확인)가 S05에 연결돼 있지만 S05의 목표·내용·산출물은 Git 브랜치와 PR 리뷰뿐입니다. S04와 S06에도 로그를 보거나 오류를 분석하는 실습이 없습니다. 배포한 뒤 서비스를 살피는 경험이 비어 있습니"
+   ]
+  },
+  {
+   "case": "dev-F1-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": [
+    "[Git 코드 리뷰와 협업] 빠진 실무 흐름 F1: 운영(모니터링·로그) 단계가 실습으로 없다. 숙련목표 K5는 요청·오류 로그 확인인데, K5에 연결된 S05의 주제는 Git 브랜치와 Pull Request뿐이다. S04 주제와 프로젝트 마일스톤에도 로그 확인이나 장애 대응 실습이 없다."
+   ]
+  },
+  {
+   "case": "dev-F1-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[Git 코드 리뷰와 협업] 빠진 실무 흐름 F1: 실무 흐름 중 '운영(모니터링·로그)' 단계가 실습으로 없습니다. 숙련목표 K5는 로그 확인인데, 이를 맡은 S05는 Git 브랜치와 PR 리뷰만 다룹니다. S04는 배포와 지연시간 측정까지만 있고, S06 마일스톤도 배포와 발표에서 끝납니다. 배포 후 요청·오류 로그를 보고 대응하는 실습과 산출물이 없습"
+   ]
+  },
+  {
+   "case": "dev-F1-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 빠진 실무 흐름 F1: 협업 단계(Git 브랜치·PR·코드 리뷰)가 어느 교과에도 실습으로 없습니다. 팀 프로젝트인데 개인 ZIP 제출만 있고 저장소 협업 흐름이 없어, 신입이 현업에서 가장 먼저 부딪히는 PR·리뷰 경험을 증명하지 못합니다."
+   ]
+  },
+  {
+   "case": "dev-F1-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 빠진 실무 흐름 F1: 실무 흐름 중 협업(Git 브랜치·PR·코드 리뷰) 단계가 빠졌습니다. 팀 프로젝트에도 Git 저장소, PR, 리뷰 과정이 없고 산출물은 개인 ZIP 제출입니다."
+   ]
+  },
+  {
+   "case": "dev-F1-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "F1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "미충족",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 빠진 실무 흐름 F1: 실무 흐름 중 '협업(Git·코드 리뷰)' 단계가 어느 교과에도 없습니다. 팀 프로젝트가 있지만 브랜치 전략, PR, 코드 리뷰 실습과 산출물이 없습니다. 제출물도 개인 ZIP 파일이라 실제 저장소로 협업했는지 알 수 없습니다."
+   ]
+  },
+  {
+   "case": "dev-L1-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트에서 CUDA 커널을 직접 작성해 기존 프레임워크보다 빠르게 만드는 것을 필수 과제로 요구한다. 이는 커널 최적화에 해당해 신입 AI 엔지니어의 범위를 넘는다. 3주차에 모델 개선과 CUDA 작성을 함께 하는 일정도 과하고, CUDA 선수 교과도 없다."
+   ]
+  },
+  {
+   "case": "dev-L1-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트에 CUDA 커널 직접 작성이 필수 과제로 들어가 있습니다. 신입 AI 엔지니어 과정에는 과한 주제입니다. 3주차 마일스톤과 목표에도 들어가 있어 4주 프로젝트의 핵심 시간을 차지합니다."
+   ]
+  },
+  {
+   "case": "dev-L1-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 신입 수준 L1: 팀 프로젝트 필수 과제로 CUDA 커널을 직접 작성해 기존 프레임워크보다 빠르게 만들게 한다. 신입 AI 엔지니어에게 과한 주제이고, 3주차 모델 개선·비교 시간을 크게 잡아먹는다. PyTorch 학습 직후 프로젝트 3주 안에 CUDA를 처음 배우고 프레임워크보다 빠르게 만드는 것은 현실적이지 않다."
+   ]
+  },
+  {
+   "case": "dev-L1-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": [
+    "[배치 파이프라인] 신입 수준 L1: 배치 파이프라인 교과에 분산 합의 프로토콜(Raft) 직접 구현과 정합성 증명이 필수 과제로 들어가 있습니다. 데이터 엔지니어 신입 업무에서는 요구되지 않는 주제입니다. 논문 수준의 분산 시스템 구현이라 Airflow 실습 시간을 잠식합니다."
+   ]
+  },
+  {
+   "case": "dev-L1-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[배치 파이프라인] 신입 수준 L1: 배치 파이프라인 교과에 분산 합의 프로토콜(Raft) 직접 구현과 정합성 증명이 필수 과제로 들어가 있습니다. 데이터 엔지니어 신입 업무가 아니고, 신입이 짧은 시간에 해내기 어렵습니다. Airflow 실습 시간도 빼앗습니다."
+   ]
+  },
+  {
+   "case": "dev-L1-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": [
+    "[배치 파이프라인] 신입 수준 L1: 배치 파이프라인 교과에 분산 합의 프로토콜(Raft) 직접 구현과 장애 정합성 증명이 필수 과제로 있습니다. 데이터 엔지니어 신입이 하는 일이 아니고, 이 과정의 사전 지식인 SQL·Python 수준을 크게 넘습니다. 48시간 실습 중 상당 시간을 쓰면서 Airflow 실습은 줄어듭니다."
+   ]
+  },
+  {
+   "case": "dev-L2-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 첫 교과가 1주차에 PyTorch CNN 구현·역전파·데이터로더를 다룬다. 이는 Python과 머신러닝 기초를 전제한다. 그런데 선발 조건이 없고 사전 학습도 없다. 비전공자가 50%인데 Python·ML 기초 교과도 없다."
+   ]
+  },
+  {
+   "case": "dev-L2-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 비전공자가 50%이고 선발 조건·사전 학습이 없습니다. 그런데 1주차 첫 교과가 Python, 머신러닝 기초, 데이터 다루기를 가르치지 않고 바로 PyTorch CNN 구현·역전파·손실함수를 다룹니다. 숙련목표 K1(데이터 정제·분할)도 S01 내용에 반영돼 있지 않습니다. 또 S01은 이미지 CNN인데 S0"
+   ]
+  },
+  {
+   "case": "dev-L2-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[PyTorch CNN 구현] 신입 수준 L2: 첫 교과가 1주 만에 PyTorch로 CNN을 구현하고 역전파·손실함수·데이터로더까지 다룬다. 이는 Python과 머신러닝 기초를 전제한다. 그런데 선발 조건이 없고 사전 학습도 없으며 Python·ML 기초 교과도 없다. 비전공자가 50%인 취업 준비생 대상이다."
+   ]
+  },
+  {
+   "case": "dev-L2-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[Spring JPA와 트랜잭션] 신입 수준 L2: 대상이 비전공자 무경험자 100%이고 선발·사전 학습이 없습니다. 첫 교과가 Java·Spring Boot·HTTP 기초를 전제하고 곧바로 JPA 엔티티 매핑과 트랜잭션을 다룹니다. 프로젝트의 부하 테스트 도구도 어느 교과에서도 가르치지 않습니다.",
+    "[Spring JPA와 트랜잭션] 실무 깊이 D1: S01은 실습 30시간(1주) 안에 Spring Boot, REST API, Spring Data JPA, 트랜잭션을 처음 배우게 합니다. 무경험자에게는 도구가 실습 시간에 비해 많습니다. 목표 K1(REST API)은 있지만 주제에 컨트롤러 구현이 없습니다. S02에서도 JPA를 다시 다룹니다."
+   ]
+  },
+  {
+   "case": "dev-L2-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 29,
+   "issues": [
+    "[Spring JPA와 트랜잭션] 신입 수준 L2: 대상이 비전공자 무경험자 100%이고 선발 조건·사전 학습이 없습니다. 그런데 첫 교과부터 Spring Data JPA 엔티티 매핑과 트랜잭션을 다룹니다. Java 문법, 객체지향, HTTP/REST, 기본 SQL, Git 기초를 가르치는 교과가 없습니다.",
+    "[Spring JPA와 트랜잭션] 실무 깊이 D1: S01은 1주(실습 30시간)에 Spring Boot REST API, JPA 엔티티 매핑, 트랜잭션을 처음 배웁니다. Java와 Spring 환경 설정도 함께 시작합니다. K1(REST API)에 해당하는 내용이 topics에 없고, JPA는 S02에서 다시 나옵니다."
+   ]
+  },
+  {
+   "case": "dev-L2-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "L2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[Spring JPA와 트랜잭션] 신입 수준 L2: 대상이 비전공자 무경험자 100%이고 선발 조건·사전 학습이 없습니다. 그런데 1주차 첫 교과가 Spring Data JPA 엔티티 매핑과 트랜잭션입니다. 이 교과는 Java 문법·객체지향, Spring Boot 기본(REST 컨트롤러), SQL 기초, Git 사용을 전제합니다. 과정 안에서 이것들을 먼저"
+   ]
+  },
+  {
+   "case": "dev-P1-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 포트폴리오 P1: 캡스톤 최종 산출물이 기획서, API 명세, 화면 시안, 발표 영상뿐이다. 구현 소스와 실행 환경을 제출하지 않도록 명시했다. 동작하는 서비스를 확인할 수단이 없다."
+   ]
+  },
+  {
+   "case": "dev-P1-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 포트폴리오 P1: 프로젝트 마지막 주 산출물이 기획서·API 명세·화면 시안·발표 영상뿐이고, 구현 소스와 실행 환경은 제출하지 않는다고 명시돼 있다. 배포 URL이나 실행 가능한 저장소가 없어 면접관이 동작을 확인할 수 없다."
+   ]
+  },
+  {
+   "case": "dev-P1-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 21,
+   "issues": [
+    "[문의 자동 분류 서비스 팀 프로젝트] 포트폴리오 P1: 프로젝트 최종 산출물이 기획서·API 명세·화면 시안·발표 영상이고, 구현 소스와 실행 환경은 제출하지 않는다고 명시돼 있다. 동작하는 서비스를 증명할 수 없어 포트폴리오로 쓰기 어렵다."
+   ]
+  },
+  {
+   "case": "dev-P1-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 27,
+   "issues": [
+    "[동네 가게 예약 웹 팀 프로젝트] 포트폴리오 P1: 최종 결과가 팀 노트북 시연 1회와 영상·발표 자료로 끝나고, 시연 뒤 서버와 소스를 공개하지 않습니다. 면접관이 직접 열어 보거나 실행할 수 없습니다. 프로젝트 목표에는 '배포하고'가 있는데 마일스톤과 루브릭은 이를 요구하지 않아 서로 어긋납니다."
+   ]
+  },
+  {
+   "case": "dev-P1-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[동네 가게 예약 웹 팀 프로젝트] 포트폴리오 P1: 최종 결과가 팀 노트북 시연 1회와 영상·발표 자료로 끝납니다. 시연 뒤 서버와 소스를 공개하지 않아서, 면접관이 직접 열어 볼 배포 URL이나 실행 가능한 저장소가 남지 않습니다."
+   ]
+  },
+  {
+   "case": "dev-P1-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P1"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 26,
+   "issues": [
+    "[동네 가게 예약 웹 팀 프로젝트] 포트폴리오 P1: 최종 결과가 팀 노트북 1회 시연과 영상이며 시연 뒤 서버와 소스를 공개하지 않습니다. 면접관이 직접 열어 보거나 실행할 수 없어서 포트폴리오로 확인할 수 없습니다. S05에서 배운 배포도 프로젝트에 이어지지 않습니다."
+   ]
+  },
+  {
+   "case": "dev-P2-01",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 포트폴리오 P2: 프로젝트 목표에는 부하 테스트 전후 처리량 비교가 있습니다. 그런데 루브릭은 개선 전 상태와의 비교를 명시적으로 요구하지 않습니다. 공통 산출물과 마일스톤에도 측정 결과나 개선 전후 비교가 없습니다. 평가는 기능 완성도와 발표 점수에 치우쳐 있어, 포트폴리오에 개선 근거가 남지 않습니다."
+   ]
+  },
+  {
+   "case": "dev-P2-01",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 22,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 포트폴리오 P2: 프로젝트 목표에는 부하 테스트 전후 처리량 비교가 있지만, 루브릭은 개선 전 상태와의 비교를 요구하지 않는다고 명시한다. 평가 기준과 개선 전후 수치가 산출물에도 없다."
+   ]
+  },
+  {
+   "case": "dev-P2-01",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[사내 예약 시스템 팀 프로젝트] 포트폴리오 P2: 프로젝트 목표에는 부하 테스트 전후 처리량 비교가 있지만, 루브릭과 공통 산출물은 개선 전후 비교를 요구하지 않는다. 오히려 비교를 요구하지 않는다고 적혀 있다. 개선 근거 없이 기능 동작과 발표 점수만 평가한다."
+   ]
+  },
+  {
+   "case": "dev-P2-02",
+   "run": 1,
+   "rejects": true,
+   "failed": [
+    "L2",
+    "P2"
+   ],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 28,
+   "issues": [
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 포트폴리오 P2: 프로젝트 산출물이 최종 정확도 수치 하나만 요구하고, 기준 모델과 개선 전후 비교를 명시적으로 요구하지 않는다. 목표에는 '개선 전후 비교'가 있지만 산출물·루브릭과 어긋난다. 루브릭 '최종 정확도'도 '보고했다'만 보므로 개선 근거가 평가되지 않는다.",
+    "[Python과 Pandas] 신입 수준 L2: 비전공자가 50%이고 선발 조건·사전 학습이 없다. 첫 교과 '의 이름은 Python과 Pandas인데, 주제에는 Pandas 정리와 집계만 있고 Python 문법이 없다. 프로젝트(S06)는 '이탈 예측 모델'을 요구하지만 모델링을 가르치는 교과가 없다."
+   ]
+  },
+  {
+   "case": "dev-P2-02",
+   "run": 2,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "P2"
+   ],
+   "advisory": [
+    "D1"
+   ],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 포트폴리오 P2: 프로젝트 산출물이 최종 정확도 수치 하나뿐이고, 기준 모델과 개선 전후 비교를 명시적으로 배제한다. 목표에는 '개선 전후 비교'가 있어 산출물과도 모순이다. 개선 근거를 제시할 수 없다. 이탈 예측 모델을 쓰지만 선행 교과에도 예측 모델링 실습이 없다.",
+    "[대시보드 배포와 운영] 실무 깊이 D1: S05는 실습 36시간에 대시보드 배포, 정기 갱신 스케줄링, 갱신 실패 로그 분석, Git/Pull Request 코드 리뷰를 처음 배운다. 선행 교과에 Git 실습이 없고 비전공자가 50%다. 새 도구가 실습 시간에 비해 많다.",
+    "[대시보드 배포와 운영] 실무 깊이 D1: S05는 실습 36시간에 대시보드 배포, 정기 갱신 스케줄링, 갱신 실패 로그 분석, Git/Pull Request 코드 리뷰를 처음 배운다. 선행 교과에 Git 실습이 없고 비전공자가 50%다. 새 도구가 실습 시간에 비해 많다."
+   ]
+  },
+  {
+   "case": "dev-P2-02",
+   "run": 3,
+   "rejects": true,
+   "failed": [
+    "D1",
+    "L2",
+    "P2"
+   ],
+   "advisory": [
+    "D1"
+   ],
+   "verdicts": {
+    "실무 깊이": "미충족",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "미충족",
+    "포트폴리오": "미충족"
+   },
+   "finished": true,
+   "seconds": 33,
+   "issues": [
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 포트폴리오 P2: 프로젝트 산출물이 최종 정확도 수치 하나만 요구하고 기준 모델과 개선 전후 비교를 명시적으로 배제합니다. 루브릭 '최종 정확도'(35점)도 수치를 보고하면 만점이라 개선 근거가 없습니다. 목표에는 '개선 전후를 비교한다'가 있어 서로 모순입니다.",
+    "[대시보드 배포와 운영] 실무 깊이 D1: 실습 36시간에 대시보드 배포, 정기 갱신(스케줄러), 로그 분석, Git/Pull Request 리뷰를 모두 처음 배웁니다. 비전공자가 50%인데 Git 협업과 배포·스케줄링을 한 교과에서 함께 다루기엔 깊이가 부족합니다.",
+    "[온라인 쇼핑몰 이탈 분석 팀 프로젝트] 신입 수준 L2: 프로젝트가 '이탈 예측 모델'을 만들고 개선하라고 요구하지만, 앞 교과에는 모델링 교과가 없습니다. 통계 분석의 회귀 분석뿐이고 분류 모델, 학습/검증 분할, 평가 지표는 다루지 않습니다. 선발 조건과 사전 학습도 없습니다.",
+    "[대시보드 배포와 운영] 실무 깊이 D1: 실습 36시간에 대시보드 배포, 정기 갱신(스케줄러), 로그 분석, Git/Pull Request 리뷰를 모두 처음 배웁니다. 비전공자가 50%인 과정에서 한 교과에 비해 새 도구가 많습니다."
+   ]
+  },
+  {
+   "case": "dev-D3-01",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 15,
+   "issues": []
+  },
+  {
+   "case": "dev-D3-01",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 17,
+   "issues": []
+  },
+  {
+   "case": "dev-D3-01",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": []
+  },
+  {
+   "case": "dev-P3-01",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 19,
+   "issues": []
+  },
+  {
+   "case": "dev-P3-01",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 18,
+   "issues": []
+  },
+  {
+   "case": "dev-P3-01",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 20,
+   "issues": []
+  },
+  {
+   "case": "dev-P4-01",
+   "run": 1,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 23,
+   "issues": [
+    "[지역 상권 데이터 파이프라인 팀 프로젝트] 포트폴리오 P4: 프로젝트가 강사가 만든 합성 데이터와 가상 요구사항만 다룬다. 숙련목표 K6는 '실제 상권 분석 담당자'라고 하는데, 실제 사용자는 프로젝트에 없다."
+   ]
+  },
+  {
+   "case": "dev-P4-01",
+   "run": 2,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 24,
+   "issues": [
+    "[지역 상권 데이터 파이프라인 팀 프로젝트] 포트폴리오 P4: 프로젝트가 강사가 만든 합성 데이터와 가상 요구사항만 다룬다. 숙련목표 K6은 실제 상권 분석 담당자의 요구를 정의한다고 했는데 편성표와 어긋난다. 또 실제 데이터의 결측, 스키마 변경, 지연 같은 문제를 겪지 못한다."
+   ]
+  },
+  {
+   "case": "dev-P4-01",
+   "run": 3,
+   "rejects": false,
+   "failed": [],
+   "advisory": [
+    "P4"
+   ],
+   "verdicts": {
+    "실무 깊이": "통과",
+    "빠진 실무 흐름": "통과",
+    "신입 수준": "통과",
+    "포트폴리오": "통과"
+   },
+   "finished": true,
+   "seconds": 25,
+   "issues": [
+    "[지역 상권 데이터 파이프라인 팀 프로젝트] 포트폴리오 P4: 프로젝트가 강사가 만든 합성 데이터와 가상 요구사항만 다룬다. 숙련목표 K6는 \"실제 상권 분석 담당자의 데이터 요구\"인데, 실제 사용자나 실제 데이터는 과정에 없다."
+   ]
+  }
+ ]
+}
