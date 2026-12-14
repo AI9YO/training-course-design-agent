@@ -195,6 +195,8 @@ class CoursePlan(BaseModel):
 
     intent_summary: str = ""
     learning_goals: list[str] = Field(default_factory=list)
+    # 채용 시장 동향 항목마다의 결정 (decide_trends): {item, decision: 반영|일부 반영|반영 안 함, reason, subject_ids, written_as}
+    trend_decisions: list[dict] = Field(default_factory=list)
 
 
 class Subject(BaseModel):

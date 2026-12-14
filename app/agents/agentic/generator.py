@@ -1,4 +1,4 @@
-"""생성 에이전트의 도구 25개와 작업 공간.
+"""생성 에이전트의 도구 27개와 작업 공간.
 
 이식: Content_Agent generator_agent (tools.py · workspace.py). 저장 형식은 이 서비스의 Curriculum.
 AI는 편성표를 한 번에 글로 쓰지 않고 도구로 교과를 하나씩 쓰고 고친다. 숫자(시간·주차)는 allocate_hours가 계산한다.
@@ -34,7 +34,8 @@ from app.core.models import (
 from app.core.preflight import end_date, project_ratio_floor, total_weeks, weekly_hours
 
 QUIZ_CHOICES = 4
-OUTSIDE_REASON_MIN = 15         # 반려 뒤 '반드시 고칠 교과'가 아닌 교과를 고칠 때 이유 최소 글자 수
+TREND_DECISIONS = ["반영", "일부 반영", "반영 안 함"]
+OUTSIDE_REASON_MIN = 10         # 반려 뒤 '반드시 고칠 교과'가 아닌 교과를 고칠 때 이유 최소 글자 수
 MAX_FINISH_OVERRIDE = 3          # finish가 이만큼 거부되면 unresolved에 이유를 적고 끝낼 수 있다
 CONTENT_FIELDS = {"name", "objectives", "topics", "concepts_taught"}
 EDITABLE = {"name", "track", "objectives", "topics", "assessment", "deliverable", "prerequisites", "concepts_taught",
@@ -49,8 +50,8 @@ _SUBJECT_PROPS = {
     "objectives": {"type": "array", "items": {"type": "string"}, "description": "학습목표 2~4개, 행동 동사"},
     "topics": {"type": "array", "items": {"type": "string"}, "description": "핵심 학습 내용 2~4개"},
     "assessment": {"type": "string", "description": "평가 방법 (어떻게 보나)"},
-    "deliverable": {"type": "string", "description": "일반 교과 필수: 학생이 이 교과에서 만들어 제출하는 것. 결과물 형태와 이 교과 내용 단어를 넣어 "
-                    "15자 이상 (예: '타이타닉 데이터로 분류 모델 3개를 만들고 평가지표로 비교한 노트북'). 팀 프로젝트는 set_project_plan을 쓴다"},
+    "deliverable": {"type": "string", "description": "일반 교과 필수: 학생이 이 교과에서 만들어 제출하는 것. 이 교과 내용 단어를 넣어 15자 이상. "
+                    "형태는 그 교과의 실무에서 실제로 내는 것으로. 팀 프로젝트는 set_project_plan을 쓴다"},
     "prerequisites": {"type": "array", "items": {"type": "string"},
                       "description": "이 교과를 듣기 전에 알아야 하는 개념 태그 (앞 교과 concepts_taught와 같은 말로)"},
     "concepts_taught": {"type": "array", "items": {"type": "string"},
@@ -58,6 +59,15 @@ _SUBJECT_PROPS = {
     "instructor_type": {"type": "string", "enum": INSTRUCTORS},
     "rationale": {"type": "string", "description": "이 위치·구성으로 둔 이유 한 문장"},
 }
+
+
+def _subject_text(s: Subject) -> str:
+    """교과에서 동향 반영을 찾을 글: 이름·목표·내용·개념·제출물·프로젝트 계획."""
+    parts = [s.name, *s.objectives, *s.topics, *s.concepts_taught, s.deliverable, s.assessment]
+    if s.project_plan:
+        parts += [m.goal + " " + m.output for m in s.project_plan.milestones] + list(s.project_plan.deliverables)
+        parts += [r.name + " " + r.good for r in s.project_plan.rubric]
+    return " ".join(p for p in parts if p)
 
 
 def _tokens(q: str) -> list[str]:
@@ -140,8 +150,14 @@ class GeneratorToolbox(Toolbox):
         return f"S{n:02d}"
 
     def report(self) -> dict:
-        return ac.run_all(self.cur, self.c, self.rules, must_fix=self.must_fix, touched=self.touched,
-                          stale_quiz=self.stale_quiz)
+        rep = ac.run_all(self.cur, self.c, self.rules, must_fix=self.must_fix, touched=self.touched,
+                         stale_quiz=self.stale_quiz)
+        trend = self._trend_issues()
+        if trend or self._trend_items():
+            rep["results"]["check_trends"] = {"check": "check_trends", "pass": not trend, "issues": trend}
+            rep["fail_count"] += len(trend)
+            rep["pass"] = rep["pass"] and not trend
+        return rep
 
     # ── 도구 목록 ──
     def tools(self) -> list[Tool]:
@@ -157,6 +173,18 @@ class GeneratorToolbox(Toolbox):
                  {"track": {"type": "string", "description": "트랙 이름. 비우면 과정 조건의 트랙"}}, [], self.get_reference),
             Tool("get_market_trend", "채용 시장 참고 자료를 본다: 최근 공고의 지원 자격·우대사항 기술, 실무에서 하는 일. "
                  "교과 구성과 프로젝트를 잡을 때 참고한다(무조건 넣을 목록이 아니다).", fn=self.get_market_trend),
+            Tool("decide_trends", "채용 시장 자료의 decision_items마다 '반영 / 일부 반영 / 반영 안 함'과 이유를 정한다(나눠서 여러 번 불러도 된다). "
+                 "반영·일부 반영은 넣은 교과 id와 교과에 쓴 말(written_as)을 적는다. 교과를 쓰기 전에 모든 항목을 정한다.",
+                 {"decisions": {"type": "array", "items": {"type": "object", "properties": {
+                     "item": {"type": "string", "description": "decision_items의 이름 그대로"},
+                     "decision": {"type": "string", "enum": TREND_DECISIONS},
+                     "reason": {"type": "string", "description": "왜 그렇게 정했는지 (과정 목표·대상·시간 기준), 10자 이상"},
+                     "subject_ids": {"type": "array", "items": {"type": "string"}, "description": "반영·일부 반영: 넣을 교과 id (교과를 쓴 뒤 채워도 된다)"},
+                     "written_as": {"type": "string", "description": "반영·일부 반영: 교과 내용에 쓴 말 (예: 'Agent System' → '에이전트'). 비우면 item 그대로 찾는다"}},
+                     "required": ["item", "decision", "reason"]}}},
+                 ["decisions"], self.decide_trends),
+            Tool("check_trends", "코드 점검: 채용 시장 항목마다 결정했는지, 반영한다고 한 항목이 그 교과에 실제로 있는지. FAIL은 finish를 막는다.",
+                 fn=lambda: self._check("check_trends") if "check_trends" in self.report()["results"] else {"pass": True, "issues": []}),
             Tool("get_persona_feedback", "수정 모드: 반려 사유나 운영자가 고른 지적, 반드시 고칠 교과를 본다. 수정을 시작할 때 쓴다.",
                  fn=self.get_persona_feedback),
             Tool("get_draft", "지금 초안을 본다. scope='summary'는 전체 요약, 교과 id를 넣으면 그 교과 상세.",
@@ -193,7 +221,7 @@ class GeneratorToolbox(Toolbox):
                                   "description": "이 숙련목표의 핵심 기술 단어 2~5개 (예: RAG, 임베딩, 벡터DB). 루브릭 연결 검사 기준이 된다"}},
                      "required": ["text", "subject_ids", "keywords"]}},
                   "artifact_words": {"type": "array", "items": {"type": "string"},
-                                     "description": "선택: 이 과정에서 결과물로 인정할 단어 (기본 목록: 노트북, 코드, 모델, 리포트, API, URL, 대시보드 …에 더함. 예: 게임 과정의 '빌드')"}},
+                                     "description": "선택: 쓰지 않아도 된다 (결과물 형태 단어는 더는 검사하지 않는다)"}},
                  ["targets"], self.set_skill_targets),
             Tool("set_project_plan", "팀 프로젝트(capstone) 교과의 계획을 정한다(덮어씀). 마일스톤은 프로젝트 기준 주차('1', '2~3')로 "
                  "프로젝트 전 기간을 빈 주 없이 1~2주씩, 공통 산출물 3개 이상, 루브릭은 3항목 이상·합계 100·한 항목 10~50점이고 "
@@ -204,7 +232,7 @@ class GeneratorToolbox(Toolbox):
                       "goal": {"type": "string"}, "output": {"type": "string", "description": "그 기간의 산출물 (결과물 형태 포함)"}},
                       "required": ["weeks", "goal", "output"]}},
                   "deliverables": {"type": "array", "items": {"type": "string"},
-                                   "description": "모든 팀이 내는 공통 산출물 3개 이상, 각각 15자 이상·결과물 형태·과정 내용 단어 포함"},
+                                   "description": "모든 팀이 내는 공통 산출물 3개 이상, 각각 15자 이상·과정 내용 단어 포함"},
                   "rubric": {"type": "array", "items": {"type": "object", "properties": {
                       "name": {"type": "string"}, "points": {"type": "integer"},
                       "skill_target_ids": {"type": "array", "items": {"type": "string"}},
@@ -346,17 +374,83 @@ class GeneratorToolbox(Toolbox):
     def get_locks(self) -> dict:
         return {"locks": self.locks, "subjects": [s.id for s in self.subs if self._locked(s)]}
 
+    def _undecided(self) -> list[str]:
+        decided = {d["item"] for d in (self.cur.plan.trend_decisions if self.cur.plan else [])}
+        return [x for x in self._trend_items() if x not in decided]
+
     def set_plan(self, intent_summary: str, learning_goals: list[str]) -> dict:
         if not learning_goals:
             return {"ok": False, "error": "과정 학습 목표가 비어 있음"}
-        self.cur.plan = CoursePlan(intent_summary=intent_summary, learning_goals=[str(g) for g in learning_goals])
+        # 순서 (2026-12-13): 채용 시장 항목마다 반영 여부를 먼저 정한 뒤에 과정 뼈대(계획)를 세운다
+        if not self.revise and (left := self._undecided()):
+            return {"ok": False, "error": f"계획을 세우기 전에 채용 시장 항목의 반영 여부부터 decide_trends로 정하세요. 남은 항목: {left}"}
+        kept = self.cur.plan.trend_decisions if self.cur.plan else []
+        self.cur.plan = CoursePlan(intent_summary=intent_summary, learning_goals=[str(g) for g in learning_goals],
+                                   trend_decisions=kept)
         return {"ok": True, "learning_goals": len(learning_goals)}
+
+    # ── 채용 시장 동향 → 결정 (2026-12-11): 항목마다 반영/일부 반영/반영 안 함을 정하고, 반영은 교과에 실제로 있는지 코드가 본다 ──
+    def _trend_items(self) -> list[str]:
+        return list((self.market or {}).get("decision_items") or []) if (self.market or {}).get("available") else []
+
+    def decide_trends(self, decisions: list[dict]) -> dict:
+        items = self._trend_items()
+        if not items:
+            return {"ok": False, "error": "결정할 채용 시장 항목이 없어요 (자료가 없거나 비어 있음)"}
+        errors, rows = [], []
+        for d in decisions or []:
+            item, dec = str(d.get("item", "")).strip(), str(d.get("decision", "")).strip()
+            if dec not in TREND_DECISIONS:
+                errors.append(f"{item}: decision은 {TREND_DECISIONS} 중 하나")
+                continue
+            if len(str(d.get("reason", "")).strip()) < 10:
+                errors.append(f"{item}: reason을 10자 이상 적으세요")
+                continue
+            rows.append({"item": item, "decision": dec, "reason": str(d["reason"]).strip(),
+                         "subject_ids": [str(x) for x in d.get("subject_ids") or []],
+                         "written_as": str(d.get("written_as") or "").strip()})
+        if errors:
+            return {"ok": False, "error": "; ".join(errors)}
+        plan = self.cur.plan or CoursePlan()
+        merged = {r["item"]: r for r in plan.trend_decisions}
+        merged.update({r["item"]: r for r in rows})
+        self.cur.plan = plan.model_copy(update={"trend_decisions": list(merged.values())})
+        left = [x for x in items if x not in merged]
+        return {"ok": True, "decided": len(merged), "remaining": left,
+                "next": "remaining이 비면 교과를 쓰세요. '반영'·'일부 반영'은 교과를 쓴 뒤 subject_ids와 written_as가 맞는지 finish 전에 확인됩니다"}
+
+    def _trend_issues(self) -> list[dict]:
+        items = self._trend_items()
+        if not items:
+            return []
+        decided = {d["item"]: d for d in (self.cur.plan.trend_decisions if self.cur.plan else [])}
+        out = []
+        for it in items:
+            d = decided.get(it)
+            if not d:
+                out.append(ac._issue("FAIL", "trend_decision", it, f"채용 시장 항목 '{it}'에 반영 여부를 정하지 않음 (decide_trends)"))
+                continue
+            if d["decision"] == "반영 안 함":
+                continue
+            subs = [self.subject(x) for x in d["subject_ids"]]
+            if not d["subject_ids"] or not all(subs):
+                out.append(ac._issue("FAIL", "trend_reflect", it, f"'{it}'을 {d['decision']}한다고 했는데 교과 id가 없거나 틀림: {d['subject_ids']}"))
+                continue
+            word = d["written_as"] or it
+            text = " ".join(_subject_text(x) for x in subs)
+            if ac.norm(word) not in ac.norm(text):
+                out.append(ac._issue("FAIL", "trend_reflect", it,
+                                     f"'{it}'을 {d['subject_ids']}에 {d['decision']}한다고 했는데 그 교과에 '{word}'가 없음 "
+                                     "(교과 내용에 넣거나 written_as를 교과에 쓴 말로 고치세요)"))
+        return out
 
     def add_subject(self, name: str, track: str, objectives: list[str], topics: list[str], assessment: str,
                     prerequisites: list[str] = (), concepts_taught: list[str] = (), instructor_type: str = "기타",
                     rationale: str = "", position: int | None = None, deliverable: str = "") -> dict:
         if track not in TRACKS:
             return {"ok": False, "error": f"track은 {TRACKS} 중 하나"}
+        if not self.revise and (left := self._undecided()):
+            return {"ok": False, "error": f"교과를 쓰기 전에 채용 시장 항목의 반영 여부부터 decide_trends로 정하세요. 남은 항목: {left}"}
         s = Subject(id=self._new_id(), name=name, track=track, objectives=list(objectives), topics=list(topics),
                     assessment=assessment, prerequisites=list(prerequisites), concepts_taught=list(concepts_taught),
                     instructor_type=instructor_type if instructor_type in INSTRUCTORS else "기타", rationale=rationale,

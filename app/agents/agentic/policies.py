@@ -10,7 +10,7 @@ import hashlib
 from app.agents.agentic.generator import GeneratorToolbox
 from app.agents.agentic.learner import LearnerToolbox
 from app.agents.agentic.pipeline import Policies
-from app.agents.agentic.practitioner import PractitionerToolbox
+from app.agents.agentic.practitioner import VIEWPOINTS, PractitionerToolbox
 from app.agents.agentic.validator import ValidatorToolbox
 
 SUPPLEMENT = "비전공자 보충 실습"
@@ -170,7 +170,7 @@ def validator_policy(tb: ValidatorToolbox):
 
 
 def practitioner_policy(tb: PractitionerToolbox):
-    """시연용 현업 에이전트: 프로젝트 교과에 개선권장 1건(치명적은 내지 않아 반려를 일으키지 않음)."""
+    """시연용 현업 에이전트: 프로젝트 교과에 실무 흐름(F1, 필수) 지적 1건 → 반려 1회."""
     def run(message: str, act) -> None:
         act("get_brief", why="목표 직무와 대상 확인")
         act("get_check_results", why="숫자는 코드 결과를 근거로")
@@ -179,10 +179,12 @@ def practitioner_policy(tb: PractitionerToolbox):
         cap = next((s for s in subs if s["category"] == "capstone"), subs[-1] if subs else None)
         if cap:
             act("view_subject", why="프로젝트가 실무에 가까운지 확인", subject_id=cap["id"])
-            act("report_issue", why="포트폴리오 차별점 지적", kind="포트폴리오", subject_id=cap["id"],
-                problem="프로젝트에 배포 뒤 운영(모니터링·개선) 단계가 드러나지 않음", severity="개선권장",
+            act("report_issue", why="실무 흐름 지적", criterion="F1", subject_id=cap["id"],
+                problem="프로젝트에 배포 뒤 운영(모니터링·개선) 단계가 드러나지 않음",
                 suggestion="프로젝트 마지막 1주를 배포 뒤 사용자 피드백 반영·모니터링으로 배정", quote=cap["title"])
-        act("finish", why="검토 완료", overall="시연용 현업 총평", portfolio_score=3)
+        bad = {i["kind"] for i in tb.blocking()}
+        act("finish", why="검토 완료", overall="시연용 현업 총평",
+            verdicts={v: ("미충족" if v in bad else "통과") for v in VIEWPOINTS})
     return run
 
 

@@ -26,7 +26,7 @@ def test_words_strip_particles_and_generic():
 def test_deliverable_examples_from_design():
     cw = subject_words(ML)
     assert deliverable_problems("실습 과제", cw, ARTS)                                  # 짧고, 결과물·내용 없음
-    assert deliverable_problems("머신러닝 실습 과제 제출", cw, ARTS)                      # 결과물 형태 없음
+    assert deliverable_problems("머신러닝 실습 과제 제출", cw, ARTS)                      # 짧음
     assert not deliverable_problems("타이타닉 데이터로 분류 모델 3개를 만들고 평가지표로 비교한 노트북", cw, ARTS)
     p = deliverable_problems("타이타닉 생존 예측 모델과 비교표 결과물", cw, ARTS)            # 구체적이지만 교과 단어 없음 → 다시 쓰기
     assert len(p) == 1 and "교과 내용 단어" in p[0] and "분류" in p[0]
@@ -71,7 +71,7 @@ def test_milestone_gap_and_too_long():
     assert "[2]주차 마일스톤이 없어요" in msg
     plan = GOOD.model_copy(update={"milestones": [Milestone(weeks="1~4", goal="전체 개발을 진행함", output="결과물")]})
     msg = " ".join(i["message"] for i in _fails(_cur(plan)))
-    assert "2주 이하" in msg and "결과물 형태" in msg
+    assert "2주 이하" in msg and "구체적으로" in msg                     # 산출물 '결과물'은 너무 짧음
 
 
 def test_rubric_shape_and_skill_links():
@@ -89,12 +89,9 @@ def test_rubric_shape_and_skill_links():
     assert "항목이 2개" in msg and "합계가 110점" in msg and "10~50점" in msg
 
 
-def test_artifact_words_extend_per_course():
-    cur = _cur(GOOD, deliverable="분류 규칙으로 동작하는 퍼즐 레벨 빌드 패키지")
-    assert not any(i["code"] == "deliverable" for i in _fails(cur))  # '빌드'는 기본 목록
+def test_no_fixed_artifact_words():
+    """결과물 형태 단어 목록(노트북·모델·리포트 …) 검사는 뺐다 (2026-12-09 결정): 과정 고유의 결과물도 그대로 통과."""
     cur = _cur(GOOD, deliverable="분류 규칙으로 동작하는 퍼즐 레벨 묶음 패키지")
-    assert any(i["code"] == "deliverable" for i in _fails(cur))
-    cur.artifact_words = ["패키지"]
     assert not any(i["code"] == "deliverable" for i in _fails(cur))
 
 

@@ -21,6 +21,7 @@ PER_COMPANY = 3
 MIN_FOR_PERCENT = 100      # 이 미만이면 비율 대신 건수로
 TOP_SKILLS = 25
 TASK_SAMPLES = 25
+DECISION_TOP = 8           # 지원 자격·우대사항 기술 상위 몇 개에 '반영/일부 반영/반영 안 함'을 꼭 정하게 할지
 PREFERRED_SAMPLES = 10
 
 # 서비스 직무(data/domains의 id) → 수집 직무. game_dev는 아직 수집하지 않는다
@@ -83,6 +84,11 @@ def _spread(rows: list[dict], pick, limit: int) -> list[str]:
     return out
 
 
+def _name(shown: str) -> str:
+    """'Python 15/32건' · 'Python 41%' → 'Python'."""
+    return shown.rsplit(" ", 1)[0]
+
+
 def market_trend(db_path: str, domain_id: str, today: date | None = None, include_current: bool | None = None) -> dict:
     """도구가 그대로 돌려줄 요약. 쓸 공고가 없으면 available=False와 이유."""
     job = DOMAIN_JOB.get(domain_id)
@@ -106,14 +112,18 @@ def market_trend(db_path: str, domain_id: str, today: date | None = None, includ
     out = {
         "available": True,
         "job": job, "period": f"{start} ~ {end}", "postings": len(used), "companies": companies,
-        "how_to_use": "참고 자료다. 무조건 넣을 기술 목록이 아니다. 과정 목표·대상 학생·시간에 맞게 무엇을 넣을지 직접 판단하고, "
-                      "set_plan의 intent_summary에 반영한 것과 뺀 것을 한두 줄로 적는다. 지원 자격은 '기본기', 우대사항은 '차이를 만드는 기술'로 본다.",
+        "how_to_use": "무조건 넣을 기술 목록이 아니다. 다만 decision_items는 하나도 빠짐없이 decide_trends로 '반영 / 일부 반영 / 반영 안 함'을 "
+                      "정하고 이유를 적는다. 반영하면 어느 교과에 어떤 말로 넣었는지 적는다(코드가 확인한다). 과정 목표·대상 학생·시간에 맞게 판단한다. "
+                      "지원 자격은 '기본기', 우대사항은 '차이를 만드는 기술'로 본다. 실무에서 하는 일(common_tasks)은 교과 실습과 팀 프로젝트를 잡을 때 출발점으로 쓴다.",
         "qualification_skills": _show(_count(sentence_rows, "qualifications"), n_sent) if n_sent else [],
         "preferred_skills": _show(_count(sentence_rows, "preferred"), n_sent) if n_sent else [],
         "common_tasks": _spread(used, lambda r: r["responsibilities"], TASK_SAMPLES),
         "preferred_examples": _spread(sentence_rows, lambda r: [x["text"] for x in r["preferred"] if x.get("skills")],
                                       PREFERRED_SAMPLES),
     }
+    q_names = [_name(x) for x in out["qualification_skills"][:DECISION_TOP]]
+    p_names = [_name(x) for x in out["preferred_skills"][:DECISION_TOP]]
+    out["decision_items"] = list(dict.fromkeys(q_names + p_names))
     if n_tag:
         tags: Counter = Counter()
         for r in tag_rows:

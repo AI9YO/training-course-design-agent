@@ -144,21 +144,20 @@ def test_market_trend_window_cap_and_small_sample(tmp_path):
     assert empty["available"] is False
 
 
-def test_practitioner_rejects_by_portfolio_score():
-    """반려선 (2026-12-10): 포트폴리오 경쟁력 3점 이하면 반려, 4점 이상이면 개선권장이 있어도 통과."""
-    from types import SimpleNamespace
-
-    from app.agents.agentic.practitioner import PractitionerToolbox
+def test_practitioner_rejects_by_criteria():
+    """반려 (2026-12-13): 근거 확인된 필수 기준 지적이 있는 관점은 미충족이어야 하고, 미충족 관점이 있으면 반려."""
+    from app.agents.agentic.practitioner import VIEWPOINTS, PractitionerToolbox
 
     tb = PractitionerToolbox.__new__(PractitionerToolbox)
-    major = {"severity": "major", "kind": "실무 깊이", "subject": "S06", "problem": "p", "reason": "r", "suggestion": "s",
-             "cite": {"quote": "q", "matched": True}}
-    tb.issues, tb.portfolio_score = [major], 4
-    assert not tb.rejects() and tb.feedback() == []
-    tb.portfolio_score = 3
-    assert tb.rejects() and tb.feedback() == [major]
-    tb.issues, tb.portfolio_score = [{**major, "severity": "critical"}], 5      # 근거 있는 치명적은 점수와 상관없이 반려
-    assert tb.rejects()
-    tb.issues, tb.portfolio_score = [major], None                               # 점수를 못 냈으면 예전처럼
-    assert tb.rejects()
-    _ = SimpleNamespace
+    tb.issues, tb.verdicts, tb.view_text, tb.subjects = [], {}, "S06 모델 서빙 Docker 배포", {}
+    ok = {v: "통과" for v in VIEWPOINTS}
+    assert tb.report_issue("P3", "개인 기여 산출물 없음", "기여 문서 추가", "모델 서빙")["counts_for_rejection"] is False   # 권장
+    assert tb.finish("-", ok)["rejects"] is False and tb.feedback() == []
+    tb.issues, tb.verdicts = [], {}
+    assert tb.report_issue("D1", "도구 몰림", "나누기", "모델 서빙")["counts_for_rejection"] is True                   # 필수 + 근거 확인
+    assert "통과" in tb.finish("-", ok)["error"]                                         # 필수 지적이 있는데 통과 → 거절
+    assert tb.finish("-", {**ok, "실무 깊이": "미충족"})["rejects"] is True and len(tb.feedback()) == 1
+    tb.issues, tb.verdicts = [], {}
+    assert "report_issue" in tb.finish("-", {**ok, "포트폴리오": "미충족"})["error"]     # 근거 없이 미충족 → 거절
+    tb.report_issue("P1", "동작 결과 없음", "배포 URL", "편성표에 없는 말")                   # 근거 대조 실패 → 반려 사유 아님
+    assert tb.blocking() == []

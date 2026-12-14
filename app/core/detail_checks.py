@@ -21,7 +21,7 @@ RUBRIC_TOTAL = 100
 RUBRIC_POINTS_MIN, RUBRIC_POINTS_MAX = 10, 50
 RUBRIC_GOOD_MIN_CHARS = 15
 
-# 결과물 형태 단어: "무엇을 만들어 내는지"를 나타내는 말. 과정별 단어는 Curriculum.artifact_words로 더한다
+# 결과물 형태 단어: 어디에나 붙는 말이라 '교과 내용 단어'로 세지 않는다. 제출물에 꼭 있어야 하는 단어가 아니다 (2026-12-09 결정)
 ARTIFACT_WORDS = [
     "노트북", "코드", "저장소", "레포", "리포지토리", "PR", "API", "URL", "서버", "앱", "웹페이지", "페이지", "대시보드",
     "챗봇", "모델", "파이프라인", "스크립트", "리포트", "보고서", "비교표", "지표표", "표", "그래프", "차트", "문서",
@@ -77,16 +77,15 @@ def artifact_words(cur: Curriculum) -> list[str]:
     return ARTIFACT_WORDS + [w for w in cur.artifact_words if w not in ARTIFACT_WORDS]
 
 
-def deliverable_problems(text: str, content_words: list[str], artifacts: list[str]) -> list[str]:
-    """제출물 문장 하나의 문제 목록 (비면 통과). ① 길이 ② 결과물 형태 ③ 교과 내용 연결.
-    결과물 형태 단어(모델·코드·API …)는 교과 내용 단어로 세지 않는다 — 한 단어로 ②·③을 함께 채우는 것을 막는다."""
-    arts = {_n(a) for a in artifacts}
-    content_words = [w for w in content_words if _n(w) not in arts]
+def deliverable_problems(text: str, content_words: list[str], artifacts: list[str] = ()) -> list[str]:
+    """제출물 문장 하나의 문제 목록 (비면 통과). ① 길이 ② 교과 내용 연결.
+    결과물 형태 단어 목록(ARTIFACT_WORDS) 검사는 뺐다 (2026-12-09 결정: 정해 둔 단어에 결과물이 끌려간다 — '노트북' 반복)."""
+    # 결과물 형태 단어(모델·코드·API …)는 어디에나 붙는 말이라 '교과 내용 단어'로 세지 않는다 (요구하지는 않는다)
+    generic = {_n(a) for a in (artifacts or ARTIFACT_WORDS)}
+    content_words = [w for w in content_words if _n(w) not in generic]
     probs = []
     if _chars(text) < DELIVERABLE_MIN_CHARS:
         probs.append(f"너무 짧아요 ({_chars(text)}자, 공백 빼고 {DELIVERABLE_MIN_CHARS}자 이상)")
-    if not _has_any(text, artifacts):
-        probs.append("무엇을 만들어 내는지(결과물 형태)가 없어요 (예: 노트북, 모델, 리포트, API, 대시보드 …)")
     if content_words and not _has_any(text, content_words):
         probs.append(f"교과 내용 단어가 없어요. 하나 이상 넣으세요: {', '.join(content_words[:8])}")
     return probs
@@ -156,8 +155,8 @@ def _milestones(s: Subject, plan, arts: list[str], issue) -> list[dict]:
             out.append(issue("FAIL", "milestone", s.id, f"{s.name} 마일스톤 {m.weeks}주: 한 마일스톤은 {MILESTONE_MAX_WEEKS}주 이하로 나누기"))
         if _chars(m.goal) < MILESTONE_GOAL_MIN_CHARS:
             out.append(issue("FAIL", "milestone", s.id, f"{s.name} 마일스톤 {m.weeks}주: 목표가 너무 짧아요 ({MILESTONE_GOAL_MIN_CHARS}자 이상)"))
-        if not _has_any(m.output, arts):
-            out.append(issue("FAIL", "milestone", s.id, f"{s.name} 마일스톤 {m.weeks}주 산출물 '{m.output}': 결과물 형태가 없어요 (예: 기획서, 지표표, 배포 URL …)"))
+        if _chars(m.output) < MILESTONE_GOAL_MIN_CHARS:
+            out.append(issue("FAIL", "milestone", s.id, f"{s.name} 마일스톤 {m.weeks}주 산출물 '{m.output}': 무엇을 내는지 구체적으로 ({MILESTONE_GOAL_MIN_CHARS}자 이상)"))
         covered += ws
     if n_weeks:
         missing = [w for w in range(1, n_weeks + 1) if w not in covered]

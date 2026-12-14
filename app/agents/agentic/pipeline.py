@@ -7,7 +7,7 @@
    학생은 커버 대상(scope)만 본다(docs/설계_커버리지_판정.md). 반려 뒤 결과가 더 나쁘면 더 나은 편성표를 쓴다.
 ⑤ 마무리(의도 대조·2축 판정·수정 지시)는 workflow가 기존 코드로 한다.
 
-현업 모드(AgentInputs.practitioner): ③에 현업 에이전트가 함께 돌고, 현업 지적(근거 있는 치명적 + 개선권장)이 있으면
+현업 모드(AgentInputs.practitioner): ③에 현업 에이전트가 함께 돌고, 필수 기준 미충족(근거 확인) 관점이 있으면
 생성 에이전트가 1회 고친다(현업 피드백 반영 라운드, 자동 반려와 같은 1회).
 비전공자 비율이 config.STUDENT_PRIORITY_RATIO 미만이면 학생 사유(수료 불가·3명 이상 '하')는 반려하지 않고 경고로 넘긴다.
 """
@@ -315,8 +315,8 @@ class Pipeline:
                 items.append({"source": "검증 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})
         # 현업 피드백 반영 라운드: 근거 있는 치명적 + 개선권장 지적이 있으면 1회 고친다 (사소함은 운영자에게만)
         for b in v.practitioner_feedback:
-            label = "현업 치명적 지적" if b in v.blocking_practitioner else "현업 피드백"
-            reasons.append(f"{label}: {b['kind']} — {b['problem']}")
+            label = "현업 필수 기준 미충족"
+            reasons.append(f"{label}: {b['kind']} {b['criterion']} — {b['problem']}")
             if b["subject"] in ids:
                 must_fix.setdefault(ids[b["subject"]], label)
             items.append({"source": "현업 에이전트", "problem": b["problem"], "suggestion": b["suggestion"]})

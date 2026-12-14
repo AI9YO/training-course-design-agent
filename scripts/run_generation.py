@@ -77,6 +77,11 @@ def report(v, json_path: str | None) -> None:
         print(f"\n[설계 방향] {cur.plan.intent_summary}")
         for g in cur.plan.learning_goals:
             print(f"  - {g}")
+    if cur.plan and cur.plan.trend_decisions:
+        print("\n[채용 시장 동향 → 결정]")
+        for d in cur.plan.trend_decisions:
+            where = f" → {', '.join(d['subject_ids'])} ('{d.get('written_as') or d['item']}')" if d["decision"] != "반영 안 함" else ""
+            print(f"  {d['decision']:6} {d['item']}{where}: {d['reason']}")
     print("\n[교과]")
     for s in cur.courses[0].subjects:
         print(f"  {s.id} {s.week_start}~{s.week_end}주 {s.hours.total:>5g}h  [{s.track}] {s.name}")

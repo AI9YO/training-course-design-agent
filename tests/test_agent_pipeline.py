@@ -556,3 +556,25 @@ def test_outside_edit_after_rejection_needs_reason(tmp_path):
     assert not r["ok"] and "반드시 고칠 교과" in r["error"]
     assert gen.update_subject("S02", {"topics": ["FastAPI"]}, "S01에 예외 처리를 넣느라 S02 범위를 줄임")["ok"]
     assert [e["subject_id"] for e in gen.outside_edits] == ["S02"]
+
+
+def test_trend_items_need_decisions_and_reflection_is_checked(tmp_path):
+    """채용 시장 항목마다 반영 여부를 정해야 교과를 쓸 수 있고, '반영'은 그 교과에 실제로 있어야 finish를 통과한다."""
+    gen = GeneratorToolbox(demo_conditions(), rules_of_demo(tmp_path),
+                           market={"available": True, "decision_items": ["Agent System", "CUDA"]})
+    r = gen.add_subject("파이썬", "common", ["코드를 작성한다", "디버깅한다"], ["문법", "함수"], "실습")
+    assert not r["ok"] and "decide_trends" in r["error"]
+    r = gen.set_plan("설계", ["목표"])                                   # 계획도 결정 뒤에만
+    assert not r["ok"] and "decide_trends" in r["error"]
+    assert not gen.decide_trends([{"item": "CUDA", "decision": "빼기", "reason": "신입 과정에 과함"}])["ok"]
+    assert gen.decide_trends([{"item": "CUDA", "decision": "반영 안 함", "reason": "350시간 신입 과정에 과함"}])["remaining"] == ["Agent System"]
+    gen.decide_trends([{"item": "Agent System", "decision": "반영", "reason": "공고 우대사항 상위", "subject_ids": ["S01"],
+                        "written_as": "에이전트"}])
+    assert gen.add_subject("파이썬", "common", ["코드를 작성한다", "디버깅한다"], ["문법", "함수"], "실습")["ok"]
+    issues = gen.report()["results"]["check_trends"]["issues"]
+    assert [i["code"] for i in issues] == ["trend_reflect"]           # S01에 '에이전트'가 아직 없음
+    gen.update_subject("S01", {"topics": ["문법", "함수", "에이전트 도구 호출"]}, "동향 반영")
+    assert gen.report()["results"]["check_trends"]["pass"]
+    assert [d["item"] for d in gen.cur.plan.trend_decisions] == ["CUDA", "Agent System"]
+    gen.set_plan("설계", ["목표"])
+    assert len(gen.cur.plan.trend_decisions) == 2                       # set_plan을 다시 불러도 결정은 남는다

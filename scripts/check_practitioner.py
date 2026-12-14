@@ -15,7 +15,6 @@ import argparse
 import asyncio
 import json
 import os
-import statistics
 import sys
 import time
 from pathlib import Path
@@ -30,10 +29,10 @@ async def review_once(pipe, cur, cond, rules, imported: bool) -> dict:
     report = ac.run_all(cur, cond, rules, imported=imported)
     pipe.inp.conditions = cond
     result, blocking, _feedback = await pipe._practitioner(cur, report)
-    sev = [i["severity"] for i in result["issues"]]
-    return {"score": result["portfolio_score"], "rejects": result.get("rejects"), "critical": sev.count("critical"),
-            "major": sev.count("major"), "minor": sev.count("minor"), "summary": result["summary"][:200],
-            "issues": [i["problem"][:140] for i in result["issues"]]}
+    return {"verdicts": result.get("verdicts") or {}, "rejects": result.get("rejects"),
+            "failed": sorted({i["criterion"] for i in result["issues"] if i["severity"] == "major"}),
+            "advisory": sorted({i["criterion"] for i in result["issues"] if i["severity"] != "major"}),
+            "summary": result["summary"][:200], "issues": [i["problem"][:140] for i in result["issues"]]}
 
 
 async def main_async(a) -> None:
@@ -63,8 +62,9 @@ async def main_async(a) -> None:
         t = time.time()
         r = await review_once(pipe, cur, cond, rules, imported)
         r.update(target=label, run=n, seconds=round(time.time() - t))
-        print(f"  {label:18} #{n}  점수 {r['score']}  반려 {'O' if r['rejects'] else 'X'}  "
-              f"(치명적 {r['critical']}, 개선권장 {r['major']}, 사소함 {r['minor']})  {r['seconds']}초", flush=True)
+        bad = [k for k, x in r["verdicts"].items() if x == "미충족"]
+        print(f"  {label:18} #{n}  반려 {'O' if r['rejects'] else 'X'}  미충족 관점 {bad or '-'}  "
+              f"필수 기준 미충족 {r['failed'] or '-'}  권장·근거 미확인 {r['advisory'] or '-'}  {r['seconds']}초", flush=True)
         return r
 
     jobs = [one(label, cur, imp, n) for label, cur, imp in targets for n in range(1, a.runs + 1)]
@@ -72,10 +72,10 @@ async def main_async(a) -> None:
     print("\n== 요약 ==")
     for label, _cur, _imp in targets:
         rs = [r for r in results if r["target"] == label]
-        scores = [r["score"] for r in rs if r["score"] is not None]
-        spread = (max(scores) - min(scores)) if scores else None
-        print(f"  {label:18} 점수 {scores}  평균 {statistics.mean(scores):.1f}  흔들림 {spread}  "
-              f"반려 {sum(bool(r['rejects']) for r in rs)}/{len(rs)}")
+        crit = sorted({c for r in rs for c in r["failed"]})
+        agree = {c: sum(c in r["failed"] for r in rs) for c in crit}      # 기준마다 몇 번 미충족으로 봤나 (일치도)
+        print(f"  {label:18} 반려 {sum(bool(r['rejects']) for r in rs)}/{len(rs)}  "
+              f"필수 기준 미충족 일치도 {', '.join(f'{c} {n}/{len(rs)}' for c, n in agree.items()) or '없음'}")
     if a.out:
         Path(a.out).write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"\n전체 결과: {a.out}")

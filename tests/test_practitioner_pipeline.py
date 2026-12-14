@@ -5,6 +5,7 @@
 
 from app.agents.agentic import policies as pol
 from app.agents.agentic.pipeline import Policies
+from app.agents.agentic.practitioner import VIEWPOINTS
 from app.core.models import CheckReport, PersonaResult
 from app.core.verdict import judge
 from app.demo import _instruct, _intent, demo_conditions
@@ -36,7 +37,7 @@ def generate(wf, pid):
 
 
 def critical_practitioner(quote_ok=True):
-    """보충 실습이 없으면 프로젝트 교과에 '치명적' 1건. quote_ok=False면 편성표에 없는 문구를 인용."""
+    """보충 실습이 없으면 필수 기준(F1) 미충족 1건. quote_ok=False면 편성표에 없는 문구를 인용."""
     def factory(tb):
         def run(message, act):
             act("get_brief", why="직무 확인")
@@ -44,10 +45,11 @@ def critical_practitioner(quote_ok=True):
             fixed = any(pol.SUPPLEMENT in s["topics"] for s in tb.view)
             target = subs[2]
             if not fixed:
-                act("report_issue", why="핵심 실무 누락", kind="빠진 실무 흐름", subject_id=target["id"],
-                    problem="배포·운영 실습이 없음", severity="치명적", suggestion="실습 8시간 추가",
+                act("report_issue", why="핵심 실무 누락", criterion="F1", subject_id=target["id"],
+                    problem="배포·운영 실습이 없음", suggestion="실습 8시간 추가",
                     quote=target["title"] if quote_ok else "편성표에 없는 문구입니다")
-            act("finish", why="끝", overall="-", portfolio_score=2 if not fixed else 4)
+            bad = {i["kind"] for i in tb.blocking()}
+            act("finish", why="끝", overall="-", verdicts={v: ("미충족" if v in bad else "통과") for v in VIEWPOINTS})
         return run
     return factory
 
@@ -74,11 +76,11 @@ def strict_student(tb):
 def test_practitioner_mode_end_to_end(tmp_path):
     v = generate(*setup(tmp_path))
     assert v.pipeline == "agent_practitioner" and v.status == "validated"
-    assert v.practitioner and v.practitioner["portfolio_score"] == 3 and v.practitioner["issues"]
+    assert v.practitioner and v.practitioner["verdicts"] and v.practitioner["issues"]
     assert any(f.source == "practitioner" for f in v.findings)
     assert "현업 에이전트" in {s["agent"] for s in v.agent_trace if s["kind"] == "tool"}
-    assert len(v.rejections) == 1                              # 개선권장 지적도 현업 피드백 반영 라운드 1회
-    assert any("현업 피드백" in r for r in v.rejections[0]["reasons"])
+    assert len(v.rejections) == 1                              # 필수 기준(F1) 미충족 → 반려 1회
+    assert any("현업 필수 기준 미충족" in r and "F1" in r for r in v.rejections[0]["reasons"])
 
 
 def test_agent_mode_has_no_practitioner(tmp_path):
@@ -91,18 +93,17 @@ def test_practitioner_critical_rejects_once(tmp_path):
     v = generate(*setup(tmp_path, Policies(generator=pol.generator_policy, student=pol.student_policy,
                                            validator=pol.validator_policy, practitioner=critical_practitioner())))
     assert len(v.rejections) == 1
-    assert any("현업 치명적 지적" in r for r in v.rejections[0]["reasons"])
-    assert v.practitioner["portfolio_score"] == 4              # 고친 뒤 다시 검토한 결과
+    assert any("현업 필수 기준 미충족" in r for r in v.rejections[0]["reasons"])
+    assert v.practitioner["verdicts"]["빠진 실무 흐름"] == "통과"   # 고친 뒤 다시 검토한 결과
 
 
-def test_unmatched_quote_is_not_critical(tmp_path):
+def test_unmatched_quote_is_not_a_rejection_reason(tmp_path):
+    """근거 문구가 편성표에 없으면 필수 기준 지적이어도 반려 사유가 아니다 (운영자 참고로만 남음)."""
     v = generate(*setup(tmp_path, Policies(generator=pol.generator_policy, student=pol.student_policy,
                                            validator=pol.validator_policy,
                                            practitioner=critical_practitioner(quote_ok=False))))
-    assert v.practitioner["issues"] == [] or v.practitioner["portfolio_score"] == 4   # 반영 뒤 재검토
-    first = v.rejections[0]["reasons"]
-    assert any(r.startswith("현업 피드백") for r in first)          # 근거가 없어 치명적이 아닌 개선권장으로 넘어감
-    assert not any("현업 치명적" in r for r in first)
+    assert v.rejections == []
+    assert v.practitioner["issues"][0]["severity"] == "minor" and v.practitioner["rejects"] is False
 
 
 def test_low_non_major_ratio_does_not_reject_on_students(tmp_path):
@@ -131,7 +132,7 @@ def test_student_reject_option_rejects_on_students_under_practitioner_priority(t
     v = generate(wf, pid)
     assert len(v.rejections) == 1
     reasons = v.rejections[0]["reasons"]
-    assert any("수료 불가" in r for r in reasons) and any("현업 피드백" in r for r in reasons)
+    assert any("수료 불가" in r for r in reasons) and any("현업 필수 기준 미충족" in r for r in reasons)
     assert not any("현업 우선이라 반려하지 않음" in n for n in v.operator_review)
 
 
