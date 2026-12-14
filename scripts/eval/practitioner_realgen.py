@@ -3,7 +3,7 @@
 과정 조건을 여러 가지로 바꿔 생성 에이전트만 돌리고(학생·현업 검토 없음), 첫 생성본을 그대로 저장한다.
 정답은 사람이 따로 매기고, 현업 에이전트 판정은 정답을 다 매긴 뒤에 돌린다.
 
-    UCA_MARKET_INCLUDE_CURRENT=1 .venv/bin/python scripts/eval/practitioner_realgen.py --project p_cac6db8945 \\
+    .venv/bin/python scripts/eval/practitioner_realgen.py --project p_cac6db8945 \\
         --out data/eval/practitioner/realgen_v1 [--only g01,g02] [--concurrency 4]
 
 실제 Claude를 부른다 (생성 1개에 수 분, 약 $1).

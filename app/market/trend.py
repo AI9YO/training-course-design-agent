@@ -2,15 +2,16 @@
 
 결정 (2026-12-09~10):
 - 참고 자료일 뿐 '무조건 넣을 기술'이 아니다. 무엇을 넣을지는 생성 에이전트가 판단하고 이유를 계획에 적는다.
-- 이번 달 1일 이전에 처음 본(사람인은 게시일) 공고만 쓴다. 이번 달 공고는 직무 적합도 채점용으로 남긴다.
-- 최근 6개월. 한 회사는 최대 3건만 센다 (한 회사가 비율을 끌고 가지 않게).
+- 최근 6개월(6개월 전 1일부터 오늘까지)에 처음 본(사람인은 게시일) 공고를 쓴다. 가장 최신 공고까지 포함한다.
+  (2026-12-14 변경: 예전에는 '이번 달 공고는 채점용'이라 뺐지만, 직무 적합도 채점은 data/eval/<직무>/weights.json 파일을 쓰고
+  이 DB를 쓰지 않는다. 그래서 이번 달을 뺄 이유가 없고, 빼면 첫 달 수집분이 생성에 하나도 보이지 않았다.)
+- 기간은 최근 6개월. 한 회사는 최대 3건만 센다 (한 회사가 비율을 끌고 가지 않게).
 - 표본이 적으면(100건 미만) %가 아니라 'n건 중 k건'으로 보여 주고, 경향으로만 보라고 적는다.
 - 하는 일은 문장 그대로, 여러 회사에서 고르게, 회사 이름 없이.
 """
 
 from __future__ import annotations
 
-import os
 from collections import Counter, defaultdict
 from datetime import date
 
@@ -38,11 +39,10 @@ def _months_back(d: date, n: int) -> date:
     return date(y, m + 1, 1)
 
 
-def window(today: date | None = None, include_current: bool = False) -> tuple[str, str]:
-    """[시작, 끝). 끝 = 이번 달 1일 (include_current면 내일까지 — 시험용, 채점용 공고와 겹친다)."""
+def window(today: date | None = None) -> tuple[str, str]:
+    """[시작, 끝). 시작 = 6개월 전 1일, 끝 = 내일 (오늘 모은 공고까지 포함)."""
     today = today or date.today()
-    end = date.fromordinal(today.toordinal() + 1) if include_current else _month_start(today)
-    return _months_back(_month_start(today), MONTHS).isoformat(), end.isoformat()
+    return _months_back(_month_start(today), MONTHS).isoformat(), date.fromordinal(today.toordinal() + 1).isoformat()
 
 
 def _capped(rows: list[dict]) -> list[dict]:
@@ -89,20 +89,18 @@ def _name(shown: str) -> str:
     return shown.rsplit(" ", 1)[0]
 
 
-def market_trend(db_path: str, domain_id: str, today: date | None = None, include_current: bool | None = None) -> dict:
+def market_trend(db_path: str, domain_id: str, today: date | None = None) -> dict:
     """도구가 그대로 돌려줄 요약. 쓸 공고가 없으면 available=False와 이유."""
     job = DOMAIN_JOB.get(domain_id)
     if not job:
         return {"available": False, "message": f"'{domain_id}' 직무는 채용 시장 데이터를 아직 모으지 않아요"}
-    if include_current is None:
-        include_current = os.environ.get("UCA_MARKET_INCLUDE_CURRENT") == "1"
-    start, end = window(today, include_current)
+    start, end = window(today)
     try:
         rows = MarketPostings(db_path).between(job, start, end)
     except Exception as e:  # noqa: BLE001 — 시장 데이터가 없어도 생성은 계속한다
         return {"available": False, "message": f"채용 시장 데이터를 읽지 못했어요: {e}"}
     if not rows:
-        return {"available": False, "message": f"{start} ~ {end} 사이에 모은 공고가 없어요 (이번 달 공고는 채점용이라 빼요)"}
+        return {"available": False, "message": f"{start} ~ {end} 사이에 모은 공고가 없어요"}
     used = _capped(rows)
     sentence_rows = [r for r in used if r["qualifications"] or r["preferred"]]
     tag_rows = [r for r in used if r["tags"] and not (r["qualifications"] or r["preferred"])]

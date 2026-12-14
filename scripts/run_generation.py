@@ -4,11 +4,8 @@
 
     .venv/bin/python scripts/run_generation.py                          # 생성할 수 있는 과정 목록
     .venv/bin/python scripts/run_generation.py p_cac6db8945             # 그 과정으로 생성
-    .venv/bin/python scripts/run_generation.py p_cac6db8945 --market-current   # 이번 달 공고도 채용 시장 자료로 (시험용)
     .venv/bin/python scripts/run_generation.py p_cac6db8945 --db /tmp/copy.db  # 다른 DB (복사본 권장)
 
---market-current: 채용 시장 자료는 원래 이번 달 1일 이전 공고만 쓴다(이번 달 공고는 직무 적합도 채점용).
-  공고를 이번 달에 처음 모았다면 자료가 비어서, 시험할 때만 이 옵션으로 포함한다. 그동안 직무 적합도 점수는 믿지 않는다.
 """
 
 from __future__ import annotations
@@ -28,12 +25,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("project", nargs="?")
     ap.add_argument("--db", default=str(ROOT / "data" / "app.db"))
-    ap.add_argument("--market-current", action="store_true")
     ap.add_argument("--json", help="결과 버전을 JSON 파일로도 저장")
     a = ap.parse_args()
     os.environ["UCA_DB"] = a.db                       # app.config가 import될 때 읽으므로 먼저 둔다
-    if a.market_current:
-        os.environ["UCA_MARKET_INCLUDE_CURRENT"] = "1"
     sys.path.insert(0, str(ROOT))
 
     from app.deps import store, workflow

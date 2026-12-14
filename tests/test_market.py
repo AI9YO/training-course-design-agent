@@ -127,7 +127,7 @@ def test_market_trend_window_cap_and_small_sample(tmp_path):
 
     from app.market.trend import market_trend, window
 
-    assert window(date(2026, 12, 10)) == ("2026-06-01", "2026-12-01")      # 이번 달 공고는 채점용으로 뺀다
+    assert window(date(2026, 12, 10)) == ("2026-06-01", "2026-12-11")      # 6개월 전 1일 ~ 오늘(이번 달 공고 포함)
     s = MarketPostings(tmp_path / "m.db")
     rows = [{**ROW, "id": f"a-{i}", "company": "큰회사"} for i in range(5)] + [{**ROW, "id": "b-1", "company": "작은회사"}]
     s.upsert("backend", rows, "2026-11-15")
@@ -135,12 +135,13 @@ def test_market_trend_window_cap_and_small_sample(tmp_path):
     for r in rows:
         s.set_skills("backend", r["id"], [{"text": "Java, Spring 경험", "skills": ["Java"]}], [{"text": "AWS 경험", "skills": ["AWS"]}],
                      "2026-11-15")
-    t = market_trend(str(tmp_path / "m.db"), "backend", today=date(2026, 12, 10), include_current=False)
-    assert t["postings"] == 4 and t["companies"] == 2                        # 큰회사 5건 → 3건, 이번 달 공고 제외
-    assert t["qualification_skills"] == ["Java 4/4건"] and "caution" in t   # 100건 미만이면 건수로
+    s.upsert("backend", [{**ROW, "id": "d-1", "company": "옛날회사"}], "2026-05-20")
+    t = market_trend(str(tmp_path / "m.db"), "backend", today=date(2026, 12, 10))
+    assert t["postings"] == 5 and t["companies"] == 3                        # 큰회사 5건 → 3건, 이번 달 공고 포함, 6개월 전은 제외
+    assert t["qualification_skills"] == ["Java 4/5건"] and "caution" in t   # 100건 미만이면 건수로
     assert t["common_tasks"] == []                                          # 10자 미만 문장은 예시로 쓰지 않는다
     assert market_trend(str(tmp_path / "m.db"), "game_dev")["available"] is False
-    empty = market_trend(str(tmp_path / "none.db"), "cloud", today=date(2026, 12, 10), include_current=False)
+    empty = market_trend(str(tmp_path / "none.db"), "cloud", today=date(2026, 12, 10))
     assert empty["available"] is False
 
 
