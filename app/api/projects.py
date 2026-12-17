@@ -112,7 +112,7 @@ class NewProject(BaseModel):
     mode: Literal["live", "demo"] = "live"
     title: str = Field(min_length=1, max_length=120)
     preset_id: str = "kdt_regular"
-    domain_id: str = "game_dev"
+    domain_id: str = "ai_engineer"
 
 
 @router.get("/projects")
