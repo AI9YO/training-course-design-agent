@@ -190,7 +190,7 @@ class GeneratorToolbox(Toolbox):
             Tool("get_draft", "지금 초안을 본다. scope='summary'는 전체 요약, 교과 id를 넣으면 그 교과 상세.",
                  {"scope": {"type": "string"}}, [], self.get_draft),
             Tool("get_locks", "운영자가 잠근(바꾸면 안 되는) 교과 목록을 본다. 수정 모드에서 고치기 전에 쓴다.", fn=self.get_locks),
-            Tool("set_plan", "교과를 쓰기 전에 설계 의도·교육 목적을 어떤 과정 구조로 풀지 한두 문장과 과정 학습 목표를 정한다.",
+            Tool("set_plan", "교과를 쓰기 전에 설계 의도(수료생이 누구를 위해 무엇을 만들고 어떤 조건을 만족해야 하는지)와 과정 학습 목표를 정한다.",
                  {"intent_summary": {"type": "string"}, "learning_goals": {"type": "array", "items": {"type": "string"}}},
                  ["intent_summary", "learning_goals"], self.set_plan),
             Tool("add_subject", "교과 하나를 추가한다. 시간은 넣지 않는다(allocate_hours가 정함). position(0부터)을 주면 그 자리에 넣는다.",
