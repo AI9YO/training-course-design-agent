@@ -169,8 +169,8 @@ class GeneratorToolbox(Toolbox):
                  {"query": {"type": "string", "description": "찾을 주제 (예: 프로젝트, 원격, 평가)"}}, ["query"], self.search_regulations),
             Tool("search_announcement", "업로드한 공고·심사기준에서 관련 구절을 찾는다. 공고의 요구사항·심사 기준을 확인할 때 쓴다.",
                  {"query": {"type": "string"}}, ["query"], self.search_announcement),
-            Tool("get_reference", "분야·트랙의 핵심 기술 목록을 본다. 교과 구성은 정해진 흐름 없이 직접 설계한다.",
-                 {"track": {"type": "string", "description": "트랙 이름. 비우면 과정 조건의 트랙"}}, [], self.get_reference),
+            Tool("get_reference", "분야 이름과 설명을 본다. 교과 구성과 다룰 기술은 정해진 목록 없이 직접 설계한다.",
+                 fn=self.get_reference),
             Tool("get_market_trend", "채용 시장 참고 자료를 본다: 최근 공고의 지원 자격·우대사항 기술, 실무에서 하는 일. "
                  "교과 구성과 프로젝트를 잡을 때 참고한다(무조건 넣을 목록이 아니다).", fn=self.get_market_trend),
             Tool("decide_trends", "채용 시장 자료의 decision_items마다 '반영 / 일부 반영 / 반영 안 함'과 이유를 정한다(나눠서 여러 번 불러도 된다). "
@@ -338,13 +338,11 @@ class GeneratorToolbox(Toolbox):
         hits = keyword_search(self.passages, query, "text", 5)
         return {"uploaded": True, "count": len(hits), "passages": [h["text"][:400] for h in hits]}
 
-    def get_reference(self, track: str = "") -> dict:
+    def get_reference(self) -> dict:
         d = self.domain
-        tracks = d.get("tracks") or {}
-        t = tracks.get(track or self.c.track)
-        return {"field": d.get("name", ""), "description": d.get("description", ""), "tracks": list(tracks),
-                # 참고 과정 흐름(reference_courses)은 주지 않는다: 결과가 매번 그 흐름 하나로 모였다 (2026-12-09)
-                "selected": {"core_skills": t.get("core_skills")} if t else None}
+        # 참고 과정 흐름(reference_courses, 2026-12-09)과 트랙 핵심 기술(core_skills, 2026-12-21)은 주지 않는다:
+        # 둘 다 교과 뼈대로 그대로 옮겨져 결과가 매번 같은 흐름(Python→데이터→ML→DL→LLM→서비스)으로 모였다.
+        return {"field": d.get("name", ""), "description": d.get("description", ""), "tracks": list(d.get("tracks") or {})}
 
     def get_market_trend(self) -> dict:
         return self.market or {"available": False, "message": "채용 시장 데이터가 없어요. 직무 지식으로 판단하세요"}
