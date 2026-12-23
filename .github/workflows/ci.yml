@@ -1,0 +1,31 @@
+# CI: 코드를 올릴 때마다 테스트를 자동으로 돌린다.
+# - dev·feat/agent-pipeline에 푸시할 때, feat/agent-pipeline로 PR을 열 때, Actions 화면에서 직접 누를 때.
+# - 테스트는 가짜 모델(MockProvider)로 돌아서 API 키가 필요 없고 비용이 들지 않는다.
+#   진짜 Claude 생성 평가는 여기서 돌리지 않는다 (데모 서버에서 직접 확인).
+name: CI
+
+on:
+  push:
+    branches: [dev, feat/agent-pipeline]
+  pull_request:
+    branches: [feat/agent-pipeline]
+  workflow_dispatch:
+
+concurrency:                       # 같은 브랜치에 연달아 푸시하면 앞의 실행은 취소
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 패키지 설치
+        run: pip install -r requirements.txt
+      - name: 테스트
+        run: python -m pytest -q
