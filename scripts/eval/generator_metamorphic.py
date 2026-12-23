@@ -133,6 +133,8 @@ def import_pair(a, sc: dict, chosen: list[dict], out: Path) -> tuple[dict, list[
         sys.exit("--source와 --followup을 함께 주고, --only로 시나리오 하나를 고르세요 (예: --only S4-1)")
     s = chosen[0]
     src_in, fu_in = build_input(sc["base"], s["source"]), build_input(sc["base"], s["followup"])
+    if a.plan:                                   # --plan은 아무 파일도 쓰지 않는다
+        return {}, [{"scenario": s, "rep": 0}]
     (out / "gen").mkdir(parents=True, exist_ok=True)
     for key, path, inp in (("import_source", a.source, src_in), ("import_followup", a.followup, fu_in)):
         (out / "gen" / f"{key}.json").write_text(json.dumps({"key": key, "file": str(path), "input": inp,
