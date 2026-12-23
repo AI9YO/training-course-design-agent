@@ -74,6 +74,15 @@ def test_eval_api_judges_pair_repeatedly(client, monkeypatch):
     bad = client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 9, "scenario": "S4-1"})
     assert bad.status_code == 404
     assert client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 2}).status_code == 422
+    same = client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 2,
+                                                "relations": ["same_input"], "reps": 1})
+    assert same.status_code == 202, same.text
+    for _ in range(100):
+        if client.get(f"/api/jobs/{same.json()['id']}").json()["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert "(변경 없음 — 같은 입력)" in seen[-1]
+    seen.clear()
     r = client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 2,
                                              "changed": {"non_major_ratio": [5, 80]}, "relations": ["non_major_up"], "reps": 3})
     assert r.status_code == 202, r.text

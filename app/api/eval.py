@@ -72,8 +72,8 @@ def start_judge(body: JudgeBody) -> dict:
         fixed, src_in, fu_in = "(제공 안 됨 — 위 항목 말고는 같은 입력)", None, None
     elif s:
         changed, fixed = mm.field_diff(src_in, fu_in)
-    else:
-        raise HTTPException(422, "scenario 없이 쓰려면 changed(바꾼 입력)를 주세요")
+    else:                  # relations만: 같은 입력으로 두 번 만든 쌍 (예: same_input)
+        changed, fixed = "(변경 없음 — 같은 입력)", "(제공 안 됨 — 모든 입력이 같음)"
     checks = [c for c in (s["code_checks"] if s else []) if not (c == "total_hours_exact" and src_in is None)]
     src_cur, fu_cur = src_v.curriculum.model_dump(mode="json"), fu_v.curriculum.model_dump(mode="json")
     label = f"{s['id']} {s['name']}" if s else "직접 지정"
