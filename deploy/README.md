@@ -77,6 +77,41 @@ sudo systemctl restart uca
 
 처음 접속할 때 인증서 발급에 몇 초~1분 걸릴 수 있습니다.
 
+## 데모 서버와 자동 배포 (dev → feat/agent-pipeline)
+
+작업 흐름:
+
+```
+dev에 푸시 → CI(테스트) → 데모 서버(https://dev-…sslip.io)에 자동 배포 → 직접 생성해 보며 확인
+→ GitHub에서 dev → feat/agent-pipeline PR → CI 통과 → 병합 → 운영 서버에 자동 배포
+```
+
+| | 운영 | 데모 |
+|---|---|---|
+| 브랜치 | feat/agent-pipeline | dev |
+| 폴더 | /opt/uca | /opt/uca-dev |
+| 서비스 · 포트 | uca · 8765 | uca-dev · 8766 |
+| 환경 변수 | /etc/uca.env | /etc/uca-dev.env |
+| LangSmith 프로젝트 | curriculum-agent | curriculum-agent-dev |
+
+처음 한 번, 서버에서:
+
+```bash
+sudo -u uca git -C /opt/uca fetch -q origin dev
+sudo -u uca git -C /opt/uca show origin/dev:deploy/setup-dev.sh > /tmp/setup-dev.sh
+sudo bash /tmp/setup-dev.sh dev-34-12-56-78.sslip.io     # 운영 주소 앞에 'dev-'
+```
+
+마지막에 나오는 값 3개를 GitHub 저장소 → Settings → Secrets and variables → Actions → New repository secret에 넣는다:
+`DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_SSH_KEY`.
+
+- 자동 배포는 배포 전용 사용자 `uca-deployer`로 접속한다. 이 키로는 `uca-deploy prod|dev` 말고 아무것도 실행할 수 없다.
+- 생성 작업이 돌고 있으면 최대 20분 기다렸다가 배포한다. 그래도 안 끝나면 배포를 멈춘다 (Actions에서 다시 실행).
+- 손으로 배포: `sudo uca-deploy dev` 또는 `sudo uca-deploy prod`.
+- 서버 메모리가 1GB라 데모와 운영에서 동시에 생성을 돌리지 않는다.
+- 운영 `setup.sh`를 다시 돌리면 Caddyfile이 새로 써져 데모 주소가 빠진다. 그때는 `setup-dev.sh`를 다시 실행한다.
+- `uca-deploy.sh`를 고치면 서버의 `/usr/local/sbin/uca-deploy`는 자동으로 바뀌지 않는다. `setup-dev.sh`를 다시 실행한다.
+
 ## 자주 쓰는 명령
 
 | 하고 싶은 것 | 명령 |

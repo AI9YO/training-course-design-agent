@@ -1,0 +1,20 @@
+# 데모(dev 브랜치) 앱. 운영(uca.service)과 같은 서버에서 포트 8766, 폴더·DB·환경 변수 파일을 따로 쓴다.
+# 개발 모드(--reload)는 쓰지 않는다. 생성 작업이 서버 프로세스 안에서 돌기 때문에 worker는 1개만 쓴다.
+[Unit]
+Description=Curriculum agent DEMO (dev branch, uvicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=uca
+Group=uca
+WorkingDirectory=/opt/uca-dev
+Environment=HOME=/home/uca
+Environment=PATH=/opt/uca-dev/.venv/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/uca-dev.env
+ExecStart=/opt/uca-dev/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8766 --workers 1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
