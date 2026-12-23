@@ -1,7 +1,9 @@
-# CI: 코드를 올릴 때마다 테스트를 자동으로 돌린다.
-# - dev·feat/agent-pipeline에 푸시할 때, feat/agent-pipeline로 PR을 열 때, Actions 화면에서 직접 누를 때.
-# - 테스트는 가짜 모델(MockProvider)로 돌아서 API 키가 필요 없고 비용이 들지 않는다.
-#   진짜 Claude 생성 평가는 여기서 돌리지 않는다 (데모 서버에서 직접 확인).
+# CI/CD: 코드를 올릴 때마다 테스트를 자동으로 돌리고, 통과하면 서버에 배포한다.
+# - 테스트: dev·feat/agent-pipeline에 푸시할 때, feat/agent-pipeline로 PR을 열 때, Actions 화면에서 직접 누를 때.
+#   가짜 모델(MockProvider)로 돌아서 API 키가 필요 없고 비용이 들지 않는다. 진짜 Claude 생성은 데모 서버에서 직접 확인.
+# - 배포: 테스트가 통과한 푸시만. dev → 데모(/opt/uca-dev), feat/agent-pipeline → 운영(/opt/uca).
+#   PR을 병합하면 feat/agent-pipeline에 푸시가 생기므로 그때 운영에 배포된다.
+#   서버에서는 배포 전용 키로 uca-deploy만 실행된다 (deploy/setup-dev.sh, deploy/uca-deploy.sh).
 name: CI
 
 on:
@@ -11,14 +13,13 @@ on:
     branches: [feat/agent-pipeline]
   workflow_dispatch:
 
-concurrency:                       # 같은 브랜치에 연달아 푸시하면 앞의 실행은 취소
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:                     # 같은 브랜치에 연달아 푸시하면 앞의 테스트는 취소
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,3 +30,34 @@ jobs:
         run: pip install -r requirements.txt
       - name: 테스트
         run: python -m pytest -q
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30              # 서버에서 생성 작업이 끝나길 최대 20분 기다린다
+    concurrency:                     # 배포는 도중에 끊지 않고 차례로
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - name: 서버에 배포
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          case "$BRANCH" in
+            dev) TARGET=dev ;;
+            feat/agent-pipeline) TARGET=prod ;;
+            *) echo "배포 대상 브랜치가 아니에요: $BRANCH"; exit 0 ;;
+          esac
+          if [ -z "$HOST" ] || [ -z "$KEY" ] || [ -z "$KNOWN_HOSTS" ]; then
+            echo "::warning::배포용 Secrets(DEPLOY_HOST·DEPLOY_SSH_KEY·DEPLOY_KNOWN_HOSTS)가 없어 배포를 건너뛰어요."
+            exit 0
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "$BRANCH → $TARGET 배포"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ServerAliveInterval=30 uca-deployer@"$HOST" "$TARGET"
