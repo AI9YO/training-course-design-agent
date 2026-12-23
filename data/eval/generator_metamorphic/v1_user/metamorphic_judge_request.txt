@@ -1,0 +1,27 @@
+아래 커리큘럼 쌍을 이번 시나리오의 기대 관계에 따라 평가하라.
+
+[시나리오]
+{scenario_type}
+
+[이번 평가에 적용할 기대 관계]
+{expected_relations}
+
+[변경된 입력 필드와 값]
+{changed_fields}
+
+[고정된 입력 필드]
+{unchanged_fields}
+
+[원본 입력]
+{source_input}
+
+[변형 입력]
+{followup_input}
+
+[원본 커리큘럼]
+{source_curriculum}
+
+[변형 커리큘럼]
+{followup_curriculum}
+
+교과목 편성과 교과목별 학습 목표를 평가하고 지정된 JSON 객체를 반환하라.

@@ -1,0 +1,100 @@
+"""메타몰픽 평가: 코드 검사·반복 안정성 계산과 데모 전용 평가 API(POST /api/eval/judge)."""
+
+from __future__ import annotations
+
+import time
+
+import pytest
+
+from app.agents.agentic import policies as pol
+from app.agents.agentic.generator import GeneratorToolbox
+from app.demo import demo_conditions
+from app.eval import metamorphic as mm
+
+
+def _cur() -> dict:
+    gen = GeneratorToolbox(demo_conditions(), [])
+    pol.generator_policy(gen)("생성", lambda tool, /, **a: gen.call(tool, {k: v for k, v in a.items() if k != "why"}))
+    return gen.cur.model_dump(mode="json")
+
+
+def _judgement(cur: dict, comp=3, goals=3) -> mm.Judgement:
+    names = [s["name"] for s in mm.subjects(cur)]
+    roles = [{"name": n, "role": "기초" if i == 0 else ("프로젝트" if s["track"] == "capstone" else "핵심")}
+             for i, (n, s) in enumerate(zip(names, mm.subjects(cur), strict=True))]
+    return mm.Judgement.model_validate({"subject_composition": {"score": comp, "reason": "r"},
+                                        "learning_goals": {"score": goals, "reason": "r"},
+                                        "subject_roles": {"source": roles, "followup": roles}})
+
+
+def test_code_checks_and_stability():
+    cur = _cur()
+    total = sum(mm.hours_of(s) for s in mm.subjects(cur))
+    inp = {"total_hours": total}
+    jm = _judgement(cur)
+    run = mm.score_run(jm, ["total_hours_exact", "role_share_stable", "basic_ratio_up", "project_ratio_min_0.7"], inp, inp, cur, cur)
+    by = {c["check"]: c["pass"] for c in run["checks"]}
+    assert by["total_hours_exact"] and by["role_share_stable"] and by["basic_ratio_up"]
+    assert not by["project_ratio_min_0.7"] and not run["pass"]          # 시연 편성표는 프로젝트 70% 미만
+    # 총시간 입력을 모르면(직접 지정) 총시간 검사는 건너뛴다
+    assert [c["check"] for c in mm.run_checks(["total_hours_exact"], None, None, run["src_stats"], run["fu_stats"])] == []
+    st = mm.stability([{"comp": 3, "goals": 4, "pass": True}, {"comp": 3, "goals": 4, "pass": True}, {"comp": 2, "goals": 4, "pass": False}])
+    assert st["comp_range"] == 1 and round(st["pass_agreement"], 2) == 0.67 and not st["meets_note_criteria"]
+    assert mm.stability([{"comp": 4, "goals": 3, "pass": True}] * 5)["meets_note_criteria"]
+
+
+def test_judge_request_hides_hours():
+    cur = _cur()
+    text = mm.render(cur)
+    assert "학습 목표:" in text and "시간" not in text.replace("1일 훈련시간", "")
+
+
+def test_eval_api_off_by_default(client):
+    assert client.get("/api/eval/scenarios").status_code == 404
+    assert client.post("/api/eval/judge", json={"project_id": "x", "source_version": 1, "followup_version": 2}).status_code == 404
+
+
+def test_eval_api_judges_pair_repeatedly(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+
+    monkeypatch.setattr(config, "EVAL_API", True)
+    assert any(s["id"] == "S4-1" for s in client.get("/api/eval/scenarios").json())
+    pid = client.post("/api/projects", json={"title": "평가", "preset_id": "knewdeal"}).json()["id"]
+    cur = _cur()
+    for no in (1, 2):
+        deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur)))
+    seen = []
+
+    def fake_judge(provider, system, user, tier, ctx):
+        seen.append(user)
+        return _judgement(cur, comp=3 if len(seen) < 3 else 2)
+
+    monkeypatch.setattr(mm, "judge", fake_judge)
+    bad = client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 9, "scenario": "S4-1"})
+    assert bad.status_code == 404
+    assert client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 2}).status_code == 422
+    r = client.post("/api/eval/judge", json={"project_id": pid, "source_version": 1, "followup_version": 2,
+                                             "changed": {"non_major_ratio": [5, 80]}, "relations": ["non_major_up"], "reps": 3})
+    assert r.status_code == 202, r.text
+    jid = r.json()["id"]
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{jid}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    res = j["result"]
+    assert len(seen) == 3 and "비전공자 예상 비율(%): 5 → 80" in seen[0] and "[non_major_up]" in seen[0]
+    assert res["stability"]["judge_n"] == 3 and res["stability"]["comp_range"] == 1
+    assert len(res["runs"]) == 3 and "subject_composition" in res["runs"][0]["judgement"]
+
+
+@pytest.mark.parametrize("sid", ["R0", "S1", "S3B-1", "S4-1", "S5-A"])
+def test_first_run_scenarios_are_well_formed(sid):
+    sc, rel, _s, req = mm.load()
+    s = next(x for x in sc["scenarios"] if x["id"] == sid)
+    assert all(r in rel for r in s["relations"])
+    changed, _fixed = mm.field_diff(mm.build_input(sc["base"], s["source"]), mm.build_input(sc["base"], s["followup"]))
+    assert (changed.startswith("(변경 없음") if sid == "R0" else "→" in changed)
+    assert "{" not in mm.request_text(req, sid, "r", changed, "f", {"courses": []}, {"courses": []}).replace("{}", "")

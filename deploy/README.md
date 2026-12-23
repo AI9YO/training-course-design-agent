@@ -109,6 +109,8 @@ sudo bash /tmp/setup-dev.sh dev-34-12-56-78.sslip.io     # 운영 주소 앞에 
 - 생성 작업이 돌고 있으면 최대 20분 기다렸다가 배포한다. 그래도 안 끝나면 배포를 멈춘다 (Actions에서 다시 실행).
 - 손으로 배포: `sudo uca-deploy dev` 또는 `sudo uca-deploy prod`.
 - 서버 메모리가 1GB라 데모와 운영에서 동시에 생성을 돌리지 않는다.
+- 데모에는 평가 API(`POST /api/eval/judge`)가 켜져 있다 (`/etc/uca-dev.env`의 `UCA_EVAL_API=1`). 운영에는 켜지 않는다.
+  2026-12-23 전에 setup-dev.sh를 돌린 서버는 한 번 손으로 넣는다: `echo UCA_EVAL_API=1 | sudo tee -a /etc/uca-dev.env && sudo systemctl restart uca-dev`
 - 운영 `setup.sh`를 다시 돌리면 Caddyfile이 새로 써져 데모 주소가 빠진다. 그때는 `setup-dev.sh`를 다시 실행한다.
 - `uca-deploy.sh`를 고치면 서버의 `/usr/local/sbin/uca-deploy`는 자동으로 바뀌지 않는다. `setup-dev.sh`를 다시 실행한다.
 

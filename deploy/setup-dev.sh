@@ -37,7 +37,7 @@ sudo -u "$APP_USER" "$DEV_DIR/.venv/bin/pip" install --quiet -r "$DEV_DIR/requir
 
 echo "== 2/6 데모 환경 변수 /etc/uca-dev.env"
 if [ ! -f /etc/uca-dev.env ]; then
-  grep -vE '^(UCA_DB|UCA_WORKSPACE|LANGSMITH_PROJECT|UCA_MAX_CONCURRENCY|UCA_API_CONCURRENCY)=' /etc/uca.env > /etc/uca-dev.env
+  grep -vE '^(UCA_DB|UCA_WORKSPACE|LANGSMITH_PROJECT|UCA_MAX_CONCURRENCY|UCA_API_CONCURRENCY|UCA_EVAL_API)=' /etc/uca.env > /etc/uca-dev.env
   cat >> /etc/uca-dev.env <<EOF
 
 # ── 데모(dev) 전용 — setup-dev.sh가 추가 ──
@@ -47,6 +47,8 @@ LANGSMITH_PROJECT=curriculum-agent-dev
 # 메모리 1GB 서버에서 운영과 함께 돌므로 낮게
 UCA_MAX_CONCURRENCY=1
 UCA_API_CONCURRENCY=4
+# 평가 API (POST /api/eval/judge) — 데모에서만
+UCA_EVAL_API=1
 EOF
   chmod 600 /etc/uca-dev.env
 fi

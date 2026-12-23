@@ -34,6 +34,8 @@ if AGENT_RUNTIME not in ("api", "cli"):
 API_CONCURRENCY = int(os.environ.get("UCA_API_CONCURRENCY", "8"))
 # api 방식 일시 오류(429·529·5xx·네트워크) 재시도 횟수 — SDK의 max_retries
 API_MAX_RETRIES = int(os.environ.get("UCA_API_MAX_RETRIES", "4"))
+# 평가 API(POST /api/eval/judge) — 데모 서버에서만 1. 운영은 꺼 둔다 (평가는 생성 에이전트와 분리)
+EVAL_API = os.environ.get("UCA_EVAL_API", "") == "1"
 # 서비스 이름(브랜드). 출시 이름이 정해지면 환경 변수로만 바꾼다(docs/브랜딩_계획.md)
 BRAND_NAME = os.environ.get("UCA_BRAND_NAME", "훈련과정 설계 에이전트")
 BRAND_TAGLINE = os.environ.get("UCA_BRAND_TAGLINE", "공고 분석부터 편성표 검증·제출 서류까지")

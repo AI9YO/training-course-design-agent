@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from app import config, deps, tour
 from app.agents.agentic import tracing
+from app.api.eval import router as eval_router
 from app.api.projects import router as projects_router
 from app.api.templates import router as templates_router
 from app.api.timetable import router as timetable_router
@@ -64,6 +65,7 @@ async def basic_auth(request: Request, call_next):
 app.include_router(projects_router)
 app.include_router(timetable_router)
 app.include_router(templates_router)
+app.include_router(eval_router)
 ledger = deps.ledger
 
 
