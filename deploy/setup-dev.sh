@@ -30,7 +30,8 @@ if [ ! -d "$DEV_DIR/.git" ]; then
 fi
 mkdir -p "$DEV_DIR/data" "$DEV_DIR/workspace" "$DEV_DIR/backups"
 chown -R "$APP_USER:$APP_USER" "$DEV_DIR"
-[ -x "$DEV_DIR/.venv/bin/python" ] || sudo -u "$APP_USER" python3.12 -m venv "$DEV_DIR/.venv"
+# 운영 venv와 같은 파이썬으로 만든다 (서버에 python3.12라는 명령이 없을 수 있다)
+[ -x "$DEV_DIR/.venv/bin/python" ] || sudo -u "$APP_USER" "$PROD_DIR/.venv/bin/python" -m venv "$DEV_DIR/.venv"
 sudo -u "$APP_USER" "$DEV_DIR/.venv/bin/pip" install --quiet --upgrade pip
 sudo -u "$APP_USER" "$DEV_DIR/.venv/bin/pip" install --quiet -r "$DEV_DIR/requirements.txt"
 
