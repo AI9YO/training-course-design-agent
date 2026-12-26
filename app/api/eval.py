@@ -142,3 +142,50 @@ def start_alignment(body: AlignmentBody) -> dict:
         return deps.workflow.start_job(body.project_id, "eval_alignment", fn)
     except FlowError as e:
         raise HTTPException(409, str(e)) from e
+
+
+# ── 절대 평가: 운영 규정 준수 ─────────────────────────────────
+
+class RegulationBody(BaseModel):
+    project_id: str
+    version: int
+    course_type: Literal["KDT", "KDT 단기 심화", "기업 맞춤형 국기"]
+    reps: int = Field(default=1, ge=1, le=5)                   # judge 반복 (코드 검사는 한 번)
+    tier: Literal["default", "complex"] = "complex"
+
+
+@router.post("/regulation", status_code=202, dependencies=WORK)
+def start_regulation(body: RegulationBody) -> dict:
+    from app.eval import regulation as rg
+
+    _enabled()
+    v = deps.store.version(body.project_id, body.version)
+    if v is None:
+        raise HTTPException(404, f"버전을 찾지 못했어요: {body.project_id} v{body.version}")
+    rules, system, request = rg.load()
+    use = rg.applicable(rules, body.course_type)
+    cur = v.curriculum.model_dump(mode="json")
+    project = deps.store.project(body.project_id)
+    f = rg.facts(cur, ((project or {}).get("data") or {}).get("conditions", {}).get("months"))   # 입력한 기간
+    code = [{"rule_id": r["id"], "요약": r["요약"], "기준": r["기준"], **rg.check(r["id"], f)}
+            for r in use if r["method"] == "code"]
+    judged = [r for r in use if r["method"] == "judge"]
+    user = request.format(course_type=body.course_type, rules=rg.rules_text(judged), curriculum=rg.render(cur))
+
+    def fn(progress, _jid):
+        from app.llm import CallContext
+
+        provider = deps.workflow.provider_for(project["mode"])
+        runs = []
+        for j in range(body.reps if judged else 0):
+            progress(f"judge {j + 1}/{body.reps}")
+            jm = mm.judge(provider, system, user, body.tier, CallContext(project=body.project_id, step="eval:regulation"),
+                          schema=rg.RegulationJudgement)
+            runs.append(rg.match(judged, jm))
+        return {"version": f"{body.project_id} v{body.version}", "course_type": body.course_type, "facts": f,
+                "code_checks": code, "judge": runs[0] if runs else [], "agreement": rg.agreement(runs), "runs": runs}
+
+    try:
+        return deps.workflow.start_job(body.project_id, "eval_regulation", fn)
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e

@@ -152,3 +152,55 @@ def test_alignment_api(client, monkeypatch):
     assert j["status"] == "done", j
     res = j["result"]
     assert res["summary"][0]["rates"]["일치"] == 1.0 and res["agreement"]["same_label_rate"] == 1.0
+
+
+def test_regulation_code_checks():
+    from app.eval import regulation as rg
+
+    rules, _s, _r = rg.load()
+    assert [r["id"] for r in rg.applicable(rules, "KDT")] == ["H-14", "H-20", "H-05 + C-05", "H-17", "H-21"]
+    assert [r["id"] for r in rg.applicable(rules, "KDT 단기 심화")] == ["H-23", "H-05 + C-05", "H-17", "H-21"]
+    assert [r["id"] for r in rg.applicable(rules, "기업 맞춤형 국기")] == ["H-08", "H-05 + C-05"]
+    base = {"total_hours": 920, "capstone_hours": 280, "project_ratio": 280 / 920, "weeks": 23, "months": 5.3, "daily_hours": 8}
+    assert rg.check("H-14", base)["verdict"] == "충족"
+    assert rg.check("H-14", base | {"total_hours": 340})["verdict"] == "확인 필요"
+    assert rg.check("H-14", base | {"daily_hours": 13})["verdict"] == "미충족"
+    assert rg.check("H-20", base)["verdict"] == "충족" and rg.check("H-08", base)["verdict"] == "충족"
+    assert rg.check("H-20", base | {"project_ratio": 0.25})["verdict"] == "미충족"
+    assert rg.check("H-23", base)["verdict"] == "미충족"                                   # 920시간·30%
+    assert rg.check("H-23", base | {"total_hours": 350, "project_ratio": 0.72})["verdict"] == "확인 필요"
+    f = rg.facts(_cur())
+    assert f["total_hours"] > 0 and f["weeks"] > 0 and f["daily_hours"] and f["months_source"] == "편성표 주차"
+    assert rg.facts(_cur(), 3.0)["months"] == 3.0 and rg.facts(_cur(), 3.0)["months_source"] == "과정 조건"
+    text = rg.render(_cur())
+    assert "과정명:" in text and "평가 방법" in text and "시간" not in text.replace("1일 훈련시간", "")
+
+
+def test_regulation_api(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+    from app.eval import regulation as rg
+
+    monkeypatch.setattr(config, "EVAL_API", True)
+    pid = client.post("/api/projects", json={"title": "규정", "preset_id": "knewdeal"}).json()["id"]
+    deps.store.save_version(Version(project_id=pid, no=1, curriculum=Curriculum.model_validate(_cur())))
+
+    def fake_judge(provider, system, user, tier, ctx, schema=None):
+        assert schema is rg.RegulationJudgement and "[H-17]" not in user and '"id": "H-17"' in user
+        return rg.RegulationJudgement.model_validate({"items": [
+            {"rule_id": "H-05 + C-05", "verdict": "충족", "reason": "r"}, {"rule_id": "H-17", "verdict": "근거 부족", "reason": "r"}]})
+
+    monkeypatch.setattr(mm, "judge", fake_judge)
+    assert client.post("/api/eval/regulation", json={"project_id": pid, "version": 1, "course_type": "nope"}).status_code == 422
+    r = client.post("/api/eval/regulation", json={"project_id": pid, "version": 1, "course_type": "KDT"})
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    res = j["result"]
+    assert [c["rule_id"] for c in res["code_checks"]] == ["H-14", "H-20"]
+    by = {x["rule_id"]: x["verdict"] for x in res["judge"]}
+    assert by == {"H-05 + C-05": "충족", "H-17": "근거 부족", "H-21": None}                  # H-21 누락 표시
