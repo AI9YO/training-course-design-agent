@@ -62,3 +62,20 @@ def test_models_from_env():
     assert models() == ["claude-haiku-5-5", "claude-sonnet-5-5"]
     assert models(UCA_MODEL_DEFAULT="claude-opus-5-5") == ["claude-haiku-5-5", "claude-opus-5-5"]
     assert models(UCA_MODEL_QUICK="") == ["claude-haiku-5-5", "claude-sonnet-5-5"]
+
+
+def test_generator_model_override():
+    """UCA_MODEL_GENERATOR는 생성 에이전트만 바꾼다. 비우면 default(현업·검증과 같은 모델)."""
+    import os
+    import subprocess
+    import sys
+
+    def models(**env):
+        e = {k: v for k, v in os.environ.items() if not k.startswith("UCA_MODEL_")} | env
+        code = "from app.llm.base import MODELS; print(MODELS['generator'], MODELS['default'])"
+        return subprocess.run([sys.executable, "-c", code], env=e, capture_output=True, text=True,
+                              check=True).stdout.split()
+
+    assert models() == ["claude-sonnet-5-5", "claude-sonnet-5-5"]
+    assert models(UCA_MODEL_GENERATOR="claude-haiku-5-5") == ["claude-haiku-5-5", "claude-sonnet-5-5"]
+    assert models(UCA_MODEL_DEFAULT="claude-opus-5-5") == ["claude-opus-5-5", "claude-opus-5-5"]

@@ -167,7 +167,7 @@ class Pipeline:
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
         async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=_prompt("generator_agent"),
-                                tier="default", max_turns=GEN_MAX_TURNS, policy=policy) as s:
+                                tier="generator", max_turns=GEN_MAX_TURNS, policy=policy) as s:
             self.progress("① 생성 에이전트 작업 중")
             await s.send(self._kickoff(gen))
             rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})

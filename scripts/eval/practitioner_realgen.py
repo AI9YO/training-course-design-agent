@@ -59,7 +59,7 @@ async def generate_once(pipe, inp) -> dict:
                            feedback=[], locks=[], must_fix={}, market=inp.market, roster=())
     rec = pipe._recorder("생성 에이전트", pipe.tracer, "① 생성 에이전트")
     async with open_session(pipe.provider, gen, rec, pipe.ctx("agent:generator"), system=_prompt("generator_agent"),
-                            tier="default", max_turns=GEN_MAX_TURNS, policy=None) as s:
+                            tier="generator", max_turns=GEN_MAX_TURNS, policy=None) as s:
         await s.send(pipe._kickoff(gen))
         rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})
     return {"finished": gen.finished, "stop_reason": s.stop_reason, "cur": gen.cur, "report": gen.report()}

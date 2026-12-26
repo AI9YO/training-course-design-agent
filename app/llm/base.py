@@ -16,7 +16,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.llm.ledger import Ledger
 
-Tier = Literal["quick", "default", "complex"]
+Tier = Literal["quick", "default", "complex", "generator"]
 T = TypeVar("T", bound=BaseModel)
 
 # 등급별 모델. 서버에서는 환경 변수로 바꿔 시험한다 (Claude 모델만 가능: 에이전트가 Claude Code 위에서 돈다).
@@ -25,6 +25,8 @@ MODELS: dict[str, str] = {
     "default": os.environ.get("UCA_MODEL_DEFAULT") or "claude-sonnet-5-5",   # 생성·현업·마무리
     "complex": os.environ.get("UCA_MODEL_COMPLEX") or "claude-opus-5-5",
 }
+# 생성 에이전트 전용 (모델별 비교용, 2026-12-26). 비우면 default를 쓴다 — 현업·검증·마무리는 default 그대로
+MODELS["generator"] = os.environ.get("UCA_MODEL_GENERATOR") or MODELS["default"]
 
 
 class LLMError(RuntimeError):
