@@ -210,18 +210,18 @@ def stability(runs: list[dict]) -> dict:
 
 # ── judge 호출 ───────────────────────────────────────────────
 
-def judge(provider, system: str, user: str, tier: str = "complex", ctx=None) -> Judgement:
+def judge(provider, system: str, user: str, tier: str = "complex", ctx=None, schema: type[BaseModel] = Judgement):
     """API 방식(UCA_AGENT_RUNTIME=api + 키)이면 Anthropic API를 직접(프로세스 없이), 아니면 공급자의 구조화 호출(Claude Code)."""
     from app.agents.agentic.runtime import api_runtime
     from app.llm import CallContext, ClaudeCLIProvider
 
     ctx = ctx or CallContext(project="generator-metamorphic", step="judge")
     if isinstance(provider, ClaudeCLIProvider) and api_runtime():
-        return _judge_api(provider, system, user, tier, ctx)
-    return provider.ask(system, user, Judgement, tier, ctx)
+        return _judge_api(provider, system, user, tier, ctx, schema)
+    return provider.ask(system, user, schema, tier, ctx)
 
 
-def _judge_api(provider, system: str, user: str, tier: str, ctx) -> Judgement:
+def _judge_api(provider, system: str, user: str, tier: str, ctx, schema: type[BaseModel] = Judgement):
     import anthropic
 
     from app import config
@@ -238,7 +238,7 @@ def _judge_api(provider, system: str, user: str, tier: str, ctx) -> Judgement:
         # 심사 모델이 바뀌면 같은 judge의 반복 안정성을 잴 수 없으므로 거절 시 다른 모델로 넘기지(fallbacks) 않는다.
         r = client.messages.parse(model=model, max_tokens=16000, system=system,
                                   messages=[{"role": "user", "content": user}],
-                                  output_format=Judgement, output_config={"effort": JUDGE_EFFORT})
+                                  output_format=schema, output_config={"effort": JUDGE_EFFORT})
     except anthropic.APIError as e:
         provider._record(ctx, Usage(model=model, duration_s=time.monotonic() - start), str(e)[:300])
         raise LLMError(f"judge 호출 실패: {e}") from e

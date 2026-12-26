@@ -99,3 +99,46 @@ def start_judge(body: JudgeBody) -> dict:
         return deps.workflow.start_job(body.project_id, "eval_judge", fn)
     except FlowError as e:
         raise HTTPException(409, str(e)) from e
+
+
+# ── 절대 평가: 교과목-학습 목표 일치도 ─────────────────────────
+
+class AlignmentBody(BaseModel):
+    project_id: str
+    version: int
+    reps: int = Field(default=1, ge=1, le=5)                   # 2 이상이면 목표별 라벨 일치율도 낸다
+    tier: Literal["default", "complex"] = "complex"
+
+
+@router.post("/alignment", status_code=202, dependencies=WORK)
+def start_alignment(body: AlignmentBody) -> dict:
+    from app.eval import alignment as al
+
+    _enabled()
+    v = deps.store.version(body.project_id, body.version)
+    if v is None:
+        raise HTTPException(404, f"버전을 찾지 못했어요: {body.project_id} v{body.version}")
+    cur = v.curriculum.model_dump(mode="json")
+    if not al.goals_of(cur):
+        raise HTTPException(422, "이 버전에는 학습 목표가 없어요")
+    system, request = al.load()
+    user = request.format(curriculum=al.render(cur))
+    project = deps.store.project(body.project_id)
+
+    def fn(progress, _jid):
+        from app.llm import CallContext
+
+        provider = deps.workflow.provider_for(project["mode"])
+        runs = []
+        for j in range(body.reps):
+            progress(f"judge {j + 1}/{body.reps}")
+            jm = mm.judge(provider, system, user, body.tier, CallContext(project=body.project_id, step="eval:alignment"),
+                          schema=al.AlignmentJudgement)
+            runs.append(al.match(cur, jm))
+        return {"version": f"{body.project_id} v{body.version}", "labels": list(al.LABELS),
+                "summary": [al.summary(r) for r in runs], "agreement": al.agreement(runs), "runs": runs}
+
+    try:
+        return deps.workflow.start_job(body.project_id, "eval_alignment", fn)
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e

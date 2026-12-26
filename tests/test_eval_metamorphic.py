@@ -107,3 +107,48 @@ def test_first_run_scenarios_are_well_formed(sid):
     changed, _fixed = mm.field_diff(mm.build_input(sc["base"], s["source"]), mm.build_input(sc["base"], s["followup"]))
     assert (changed.startswith("(변경 없음") if sid == "R0" else "→" in changed)
     assert "{" not in mm.request_text(req, sid, "r", changed, "f", {"courses": []}, {"courses": []}).replace("{}", "")
+
+
+def test_alignment_match_summary_agreement():
+    from app.eval import alignment as al
+
+    cur = _cur()
+    goals = al.goals_of(cur)
+    assert goals and "교과목명:" in al.render(cur) and "핵심 내용" not in al.render(cur)   # 교과목명·목표만
+    items = [{"subject": s, "goal": g, "label": "일치", "reason": "r"} for s, g in goals[:-1]]   # 마지막 목표는 빠뜨림
+    rows = al.match(cur, al.AlignmentJudgement.model_validate({"items": items}))
+    sm = al.summary(rows)
+    assert sm["missing"] == 1 and sm["counts"]["일치"] == len(goals) - 1 and sm["rates"]["일치"] == 1.0
+    other = [dict(r) for r in rows]
+    other[0]["label"] = "부분 일치"
+    ag = al.agreement([rows, other])
+    assert ag["unstable"][0]["labels"] == ["일치", "부분 일치"] and ag["same_label_rate"] == (len(rows) - 1) / len(rows)
+
+
+def test_alignment_api(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+    from app.eval import alignment as al
+
+    assert client.post("/api/eval/alignment", json={"project_id": "x", "version": 1}).status_code == 404   # 꺼짐
+    monkeypatch.setattr(config, "EVAL_API", True)
+    pid = client.post("/api/projects", json={"title": "일치도", "preset_id": "knewdeal"}).json()["id"]
+    cur = _cur()
+    deps.store.save_version(Version(project_id=pid, no=1, curriculum=Curriculum.model_validate(cur)))
+
+    def fake_judge(provider, system, user, tier, ctx, schema=None):
+        assert schema is al.AlignmentJudgement and "교과목명과 학습 목표를 읽고" in system
+        return al.AlignmentJudgement.model_validate(
+            {"items": [{"subject": s, "goal": g, "label": "일치", "reason": "r"} for s, g in al.goals_of(cur)]})
+
+    monkeypatch.setattr(mm, "judge", fake_judge)
+    r = client.post("/api/eval/alignment", json={"project_id": pid, "version": 1, "reps": 2})
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    res = j["result"]
+    assert res["summary"][0]["rates"]["일치"] == 1.0 and res["agreement"]["same_label_rate"] == 1.0
