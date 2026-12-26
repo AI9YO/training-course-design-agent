@@ -146,11 +146,17 @@ def start_alignment(body: AlignmentBody) -> dict:
 
 # ── 절대 평가: 운영 규정 준수 ─────────────────────────────────
 
-class RegulationBody(BaseModel):
+class Target(BaseModel):
     project_id: str
     version: int
+
+
+class RegulationBody(BaseModel):
+    project_id: str | None = None               # 생성 하나: project_id + version
+    version: int | None = None
+    targets: list[Target] = Field(default_factory=list, max_length=30)   # 여러 생성: 필수 규정 통과율을 낸다
     course_type: Literal["KDT", "KDT 단기 심화", "기업 맞춤형 국기"]
-    reps: int = Field(default=1, ge=1, le=5)                   # judge 반복 (코드 검사는 한 번)
+    reps: int = Field(default=1, ge=1, le=5)                   # judge 반복 (여러 번이면 규정마다 다수결)
     tier: Literal["default", "complex"] = "complex"
 
 
@@ -159,33 +165,49 @@ def start_regulation(body: RegulationBody) -> dict:
     from app.eval import regulation as rg
 
     _enabled()
-    v = deps.store.version(body.project_id, body.version)
-    if v is None:
-        raise HTTPException(404, f"버전을 찾지 못했어요: {body.project_id} v{body.version}")
+    targets = list(body.targets) or ([Target(project_id=body.project_id, version=body.version)]
+                                     if body.project_id and body.version is not None else [])
+    if not targets:
+        raise HTTPException(422, "project_id와 version, 또는 targets([{project_id, version}, …])를 주세요")
+    versions = [(t, deps.store.version(t.project_id, t.version)) for t in targets]
+    if missing := [f"{t.project_id} v{t.version}" for t, v in versions if v is None]:
+        raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
     rules, system, request = rg.load()
     use = rg.applicable(rules, body.course_type)
-    cur = v.curriculum.model_dump(mode="json")
-    project = deps.store.project(body.project_id)
-    f = rg.facts(cur, ((project or {}).get("data") or {}).get("conditions", {}).get("months"))   # 입력한 기간
-    code = [{"rule_id": r["id"], "요약": r["요약"], "기준": r["기준"], **rg.check(r["id"], f)}
-            for r in use if r["method"] == "code"]
     judged = [r for r in use if r["method"] == "judge"]
-    user = request.format(course_type=body.course_type, rules=rg.rules_text(judged), curriculum=rg.render(cur))
+
+    def prepare(t: Target, v) -> dict:
+        cur = v.curriculum.model_dump(mode="json")
+        project = deps.store.project(t.project_id) or {}
+        f = rg.facts(cur, (project.get("data") or {}).get("conditions", {}).get("months"))   # 입력한 기간
+        code = [{"rule_id": r["id"], "요약": r["요약"], "기준": r["기준"], **rg.check(r["id"], f)}
+                for r in use if r["method"] == "code"]
+        user = request.format(course_type=body.course_type, rules=rg.rules_text(judged), curriculum=rg.render(cur))
+        return {"target": t, "mode": project.get("mode", "live"), "facts": f, "code": code, "user": user}
+
+    prepared = [prepare(t, v) for t, v in versions]
+    owner = targets[0].project_id
 
     def fn(progress, _jid):
         from app.llm import CallContext
 
-        provider = deps.workflow.provider_for(project["mode"])
-        runs = []
-        for j in range(body.reps if judged else 0):
-            progress(f"judge {j + 1}/{body.reps}")
-            jm = mm.judge(provider, system, user, body.tier, CallContext(project=body.project_id, step="eval:regulation"),
-                          schema=rg.RegulationJudgement)
-            runs.append(rg.match(judged, jm))
-        return {"version": f"{body.project_id} v{body.version}", "course_type": body.course_type, "facts": f,
-                "code_checks": code, "judge": runs[0] if runs else [], "agreement": rg.agreement(runs), "runs": runs}
+        items = []
+        for n, p in enumerate(prepared, 1):
+            t = p["target"]
+            provider = deps.workflow.provider_for(p["mode"])
+            runs = []
+            for j in range(body.reps if judged else 0):
+                progress(f"생성 {n}/{len(prepared)} · judge {j + 1}/{body.reps}")
+                jm = mm.judge(provider, system, p["user"], body.tier, CallContext(project=t.project_id, step="eval:regulation"),
+                              schema=rg.RegulationJudgement)
+                runs.append(rg.match(judged, jm))
+            judge_rows = rg.majority(runs)
+            items.append({"version": f"{t.project_id} v{t.version}", "facts": p["facts"], "code_checks": p["code"],
+                          "judge": judge_rows, "agreement": rg.agreement(runs),
+                          "required_pass": rg.required_pass(use, p["code"], judge_rows), "runs": runs})
+        return {"course_type": body.course_type, "metrics": rg.metrics(items), "results": items}
 
     try:
-        return deps.workflow.start_job(body.project_id, "eval_regulation", fn)
+        return deps.workflow.start_job(owner, "eval_regulation", fn)
     except FlowError as e:
         raise HTTPException(409, str(e)) from e

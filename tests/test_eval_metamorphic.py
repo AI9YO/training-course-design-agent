@@ -154,6 +154,29 @@ def test_alignment_api(client, monkeypatch):
     assert res["summary"][0]["rates"]["일치"] == 1.0 and res["agreement"]["same_label_rate"] == 1.0
 
 
+def test_regulation_required_pass_and_metrics():
+    from app.eval import regulation as rg
+
+    rules, _s, _r = rg.load()
+    use = rg.applicable(rules, "KDT")
+    code = [{"rule_id": "H-14", "verdict": "충족"}, {"rule_id": "H-20", "verdict": "충족"}]
+    ok = [{"rule_id": x, "verdict": "충족"} for x in ("H-05 + C-05", "H-17", "H-21")]
+    a = rg.required_pass(use, code, ok)
+    assert a["pass"] and a["no_violation"]
+    held = rg.required_pass(use, [{"rule_id": "H-14", "verdict": "확인 필요"}, code[1]],
+                            ok[:1] + [{"rule_id": "H-17", "verdict": "근거 부족"}, ok[2]])
+    assert not held["pass"] and held["no_violation"] and set(held["held"]) == {"H-14", "H-17"}   # 보류는 위반 아님
+    bad = rg.required_pass(use, [code[0], {"rule_id": "H-20", "verdict": "미충족"}], ok)
+    assert not bad["no_violation"] and bad["violations"] == ["H-20"]
+    m = rg.metrics([{"required_pass": x} for x in (a, held, bad)])
+    assert m["evaluated"] == 3 and m["no_violation_rate"] == 66.7 and m["full_pass_rate"] == 33.3
+    assert m["per_rule"]["H-20"] == {"충족": 2, "보류": 0, "위반": 1} and m["per_rule"]["H-17"]["보류"] == 1
+    runs = [[{"rule_id": "H-17", "verdict": "충족"}], [{"rule_id": "H-17", "verdict": "근거 부족"}]]
+    assert rg.majority(runs)[0]["verdict"] == "근거 부족"                    # 동률은 보수적으로
+    runs.append([{"rule_id": "H-17", "verdict": "충족"}])
+    assert rg.majority(runs)[0]["verdict"] == "충족"
+
+
 def test_regulation_code_checks():
     from app.eval import regulation as rg
 
@@ -186,7 +209,8 @@ def test_regulation_api(client, monkeypatch):
     deps.store.save_version(Version(project_id=pid, no=1, curriculum=Curriculum.model_validate(_cur())))
 
     def fake_judge(provider, system, user, tier, ctx, schema=None):
-        assert schema is rg.RegulationJudgement and "[H-17]" not in user and '"id": "H-17"' in user
+        assert schema is rg.RegulationJudgement and "[H-17]" not in user
+        assert ('"id": "H-17"' in user) == ("[과정 유형]\nKDT\n" in user)          # 기업 맞춤형에는 H-17 없음
         return rg.RegulationJudgement.model_validate({"items": [
             {"rule_id": "H-05 + C-05", "verdict": "충족", "reason": "r"}, {"rule_id": "H-17", "verdict": "근거 부족", "reason": "r"}]})
 
@@ -201,6 +225,23 @@ def test_regulation_api(client, monkeypatch):
         time.sleep(0.05)
     assert j["status"] == "done", j
     res = j["result"]
-    assert [c["rule_id"] for c in res["code_checks"]] == ["H-14", "H-20"]
-    by = {x["rule_id"]: x["verdict"] for x in res["judge"]}
+    one = res["results"][0]
+    assert [c["rule_id"] for c in one["code_checks"]] == ["H-14", "H-20"]
+    by = {x["rule_id"]: x["verdict"] for x in one["judge"]}
     assert by == {"H-05 + C-05": "충족", "H-17": "근거 부족", "H-21": None}                  # H-21 누락 표시
+    rp = one["required_pass"]
+    assert rp["pass"] is False and rp["no_violation"] is True and {"H-17", "H-21"} <= set(rp["held"])  # 근거 부족·누락 = 보류
+    assert res["metrics"]["evaluated"] == 1 and res["metrics"]["no_violation_rate"] == 100.0
+    # 여러 생성(targets) → 통과율
+    deps.store.save_version(Version(project_id=pid, no=2, curriculum=Curriculum.model_validate(_cur())))
+    r = client.post("/api/eval/regulation", json={"targets": [{"project_id": pid, "version": 1}, {"project_id": pid, "version": 2}],
+                                                  "course_type": "기업 맞춤형 국기"})
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    assert j["result"]["metrics"]["evaluated"] == 2
+    assert client.post("/api/eval/regulation", json={"course_type": "KDT"}).status_code == 422

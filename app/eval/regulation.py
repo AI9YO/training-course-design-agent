@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Literal
 
@@ -152,3 +153,60 @@ def agreement(runs: list[list[dict]]) -> dict:
                 for k, base in enumerate(runs[0]) if len({run[k]["verdict"] for run in runs}) > 1]
     n = len(runs[0])
     return {"reps": len(runs), "same_verdict_rate": (n - len(unstable)) / n if n else None, "unstable": unstable}
+
+
+# ── 수치화 (2026-12-26 사용자 결정) ───────────────────────────
+# 판정을 세 갈래로 본다: 충족 / 보류(확인 필요·근거 부족·판정 누락) / 위반(미충족). 필수 규정만 센다.
+# 대표 지표 = 위반 없음 비율: 필수 규정에 '미충족'이 하나도 없는 생성 건수 ÷ 평가 대상 생성 건수 × 100
+# 보조 지표 = 완전 통과율: 필수 규정이 모두 '충족'인 생성 건수 ÷ 평가 대상 생성 건수 × 100
+# 진단 = 규정별 충족·보류·위반 건수
+
+def bucket(verdict: str | None) -> str:
+    return "충족" if verdict == "충족" else ("위반" if verdict == "미충족" else "보류")
+
+
+def majority(runs: list[list[dict]]) -> list[dict]:
+    """judge를 여러 번 돌렸으면 규정마다 가장 많이 나온 판정을 쓴다. 동률이면 충족이 아닌 쪽(보수적)."""
+    if len(runs) <= 1:
+        return runs[0] if runs else []
+    out = []
+    for k, base in enumerate(runs[0]):
+        c = Counter(run[k]["verdict"] for run in runs)
+        top = max(c.values())
+        winners = [v for v, n in c.items() if n == top]
+        verdict = winners[0] if len(winners) == 1 else next(v for v in winners if v != "충족")
+        out.append({**base, "verdict": verdict, "verdicts": [run[k]["verdict"] for run in runs]})
+    return out
+
+
+def required_pass(rules: list[dict], code_checks: list[dict], judge_rows: list[dict]) -> dict:
+    """생성 1건: 필수 규정마다 충족/보류/위반, 위반 없음 여부(no_violation), 완전 통과 여부(pass)."""
+    required = [r["id"] for r in rules if r.get("필수 여부") == "필수"]
+    verdicts = {c["rule_id"]: c["verdict"] for c in code_checks} | {j["rule_id"]: j["verdict"] for j in judge_rows}
+    per = {rid: {"verdict": verdicts.get(rid), "bucket": bucket(verdicts.get(rid))} for rid in required}
+    return {"required": len(required), "rules": per,
+            "no_violation": all(x["bucket"] != "위반" for x in per.values()),
+            "pass": all(x["bucket"] == "충족" for x in per.values()),
+            "violations": [rid for rid, x in per.items() if x["bucket"] == "위반"],
+            "held": [rid for rid, x in per.items() if x["bucket"] == "보류"]}
+
+
+def metrics(items: list[dict]) -> dict:
+    n = len(items)
+
+    def pct(k: int) -> float | None:
+        return round(k / n * 100, 1) if n else None
+
+    no_v = sum(1 for it in items if it["required_pass"]["no_violation"])
+    full = sum(1 for it in items if it["required_pass"]["pass"])
+    per_rule: dict[str, dict] = {}
+    for it in items:
+        for rid, x in it["required_pass"]["rules"].items():
+            per_rule.setdefault(rid, {"충족": 0, "보류": 0, "위반": 0})[x["bucket"]] += 1
+    return {"evaluated": n,
+            "no_violation_rate": pct(no_v), "no_violation": no_v,
+            "full_pass_rate": pct(full), "full_pass": full,
+            "per_rule": per_rule,
+            "formula": {"no_violation_rate (대표)": "필수 규정에 미충족이 하나도 없는 생성 건수 ÷ 평가 대상 생성 건수 × 100",
+                        "full_pass_rate (보조)": "필수 규정이 모두 충족인 생성 건수 ÷ 평가 대상 생성 건수 × 100",
+                        "보류": "확인 필요(코드)·근거 부족(judge)·판정 누락 — 위반으로 세지 않는다"}}
