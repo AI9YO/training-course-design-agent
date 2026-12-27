@@ -154,8 +154,11 @@ class Target(BaseModel):
 class RegulationBody(BaseModel):
     project_id: str | None = None               # 생성 하나: project_id + version
     version: int | None = None
-    targets: list[Target] = Field(default_factory=list, max_length=30)   # 여러 생성: 필수 규정 통과율을 낸다
+    targets: list[Target] = Field(default_factory=list, max_length=30)   # 여러 생성: 위반 없음 비율 등을 낸다
     course_type: Literal["KDT", "KDT 단기 심화", "기업 맞춤형 국기"]
+    training_mode: Literal["집체", "원격", "혼합"] = "집체"
+    academy_type: Literal["일반", "선도기업"] = "일반"
+    high_performance: bool = False                             # 맞춤형 고성과 훈련 신청 (H-16)
     reps: int = Field(default=1, ge=1, le=5)                   # judge 반복 (여러 번이면 규정마다 다수결)
     tier: Literal["default", "complex"] = "complex"
 
@@ -173,17 +176,17 @@ def start_regulation(body: RegulationBody) -> dict:
     if missing := [f"{t.project_id} v{t.version}" for t, v in versions if v is None]:
         raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
     rules, system, request = rg.load()
-    use = rg.applicable(rules, body.course_type)
-    judged = [r for r in use if r["method"] == "judge"]
+    use = rg.applicable(rules, body.course_type, body.training_mode, body.academy_type, body.high_performance)
+    judged = rg.judge_rules(use)
+    excluded = [r["id"] for r in rules["rules"] if r not in use]
 
     def prepare(t: Target, v) -> dict:
         cur = v.curriculum.model_dump(mode="json")
         project = deps.store.project(t.project_id) or {}
-        f = rg.facts(cur, (project.get("data") or {}).get("conditions", {}).get("months"))   # 입력한 기간
-        code = [{"rule_id": r["id"], "요약": r["요약"], "기준": r["기준"], **rg.check(r["id"], f)}
-                for r in use if r["method"] == "code"]
-        user = request.format(course_type=body.course_type, rules=rg.rules_text(judged), curriculum=rg.render(cur))
-        return {"target": t, "mode": project.get("mode", "live"), "facts": f, "code": code, "user": user}
+        conds = (project.get("data") or {}).get("conditions") or {}
+        user = request.format(course_type=body.course_type, rules=rg.rules_text(judged),
+                              curriculum=rg.render(cur, conds, body.training_mode))
+        return {"target": t, "mode": project.get("mode", "live"), "facts": rg.facts(cur, conds), "user": user}
 
     prepared = [prepare(t, v) for t, v in versions]
     owner = targets[0].project_id
@@ -201,11 +204,11 @@ def start_regulation(body: RegulationBody) -> dict:
                 jm = mm.judge(provider, system, p["user"], body.tier, CallContext(project=t.project_id, step="eval:regulation"),
                               schema=rg.RegulationJudgement)
                 runs.append(rg.match(judged, jm))
-            judge_rows = rg.majority(runs)
-            items.append({"version": f"{t.project_id} v{t.version}", "facts": p["facts"], "code_checks": p["code"],
-                          "judge": judge_rows, "agreement": rg.agreement(runs),
-                          "required_pass": rg.required_pass(use, p["code"], judge_rows), "runs": runs})
-        return {"course_type": body.course_type, "metrics": rg.metrics(items), "results": items}
+            rows = rg.evaluate(use, p["facts"], rg.majority(runs), body.course_type, body.training_mode)
+            items.append({"version": f"{t.project_id} v{t.version}", "summary": rg.generation_summary(rows),
+                          "facts": p["facts"], "rules": rows, "agreement": rg.agreement(runs), "runs": runs})
+        return {"course_type": body.course_type, "training_mode": body.training_mode, "academy_type": body.academy_type,
+                "metrics": rg.metrics(items), "not_applicable": excluded, "results": items}
 
     try:
         return deps.workflow.start_job(owner, "eval_regulation", fn)
