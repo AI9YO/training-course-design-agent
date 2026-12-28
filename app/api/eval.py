@@ -271,11 +271,60 @@ def process_metrics(body: ProcessBody) -> dict:
 
 # ── 모델 선정: 내용 judge + 과정 지표 + 메타몰픽 통과율을 한 번에 ─────────
 
+class Intents(BaseModel):
+    source: str                                 # 원래 설계 의도
+    followup: str                               # 바꾼 설계 의도
+
+
 class ModelSelectionBody(BaseModel):
-    targets: list[Target] = Field(min_length=1, max_length=30)          # 내용 judge·과정 지표를 볼 생성들
+    # 짧은 형식: 한 과정 안의 버전들 — project_id + versions + intent_pairs(설계 의도는 생성 기록에서 읽음)
+    project_id: str | None = None
+    versions: list[int] = Field(default_factory=list, max_length=30)
+    intent_pairs: list[tuple[int, int]] = Field(default_factory=list, max_length=20)   # [[원본, 변형], …]
+    relation: Literal["intent_rephrase", "intent_refinement", "intent_replacement"] = "intent_replacement"
+    intents: Intents | None = None              # 생성 기록에서 못 읽을 때(300자 넘어 잘림 등)만
+    # 긴 형식: 여러 과정에 걸쳐 직접 지정
+    targets: list[Target] = Field(default_factory=list, max_length=30)  # 내용 judge·과정 지표를 볼 생성들
     metamorphic: list[MetaPair] = Field(default_factory=list, max_length=20)   # 메타몰픽 통과율을 볼 원본·변형 쌍
     judge_reps: int = Field(default=1, ge=1, le=3)                       # 내용 judge 반복 (2 이상이면 직접 문제 해결은 다수결)
     metamorphic_reps: int = Field(default=1, ge=1, le=5)                 # 메타몰픽 judge 반복 (쌍 통과 = 과반 통과)
+
+
+def intent_of(v) -> str | None:
+    """생성 기록(get_brief 결과)에 남은 설계 의도. 없거나 기록 길이 제한(300자)으로 잘렸으면 None."""
+    for st in v.agent_trace:
+        if st.get("tool") == "get_brief" and isinstance(st.get("result"), dict):
+            x = st["result"].get("design_intent")
+            if not isinstance(x, str) or x == "(없음)" or x.endswith("…"):
+                return None
+            return x
+    return None
+
+
+def _expand(body: ModelSelectionBody) -> tuple[list[Target], list[MetaPair]]:
+    """짧은 형식(project_id + versions + intent_pairs)을 targets·metamorphic으로 푼다."""
+    targets, pairs = list(body.targets), list(body.metamorphic)
+    if not (body.versions or body.intent_pairs):
+        return targets, pairs
+    if not body.project_id:
+        raise HTTPException(422, "versions·intent_pairs를 쓰려면 project_id가 필요해요")
+    pid = body.project_id
+    nos = list(dict.fromkeys([*body.versions, *(n for pr in body.intent_pairs for n in pr)]))
+    targets += [Target(project_id=pid, version=n) for n in nos]
+    for src, fu in body.intent_pairs:
+        if body.intents:
+            a, b = body.intents.source, body.intents.followup
+        else:
+            sv, fv = deps.store.version(pid, src), deps.store.version(pid, fu)
+            a, b = (intent_of(sv) if sv else None), (intent_of(fv) if fv else None)
+            if a is None or b is None:
+                raise HTTPException(422, f"v{src}·v{fu}의 설계 의도를 생성 기록에서 못 읽었어요 (없거나 300자가 넘어 잘림). "
+                                         '"intents": {"source": "원래 의도", "followup": "바꾼 의도"}를 같이 보내 주세요')
+            if a == b:
+                raise HTTPException(422, f"v{src}와 v{fu}의 설계 의도가 같아요. 원본·변형 쌍이 맞는지 확인해 주세요")
+        pairs.append(MetaPair(project_id=pid, source_version=src, followup_version=fu,
+                              relations=[body.relation], changed={"design_intent": [a, b]}))
+    return targets, pairs
 
 
 def _process_row(pid: str, no: int, v) -> dict:
@@ -299,10 +348,13 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
     _enabled()
     if not os.environ.get("OPENAI_API_KEY"):
         raise HTTPException(503, "서버에 OPENAI_API_KEY 환경 변수가 없어요 (저장소 밖 파일에서 불러와 서버를 다시 켜 주세요)")
-    versions = [(t, deps.store.version(t.project_id, t.version)) for t in body.targets]
+    targets, meta_pairs = _expand(body)
+    if not targets:
+        raise HTTPException(422, "project_id + versions, 또는 targets([{project_id, version}, …])를 주세요")
+    versions = [(t, deps.store.version(t.project_id, t.version)) for t in targets]
     if missing := [f"{t.project_id} v{t.version}" for t, v in versions if v is None]:
         raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
-    pairs = [_metamorphic_setup(p) for p in body.metamorphic]
+    pairs = [_metamorphic_setup(p) for p in meta_pairs]
     _crit, system, request = ms.load()
     prepared = []
     for t, v in versions:
@@ -310,7 +362,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
         conds = ((deps.store.project(t.project_id) or {}).get("data") or {}).get("conditions") or {}
         prepared.append({"target": t, "cur": cur, "process": _process_row(t.project_id, t.version, v),
                          "user": ms.request_text(request, cur, conds.get("target_job", ""))})
-    owners = [t.project_id for t, _v in versions] + [p.project_id for p in body.metamorphic]
+    owners = [t.project_id for t, _v in versions] + [p.project_id for p in meta_pairs]
     owner = next((pid for pid in owners if deps.store.active_job(pid) is None), owners[0])
 
     def fn(progress, _jid):

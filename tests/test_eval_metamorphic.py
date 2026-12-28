@@ -331,3 +331,51 @@ def test_model_selection_api_content_process_metamorphic(client, monkeypatch):
     assert res["content"][0]["unlinked"] == [subjects[0]] and res["content"][0]["agreement"] == 2 / 3
     assert res["by_model"]["process"]["(비용 기록 없음)"]["generations"] == 2
     assert res["by_model"]["metamorphic"]["(비용 기록 없음)"]["pairs"] == 1 and res["judge_usage"]["calls"] == 7
+
+
+def test_model_selection_short_form_reads_intent_from_trace(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+    from app.eval import model_selection as ms
+    from app.eval import openai_judge as oj
+
+    monkeypatch.setattr(config, "EVAL_API", True)
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    pid = client.post("/api/projects", json={"title": "짧은 형식", "preset_id": "knewdeal"}).json()["id"]
+    cur = _cur()
+    intents = {1: "제조 데이터 분석", 2: "제조 데이터 분석", 3: "물류 경로 최적화", 4: "가" * 299 + "…"}
+    for no, it in intents.items():
+        trace = [{"agent": "생성 에이전트", "n": 1, "kind": "tool", "tool": "get_brief", "ok": True, "args": {},
+                  "result": {"design_intent": it}}]
+        deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur), agent_trace=trace))
+    users = []
+
+    def fake(system, user, schema):
+        users.append(user)
+        if schema is mm.Judgement:
+            return _judgement(cur), {"input_tokens": 1, "output_tokens": 1}
+        return ms.ModelSelectionJudgement(subject_links=[], self_directed=ms.SelfDirected(verdict="충족", reason="")), \
+            {"input_tokens": 1, "output_tokens": 1}
+
+    monkeypatch.setattr(oj, "judge", fake)
+    post = lambda **kw: client.post("/api/eval/model_selection", json={"project_id": pid, **kw})
+    assert post(intent_pairs=[[1, 4]]).status_code == 422                  # 잘린 의도
+    assert post(intent_pairs=[[1, 2]]).status_code == 422                  # 같은 의도
+    first = post(intent_pairs=[[1, 4]], intents={"source": "a", "followup": "b"})   # 직접 넣은 의도
+    assert first.status_code == 202, first.text
+    for _ in range(100):
+        if client.get(f"/api/jobs/{first.json()['id']}").json()["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    users.clear()
+    r = post(versions=[1, 2], intent_pairs=[[1, 3]], relation="intent_replacement")
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    res = j["result"]
+    assert [c["version"] for c in res["content"]] == [f"{pid} v1", f"{pid} v2", f"{pid} v3"]
+    assert len(res["metamorphic"]) == 1 and "'제조 데이터 분석' → '물류 경로 최적화'" in users[-1]
