@@ -300,7 +300,7 @@ def test_model_selection_api_content_process_metamorphic(client, monkeypatch):
         deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur)))
     body = {"targets": [{"project_id": pid, "version": 1}, {"project_id": pid, "version": 2}],
             "metamorphic": [{"project_id": pid, "source_version": 1, "followup_version": 2, "relations": ["same_input"]}],
-            "judge_reps": 3}
+            "judge_reps": 3, "judge": "gpt"}
     assert client.post("/api/eval/model_selection", json=body).status_code == 503      # 키 없으면 바로 알려 준다
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     subjects = [s["name"] for s in ms._subjects(cur) if s.get("track") != "capstone"]
@@ -358,7 +358,7 @@ def test_model_selection_short_form_reads_intent_from_trace(client, monkeypatch)
             {"input_tokens": 1, "output_tokens": 1}
 
     monkeypatch.setattr(oj, "judge", fake)
-    post = lambda **kw: client.post("/api/eval/model_selection", json={"project_id": pid, **kw})
+    post = lambda **kw: client.post("/api/eval/model_selection", json={"project_id": pid, "judge": "gpt", **kw})
     assert post(intent_pairs=[[1, 4]]).status_code == 422                  # 잘린 의도
     assert post(intent_pairs=[[1, 2]]).status_code == 422                  # 같은 의도
     first = post(intent_pairs=[[1, 4]], intents={"source": "a", "followup": "b"})   # 직접 넣은 의도
@@ -379,3 +379,37 @@ def test_model_selection_short_form_reads_intent_from_trace(client, monkeypatch)
     res = j["result"]
     assert [c["version"] for c in res["content"]] == [f"{pid} v1", f"{pid} v2", f"{pid} v3"]
     assert len(res["metamorphic"]) == 1 and "'제조 데이터 분석' → '물류 경로 최적화'" in users[-1]
+
+
+def test_model_selection_default_judge_is_opus(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+    from app.eval import model_selection as ms
+
+    monkeypatch.setattr(config, "EVAL_API", True)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)                   # opus는 OpenAI 키가 필요 없다
+    pid = client.post("/api/projects", json={"title": "opus judge", "preset_id": "knewdeal"}).json()["id"]
+    cur = _cur()
+    for no in (1, 2):
+        deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur)))
+    tiers = []
+
+    def fake(provider, system, user, tier, ctx, schema=mm.Judgement):
+        tiers.append((tier, schema.__name__))
+        if schema is mm.Judgement:
+            return _judgement(cur)
+        return ms.ModelSelectionJudgement(subject_links=[], self_directed=ms.SelfDirected(verdict="근거 부족", reason=""))
+
+    monkeypatch.setattr(mm, "judge", fake)
+    r = client.post("/api/eval/model_selection", json={
+        "project_id": pid, "versions": [1, 2], "intent_pairs": [[1, 2]], "intents": {"source": "a", "followup": "b"}})
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    assert tiers == [("complex", "ModelSelectionJudgement")] * 2 + [("complex", "Judgement")]
+    assert j["result"]["judge"]["content"].startswith("claude-opus")
+    assert j["result"]["by_model"]["content"]["(비용 기록 없음)"]["self_directed"]["근거 부족"] == 2

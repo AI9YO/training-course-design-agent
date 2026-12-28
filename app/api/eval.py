@@ -288,6 +288,7 @@ class ModelSelectionBody(BaseModel):
     metamorphic: list[MetaPair] = Field(default_factory=list, max_length=20)   # 메타몰픽 통과율을 볼 원본·변형 쌍
     judge_reps: int = Field(default=1, ge=1, le=3)                       # 내용 judge 반복 (2 이상이면 직접 문제 해결은 다수결)
     metamorphic_reps: int = Field(default=1, ge=1, le=5)                 # 메타몰픽 judge 반복 (쌍 통과 = 과반 통과)
+    judge: Literal["opus", "gpt"] = "opus"      # 내용·메타몰픽 judge. gpt는 신뢰도 검증을 한 judge (OPENAI_API_KEY 필요)
 
 
 def intent_of(v) -> str | None:
@@ -338,15 +339,16 @@ def _process_row(pid: str, no: int, v) -> dict:
 @router.post("/model_selection", status_code=202, dependencies=WORK)
 def start_model_selection(body: ModelSelectionBody) -> dict:
     """생성 모델 비교용 평가 한 번에. 결과는 작업으로 돌고 GET /api/jobs/{jid}의 result에 모델별 수치가 들어 있다.
-    content: GPT judge (교과-프로젝트 연결률, 안 배운 기술, 직접 문제 해결 충족·미충족·근거 부족)
+    content: judge (교과-프로젝트 연결률, 안 배운 기술, 직접 문제 해결 충족·미충족·근거 부족)
     process: 생성 기록에서 코드로 (완료율, 도구 오류, 루프 없는 회복, 비용) — LLM 없음
-    metamorphic: 원본·변형 쌍의 GPT judge 통과율 (설계 의도 반영 포함)"""
+    metamorphic: 원본·변형 쌍의 judge 통과율 (설계 의도 반영 포함)
+    judge: opus(기본, Claude Opus) | gpt(gpt-5.5, 신뢰도 검증을 한 judge)"""
     from app.eval import model_selection as ms
     from app.eval import openai_judge as oj
     from app.eval import process as pr
 
     _enabled()
-    if not os.environ.get("OPENAI_API_KEY"):
+    if body.judge == "gpt" and not os.environ.get("OPENAI_API_KEY"):
         raise HTTPException(503, "서버에 OPENAI_API_KEY 환경 변수가 없어요 (저장소 밖 파일에서 불러와 서버를 다시 켜 주세요)")
     targets, meta_pairs = _expand(body)
     if not targets:
@@ -361,9 +363,20 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
         cur = v.curriculum.model_dump(mode="json")
         conds = ((deps.store.project(t.project_id) or {}).get("data") or {}).get("conditions") or {}
         prepared.append({"target": t, "cur": cur, "process": _process_row(t.project_id, t.version, v),
-                         "user": ms.request_text(request, cur, conds.get("target_job", ""))})
+                         "user": ms.request_text(request, cur, conds.get("target_job", "")),
+                         "mode": (deps.store.project(t.project_id) or {}).get("mode", "live")})
     owners = [t.project_id for t, _v in versions] + [p.project_id for p in meta_pairs]
     owner = next((pid for pid in owners if deps.store.active_job(pid) is None), owners[0])
+
+    def content_judge(p: dict):
+        from app.llm import CallContext
+
+        if body.judge == "gpt":
+            return oj.judge(system, p["user"], ms.ModelSelectionJudgement)
+        provider = deps.workflow.provider_for(p["mode"])
+        jm = mm.judge(provider, system, p["user"], "complex",
+                      CallContext(project=p["target"].project_id, step="eval:model_selection"), schema=ms.ModelSelectionJudgement)
+        return jm, None
 
     def fn(progress, _jid):
         content, usage = [], []
@@ -371,8 +384,8 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
             t, runs = p["target"], []
             for j in range(body.judge_reps):
                 progress(f"내용 judge 생성 {n}/{len(prepared)} · {j + 1}/{body.judge_reps}")
-                jm, u = oj.judge(system, p["user"], ms.ModelSelectionJudgement)
-                usage.append(u)
+                jm, u = content_judge(p)
+                usage.append(u or {})
                 runs.append({**ms.link_summary(p["cur"], jm), "self_directed": jm.self_directed.verdict,
                              "self_directed_evidence": jm.self_directed.evidence,
                              "self_directed_reason": jm.self_directed.reason})
@@ -380,19 +393,23 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
                             **ms.generation_result(runs), "runs": runs})
         meta = []
         for n, m in enumerate(pairs, 1):
-            runs = _metamorphic_runs(m, body.metamorphic_reps, "gpt", progress, f"메타몰픽 쌍 {n}/{len(pairs)} · ", usage)
+            runs = _metamorphic_runs(m, body.metamorphic_reps, "gpt" if body.judge == "gpt" else "complex", progress,
+                                     f"메타몰픽 쌍 {n}/{len(pairs)} · ", usage)
             fpid, fno = m["followup_target"]
             fv = deps.store.version(fpid, fno)
             meta.append({"scenario": m["label"], "source": m["source"], "followup": m["followup"],
                          "model": _process_row(fpid, fno, fv)["model"] if fv else None,
                          "stability": mm.stability(runs), "runs": runs})
         process = [p["process"] for p in prepared]
-        return {"judge": {"content": oj.model_name(), "metamorphic": oj.model_name()},
+        from app.llm.base import MODELS
+
+        name = oj.model_name() if body.judge == "gpt" else MODELS["complex"]
+        return {"judge": {"content": name, "metamorphic": name},
                 "by_model": {"content": ms.summarize(content), "process": pr.summarize(process),
                              "metamorphic": mm.summarize(meta) if meta else {}},
                 "content": content, "process": process, "metamorphic": meta,
-                "judge_usage": {"calls": len(usage), "input_tokens": sum(u["input_tokens"] for u in usage),
-                                "output_tokens": sum(u["output_tokens"] for u in usage)}}
+                "judge_usage": {"calls": len(usage), "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
+                                "output_tokens": sum(u.get("output_tokens", 0) for u in usage)}}   # opus 비용은 비용 기록(llm_calls)에
 
     try:
         return deps.workflow.start_job(owner, "eval_model_selection", fn)
