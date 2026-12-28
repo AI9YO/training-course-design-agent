@@ -248,6 +248,16 @@ class Store:
         d["cancel"] = bool(d.get("cancel"))
         return d
 
+    def job_for_version(self, pid: str, no: int) -> dict | None:
+        """그 버전을 만든 작업 (결과에 version 번호가 있는 가장 최근 작업). 평가에서 비용 기록(run_id)을 찾는 데 쓴다."""
+        rows = self._conn().execute("SELECT id FROM jobs WHERE project_id=? AND status='done' ORDER BY created_at DESC",
+                                    (pid,)).fetchall()
+        for r in rows:
+            j = self.job(r["id"])
+            if isinstance(j and j["result"], dict) and j["result"].get("version") == no:
+                return j
+        return None
+
     def update_job(self, jid: str, *, status: str | None = None, progress: str | None = None,
                    result: Any = None, error: str | None = None) -> None:
         sets, args = ["updated_at=?"], [_now()]

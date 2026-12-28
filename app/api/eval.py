@@ -214,3 +214,29 @@ def start_regulation(body: RegulationBody) -> dict:
         return deps.workflow.start_job(owner, "eval_regulation", fn)
     except FlowError as e:
         raise HTTPException(409, str(e)) from e
+
+
+class ProcessBody(BaseModel):
+    targets: list[Target] = Field(min_length=1, max_length=100)
+
+
+@router.post("/process", dependencies=WORK)
+def process_metrics(body: ProcessBody) -> dict:
+    """과정 지표 (모델 선정용) — 저장된 도구 호출 기록과 비용 기록에서 바로 계산한다 (LLM 호출 없음, 작업 없이 즉시 응답).
+    by_model: 생성 에이전트가 쓴 모델별 요약. results: 생성마다 지표."""
+    from app.eval import process as pr
+
+    _enabled()
+    rows, missing = [], []
+    for t in body.targets:
+        v = deps.store.version(t.project_id, t.version)
+        if v is None:
+            missing.append(f"{t.project_id} v{t.version}")
+            continue
+        job = deps.store.job_for_version(t.project_id, t.version)
+        calls = [c for c in deps.ledger.calls(t.project_id) if job and c["run_id"] == job["id"]]
+        rows.append({"project_id": t.project_id, "version": t.version, "job_id": job["id"] if job else None,
+                     **pr.version_metrics(v, calls)})
+    if missing:
+        raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
+    return {"by_model": pr.summarize(rows), "results": rows}
