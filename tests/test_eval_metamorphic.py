@@ -18,12 +18,16 @@ def _cur() -> dict:
     return gen.cur.model_dump(mode="json")
 
 
-def _judgement(cur: dict, comp=3, goals=3) -> mm.Judgement:
+NA_INTENT = {"applicable": False, "score": None, "reason": "설계 의도에 구체적인 업무 없음"}
+
+
+def _judgement(cur: dict, comp=3, goals=3, src_intent=None, fu_intent=None) -> mm.Judgement:
     names = [s["name"] for s in mm.subjects(cur)]
     roles = [{"name": n, "role": "기초" if i == 0 else ("프로젝트" if s["track"] == "capstone" else "핵심")}
              for i, (n, s) in enumerate(zip(names, mm.subjects(cur), strict=True))]
     return mm.Judgement.model_validate({"subject_composition": {"score": comp, "reason": "r"},
                                         "learning_goals": {"score": goals, "reason": "r"},
+                                        "source_intent": src_intent or NA_INTENT, "followup_intent": fu_intent or NA_INTENT,
                                         "subject_roles": {"source": roles, "followup": roles}})
 
 
@@ -41,6 +45,23 @@ def test_code_checks_and_stability():
     st = mm.stability([{"comp": 3, "goals": 4, "pass": True}, {"comp": 3, "goals": 4, "pass": True}, {"comp": 2, "goals": 4, "pass": False}])
     assert st["comp_range"] == 1 and round(st["pass_agreement"], 2) == 0.67 and not st["meets_note_criteria"]
     assert mm.stability([{"comp": 4, "goals": 3, "pass": True}] * 5)["meets_note_criteria"]
+
+
+def test_intent_reflection_pass_rule():
+    cur = _cur()
+    inp = {"total_hours": sum(mm.hours_of(s) for s in mm.subjects(cur))}
+    ok = {"applicable": True, "requested_tasks": ["수요 예측"], "score": 3, "reason": "r"}
+    low = {**ok, "score": 2}
+    # 의도에 구체적인 업무가 없으면 의도 반영은 통과 판정에서 빠진다
+    run = mm.score_run(_judgement(cur), ["total_hours_exact"], inp, inp, cur, cur)
+    assert run["pass"] and run["src_intent"] is None and run["fu_intent"] is None
+    assert mm.score_run(_judgement(cur, fu_intent=ok), ["total_hours_exact"], inp, inp, cur, cur)["pass"]
+    assert not mm.score_run(_judgement(cur, fu_intent=low), ["total_hours_exact"], inp, inp, cur, cur)["pass"]
+    # 해당되는데 점수가 없으면 실패
+    assert not mm.score_run(_judgement(cur, src_intent={**ok, "score": None}), ["total_hours_exact"], inp, inp, cur, cur)["pass"]
+    st = mm.stability([{"comp": 3, "goals": 3, "fu_intent": 4, "src_intent": None, "pass": True},
+                       {"comp": 3, "goals": 3, "fu_intent": 2, "src_intent": None, "pass": False}])
+    assert st["fu_intent_range"] == 2 and st["src_intent_n"] == 0 and not st["meets_note_criteria"]
 
 
 def test_judge_request_hides_hours():

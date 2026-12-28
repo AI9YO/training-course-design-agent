@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "eval" / "generator_metamorphic"
 
-PASS_SCORE = 3                           # judge 두 항목 모두 이 점수 이상 + 코드 검사 모두 통과 = 통과
+PASS_SCORE = 3                           # judge 항목(편성·목표·해당되는 의도 반영) 모두 이 점수 이상 + 코드 검사 모두 통과 = 통과
 STABLE_SHARE = 0.05                      # role_share_stable: 역할별 시간 비중 차이 허용 (5%p)
 JUDGE_EFFORT = "high"
 
@@ -63,9 +63,21 @@ class SubjectRoles(BaseModel):
     followup: list[SubjectRole]
 
 
+class IntentReflection(BaseModel):
+    """설계 의도 반영 (기업 직무와 연결되는가): 의도가 요청한 핵심 업무를 훈련생이 프로젝트로 직접 수행하는가."""
+    applicable: bool                      # 설계 의도에 구체적인 업무가 없으면 false
+    requested_tasks: list[str] = Field(default_factory=list)
+    performed_in_project: list[str] = Field(default_factory=list)
+    missing_tasks: list[str] = Field(default_factory=list)
+    score: int | None = Field(default=None, ge=0, le=4)
+    reason: str
+
+
 class Judgement(BaseModel):
     subject_composition: SubjectComposition
     learning_goals: LearningGoals
+    source_intent: IntentReflection
+    followup_intent: IntentReflection
     subject_roles: SubjectRoles
 
 
@@ -183,10 +195,21 @@ def score_run(jm: Judgement, checks_: list[str], src_in: dict | None, fu_in: dic
     """judge 한 번의 결과 + 그 분류로 계산한 코드 검사 → 통과 여부."""
     cs, cf = code_stats(src_cur, jm.subject_roles.source), code_stats(fu_cur, jm.subject_roles.followup)
     checks = run_checks(checks_, src_in, fu_in, cs, cf)
-    ok = jm.subject_composition.score >= PASS_SCORE and jm.learning_goals.score >= PASS_SCORE and all(c["pass"] for c in checks)
-    return {"comp": jm.subject_composition.score, "goals": jm.learning_goals.score, "pass": ok, "checks": checks,
+    si, fi = intent_score(jm.source_intent), intent_score(jm.followup_intent)
+    intent_ok = all(x is None or x >= PASS_SCORE for x in (si, fi)) \
+        and not any(i.applicable and i.score is None for i in (jm.source_intent, jm.followup_intent))
+    ok = jm.subject_composition.score >= PASS_SCORE and jm.learning_goals.score >= PASS_SCORE and intent_ok \
+        and all(c["pass"] for c in checks)
+    return {"comp": jm.subject_composition.score, "goals": jm.learning_goals.score, "src_intent": si, "fu_intent": fi,
+            "pass": ok, "checks": checks,
             "comp_reason": jm.subject_composition.reason, "goals_reason": jm.learning_goals.reason,
+            "src_intent_reason": jm.source_intent.reason, "fu_intent_reason": jm.followup_intent.reason,
             "src_stats": cs, "fu_stats": cf}
+
+
+def intent_score(i: IntentReflection) -> int | None:
+    """설계 의도 반영 점수. 의도에 구체적인 업무가 없으면(applicable=false) None = 통과 판정에서 뺀다."""
+    return i.score if i.applicable else None
 
 
 def _sd(xs: list[float]) -> float:
@@ -203,8 +226,16 @@ def stability(runs: list[dict]) -> dict:
            "goals_mean": statistics.mean(goals) if goals else None, "goals_sd": _sd(goals),
            "goals_range": max(goals) - min(goals) if goals else None,
            "pass_rate": sum(passes) / n if n else None, "pass_agreement": agree}
+    ok_intent = True
+    for k in ("src_intent", "fu_intent"):
+        xs = [r[k] for r in runs if r.get(k) is not None]
+        out[f"{k}_n"] = len(xs)
+        out[f"{k}_mean"] = statistics.mean(xs) if xs else None
+        out[f"{k}_sd"] = _sd(xs)
+        out[f"{k}_range"] = max(xs) - min(xs) if xs else None
+        ok_intent = ok_intent and (not xs or (out[f"{k}_sd"] <= 0.5 and out[f"{k}_range"] <= 1))
     out["meets_note_criteria"] = bool(n) and out["comp_sd"] <= 0.5 and out["goals_sd"] <= 0.5 and out["comp_range"] <= 1 \
-        and out["goals_range"] <= 1 and agree >= 0.9
+        and out["goals_range"] <= 1 and agree >= 0.9 and ok_intent
     return out
 
 

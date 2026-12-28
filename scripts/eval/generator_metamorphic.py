@@ -90,7 +90,9 @@ def fake_judge(_step, _system, user):
 
     def roles(ns):
         return [{"name": n, "role": "프로젝트" if "프로젝트" in n else ("기초" if i == 0 else "핵심")} for i, n in enumerate(ns)]
+    na = {"applicable": False, "score": None, "reason": "시험 실행"}
     return {"subject_composition": {"score": 3, "reason": "시험 실행"}, "learning_goals": {"score": 3, "reason": "시험 실행"},
+            "source_intent": na, "followup_intent": na,
             "subject_roles": {"source": roles(names(src)), "followup": roles(names(fu))}}
 
 
