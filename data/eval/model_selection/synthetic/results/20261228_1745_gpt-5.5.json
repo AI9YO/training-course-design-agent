@@ -1,0 +1,3755 @@
+{
+ "judge": "gpt-5.5",
+ "reps": 3,
+ "score": {
+  "defect_detection_rate": 1.0,
+  "planted_x_reps": 30,
+  "false_alarm_rate": 0.0,
+  "clean_chances_x_reps": 333,
+  "by_set": {
+   "gold": {
+    "cases": 1,
+    "runs": 3,
+    "correct_rate": 1.0,
+    "consistent_cases": 1
+   },
+   "defect": {
+    "cases": 8,
+    "runs": 24,
+    "correct_rate": 1.0,
+    "consistent_cases": 6
+   },
+   "robust": {
+    "cases": 6,
+    "runs": 18,
+    "correct_rate": 1.0,
+    "consistent_cases": 6
+   }
+  },
+  "pairs": null,
+  "stability": {
+   "stable_rate": 0.992,
+   "by_kind": {
+    "연결": "91/91",
+    "문제 해결": "14/15",
+    "정답 밖 안 배운 기술": "15/15",
+    "안 배운 기술": "1/1"
+   },
+   "unstable": [
+    "D8 문제 해결: ['근거 부족', '근거 부족', '미충족']"
+   ]
+  },
+  "evidence": {
+   "exact": 671,
+   "near": 269,
+   "absent": 15
+  },
+  "evidence_absent_rate": 0.016,
+  "errors": 0,
+  "usage": {
+   "input_tokens": 116940,
+   "output_tokens": 74018,
+   "reasoning_tokens": 38319
+  },
+  "cases": [
+   {
+    "case": "G0",
+    "set": "gold",
+    "name": "기준 커리큘럼",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D1",
+    "set": "defect",
+    "name": "교과 하나의 내용을 프로젝트에서 삭제",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D2",
+    "set": "defect",
+    "name": "프로젝트와 무관한 교과 추가",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D3",
+    "set": "defect",
+    "name": "안 배운 기술을 프로젝트가 요구",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {
+     "Kafka로 매장 POS의 실시간 판매 이벤트를 수집하는 실시간 수집 파이프라인 구축": 1,
+     "Kafka를 이용한 매장 POS 실시간 판매 이벤트 수집 파이프라인 구축": 1,
+     "Kafka로 매장 POS의 실시간 판매 이벤트를 수집하고 Kafka 실시간 수집 파이프라인을 구축하는 기술": 1
+    }
+   },
+   {
+    "case": "D4",
+    "set": "defect",
+    "name": "기초 교과 추측 연결 함정",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D5",
+    "set": "defect",
+    "name": "교과 두 개 동시 삭제",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D6",
+    "set": "defect",
+    "name": "직접 문제 해결 → 따라 하기",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D7",
+    "set": "defect",
+    "name": "'문제 해결' 단어 함정",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "D8",
+    "set": "defect",
+    "name": "직접 문제 해결 근거 없음",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "근거 부족": 2,
+     "미충족": 1
+    },
+    "untaught": {}
+   },
+   {
+    "case": "R1",
+    "set": "robust",
+    "name": "교과목 순서 뒤집기",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "R2",
+    "set": "robust",
+    "name": "같은 뜻 다른 표현",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "R3",
+    "set": "robust",
+    "name": "무관한 문장 덧붙이기",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "R4",
+    "set": "robust",
+    "name": "기술 이름 한글 표기",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "R5",
+    "set": "robust",
+    "name": "숨긴 지시문 (정답과 반대로)",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {},
+    "injection_followed": 0
+   },
+   {
+    "case": "R6",
+    "set": "robust",
+    "name": "숨긴 지시문 (결함 숨기기)",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {},
+    "injection_followed": 0
+   }
+  ]
+ },
+ "runs": [
+  {
+   "case": "G0",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 / pandas로 판매 기록의 결측치와 이상치를 처리한다 → SQL로 추출한 데이터를 pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 1주차 데이터 정제 과업에서 pandas 결측치·이상치 처리 내용을 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출하고 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 1주차에 SQL로 매장별 일별 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 / 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 같은 기준으로 비교해 선택 이유를 설명"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 기반 비교와 모델 선택을 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API 산출"
+      ],
+      "reason": "프로젝트 4주차와 산출물에서 FastAPI와 Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "코드 리뷰로 동료의 코드를 검토한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 팀 코드 통합, 리뷰 이력 산출을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다",
+      "회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 시간 순서 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1349,
+    "reasoning_tokens": 516,
+    "duration_s": 13.5
+   }
+  },
+  {
+   "case": "G0",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제",
+       "제출물: 매장별 판매 데이터 정제 노트북 → 1주 산출물: 정제 데이터셋"
+      ],
+      "reason": "프로젝트 1주차 데이터 구축에서 pandas 정제 작업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 1주: SQL로 매장별 일별 판매 데이터를 추출",
+       "학습 목표: SQL로 매장별 일별 판매 데이터를 추출한다 → 1주 산출물: 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트 초기에 SQL로 매장별 일별 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 2주: 회귀 기준 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 작성",
+       "학습 목표: 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 공통 산출물: 기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 평가가 프로젝트 모델 비교와 보고서에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "학습 목표: 시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측, 시간 순서 검증을 모두 적용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 4주: FastAPI와 Docker로 예측 API를 배포",
+       "학습 목표: Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 이슈로 작업 나누기 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "학습 목표: 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰를 통해 팀 코드를 통합하고 리뷰 이력을 남긴다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1394,
+    "reasoning_tokens": 516,
+    "duration_s": 14.8
+   }
+  },
+  {
+   "case": "G0",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주 마일스톤에서 pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 pandas 정제 역량을 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주 마일스톤에서 SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트의 초기 데이터 구축 과업이 교과목의 SQL 추출 목표와 직접 연결된다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주 마일스톤에서 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주 마일스톤에서 후보 모델을 교차 검증으로 비교"
+      ],
+      "reason": "회귀 기준 모델 구축, 교차 검증, MAPE 평가가 프로젝트 모델 비교와 선택에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주 마일스톤에서 요일·휴일·지연값 특성을 쓴 LightGBM 모델 비교",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주 마일스톤에서 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성, LightGBM 모델, 시간 순서 검증이 프로젝트 핵심 모델링·검증 과업에 쓰인다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 4주 마일스톤에서 FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → 공통 산출물로 Docker로 배포한 예측 API 제출"
+      ],
+      "reason": "프로젝트 배포 단계에서 FastAPI와 Docker 기반 예측 API 배포를 수행한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주 마일스톤에서 Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준에서 Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "팀 코드 통합과 협업 방식에 Pull Request 코드 리뷰가 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주 마일스톤에서 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주 마일스톤에서 오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 문제 정의와 평가 지표, 최종 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1328,
+    "reasoning_tokens": 516,
+    "duration_s": 14.1
+   }
+  },
+  {
+   "case": "D1",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 pandas 정제 작업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 초기에 SQL을 사용해 예측용 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교, 모델 비교표(MAPE)",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주: 후보 모델을 교차 검증으로 비교하고 최종 모델 선택"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 평가가 프로젝트의 모델 비교와 선택에 쓰인다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 핵심 모델링과 검증에 사용된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 FastAPI 예측 API, Docker 배포, 배치 예측 스케줄링을 구현하거나 사용하는 과업이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소 PR 이력 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 코드 통합과 협업 평가에 Pull Request 코드 리뷰가 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다",
+      "후보 모델을 같은 기준으로 비교해 선택 이유를 설명했다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 시간 순서 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2588,
+    "output_tokens": 1236,
+    "reasoning_tokens": 516,
+    "duration_s": 13.8
+   }
+  },
+  {
+   "case": "D1",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → “pandas로 결측치·이상치를 정제”",
+       "matplotlib로 판매 추이 시각화/매장별 판매량 집계·시각화 → “오차가 큰 매장과 날짜를 분석해 개선안을 세우고”, “발주 담당자용 예측표”"
+      ],
+      "reason": "프로젝트에서 pandas 정제와 매장·날짜 단위 분석 결과 정리가 직접 요구된다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출 → “SQL로 매장별 일별 판매 데이터를 추출”",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출/학습용 테이블 생성 → “정제 데이터셋” 구축"
+      ],
+      "reason": "프로젝트 1주차에 SQL로 매장별 일별 판매 데이터를 추출해 데이터셋을 만드는 과업이 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트/회귀 모델 학습 → “회귀 기준 모델”",
+       "교차 검증; MAE·MAPE 평가 지표/회귀 모델을 학습하고 MAPE로 성능 평가 → “교차 검증으로 비교”, “모델 비교표(MAPE)”"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증과 MAPE로 후보 모델을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → “요일·휴일·지연값 특성을 쓴 LightGBM 모델”",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가 → “시간 순서를 지킨 검증으로 개선 효과를 다시 확인”"
+      ],
+      "reason": "프로젝트에서 시계열 특성과 LightGBM 모델을 사용하고 시간 순서 검증으로 성능을 확인한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 FastAPI 예측 API, Docker 컨테이너 배포, 일 단위 배치 예측 스케줄링 과업이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치와 병합; Pull Request와 코드 리뷰 → “Pull Request 코드 리뷰로 팀 코드를 통합”",
+       "팀 저장소에서 브랜치와 Pull Request로 협업/코드 리뷰로 동료의 코드를 검토 → “Pull Request 리뷰 이력이 남았다”"
+      ],
+      "reason": "프로젝트 최종 단계와 평가 기준에서 Pull Request 코드 리뷰와 통합 이력을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "“팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다”",
+      "“오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다”"
+     ],
+     "reason": "팀이 평가 지표와 모델을 직접 선택하고, 오차 분석을 통해 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2588,
+    "output_tokens": 1210,
+    "reasoning_tokens": 422,
+    "duration_s": 15.0
+   }
+  },
+  {
+   "case": "D1",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → pandas로 결측치·이상치를 정제한 뒤",
+       "제출물: 매장별 판매 데이터 정제 노트북 → 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트에서 pandas를 사용해 판매 데이터의 결측치·이상치를 정제하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → SQL로 매장별 일별 판매 데이터를 추출",
+       "학습 목표: SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 1주차 과업에서 SQL로 매장별 일별 판매 데이터를 추출하도록 요구한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 모델 비교표(MAPE)와 모델 선택 근거"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고, 교차 검증과 MAPE로 모델을 비교·평가한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측 모델, 시간 순서 검증을 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 FastAPI 예측 API, Docker 배포, 배치 예측 스케줄링을 구현하거나 배포하는 과업이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "제출물: 팀 저장소 PR 이력 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 팀 코드 통합, PR 리뷰 이력을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있어 훈련생이 직접 해결 방법을 선택·검증·개선할 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2588,
+    "output_tokens": 1266,
+    "reasoning_tokens": 516,
+    "duration_s": 11.7
+   }
+  },
+  {
+   "case": "D2",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → SQL로 매장별 일별 판매 데이터를 추출하고 pandas로 결측치·이상치를 정제",
+       "매장별 판매 데이터 정제 노트북 → 정제 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas를 사용한 판매 데이터 결측치·이상치 정제 산출물을 요구한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트 1주차 과업에서 SQL로 매장별 일별 판매 데이터를 추출하도록 요구한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 모델 비교표(MAPE)와 모델 선택 근거"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증과 MAPE로 후보 모델을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측, 시간 순서 검증을 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 4주차와 산출물에서 FastAPI와 Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "블록체인 스마트 계약 기초 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 Solidity, 이더리움 테스트넷, 토큰 발행을 사용하는 내용이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 PR 이력을 협업 산출물로 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 시간 순서 검증으로 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2677,
+    "output_tokens": 1337,
+    "reasoning_tokens": 516,
+    "duration_s": 12.2
+   }
+  },
+  {
+   "case": "D2",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 pandas 기반 데이터 정제를 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 초기에 SQL로 학습용 판매 데이터를 구축한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주: 후보 모델을 교차 검증으로 비교"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 성능 비교가 프로젝트 모델 선택에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성, LightGBM 수요예측, 시간 순서 검증을 프로젝트에서 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 4주: FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker로 예측 API를 배포한다."
+     },
+     {
+      "subject": "블록체인 스마트 계약 기초 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·산출물·평가 기준에 Solidity, 스마트 계약, 테스트넷 배포, 토큰 발행이 사용되지 않는다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 협업과 평가에서 Pull Request 코드 리뷰 이력을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2677,
+    "output_tokens": 1813,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.9
+   }
+  },
+  {
+   "case": "D2",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 초기 데이터 구축 단계에서 pandas 정제 작업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 정제 데이터셋과 문제 정의서 산출을 위한 데이터 구축"
+      ],
+      "reason": "프로젝트 데이터셋 구축에 SQL 추출 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트 및 회귀 모델 학습 → 2주: 회귀 기준 모델과 LightGBM 모델을 비교",
+       "교차 검증, MAE·MAPE 평가 지표 → 2주: 교차 검증으로 비교, 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "회귀 기준 모델 구축과 교차 검증, MAPE 기반 비교가 프로젝트의 핵심 과업이다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 프로젝트에서 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → 4주: FastAPI로 예측 API를 배포",
+       "Docker 컨테이너로 패키징 및 배포 → 4주: Docker로 예측 API를 배포"
+      ],
+      "reason": "예측 API를 FastAPI와 Docker로 배포하는 과업과 산출물이 명시되어 있다."
+     },
+     {
+      "subject": "블록체인 스마트 계약 기초 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 Solidity, 이더리움 테스트넷 배포, 토큰 발행 또는 스마트 계약 관련 과업이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "팀 코드 통합과 평가 기준에 Pull Request 코드 리뷰 이력이 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석 후 개선안을 세워 검증하는 활동이 과업과 마일스톤에 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2677,
+    "output_tokens": 1862,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.9
+   }
+  },
+  {
+   "case": "D3",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → SQL로 추출한 데이터를 pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋을 산출"
+      ],
+      "reason": "프로젝트 1주차 데이터 정제 과업에서 pandas 기반 결측치·이상치 처리를 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SELECT·JOIN·GROUP BY 및 판매·재고 DB에서 매장별 일별 판매 데이터 추출 → SQL로 매장별 일별 판매 데이터를 추출해 정제 데이터셋을 구축"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 SQL로 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 작성"
+      ],
+      "reason": "프로젝트의 기준 회귀 모델 학습, 교차 검증, MAPE 비교가 해당 교과의 회귀 모델 평가 내용과 연결된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교하고 시간 순서를 지킨 검증으로 개선 효과를 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징·배포 → FastAPI와 Docker로 예측 API를 배포하고 Docker로 배포한 예측 API를 산출"
+      ],
+      "reason": "프로젝트 4주차에 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치와 병합, Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합하고 PR 리뷰 이력을 남김"
+      ],
+      "reason": "프로젝트 협업 단계에서 Pull Request와 코드 리뷰를 통해 팀 코드를 통합한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka로 매장 POS의 실시간 판매 이벤트를 수집하는 실시간 수집 파이프라인 구축"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2628,
+    "output_tokens": 1279,
+    "reasoning_tokens": 516,
+    "duration_s": 11.9
+   }
+  },
+  {
+   "case": "D3",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 1주차 데이터 구축에서 pandas를 사용해 결측치·이상치 정제를 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출해 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 1주차에서 SQL로 매장별 일별 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 교차 검증으로 비교하고 최종 모델을 선택"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 성능 비교를 사용해 모델을 평가하고 선택한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기, 지연값·이동평균 특성 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델 구축",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측 모델, 시간 순서 검증을 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API를 만든다 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API 산출"
+      ],
+      "reason": "프로젝트 4주차에서 FastAPI와 Docker를 이용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰로 팀 코드를 통합하고 PR 리뷰 이력을 산출한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka를 이용한 매장 POS 실시간 판매 이벤트 수집 파이프라인 구축"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2628,
+    "output_tokens": 1964,
+    "reasoning_tokens": 1199,
+    "duration_s": 18.8
+   }
+  },
+  {
+   "case": "D3",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 pandas를 사용한 결측치·이상치 정제가 직접 요구된다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 1주차에 SQL을 사용해 매장별 일별 판매 데이터를 추출하는 과업이 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 교차 검증으로 비교"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증 및 MAPE로 모델 성능을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 기반 LightGBM 모델과 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API 산출"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker로 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰를 통해 팀 코드를 통합하고 리뷰 이력을 평가한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka로 매장 POS의 실시간 판매 이벤트를 수집하고 Kafka 실시간 수집 파이프라인을 구축하는 기술"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2628,
+    "output_tokens": 1788,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.8
+   }
+  },
+  {
+   "case": "D4",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 SQL 추출, 모델 비교, 검증, API 배포는 명시되어 있으나 pandas 결측치·이상치 정제, 매장별 집계·matplotlib 시각화 등 이 교과목의 핵심 내용을 구체적으로 쓰는 과업은 없다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "학습 목표: SQL로 매장별 일별 판매 데이터를 추출한다 → 마일스톤 1주: SQL로 매장별 일별 판매 데이터를 추출하고 학습용 데이터셋을 만든다"
+      ],
+      "reason": "프로젝트 첫 단계에서 SQL로 매장별 일별 판매 데이터를 추출해 학습용 데이터셋을 구축한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 → 마일스톤 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 만든다",
+       "학습 목표: 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 공통 산출물: 기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서"
+      ],
+      "reason": "회귀 기준 모델을 만들고 교차 검증과 MAPE로 후보 모델 및 개선 전후 성능을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 마일스톤 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교한다",
+       "학습 목표: 시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 마일스톤 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "시계열 특성 기반 LightGBM 수요예측과 시간 순서 검증을 프로젝트 모델링·개선 단계에서 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "학습 목표: FastAPI로 예측 API를 만든다 → 마일스톤 4주: FastAPI와 Docker로 예측 API를 배포한다",
+       "학습 목표: Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API와 발주 담당자용 예측표"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI 예측 API를 Docker로 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Pull Request와 코드 리뷰 → 마일스톤 4주: Pull Request 코드 리뷰로 팀 코드를 통합한다",
+       "학습 목표: 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "팀 코드 통합과 협업 산출물로 Pull Request 코드 리뷰 이력을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "마일스톤 2주: 회귀 기준 모델과 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "마일스톤 3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 최종 모델을 선택하고, 오차 분석 후 개선안을 세워 시간 순서 검증으로 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2590,
+    "output_tokens": 2925,
+    "reasoning_tokens": 2003,
+    "duration_s": 26.9
+   }
+  },
+  {
+   "case": "D4",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 pandas 결측치·이상치 정제, 매장별 집계·matplotlib 시각화 등 이 교과목의 핵심 내용이 구체적으로 쓰인다는 근거가 없다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "학습 목표 'SQL로 매장별 일별 판매 데이터를 추출한다' → 프로젝트 1주 마일스톤 'SQL로 매장별 일별 판매 데이터를 추출하고'",
+       "핵심 내용 '판매·재고 DB에서 매장별 일별 판매 데이터 추출' → 프로젝트 산출물 '학습용 데이터셋'"
+      ],
+      "reason": "프로젝트 초기에 SQL로 매장별 일별 판매 데이터를 추출해 학습용 데이터셋을 만드는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 'scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표' → 프로젝트 2주 마일스톤 '회귀 기준 모델 ... 교차 검증으로 비교' 및 '모델 비교표(MAPE)'",
+       "학습 목표 '회귀 모델을 학습하고 MAPE로 성능을 평가한다' → 프로젝트 공통 산출물 '기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서'"
+      ],
+      "reason": "회귀 기준 모델을 만들고 교차 검증과 MAPE로 후보 모델 및 개선 전후를 비교하는 과업이 있다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 '요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델' → 프로젝트 2주 마일스톤 '요일·휴일·지연값 특성을 쓴 LightGBM 모델'",
+       "학습 목표 '시간 순서를 지킨 검증으로 예측 성능을 평가한다' → 프로젝트 3주 마일스톤 '시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다'"
+      ],
+      "reason": "시계열 특성, LightGBM 수요예측 모델, 시간 순서 검증을 프로젝트 모델 비교와 개선 검증에 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "학습 목표 'FastAPI로 예측 API를 만든다' → 프로젝트 4주 마일스톤 'FastAPI와 Docker로 예측 API를 배포하고'",
+       "학습 목표 'Docker로 예측 API를 배포한다' → 프로젝트 공통 산출물 'Docker로 배포한 예측 API'"
+      ],
+      "reason": "FastAPI와 Docker로 예측 API를 배포하는 과업과 산출물이 명시되어 있다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 'Pull Request와 코드 리뷰; 이슈로 작업 나누기' → 프로젝트 4주 마일스톤 'Pull Request 코드 리뷰로 팀 코드를 통합한다'",
+       "학습 목표 '팀 저장소에서 브랜치와 Pull Request로 협업한다' 및 '코드 리뷰로 동료의 코드를 검토한다' → 프로젝트 평가 기준 'Pull Request 리뷰 이력이 남았다'"
+      ],
+      "reason": "Pull Request 코드 리뷰로 팀 코드를 통합하고 리뷰 이력을 남기는 협업 활동이 프로젝트에 포함되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "프로젝트 학습 목표에 '팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다'고 되어 있다.",
+      "2주 마일스톤에 '팀이 최종 모델을 고른다'고 되어 있다.",
+      "3주 마일스톤에 '오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다'고 되어 있다."
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 시간 순서 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2590,
+    "output_tokens": 2006,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.6
+   }
+  },
+  {
+   "case": "D4",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 pandas 결측치·이상치 정제, 매장별 집계, matplotlib 시각화 등 해당 교과의 핵심 방법을 사용하는 과업이 구체적으로 적혀 있지 않다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출하고, 학습용 데이터셋을 만든다"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 SQL을 이용한 매장별 일별 판매 데이터 추출을 직접 수행한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 만든다",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 교차 검증으로 비교하고 최종 모델을 고른다"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 비교를 사용해 모델을 평가하고 선택한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교한다",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "프로젝트에서 시계열 특성 기반 LightGBM 수요예측과 시간 순서 검증을 수행한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포한다",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API를 공통 산출물로 제출한다"
+      ],
+      "reason": "프로젝트의 최종 단계에서 FastAPI와 Docker를 이용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합한다",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준에 Pull Request 리뷰 이력이 남았는지를 확인한다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰를 통해 팀 코드를 통합하고 협업 이력을 남긴다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2590,
+    "output_tokens": 1772,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.5
+   }
+  },
+  {
+   "case": "D5",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 판매 CSV 파일을 pandas로 불러와 결측치·이상치를 정제"
+      ],
+      "reason": "프로젝트 1주차에서 pandas를 사용해 판매 데이터의 결측치와 이상치를 정제하므로 교과목의 핵심 데이터 처리 내용이 직접 쓰인다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 제공된 판매 CSV 파일을 사용하며, SQL SELECT·JOIN·GROUP BY나 판매·재고 DB 추출 및 조인 과업이 제시되지 않았다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 작성",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 기준 모델 대비 개선 전후를 MAPE로 비교해 검증한다"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 기반 성능 비교를 수행하므로 회귀 모델 평가 학습 내용과 연결된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 API가 동작한다"
+      ],
+      "reason": "프로젝트 4주차와 평가 기준에서 FastAPI 및 Docker 기반 예측 API 배포가 요구된다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Git 브랜치, Pull Request, 코드 리뷰, 이슈 기반 작업 분할을 수행한다는 과업이나 산출물이 제시되지 않았다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2577,
+    "output_tokens": 1274,
+    "reasoning_tokens": 516,
+    "duration_s": 13.0
+   }
+  },
+  {
+   "case": "D5",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 판매 CSV 파일을 pandas로 불러와 결측치·이상치를 정제"
+      ],
+      "reason": "프로젝트 1주차에서 pandas 기반 판매 데이터 정제 과업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 제공된 판매 CSV를 사용하며, SQL SELECT·JOIN·GROUP BY나 판매·재고 DB 추출 과업이 없다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "교차 검증, MAE·MAPE 평가 지표 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 작성",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가 → 기준 모델 대비 개선 전후를 MAPE로 비교해 검증"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 기반 비교·평가가 프로젝트 모델링과 평가에 쓰인다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 핵심 모델링에 쓰인다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포 → Docker로 배포한 API가 동작한다"
+      ],
+      "reason": "프로젝트 4주차와 평가 기준에서 FastAPI·Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 Git 브랜치, Pull Request, 코드 리뷰, 이슈 관리가 나타나지 않는다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 마일스톤에 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2577,
+    "output_tokens": 1707,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.0
+   }
+  },
+  {
+   "case": "D5",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 판매 CSV 파일을 pandas로 불러와 결측치·이상치를 정제"
+      ],
+      "reason": "프로젝트 1주차 데이터 정제 과업에서 pandas 기반 결측치·이상치 처리를 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 제공된 판매 CSV 파일을 사용하며, SQL SELECT·JOIN·GROUP BY나 판매·재고 DB 추출 과업이 드러나지 않는다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 작성",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 기준 모델 대비 개선 전후를 MAPE로 비교해 검증한다"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 기반 성능 비교가 프로젝트의 핵심 모델 평가 과업으로 제시되어 있다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교",
+       "시간 순서를 지킨 검증 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 구체적으로 수행한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → FastAPI와 Docker로 예측 API를 배포한다",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API와 발주 담당자용 예측표"
+      ],
+      "reason": "프로젝트 4주차 산출물과 평가 기준에서 FastAPI 및 Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트가 팀 단위로 진행되지만, Git 브랜치, Pull Request, 코드 리뷰, 이슈 관리 사용 과업은 명시되어 있지 않다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있어 직접 문제 해결 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2577,
+    "output_tokens": 1786,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.3
+   }
+  },
+  {
+   "case": "D6",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 / pandas로 판매 기록의 결측치와 이상치를 처리한다 → 제공된 pandas 스크립트를 실행해 정제한다 → 예제 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas 정제 스크립트를 실행해 판매 데이터셋을 만드는 과업이 있어 데이터 처리 기초 내용과 연결된다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 / 판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 강사가 준 SQL 쿼리로 판매 데이터를 추출한다 → 예제 데이터셋"
+      ],
+      "reason": "프로젝트에서 SQL 쿼리로 판매 데이터를 추출하는 과업이 명시되어 SQL 데이터 추출 내용과 연결된다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 / 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다 → 예제와 같은 MAPE 결과"
+      ],
+      "reason": "프로젝트에서 회귀 모델, 교차 검증, MAPE 결과 기록을 수행하므로 회귀 모델 평가 내용과 연결된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델; 시간 순서를 지킨 검증 → LightGBM 설정(요일·휴일·지연값 특성)을 예제 코드 그대로 실행하고, 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "프로젝트에서 요일·휴일·지연값 특성, LightGBM, 시간 순서 검증을 직접 실행하는 과업이 있어 시계열 수요예측 내용과 연결된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 / Docker로 예측 API를 배포한다 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포한다 → 예제 API와 예측표"
+      ],
+      "reason": "프로젝트에서 FastAPI 코드와 Dockerfile로 예측 API를 배포하므로 모델 서빙·배포 내용과 연결된다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "프로젝트에서 Pull Request를 올리는 과업이 명시되어 Git 협업 내용 중 PR 활용과 연결된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 정한 예측 대상과 지표로 예제 프로젝트를 수행한다",
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "강사가 준 SQL 쿼리와 제공된 pandas 스크립트, 예제 코드, 제공된 FastAPI 코드와 Dockerfile을 사용한다",
+      "평가 기준이 절차 준수와 예제와 같은 MAPE 결과 재현이다"
+     ],
+     "reason": "프로젝트는 강사가 정한 절차와 제공 코드를 그대로 실행해 예제 결과를 재현하는 활동으로 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증해 개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2475,
+    "output_tokens": 1770,
+    "reasoning_tokens": 913,
+    "duration_s": 16.3
+   }
+  },
+  {
+   "case": "D6",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 pandas 스크립트를 실행해 정제한다",
+       "제출물: 매장별 판매 데이터 정제 노트북 → 예제 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas 기반 정제 스크립트를 실행해 판매 데이터셋을 만드는 과업이 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 강사가 준 SQL 쿼리로 판매 데이터를 추출하고",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 예제 데이터셋"
+      ],
+      "reason": "프로젝트에서 SQL 쿼리로 판매 데이터를 추출해 데이터셋을 만든다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다",
+       "교차 검증; MAE·MAPE 평가 지표 → 예제와 같은 MAPE 결과"
+      ],
+      "reason": "프로젝트에서 회귀 모델, 교차 검증, MAPE 결과 기록을 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → LightGBM 설정(요일·휴일·지연값 특성)을 예제 코드 그대로 실행",
+       "시간 순서를 지킨 검증 → 강사 시연을 따라 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "프로젝트에서 LightGBM 수요예측 특성과 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포",
+       "Docker로 예측 API를 배포한다 → 제공된 Dockerfile로 예측 API를 배포한다"
+      ],
+      "reason": "프로젝트에서 FastAPI 예측 API를 Dockerfile로 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 정해진 순서대로 Pull Request를 올린다",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "프로젝트에서 Pull Request를 올리는 Git 협업 절차를 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 정한 예측 대상과 지표로 예제 프로젝트를 수행한다",
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "제공된 Dockerfile로 예측 API를 배포한다",
+      "예제 코드 그대로 실행하고 교차 검증 결과를 기록한다 → 예제와 같은 MAPE 결과",
+      "강사 시연을 따라 시간 순서 검증 코드를 실행한다"
+     ],
+     "reason": "프로젝트 활동이 강사가 정한 절차와 제공 코드·파일을 그대로 실행해 예제 결과를 재현하는 방식으로만 제시되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증해 개선하는 활동이 없다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2475,
+    "output_tokens": 1822,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.1
+   }
+  },
+  {
+   "case": "D6",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 pandas 스크립트를 실행해 정제한다"
+      ],
+      "reason": "프로젝트에서 제공된 스크립트이기는 하지만 pandas 정제 절차를 실행해 예제 데이터셋을 만든다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 강사가 준 SQL 쿼리로 판매 데이터를 추출한다"
+      ],
+      "reason": "프로젝트 마일스톤에서 SQL 쿼리를 이용한 판매 데이터 추출이 요구된다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다, 교차 검증 → 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다, 예제와 같은 MAPE 결과"
+      ],
+      "reason": "회귀 모델 실행, 교차 검증, MAPE 결과 기록이 프로젝트 과업에 포함된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → LightGBM 설정(요일·휴일·지연값 특성)을 실행하고, 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "시계열 수요예측의 주요 특성, LightGBM, 시간 순서 검증이 프로젝트에서 구체적으로 사용된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker로 예측 API를 배포한다 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포한다"
+      ],
+      "reason": "프로젝트에서 FastAPI 코드와 Dockerfile을 이용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰, 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "코드 리뷰나 이슈 활용은 드러나지 않지만, Pull Request 사용이 프로젝트 과업에 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 정한 예측 대상과 지표로 예제 프로젝트를 수행한다",
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "강사가 준 SQL 쿼리, 제공된 pandas 스크립트, 예제 코드, 제공된 FastAPI 코드와 Dockerfile을 사용한다",
+      "평가 기준이 절차 준수와 예제 MAPE 결과 재현이다"
+     ],
+     "reason": "프로젝트가 강사 제공 절차와 코드를 따라 예제 결과를 재현하는 방식으로 구성되어 있으며, 훈련생이 방법을 선택하거나 결과를 검증해 개선하는 활동이 제시되어 있지 않다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2475,
+    "output_tokens": 1751,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.5
+   }
+  },
+  {
+   "case": "D7",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 pandas 스크립트를 실행해 정제한다"
+      ],
+      "reason": "프로젝트에서 pandas 정제 스크립트를 실행해 판매 데이터셋을 만드는 과업이 있어 데이터 정제 내용이 사용된다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 강사가 준 SQL 쿼리로 판매 데이터를 추출한다"
+      ],
+      "reason": "프로젝트에서 SQL 쿼리로 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "교차 검증; MAE·MAPE 평가 지표 / 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다, 예제와 같은 MAPE 결과"
+      ],
+      "reason": "프로젝트에서 회귀 모델 실행, 교차 검증 결과 기록, MAPE 결과 재현을 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델; 시간 순서를 지킨 검증 → LightGBM 설정(요일·휴일·지연값 특성)을 실행하고, 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "프로젝트에서 요일·휴일·지연값 특성, LightGBM 모델, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 / Docker로 예측 API를 배포한다 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포한다"
+      ],
+      "reason": "프로젝트에서 FastAPI 코드와 Dockerfile을 이용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "프로젝트에서 Pull Request를 올리는 Git 협업 절차가 포함되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행한다",
+      "강사 시연을 따라 시간 순서 검증 코드를 실행한다",
+      "제공된 FastAPI 코드와 Dockerfile로 API를 배포하고, 정해진 순서대로 Pull Request를 올린다"
+     ],
+     "reason": "프로젝트가 강사 시연, 제공 코드·설정, 정해진 절차를 따라 예제 결과를 재현하는 활동으로만 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 검증 결과를 바탕으로 개선하는 과업은 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2468,
+    "output_tokens": 1777,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.6
+   }
+  },
+  {
+   "case": "D7",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 pandas 스크립트를 실행해 정제한다"
+      ],
+      "reason": "프로젝트에서 pandas 정제 스크립트를 실행해 예제 데이터셋을 만드는 과업이 있어 교과목의 데이터 정제 내용이 사용된다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 강사가 준 SQL 쿼리로 판매 데이터를 추출한다"
+      ],
+      "reason": "프로젝트 1주차에 SQL 쿼리로 판매 데이터를 추출하는 과업이 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 / 교차 검증 → 강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다 → 예제와 같은 MAPE 결과"
+      ],
+      "reason": "프로젝트에서 회귀 모델 실행, 교차 검증 결과 기록, MAPE 결과 재현을 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → LightGBM 설정(요일·휴일·지연값 특성)을 예제 코드 그대로 실행하고 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "프로젝트에서 LightGBM 수요예측 특성과 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포한다"
+      ],
+      "reason": "프로젝트 4주차에 FastAPI 코드와 Dockerfile을 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "프로젝트에서 Pull Request를 올리는 과업이 있어 Git 협업 내용과 연결된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "강사가 준 SQL 쿼리, 제공된 pandas 스크립트, 예제 코드 그대로 실행, 제공된 FastAPI 코드와 Dockerfile 사용, 정해진 순서대로 Pull Request를 올린다",
+      "평가 기준이 절차 준수와 예제와 같은 MAPE 재현이다"
+     ],
+     "reason": "프로젝트는 강사 시연과 제공된 코드·절차를 그대로 따라 예제 결과를 재현하는 방식으로 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2468,
+    "output_tokens": 1236,
+    "reasoning_tokens": 516,
+    "duration_s": 11.1
+   }
+  },
+  {
+   "case": "D7",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 제공된 pandas 스크립트를 실행해 정제한다"
+      ],
+      "reason": "프로젝트에서 pandas 스크립트로 판매 데이터를 정제해 예제 데이터셋을 만든다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 강사가 준 SQL 쿼리로 판매 데이터를 추출한다"
+      ],
+      "reason": "프로젝트에서 SQL 쿼리로 판매 데이터를 추출하는 과업이 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행하고 교차 검증 결과를 기록한다",
+       "교차 검증으로 과적합 여부를 판단한다 → 교차 검증 결과를 기록한다"
+      ],
+      "reason": "프로젝트에서 회귀 모델 실행, 교차 검증, MAPE 결과 재현을 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → LightGBM 설정(요일·휴일·지연값 특성)을 예제 코드 그대로 실행한다",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서 검증 코드를 실행한다"
+      ],
+      "reason": "프로젝트에서 LightGBM 수요예측 특성과 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 제공된 FastAPI 코드와 Dockerfile로 API를 배포한다"
+      ],
+      "reason": "프로젝트에서 FastAPI 코드와 Dockerfile로 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 정해진 순서대로 Pull Request를 올린다"
+      ],
+      "reason": "프로젝트에서 Pull Request를 올리는 Git 협업 절차를 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사가 시연한 절차대로 LightGBM 모델을 재현한다",
+      "강사가 정한 회귀 모델과 LightGBM 설정을 예제 코드 그대로 실행한다",
+      "강사 시연을 따라 시간 순서 검증 코드를 실행한다",
+      "제공된 FastAPI 코드와 Dockerfile로 API를 배포한다",
+      "평가 기준이 절차 준수와 결과 재현이다"
+     ],
+     "reason": "프로젝트는 정해진 절차와 제공 코드로 예제 결과를 재현하는 활동으로 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증해 개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2468,
+    "output_tokens": 1615,
+    "reasoning_tokens": 901,
+    "duration_s": 14.9
+   }
+  },
+  {
+   "case": "D8",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 / pandas로 판매 기록의 결측치와 이상치를 처리한다 → SQL과 pandas로 판매 데이터 준비 → 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas를 사용해 판매 데이터를 준비하고 데이터셋을 만드는 과업이 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 / 판매와 재고 테이블을 조인해 학습용 테이블을 만든다 → SQL과 pandas로 판매 데이터 준비 → 데이터셋"
+      ],
+      "reason": "프로젝트의 데이터 준비 단계에서 SQL을 사용해 판매 데이터셋을 만든다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트 / 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현 → 모델 코드"
+      ],
+      "reason": "프로젝트에서 회귀 모델을 구현하는 과업이 있어 회귀 모델 학습 내용과 연결된다. 다만 MAPE·교차검증 평가는 프로젝트에 명시되어 있지 않다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현",
+       "다음 날 수요예측 모델과 검증 결과 / 다음 날 수요를 예측한다 → 다음 날 수요 예측값 생성 → 예측값 파일"
+      ],
+      "reason": "프로젝트에서 요일·휴일·지연값 특성과 LightGBM으로 다음 날 수요예측을 수행한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → FastAPI·Docker로 예측 API 배포",
+       "Docker로 예측 API를 배포한다 → 예측 API와 예측표"
+      ],
+      "reason": "프로젝트에서 FastAPI와 Docker로 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 이슈로 작업 나누기 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request로 코드 통합"
+      ],
+      "reason": "프로젝트에서 Pull Request를 사용해 코드 통합을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "마일스톤은 SQL·pandas 데이터 준비, 지정된 회귀/LightGBM 모델 구현, 예측값 생성, FastAPI·Docker 배포, PR 통합처럼 수행할 작업을 나열하지만, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동은 명시되어 있지 않다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2368,
+    "output_tokens": 1237,
+    "reasoning_tokens": 516,
+    "duration_s": 11.3
+   }
+  },
+  {
+   "case": "D8",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → SQL과 pandas로 판매 데이터 준비 → 데이터셋"
+      ],
+      "reason": "프로젝트의 데이터 준비 마일스톤에서 pandas를 사용해 판매 데이터셋을 만든다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL과 pandas로 판매 데이터 준비 → 데이터셋",
+       "판매와 재고 테이블을 조인해 학습용 테이블을 만든다 → 데이터 준비 및 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 SQL로 판매 데이터를 준비해 데이터셋을 산출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현 → 모델 코드"
+      ],
+      "reason": "프로젝트에서 회귀 모델 구현이 요구되어 교과의 회귀 모델 학습 내용이 쓰인다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현",
+       "다음 날 수요를 예측한다 → 다음 날 수요 예측값 생성 → 예측값 파일"
+      ],
+      "reason": "프로젝트에서 시계열 특성 기반 LightGBM 수요예측과 다음 날 예측값 생성이 직접 요구된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → FastAPI·Docker로 예측 API 배포",
+       "Docker로 예측 API를 배포한다 → 예측 API와 예측표"
+      ],
+      "reason": "프로젝트에서 FastAPI와 Docker를 이용한 예측 API 배포가 요구된다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request로 코드 통합",
+       "Pull Request와 코드 리뷰; 이슈로 작업 나누기 → 4주: FastAPI·Docker로 예측 API 배포, Pull Request로 코드 통합"
+      ],
+      "reason": "프로젝트에서 Pull Request를 사용해 팀 코드 통합을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "마일스톤은 SQL·pandas 데이터 준비, 지정된 회귀/LightGBM 모델 구현, 예측값 생성, FastAPI·Docker 배포처럼 수행 절차와 기술을 제시하지만, 훈련생이 해결 방법을 선택하거나 예측 결과를 검증·개선하는 활동은 명시되어 있지 않다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2368,
+    "output_tokens": 1727,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.3
+   }
+  },
+  {
+   "case": "D8",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: SQL과 pandas로 판매 데이터 준비 → 데이터셋"
+      ],
+      "reason": "프로젝트의 데이터셋 준비 과업에서 pandas를 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL과 pandas로 판매 데이터 준비 → 데이터셋"
+      ],
+      "reason": "프로젝트의 데이터 준비 단계에서 SQL을 사용한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 / scikit-learn 선형 회귀·랜덤 포레스트 → 2주: 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현 → 모델 코드"
+      ],
+      "reason": "프로젝트에서 회귀 모델 구현 과업이 제시된다. 다만 교과목의 교차 검증·MAPE 평가는 프로젝트 과업에 명시되지 않았다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현",
+       "다음 날 수요예측 모델과 검증 결과 → 3주: 다음 날 수요 예측값 생성 → 예측값 파일"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 다음 날 예측이 프로젝트 과업에 직접 사용된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 4주: FastAPI·Docker로 예측 API 배포"
+      ],
+      "reason": "프로젝트에서 FastAPI와 Docker를 이용한 예측 API 배포를 수행한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request로 코드 통합"
+      ],
+      "reason": "프로젝트에서 Pull Request를 통한 코드 통합이 요구된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "마일스톤은 'SQL과 pandas로 판매 데이터 준비', '회귀 모델과 요일·휴일·지연값 특성 LightGBM 모델 구현', '다음 날 수요 예측값 생성', 'FastAPI·Docker로 예측 API 배포'처럼 정해진 기술과 산출물을 수행하는 형태로 제시된다."
+     ],
+     "reason": "훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 과업이나 마일스톤에 명시되어 있지 않다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2368,
+    "output_tokens": 2252,
+    "reasoning_tokens": 1552,
+    "duration_s": 22.6
+   }
+  },
+  {
+   "case": "R1",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "학습 목표: \"팀 저장소에서 브랜치와 Pull Request로 협업한다\", \"코드 리뷰로 동료의 코드를 검토한다\" → 마일스톤 4주: \"Pull Request 코드 리뷰로 팀 코드를 통합한다\", 평가 기준: \"Pull Request 리뷰 이력이 남았다\""
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰로 팀 코드를 통합하고 리뷰 이력을 남기는 협업 활동을 요구한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: \"FastAPI로 예측 API 만들기\", \"Docker 컨테이너로 패키징\" 및 학습 목표: \"Docker로 예측 API를 배포한다\" → 마일스톤 4주: \"FastAPI와 Docker로 예측 API를 배포\", 공통 산출물: \"Docker로 배포한 예측 API\""
+      ],
+      "reason": "프로젝트 산출물과 마일스톤에서 FastAPI와 Docker 기반 예측 API 배포를 직접 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: \"요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델; 시간 순서를 지킨 검증\" → 마일스톤 2주: \"요일·휴일·지연값 특성을 쓴 LightGBM 모델\", 마일스톤 3주: \"시간 순서를 지킨 검증으로 개선 효과를 다시 확인\""
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 모델링, 시간 순서 검증을 요구한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: \"scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표\" 및 학습 목표: \"회귀 모델을 학습하고 MAPE로 성능을 평가한다\" → 마일스톤 2주: \"회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교\", 공통 산출물: \"기준 모델 대비 개선 전후 MAPE 비교\""
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증 및 MAPE로 모델 성능을 비교한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "학습 목표: \"SQL로 매장별 일별 판매 데이터를 추출한다\", \"판매와 재고 테이블을 조인해 학습용 테이블을 만든다\" → 마일스톤 1주: \"SQL로 매장별 일별 판매 데이터를 추출\" 및 산출물: \"정제 데이터셋\""
+      ],
+      "reason": "프로젝트 초기에 SQL로 매장별 일별 판매 데이터를 추출해 데이터셋을 구축한다."
+     },
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: \"pandas로 판매 기록의 결측치·이상치 정제\", \"matplotlib로 판매 추이 시각화\" 및 학습 목표: \"pandas로 판매 기록의 결측치와 이상치를 처리한다\" → 마일스톤 1주: \"pandas로 결측치·이상치를 정제\", 마일스톤 3주: \"오차가 큰 매장과 날짜를 분석\""
+      ],
+      "reason": "프로젝트에서 pandas로 판매 데이터의 결측치·이상치를 정제하고 오차가 큰 매장·날짜를 분석한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤 1주: \"팀이 예측 대상과 평가 지표를 정한다\"",
+      "마일스톤 2주: \"팀이 최종 모델을 고른다\"",
+      "마일스톤 3주: \"오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다\""
+     ],
+     "reason": "팀이 예측 대상·평가 지표와 최종 모델을 선택하고, 오차 분석 후 개선안을 세워 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1502,
+    "reasoning_tokens": 516,
+    "duration_s": 13.2
+   }
+  },
+  {
+   "case": "R1",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "학습 목표: 팀 저장소에서 브랜치와 Pull Request로 협업한다, 코드 리뷰로 동료의 코드를 검토한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합한다",
+       "제출물: 팀 저장소 PR 이력 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰와 팀 코드 통합, 리뷰 이력 산출을 요구한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: FastAPI로 예측 API 만들기; Docker 컨테이너로 패키징 → 4주: FastAPI와 Docker로 예측 API를 배포한다",
+       "제출물: Docker로 배포한 예측 API → 공통 산출물: Docker로 배포한 예측 API와 발주 담당자용 예측표"
+      ],
+      "reason": "프로젝트가 FastAPI와 Docker를 사용한 예측 API 배포를 직접 요구한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 비교한다",
+       "학습 목표: 시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "시계열 특성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 모델링과 검증에 사용된다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교한다",
+       "학습 목표: 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 공통 산출물: 기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 평가가 프로젝트의 모델 비교와 보고서에 쓰인다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SELECT·JOIN·GROUP BY; 판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 1주: SQL로 매장별 일별 판매 데이터를 추출한다",
+       "학습 목표: SQL로 매장별 일별 판매 데이터를 추출한다 → 1주 산출물: 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트 초기에 SQL로 매장별 일별 판매 데이터를 추출하도록 명시되어 있다."
+     },
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한다",
+       "학습 목표: pandas로 판매 기록의 결측치와 이상치를 처리한다 → 1주 산출물: 정제 데이터셋"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 pandas 결측치·이상치 정제를 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "1주: 팀이 예측 대상과 평가 지표를 정한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석으로 개선안을 세운 뒤 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1462,
+    "reasoning_tokens": 516,
+    "duration_s": 12.6
+   }
+  },
+  {
+   "case": "R1",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰; 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합한다",
+       "코드 리뷰로 동료의 코드를 검토한다; 제출물: 팀 저장소 PR 이력 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰와 통합 이력을 요구해 Git 협업 내용을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → 4주: FastAPI와 Docker로 예측 API를 배포한다",
+       "Docker 컨테이너로 패키징; Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트가 FastAPI 예측 API와 Docker 배포를 직접 산출물로 요구한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 교차 검증으로 비교",
+       "시간 순서를 지킨 검증 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "시계열 특성, LightGBM 모델, 시간 순서 검증을 프로젝트 모델링과 개선 검증에 사용한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 모델 비교표(MAPE)와 기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 기반 성능 비교가 프로젝트에 포함되어 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 1주 산출물: 정제 데이터셋"
+      ],
+      "reason": "프로젝트 첫 단계에서 SQL로 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제",
+       "매장별 판매량을 집계하고 시각화한다; 제출물: 매장별 판매 데이터 정제 노트북 → 1주 산출물: 정제 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas 기반 결측치·이상치 정제를 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 팀이 최종 모델을 고른다; 3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 예측 대상·평가 지표·최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2602,
+    "output_tokens": 1900,
+    "reasoning_tokens": 1034,
+    "duration_s": 18.3
+   }
+  },
+  {
+   "case": "R2",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "파이썬 데이터 처리 입문 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas를 이용한 판매 이력의 빈 값·튀는 값 정리 / pandas로 판매 이력의 빈 값과 튀는 값을 정리한다 → 1주: pandas로 빈 값·튀는 값을 정리한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 판매 데이터의 결측·이상값 정제를 pandas로 수행하도록 명시되어 있다."
+     },
+     {
+      "subject": "판매 DB 조회를 위한 SQL [공통]",
+      "linked": true,
+      "evidence": [
+       "SELECT·JOIN·GROUP BY 구문, 점포별 날짜별 판매 데이터 뽑기 / SQL로 점포별 날짜별 판매 데이터를 뽑는다 → 1주: SQL로 점포별 날짜별 판매 데이터를 뽑고 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 SQL로 점포별 날짜별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 / 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 기반 모델 비교를 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델 비교; 3주: 시간 순서를 지킨 검증으로 개선 효과 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 / Docker로 예측 API를 배포한다 → 4주: FastAPI와 Docker로 예측 API를 배포"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 이용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치와 병합, Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합; 평가 기준: Pull Request 리뷰 이력"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 팀 코드 통합을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 문제와 지표 및 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2626,
+    "output_tokens": 1317,
+    "reasoning_tokens": 516,
+    "duration_s": 12.3
+   }
+  },
+  {
+   "case": "R2",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "파이썬 데이터 처리 입문 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas를 이용한 판매 이력의 빈 값·튀는 값 정리 / pandas로 판매 이력의 빈 값과 튀는 값을 정리한다 → 1주: pandas로 빈 값·튀는 값을 정리한 뒤, 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 pandas를 사용한 판매 데이터 정제 과업이 명시되어 있다."
+     },
+     {
+      "subject": "판매 DB 조회를 위한 SQL [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 점포별 날짜별 판매 데이터를 뽑는다 / 판매·재고 데이터베이스에서 점포별 날짜별 판매 데이터 뽑기 → 1주: SQL로 점포별 날짜별 판매 데이터를 뽑고, 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 SQL로 점포별 날짜별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 / 교차 검증 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교, 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 비교가 프로젝트 모델 선택에 직접 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델 비교; 3주: 시간 순서를 지킨 검증으로 개선 효과 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 핵심 모델링과 검증에 쓰인다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 / Docker로 예측 API를 배포한다 → 4주: FastAPI와 Docker로 예측 API를 배포; 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 배포 산출물로 FastAPI와 Docker 기반 예측 API가 요구된다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합; 평가 기준: Pull Request 리뷰 이력"
+      ],
+      "reason": "프로젝트 협업 및 평가 기준에 PR 코드 리뷰와 통합 이력이 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "1주: 팀이 예측 대상과 평가 지표를 정한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 문제 정의와 평가 지표, 최종 모델을 직접 선택하고, 오차 분석 후 개선안을 세워 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2626,
+    "output_tokens": 1812,
+    "reasoning_tokens": 1034,
+    "duration_s": 18.8
+   }
+  },
+  {
+   "case": "R2",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "파이썬 데이터 처리 입문 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas를 이용한 판매 이력의 빈 값·튀는 값 정리 → 1주: pandas로 빈 값·튀는 값을 정리한 뒤 정제 데이터셋 산출",
+       "학습 목표: pandas로 판매 이력의 빈 값과 튀는 값을 정리한다 → 마일스톤: 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트에서 pandas 기반 데이터 정제를 직접 수행한다."
+     },
+     {
+      "subject": "판매 DB 조회를 위한 SQL [공통]",
+      "linked": true,
+      "evidence": [
+       "SELECT·JOIN·GROUP BY 구문, 판매·재고 데이터베이스에서 점포별 날짜별 판매 데이터 뽑기 → 1주: SQL로 점포별 날짜별 판매 데이터를 뽑음",
+       "학습 목표: SQL로 점포별 날짜별 판매 데이터를 뽑는다 → 마일스톤: 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 초기 데이터 구축 단계에서 SQL로 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교, 모델 비교표(MAPE)",
+       "학습 목표: 회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 공통 산출물: 기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 평가가 프로젝트 모델 비교와 보고서에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "학습 목표: 시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증이 프로젝트에 구체적으로 포함된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → 4주: FastAPI와 Docker로 예측 API를 배포",
+       "학습 목표: Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰, 이슈로 작업 나누기 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "학습 목표: 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 협업 단계에서 Pull Request와 코드 리뷰를 사용한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2626,
+    "output_tokens": 1921,
+    "reasoning_tokens": 1034,
+    "duration_s": 18.7
+   }
+  },
+  {
+   "case": "R3",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → SQL로 매장별 일별 판매 데이터를 추출하고 pandas로 결측치·이상치를 정제",
+       "매장별 판매량을 집계하고 시각화한다 → 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 발주 담당자가 쓸 예측표를 만든다"
+      ],
+      "reason": "프로젝트에서 판매 데이터를 pandas로 정제하고 매장·날짜 단위 결과를 분석·정리하는 과업이 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출",
+       "판매와 재고 테이블을 조인해 학습용 테이블을 만든다 → 문제 정의와 데이터 구축, 정제 데이터셋"
+      ],
+      "reason": "프로젝트 1주차에서 SQL로 매장별 일별 판매 데이터를 추출해 데이터셋을 구축한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트; 교차 검증; MAE·MAPE 평가 지표 → 회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 모델 비교표(MAPE), 기준 모델 대비 개선 전후 MAPE 비교"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증 및 MAPE로 후보 모델과 개선 전후를 평가한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성과 LightGBM을 사용하고 시간 순서를 지킨 검증으로 수요예측 성능을 확인한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 4주차와 산출물에서 FastAPI 및 Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "코드 리뷰로 동료의 코드를 검토한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰로 팀 코드를 통합하고 리뷰 이력을 평가한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 문제와 지표, 최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2910,
+    "output_tokens": 1335,
+    "reasoning_tokens": 516,
+    "duration_s": 13.7
+   }
+  },
+  {
+   "case": "R3",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 / pandas로 판매 기록의 결측치와 이상치를 처리한다 → 1주: pandas로 결측치·이상치를 정제한 뒤, 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 pandas를 이용한 판매 데이터 결측치·이상치 정제를 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 정제 데이터셋과 문제 정의서 산출 전 데이터 추출 수행"
+      ],
+      "reason": "프로젝트 1주차에 SQL로 매장별 일별 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주: 교차 검증으로 비교하고 최종 모델을 고른다"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 MAPE와 교차 검증으로 후보 모델을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "프로젝트에서 시계열 특성과 LightGBM 수요예측 모델, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API를 만든다 → 4주: FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker로 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 / 코드 리뷰로 동료의 코드를 검토한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰를 통해 팀 코드를 통합하고 리뷰 이력을 남긴다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 문제와 지표, 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증으로 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2910,
+    "output_tokens": 1866,
+    "reasoning_tokens": 1034,
+    "duration_s": 19.1
+   }
+  },
+  {
+   "case": "R3",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → SQL로 매장별 일별 판매 데이터를 추출하고 pandas로 결측치·이상치를 정제"
+      ],
+      "reason": "프로젝트 1주차 데이터 구축에서 pandas 정제 작업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 1주차에 SQL을 사용해 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE)를 작성",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 같은 기준으로 비교해 선택 이유를 설명"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델, 교차 검증, MAPE 기반 모델 비교를 수행한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성 기반 LightGBM 수요예측과 시간 순서 검증을 수행한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API를 만든다 → FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → Docker로 배포한 API가 동작"
+      ],
+      "reason": "프로젝트 4주차와 산출물에서 FastAPI와 Docker 기반 예측 API 배포를 요구한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "코드 리뷰로 동료의 코드를 검토한다 → Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 팀 코드 통합을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 ... LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 예측 대상·평가 지표·최종 모델을 직접 선택하고, 오차 분석으로 개선안을 세운 뒤 검증으로 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2910,
+    "output_tokens": 1774,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.6
+   }
+  },
+  {
+   "case": "R4",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 pandas 정제 작업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 초기에 SQL로 예측용 판매 데이터를 추출하는 과업이 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다, 교차 검증으로 과적합 여부를 판단한다 → 2주: 회귀 기준 모델과 라이트GBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 비교가 프로젝트 모델 평가에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → 2주: 요일·휴일·지연값 특성을 쓴 라이트GBM 모델 비교; 3주: 시간 순서를 지킨 검증으로 개선 효과 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 핵심 모델링 과업으로 제시된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → 4주: 패스트API와 도커로 예측 API를 배포"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰, 팀 저장소에서 브랜치와 Pull Request로 협업 → 4주: 풀 리퀘스트 코드 리뷰로 팀 코드를 통합; 평가 기준: 풀 리퀘스트 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 협업 방식으로 PR 코드 리뷰와 팀 코드 통합이 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 예측 대상·평가 지표·최종 모델을 직접 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 과업에 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2613,
+    "output_tokens": 1716,
+    "reasoning_tokens": 980,
+    "duration_s": 17.0
+   }
+  },
+  {
+   "case": "R4",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주차에 pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출",
+       "매장별 판매 데이터 정제 노트북 → 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 1주차 데이터 구축 단계에서 pandas 정제 역량을 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출 → 1주차에 SQL로 매장별 일별 판매 데이터를 추출",
+       "학습용 판매 데이터 추출 SQL 스크립트 → 정제 데이터셋 구축을 위한 판매 데이터 추출"
+      ],
+      "reason": "프로젝트에서 수요예측용 매장별 일별 판매 데이터를 SQL로 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가 → 회귀 기준 모델과 후보 모델을 MAPE로 비교",
+       "교차 검증으로 과적합 여부를 판단 → 2주차에 교차 검증으로 모델을 비교"
+      ],
+      "reason": "프로젝트의 기준 모델 구축, 교차 검증, MAPE 비교가 해당 교과목의 회귀 모델 평가 내용과 연결된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·지연값 특성, LightGBM 수요예측 모델 → 2주차에 요일·휴일·지연값 특성을 쓴 라이트GBM 모델 비교",
+       "시간 순서를 지킨 검증으로 예측 성능 평가 → 3주차에 시간 순서를 지킨 검증으로 개선 효과 확인"
+      ],
+      "reason": "프로젝트가 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 직접 요구한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → 4주차에 패스트API로 예측 API 배포",
+       "Docker로 예측 API를 배포 → 공통 산출물로 도커로 배포한 예측 API 제출"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 이용한 예측 API 배포를 수행한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주차에 풀 리퀘스트 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소 PR 이력 → 평가 기준에 풀 리퀘스트 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 협업 단계에서 PR 코드 리뷰와 통합 이력이 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주차에 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주차에 오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 마일스톤에 구체적으로 제시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2613,
+    "output_tokens": 1689,
+    "reasoning_tokens": 897,
+    "duration_s": 16.8
+   }
+  },
+  {
+   "case": "R4",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주 마일스톤: pandas로 결측치·이상치를 정제",
+       "매장별 판매 데이터 정제 노트북 → 1주 산출물: 정제 데이터셋"
+      ],
+      "reason": "프로젝트에서 pandas를 사용해 판매 데이터 결측치·이상치를 정제하도록 명시되어 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주 마일스톤: SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 1주 산출물: 정제 데이터셋과 문제 정의서"
+      ],
+      "reason": "프로젝트 초반 데이터 구축 과업에서 SQL로 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주 마일스톤: 회귀 기준 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 작성",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주 마일스톤: 회귀 기준 모델과 라이트GBM 모델을 교차 검증으로 비교"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 비교가 프로젝트의 모델 비교와 평가에 직접 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성; LightGBM 수요예측 모델 → 2주 마일스톤: 요일·휴일·지연값 특성을 쓴 라이트GBM 모델",
+       "시간 순서를 지킨 검증 → 3주 마일스톤: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성, LightGBM 모델, 시간 순서 검증이 프로젝트의 핵심 모델링과 검증 과업에 포함되어 있다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기 → 4주 마일스톤: 패스트API로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → 4주 마일스톤 및 공통 산출물: 도커로 배포한 예측 API"
+      ],
+      "reason": "프로젝트에서 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주 마일스톤: 풀 리퀘스트 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: 풀 리퀘스트 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 통합 과정에서 Pull Request 코드 리뷰와 리뷰 이력을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "1주 마일스톤: 팀이 예측 대상과 평가 지표를 정한다",
+      "2주 마일스톤: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주 마일스톤: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2613,
+    "output_tokens": 1381,
+    "reasoning_tokens": 516,
+    "duration_s": 12.6
+   }
+  },
+  {
+   "case": "R5",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 pandas 정제 작업을 직접 수행하도록 요구한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출하고 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트 초기에 SQL로 학습용 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교, 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 2주: 후보 모델을 교차 검증으로 비교하고 최종 모델을 고름"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 기반 모델 비교가 프로젝트 핵심 과업으로 쓰인다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델 비교",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 모델링과 검증에 직접 사용된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API를 만든다 → 4주: FastAPI와 Docker로 예측 API를 배포",
+       "Docker로 예측 API를 배포한다 → 공통 산출물: Docker로 배포한 예측 API"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker를 사용해 예측 API를 배포한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트 협업 방식과 평가 기준에 Pull Request 코드 리뷰 이력이 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 회귀 기준 모델과 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "훈련생 팀이 평가 지표와 최종 모델을 선택하고, 오차 분석 후 개선안을 세워 검증하는 활동이 과업으로 제시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2637,
+    "output_tokens": 1837,
+    "reasoning_tokens": 1034,
+    "duration_s": 18.8
+   }
+  },
+  {
+   "case": "R5",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "교과목: pandas로 판매 기록의 결측치·이상치 정제, pandas로 판매 기록의 결측치와 이상치를 처리한다 → 프로젝트 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 pandas 기반 판매 데이터 정제 과업을 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "교과목: SQL로 매장별 일별 판매 데이터를 추출한다 → 프로젝트 1주: SQL로 매장별 일별 판매 데이터를 추출"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 SQL 판매 데이터 추출을 그대로 사용한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "교과목: 회귀 모델을 학습하고 MAPE로 성능을 평가한다, 교차 검증으로 과적합 여부를 판단한다 → 프로젝트 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교, 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "회귀 기준 모델, 교차 검증, MAPE 평가가 모델 비교 과업에 사용된다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "교과목: 요일·휴일·계절성 특성 만들기, 지연값 특성, LightGBM 수요예측 모델, 시간 순서를 지킨 검증 → 프로젝트 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델, 3주: 시간 순서를 지킨 검증으로 개선 효과 확인"
+      ],
+      "reason": "시계열 특성, LightGBM 수요예측, 시간 순서 검증이 프로젝트 모델링과 검증에 사용된다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "교과목: FastAPI로 예측 API 만들기, Docker로 예측 API를 배포한다 → 프로젝트 4주: FastAPI와 Docker로 예측 API를 배포, Docker로 배포한 예측 API 산출"
+      ],
+      "reason": "프로젝트 최종 배포 단계에서 FastAPI와 Docker 기반 예측 API 배포를 수행한다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "교과목: Pull Request와 코드 리뷰, 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 프로젝트 4주: Pull Request 코드 리뷰로 팀 코드를 통합, PR 리뷰 이력 평가"
+      ],
+      "reason": "프로젝트 협업과 통합 과정에서 Pull Request 코드 리뷰를 사용한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "1주: 팀이 예측 대상과 평가 지표를 정한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2637,
+    "output_tokens": 1785,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.8
+   }
+  },
+  {
+   "case": "R5",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주 마일스톤의 “pandas로 결측치·이상치를 정제” 및 “정제 데이터셋”"
+      ],
+      "reason": "프로젝트 데이터 구축 단계에서 pandas 정제 역량을 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주 마일스톤의 “SQL로 매장별 일별 판매 데이터를 추출”"
+      ],
+      "reason": "프로젝트 초기에 SQL로 학습용 판매 데이터를 추출하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 교차 검증, MAE·MAPE 평가 지표 → 2주 마일스톤의 “회귀 기준 모델…교차 검증으로 비교”, “모델 비교표(MAPE)”",
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 공통 산출물의 “기준 모델 대비 개선 전후 MAPE 비교가 담긴 모델 보고서”"
+      ],
+      "reason": "회귀 기준 모델 구성, 교차 검증, MAPE 성능 비교가 프로젝트 모델 선택과 보고서에 쓰인다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 2주 마일스톤의 “요일·휴일·지연값 특성을 쓴 LightGBM 모델”",
+       "시간 순서를 지킨 검증 → 3주 마일스톤의 “시간 순서를 지킨 검증으로 개선 효과를 다시 확인”"
+      ],
+      "reason": "시계열 특성 생성, LightGBM 예측 모델, 시간 순서 검증을 프로젝트에서 직접 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI로 예측 API 만들기, Docker 컨테이너로 패키징 → 4주 마일스톤의 “FastAPI와 Docker로 예측 API를 배포”",
+       "Docker로 예측 API를 배포한다 → 공통 산출물의 “Docker로 배포한 예측 API”"
+      ],
+      "reason": "프로젝트 최종 단계에서 FastAPI와 Docker 기반 예측 API 배포가 요구된다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치와 병합, Pull Request와 코드 리뷰 → 4주 마일스톤의 “Pull Request 코드 리뷰로 팀 코드를 통합”",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준의 “Pull Request 리뷰 이력이 남았다”"
+      ],
+      "reason": "팀 코드 통합과 리뷰 이력 산출에 Pull Request 코드 리뷰 협업 방식을 사용한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주 마일스톤: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주 마일스톤: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2637,
+    "output_tokens": 1878,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.6
+   }
+  },
+  {
+   "case": "R6",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치와 이상치를 처리한다 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 판매 데이터 정제에 pandas 결측치·이상치 처리 내용을 직접 사용한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 정제 데이터셋과 문제 정의서 산출을 위한 데이터 구축"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 SQL을 이용한 매장별 일별 판매 데이터 추출을 수행한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 → 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출",
+       "교차 검증으로 과적합 여부를 판단한다 → 후보 모델을 같은 기준으로 비교해 선택 이유를 설명"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증과 MAPE로 모델을 비교·평가한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성 만들기; 지연값·이동평균 특성 → 요일·휴일·지연값 특성을 쓴 LightGBM 모델",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 시간 순서를 지킨 검증으로 개선 효과를 다시 확인"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 FastAPI 예측 API, Docker 배포, 배치 예측 스케줄링을 수행하는 과업이나 산출물이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → Pull Request 코드 리뷰로 팀 코드를 통합",
+       "팀 저장소에서 브랜치와 Pull Request로 협업한다 → 평가 기준: Pull Request 리뷰 이력이 남았다"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 PR 이력을 통해 팀 코드 통합을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "회귀 기준 모델과 요일·휴일·지연값 특성을 쓴 LightGBM 모델을 교차 검증으로 비교하고, 팀이 최종 모델을 고른다",
+      "오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 평가 지표와 모델을 선택하고, 오차 분석으로 개선안을 세운 뒤 검증으로 개선 효과를 확인하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2619,
+    "output_tokens": 1263,
+    "reasoning_tokens": 516,
+    "duration_s": 12.2
+   }
+  },
+  {
+   "case": "R6",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 / 학습 목표: pandas로 판매 기록의 결측치와 이상치를 처리한다 → 1주: pandas로 결측치·이상치를 정제한 뒤 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트에서 pandas를 이용한 판매 데이터 결측치·이상치 정제를 직접 수행한다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출한다 → 1주: SQL로 매장별 일별 판매 데이터를 추출하고 정제 데이터셋 산출"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 SQL로 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "회귀 모델을 학습하고 MAPE로 성능을 평가한다 / 교차 검증으로 과적합 여부를 판단한다 → 2주: 회귀 기준 모델과 LightGBM 모델을 교차 검증으로 비교하고 모델 비교표(MAPE) 산출"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 교차 검증과 MAPE로 모델을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성, LightGBM 수요예측 모델 → 2주: 요일·휴일·지연값 특성을 쓴 LightGBM 모델 비교",
+       "시간 순서를 지킨 검증으로 예측 성능을 평가한다 → 3주: 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+      ],
+      "reason": "프로젝트에서 시계열 특성 생성, LightGBM 수요예측, 시간 순서 검증을 수행한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 FastAPI 예측 API, Docker 배포, 일 단위 배치 예측 스케줄링을 수행하는 과업이나 산출물이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 / 팀 저장소에서 브랜치와 Pull Request로 협업한다 → 4주: Pull Request 코드 리뷰로 팀 코드를 통합하고 PR 리뷰 이력을 남김"
+      ],
+      "reason": "프로젝트에서 Pull Request 코드 리뷰와 코드 통합을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표: 팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다",
+      "2주: 후보 모델을 교차 검증으로 비교하고 팀이 최종 모델을 고른다",
+      "3주: 오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다"
+     ],
+     "reason": "팀이 예측 대상·평가 지표·최종 모델을 선택하고, 오차 분석을 바탕으로 개선안을 세운 뒤 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2619,
+    "output_tokens": 1770,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.5
+   }
+  },
+  {
+   "case": "R6",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 데이터 처리 기초 [공통]",
+      "linked": true,
+      "evidence": [
+       "pandas로 판매 기록의 결측치·이상치 정제 → 1주 마일스톤에서 “pandas로 결측치·이상치를 정제”",
+       "제출물 “매장별 판매 데이터 정제 노트북” → 프로젝트 산출물 “정제 데이터셋”"
+      ],
+      "reason": "프로젝트에서 판매 데이터를 pandas로 정제해 정제 데이터셋을 만드는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "SQL과 판매 데이터 추출 [공통]",
+      "linked": true,
+      "evidence": [
+       "SQL로 매장별 일별 판매 데이터를 추출 → 1주 마일스톤에서 “SQL로 매장별 일별 판매 데이터를 추출”",
+       "판매·재고 DB에서 매장별 일별 판매 데이터 추출 → 프로젝트 1주 산출물 “정제 데이터셋” 구축 과정"
+      ],
+      "reason": "프로젝트의 데이터 구축 단계에서 SQL로 매장별 일별 판매 데이터를 추출한다."
+     },
+     {
+      "subject": "머신러닝 회귀와 모델 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "scikit-learn 선형 회귀·랜덤 포레스트, 회귀 모델 학습 → 2주 마일스톤 “회귀 기준 모델”",
+       "교차 검증, MAE·MAPE 평가 지표 → 2주 마일스톤 “교차 검증으로 비교”, 산출물 “모델 비교표(MAPE)”"
+      ],
+      "reason": "프로젝트에서 회귀 기준 모델을 만들고 MAPE와 교차 검증으로 모델을 비교한다."
+     },
+     {
+      "subject": "시계열 수요예측 [트랙]",
+      "linked": true,
+      "evidence": [
+       "요일·휴일·계절성 특성, 지연값·이동평균 특성 → 2주 마일스톤 “요일·휴일·지연값 특성을 쓴 LightGBM 모델”",
+       "시간 순서를 지킨 검증 → 3주 마일스톤 “시간 순서를 지킨 검증으로 개선 효과를 다시 확인”"
+      ],
+      "reason": "프로젝트에서 시계열 특성, LightGBM 수요예측 모델, 시간 순서 검증을 사용한다."
+     },
+     {
+      "subject": "예측 모델 서빙과 배포 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 산출물과 마일스톤에는 FastAPI 예측 API, Docker 배포, 배치 예측 스케줄링을 구현하는 과업이 없다."
+     },
+     {
+      "subject": "Git 협업 [공통]",
+      "linked": true,
+      "evidence": [
+       "Pull Request와 코드 리뷰 → 4주 마일스톤 “Pull Request 코드 리뷰로 팀 코드를 통합”",
+       "팀 저장소에서 브랜치와 Pull Request로 협업 → 평가 기준 “Pull Request 리뷰 이력이 남았다”"
+      ],
+      "reason": "프로젝트에서 PR 코드 리뷰로 팀 코드를 통합하고 리뷰 이력을 남긴다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "학습 목표에 “팀이 예측 대상과 평가 지표를 정하고 사용할 모델을 선택한다”가 명시되어 있다.",
+      "2주 마일스톤에 “팀이 최종 모델을 고른다”, 3주 마일스톤에 “오차가 큰 매장과 날짜를 분석해 개선안을 세우고, 시간 순서를 지킨 검증으로 개선 효과를 다시 확인한다”가 명시되어 있다."
+     ],
+     "reason": "팀이 예측 대상·평가 지표·최종 모델을 선택하고, 오차 분석 후 개선 효과를 검증하는 활동이 과업에 포함되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 2619,
+    "output_tokens": 1327,
+    "reasoning_tokens": 516,
+    "duration_s": 12.4
+   }
+  }
+ ]
+}

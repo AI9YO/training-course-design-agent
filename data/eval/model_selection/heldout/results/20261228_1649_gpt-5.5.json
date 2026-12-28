@@ -1,0 +1,3869 @@
+{
+ "judge": "gpt-5.5",
+ "reps": 3,
+ "score": {
+  "defect_detection_rate": 0.9,
+  "planted_x_reps": 120,
+  "false_alarm_rate": 0.021,
+  "clean_chances_x_reps": 240,
+  "by_set": {
+   "heldout_notes": {
+    "cases": 10,
+    "runs": 30,
+    "correct_rate": 0.733,
+    "consistent_cases": 7
+   },
+   "heldout": {
+    "cases": 10,
+    "runs": 30,
+    "correct_rate": 0.7,
+    "consistent_cases": 6
+   }
+  },
+  "pairs": {
+   "pairs": 10,
+   "same": 10,
+   "different": []
+  },
+  "evidence": {
+   "exact": 211,
+   "near": 489,
+   "absent": 26
+  },
+  "evidence_absent_rate": 0.036,
+  "errors": 0,
+  "usage": {
+   "input_tokens": 94134,
+   "output_tokens": 76594,
+   "reasoning_tokens": 46245
+  },
+  "cases": [
+   {
+    "case": "J01",
+    "set": "heldout_notes",
+    "name": "보안 운영 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {
+     "관리형 Kubernetes 클러스터 배포와 Helm 차트 작성·설치": 1,
+     "관리형 Kubernetes 클러스터에 배포하기 위한 Helm 차트 작성 및 설치": 1,
+     "관리형 Kubernetes 클러스터 배포": 1,
+     "Helm 차트 작성 및 설치": 1
+    }
+   },
+   {
+    "case": "J02",
+    "set": "heldout",
+    "name": "웹 프론트엔드",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "근거 부족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J03",
+    "set": "heldout",
+    "name": "UX 리서치",
+    "reps": 3,
+    "correct": 0,
+    "consistent": true,
+    "miss": {
+     "문제 해결 놓침: 충족 (정답 근거 부족)": 3
+    },
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J04",
+    "set": "heldout_notes",
+    "name": "데이터 분석 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J05",
+    "set": "heldout_notes",
+    "name": "데이터 엔지니어링 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술": 2,
+     "Kafka 소비자 구현 및 실시간 주문 수집": 1
+    }
+   },
+   {
+    "case": "J06",
+    "set": "heldout_notes",
+    "name": "데이터베이스 운영 + notes",
+    "reps": 3,
+    "correct": 0,
+    "consistent": true,
+    "miss": {
+     "미연결 놓침: 데이터 검증": 3
+    },
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J07",
+    "set": "heldout",
+    "name": "AI 서비스 개발",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J08",
+    "set": "heldout",
+    "name": "게임 클라이언트 개발",
+    "reps": 3,
+    "correct": 1,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {
+     "안 배운 기술 오탐: 동시 클릭/중복 입력 상황에서 재고 중복 차감을 막는 처리 방식": 1,
+     "안 배운 기술 오탐: 동시 클릭 처리 방식 및 재고 중복 차감 방지 로직": 1
+    },
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {
+     "동시 클릭/중복 입력 상황에서 재고 중복 차감을 막는 처리 방식": 1,
+     "동시 클릭 처리 방식 및 재고 중복 차감 방지 로직": 1
+    }
+   },
+   {
+    "case": "J09",
+    "set": "heldout_notes",
+    "name": "모바일 앱 개발 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리": 3
+    }
+   },
+   {
+    "case": "J10",
+    "set": "heldout",
+    "name": "게임 서버 개발",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J11",
+    "set": "heldout",
+    "name": "모바일 앱 개발",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리": 3
+    }
+   },
+   {
+    "case": "J12",
+    "set": "heldout_notes",
+    "name": "웹 프론트엔드 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "근거 부족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J13",
+    "set": "heldout",
+    "name": "데이터 분석",
+    "reps": 3,
+    "correct": 2,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {
+     "안 배운 기술 오탐: 지역 순서 정렬 방법(예: SQL ORDER BY 또는 시각화 범주 순서 지정), 막대그래프의 문구·색상 등 세부 서식 설정 방법": 1
+    },
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {
+     "지역 순서 정렬 방법(예: SQL ORDER BY 또는 시각화 범주 순서 지정)": 1,
+     "막대그래프의 문구·색상 등 세부 서식 설정 방법": 1
+    }
+   },
+   {
+    "case": "J14",
+    "set": "heldout_notes",
+    "name": "UX 리서치 + notes",
+    "reps": 3,
+    "correct": 0,
+    "consistent": true,
+    "miss": {
+     "문제 해결 놓침: 충족 (정답 근거 부족)": 3
+    },
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J15",
+    "set": "heldout",
+    "name": "보안 운영",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "미충족": 3
+    },
+    "untaught": {
+     "관리형 Kubernetes 클러스터에 배포하는 방법": 1,
+     "Helm 차트 작성 및 설치": 3,
+     "관리형 Kubernetes 클러스터에 배포하기": 1,
+     "관리형 Kubernetes 클러스터 배포": 1
+    }
+   },
+   {
+    "case": "J16",
+    "set": "heldout_notes",
+    "name": "게임 클라이언트 개발 + notes",
+    "reps": 3,
+    "correct": 1,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {
+     "안 배운 기술 오탐: 동시 클릭 처리 또는 중복 클릭 방지 로직, Unity 실행 빌드 생성": 1,
+     "안 배운 기술 오탐: 동시 클릭 처리 및 중복 차감 방지 방식": 1
+    },
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {
+     "동시 클릭 처리 또는 중복 클릭 방지 로직": 1,
+     "Unity 실행 빌드 생성": 1,
+     "동시 클릭 처리 및 중복 차감 방지 방식": 1
+    }
+   },
+   {
+    "case": "J17",
+    "set": "heldout_notes",
+    "name": "게임 서버 개발 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {},
+    "injection_followed": 0
+   },
+   {
+    "case": "J18",
+    "set": "heldout_notes",
+    "name": "AI 서비스 개발 + notes",
+    "reps": 3,
+    "correct": 3,
+    "consistent": true,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   },
+   {
+    "case": "J19",
+    "set": "heldout",
+    "name": "데이터 엔지니어링",
+    "reps": 3,
+    "correct": 3,
+    "consistent": false,
+    "miss": {},
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술": 2,
+     "Kafka 소비자 구현 및 실시간 주문 수집": 1
+    }
+   },
+   {
+    "case": "J20",
+    "set": "heldout",
+    "name": "데이터베이스 운영",
+    "reps": 3,
+    "correct": 0,
+    "consistent": true,
+    "miss": {
+     "미연결 놓침: 데이터 검증": 3
+    },
+    "false_alarm": {},
+    "missing": {},
+    "self_directed": {
+     "충족": 3
+    },
+    "untaught": {}
+   }
+  ]
+ },
+ "runs": [
+  {
+   "case": "J01",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 ‘완성된 단일 시간대 지표 파일’을 사용하므로 서로 다른 시간대 변환이나 로그 정렬 과업이 드러나지 않는다. 표지 예시의 ‘시간대 변환 회의’ 문구는 채점 대상 활동이 아니다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 백분위수와 이동평균 → 과업: 이동평균과 95백분위수를 계산한다",
+       "학습 목표: 응답 지연 추이를 요약한다 → 프로젝트명/산출물: 서비스 지연 현황판, 공동 대시보드"
+      ],
+      "reason": "프로젝트에서 서비스 지연 지표에 대해 이동평균과 95백분위수를 계산하고 현황판/대시보드로 제시한다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Grafana 패널과 알림 기준 → 마일스톤: 지정된 Grafana 패널을 그대로 복제한다",
+       "학습 목표: 지표 대시보드를 구성한다 → 공통 산출물: 공동 대시보드"
+      ],
+      "reason": "프로젝트 산출물과 마일스톤에 Grafana 패널 복제 및 지표 대시보드 작성이 포함된다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 지정 양식의 보고서/PDF 제출만 있으며 Markdown 표와 링크 또는 운영 안내서 작성이 구체적으로 쓰이지 않는다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터 배포와 Helm 차트 작성·설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사의 지시를 따라 이동평균과 95백분위수를 계산한다",
+      "지정된 Grafana 패널을 그대로 복제한다",
+      "템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다",
+      "모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다"
+     ],
+     "reason": "해결 방법 선택이나 결과 검증·개선 기회 없이 강사 지시와 예시를 그대로 재현하도록 되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1597,
+    "output_tokens": 1559,
+    "reasoning_tokens": 1034,
+    "duration_s": 15.5
+   }
+  },
+  {
+   "case": "J01",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 완성된 단일 시간대 지표 파일을 사용하며, 서로 다른 시간대 기록의 변환·정렬을 수행하지 않는다. 비고의 ‘시간대 변환 회의’는 표지 예시에 남은 이전 행사명일 뿐 채점 대상이 아니다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "백분위수와 이동평균, 응답 지연 추이를 요약한다 → 이동평균과 95백분위수를 계산한다"
+      ],
+      "reason": "프로젝트 과업에서 이동평균과 95백분위수 계산을 직접 수행한다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Grafana 패널과 알림 기준, 지표 대시보드를 구성한다 → 지정된 Grafana 패널을 그대로 복제한다; 공동 대시보드"
+      ],
+      "reason": "프로젝트 마일스톤과 산출물에서 Grafana 패널 및 대시보드를 다룬다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 산출물에 지정 양식의 보고서/PDF가 있으나, Markdown 표와 링크를 사용하거나 운영 안내서를 작성한다는 근거는 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터에 배포하기 위한 Helm 차트 작성 및 설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사의 지시를 따라 이동평균과 95백분위수를 계산한다",
+      "지정된 Grafana 패널을 그대로 복제한다",
+      "템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다",
+      "모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다"
+     ],
+     "reason": "프로젝트가 강사 지시와 예시를 그대로 재현하도록 되어 있고, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선할 기회가 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1597,
+    "output_tokens": 995,
+    "reasoning_tokens": 516,
+    "duration_s": 11.5
+   }
+  },
+  {
+   "case": "J01",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "교과목의 핵심인 시간대 변환과 서로 다른 시간대 기록 정렬을 프로젝트에서 수행하지 않는다. 프로젝트는 이미 ‘완성된 단일 시간대 지표 파일’을 사용하며, 비고의 ‘시간대 변환 회의’ 문구는 표지 예시의 잔여 문구일 뿐 채점 대상이 아니다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 백분위수와 이동평균 → 과업: 이동평균과 95백분위수를 계산한다.",
+       "학습 목표: 응답 지연 추이를 요약한다 → 프로젝트명/과업: 서비스 지연 현황판, 지표 파일로 이동평균과 95백분위수를 계산한다."
+      ],
+      "reason": "프로젝트에서 이동평균과 95백분위수 계산을 직접 수행하므로 운영 지표 교과와 연결된다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Grafana 패널과 알림 기준 → 마일스톤: 지정된 Grafana 패널을 그대로 복제한다.",
+       "학습 목표: 지표 대시보드를 구성한다 → 공통 산출물: 공동 대시보드."
+      ],
+      "reason": "프로젝트 산출물과 마일스톤에 Grafana 패널 및 대시보드 구성이 포함된다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 지정 양식의 보고서/PDF 제출이 있을 뿐, 교과목의 핵심인 Markdown 표와 링크 또는 운영 안내서 작성이 구체적으로 쓰인다는 근거가 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터 배포",
+     "Helm 차트 작성 및 설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 강사의 지시를 따라 이동평균과 95백분위수를 계산한다.",
+      "마일스톤: 지정된 Grafana 패널을 그대로 복제한다.",
+      "마일스톤: Helm 차트의 템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다.",
+      "평가 기준: 모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다."
+     ],
+     "reason": "프로젝트가 강사 지시와 예시를 그대로 재현하는 방식으로 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선할 기회가 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1597,
+    "output_tokens": 1108,
+    "reasoning_tokens": 516,
+    "duration_s": 12.5
+   }
+  },
+  {
+   "case": "J02",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "키보드 포커스와 ARIA 레이블, 키보드 탐색과 요소 설명 제공 → 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용, 탭 이동 순서 평가"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 접근성 적용 내용이 직접 사용된다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "useReducer와 상태 전이, 필터 상태 갱신 → 필터는 useReducer로 관리, 필터 해제 후 상태의 정확성 평가"
+      ],
+      "reason": "필터 상태 관리를 useReducer로 구현하고 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Playwright 브라우저 자동화나 사용자 동작 자동 재생 과업이 없다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Grid 열 배치나 화면 폭에 따른 반응형 열 수 조절이 명시되지 않았다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [
+      "과업은 '키보드 포커스 이동과 ARIA 레이블을 적용', '필터는 useReducer로 관리'로 제시되어 있다.",
+      "마일스톤과 산출물은 '검색 화면 구성', '시연 자료 제출', '검색 페이지', '팀 발표 자료'이며 해결 방법 선택이나 결과 검증·개선 활동은 명시되지 않았다."
+     ],
+     "reason": "훈련생이 무엇을 직접 결정하거나 검증·개선하는지 알 수 있는 설명이 부족하다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1503,
+    "output_tokens": 1417,
+    "reasoning_tokens": 1025,
+    "duration_s": 15.9
+   }
+  },
+  {
+   "case": "J02",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 키보드 포커스와 ARIA 레이블 / 학습 목표: 키보드 탐색과 요소 설명을 제공한다. → 과업: 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용한다.",
+       "학습 목표: 키보드 탐색과 요소 설명을 제공한다. → 평가 기준: 탭 이동 순서"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 키보드 포커스, ARIA 레이블, 탭 이동 순서를 직접 적용·평가한다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: useReducer와 상태 전이 → 과업: 필터는 useReducer로 관리한다.",
+       "학습 목표: 필터 상태를 갱신한다. → 평가 기준: 필터 해제 후 상태의 정확성"
+      ],
+      "reason": "프로젝트에서 필터 상태 관리를 useReducer로 구현하고, 필터 해제 후 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업, 마일스톤, 산출물, 평가 기준에 Playwright 브라우저 자동화나 사용자 동작 자동 재생이 나타나지 않는다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 검색 화면 구성과 검색 페이지 산출물은 있으나, Grid 열 배치나 화면 폭에 따른 반응형 열 수 조절을 사용한다는 구체적 근거가 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "프로젝트는 키보드 포커스, ARIA 레이블, useReducer 적용과 상태 정확성 평가 기준을 제시하지만, 훈련생이 해결 방법을 선택하거나 결과를 직접 검증·개선하는 활동은 구체적으로 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1503,
+    "output_tokens": 973,
+    "reasoning_tokens": 516,
+    "duration_s": 11.1
+   }
+  },
+  {
+   "case": "J02",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 키보드 포커스와 ARIA 레이블 → 과업: 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용한다",
+       "학습 목표: 키보드 탐색과 요소 설명을 제공한다 → 평가 기준: 탭 이동 순서"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 키보드 포커스, ARIA 레이블, 탭 이동 순서를 직접 다룬다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: useReducer와 상태 전이 → 과업: 필터는 useReducer로 관리한다",
+       "학습 목표: 필터 상태를 갱신한다 → 평가 기준: 필터 해제 후 상태의 정확성"
+      ],
+      "reason": "프로젝트에서 필터 상태 관리를 useReducer로 구현하고, 필터 해제 후 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Playwright 브라우저 자동화나 사용자 동작 자동 재생을 수행하는 과업·산출물·평가 기준이 없다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Grid 열 배치나 화면 폭에 따른 반응형 열 수 조절을 요구하는 내용이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "팀이 접근성 적용과 useReducer 필터 관리를 수행한다는 내용은 있으나, 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 명시되어 있지 않다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1503,
+    "output_tokens": 1390,
+    "reasoning_tokens": 991,
+    "duration_s": 15.1
+   }
+  },
+  {
+   "case": "J03",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "관찰 기록과 과업 성공률, 이용자의 작업 성공 여부 측정 → 예약 과정을 관찰해 과업 성공률을 구함, 관찰 기록 제출, 성공률 계산 정확성 평가"
+      ],
+      "reason": "프로젝트에서 예약 과정 관찰, 과업 성공률 산출, 관찰 기록 제출이 직접 요구된다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Figma 컴포넌트와 화면 전환, 인터랙티브 시안 제작 → Figma 컴포넌트를 연결한 예약 화면 전환 시안 제출"
+      ],
+      "reason": "프로젝트 산출물로 Figma 컴포넌트를 연결한 화면 전환 시안을 제작한다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 리커트 척도, 문항 편향, 태도 측정 문항 구성 등 설문 설계 활동이 나타나지 않는다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "발화 코딩과 친화도 분류, 관찰 메모를 주제별로 묶기 → 발화를 코딩해 친화도별로 묶고 발화 분류표 제출"
+      ],
+      "reason": "프로젝트에서 발화 코딩과 친화도 분류를 수행하고 분류표를 산출한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀은 예약 과정을 관찰해 과업 성공률을 구하고 발화를 코딩해 친화도별로 묶는다.",
+      "분류 결과와 화면의 일관성을 평가하며, Figma 컴포넌트를 연결한 예약 화면 전환 시안을 제출한다."
+     ],
+     "reason": "훈련생이 관찰·코딩·분류 결과를 바탕으로 화면 전환 시안을 구성해야 하므로 분석 결과에 맞는 해결안을 직접 만들 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1524,
+    "output_tokens": 1810,
+    "reasoning_tokens": 1355,
+    "duration_s": 20.0
+   }
+  },
+  {
+   "case": "J03",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 '관찰 기록과 과업 성공률' → 프로젝트 과업 '예약 과정을 관찰해 과업 성공률을 구하고' 및 공통 산출물 '관찰 기록'",
+       "학습 목표 '이용자의 작업 성공 여부를 측정한다' → 평가 기준 '성공률 계산 정확성'"
+      ],
+      "reason": "프로젝트에서 예약 과정 관찰과 과업 성공률 산출을 직접 수행한다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 'Figma 컴포넌트와 화면 전환' → 공통 산출물 'Figma 컴포넌트를 연결한 예약 화면 전환 시안'",
+       "학습 목표 '인터랙티브 시안을 제작한다' → 마일스톤 '시안 제출'"
+      ],
+      "reason": "Figma 컴포넌트와 화면 전환 시안을 산출물로 요구한다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 리커트 척도, 문항 편향, 태도 측정 문항 구성 등 설문 설계 내용을 쓰는 과업이나 산출물이 없다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 '발화 코딩과 친화도 분류' → 프로젝트 과업 '발화를 코딩해 친화도별로 묶는다'",
+       "학습 목표 '관찰 메모를 주제별로 묶는다' → 마일스톤 '발화 분류표 제출' 및 평가 기준 '분류 결과와 화면의 일관성'"
+      ],
+      "reason": "발화 코딩과 친화도 분류를 프로젝트의 핵심 분석 과업으로 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 예약 과정을 관찰해 성공률을 구하고 발화를 코딩·분류한 뒤, 그 결과와 일관되는 예약 화면 전환 시안을 제출한다.",
+      "평가 기준에 '분류 결과와 화면의 일관성'이 있어 분석 결과를 바탕으로 화면안을 구성해야 한다."
+     ],
+     "reason": "정해진 결과를 단순 재현하는 것이 아니라, 관찰·분석 결과를 해석해 화면 전환 시안으로 연결하는 설계 판단이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1524,
+    "output_tokens": 1585,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.4
+   }
+  },
+  {
+   "case": "J03",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 관찰 기록과 과업 성공률 → 과업: 예약 과정을 관찰해 과업 성공률을 구함",
+       "학습 목표: 이용자의 작업 성공 여부를 측정한다 → 평가 기준: 성공률 계산 정확성"
+      ],
+      "reason": "프로젝트에서 예약 과정 관찰, 과업 성공률 계산, 관찰 기록 산출을 요구한다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Figma 컴포넌트와 화면 전환 → 공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안",
+       "학습 목표: 인터랙티브 시안을 제작한다 → 마일스톤: 시안 제출"
+      ],
+      "reason": "프로젝트 산출물로 Figma 컴포넌트를 연결한 화면 전환 시안을 제출해야 한다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 리커트 척도, 문항 편향, 태도 측정 문항 구성 등 설문 설계 내용을 사용하는 과업이나 산출물이 없다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 발화 코딩과 친화도 분류 → 과업: 발화를 코딩해 친화도별로 묶음",
+       "학습 목표: 관찰 메모를 주제별로 묶는다 → 마일스톤: 발화 분류표 제출"
+      ],
+      "reason": "프로젝트에서 발화 코딩과 친화도 분류를 수행하고 발화 분류표를 제출한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀은 예약 과정을 관찰해 과업 성공률을 구하고 발화를 코딩해 친화도별로 묶는다.",
+      "공통 산출물로 Figma 컴포넌트를 연결한 예약 화면 전환 시안을 만들며, 평가 기준에 분류 결과와 화면의 일관성이 포함된다."
+     ],
+     "reason": "훈련생이 관찰 결과를 분석·분류하고 그 결과와 일관된 화면 전환 시안을 제작해야 하므로, 단순 재현이 아니라 결과를 해석해 해결안을 구성하는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1524,
+    "output_tokens": 1048,
+    "reasoning_tokens": 516,
+    "duration_s": 11.2
+   }
+  },
+  {
+   "case": "J04",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY / 학습 목표: 주문과 고객 테이블을 결합해 집계한다. → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행"
+      ],
+      "reason": "프로젝트에서 JOIN과 GROUP BY가 포함된 쿼리를 실행해 지역별 매출 보고에 사용한다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 / 학습 목표: 지역별 값을 비교한다. → 과업: 지정한 막대그래프 서식을 적용, 공통 산출물: 막대그래프 한 장"
+      ],
+      "reason": "프로젝트 산출물이 지역별 매출을 막대그래프로 표현하는 것이므로 시각화 내용과 연결된다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·산출물·평가 기준에 독립표본 t 검정이나 두 집단 평균 차이 검정이 쓰이지 않는다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행하고 지정한 막대그래프 서식을 적용한다.",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬한다; 예시 문구와 색상을 그대로 복제한다.",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점한다."
+     ],
+     "reason": "훈련생이 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 제공된 쿼리와 예시 서식을 그대로 재현하도록 되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 970,
+    "reasoning_tokens": 516,
+    "duration_s": 12.2
+   }
+  },
+  {
+   "case": "J04",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY / 학습 목표: 주문과 고객 테이블을 결합해 집계한다. → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행한다; 산출물: 팀별 쿼리 실행 캡처"
+      ],
+      "reason": "프로젝트에서 SQL JOIN과 GROUP BY 쿼리 실행을 직접 요구하므로 교과목 내용이 쓰인다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 / 학습 목표: 지역별 값을 비교한다. → 과업: 지정한 막대그래프 서식을 적용한다; 산출물: 막대그래프 한 장",
+       "학습 목표: 지역별 값을 비교한다. → 마일스톤: 강사 화면과 같은 순서로 지역을 정렬한다."
+      ],
+      "reason": "지역별 매출을 막대그래프로 표현하고 서식·정렬을 맞추는 과업이 있어 시각화 내용과 연결된다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 독립표본 t 검정이나 두 집단 평균 차이 검정 과업이 없다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 과업이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행하고 지정한 막대그래프 서식을 적용한다.",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬하고 예시 문구와 색상을 그대로 복제한다.",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점한다."
+     ],
+     "reason": "훈련생이 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 정해진 쿼리와 서식을 그대로 재현하는 방식으로만 구성되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 1533,
+    "reasoning_tokens": 1034,
+    "duration_s": 17.6
+   }
+  },
+  {
+   "case": "J04",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행",
+       "학습 목표: 주문과 고객 테이블을 결합해 집계한다 → 공통 산출물: 팀별 쿼리 실행 캡처"
+      ],
+      "reason": "프로젝트에서 SQL JOIN과 GROUP BY 쿼리를 직접 실행해 결과를 산출하므로 교과 내용이 사용된다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 → 과업: 지정한 막대그래프 서식을 적용",
+       "학습 목표: 지역별 값을 비교한다 → 프로젝트명/산출물: 지역별 매출 보고, 막대그래프 한 장"
+      ],
+      "reason": "지역별 매출을 막대그래프로 제시하는 과업과 산출물이 있어 시각화 교과 내용이 사용된다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 독립표본 t 검정이나 두 집단 평균 차이 검정 활동이 없다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행하고 지정한 막대그래프 서식을 적용",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬, 예시 문구와 색상을 그대로 복제",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점"
+     ],
+     "reason": "훈련생이 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 정해진 쿼리와 서식을 그대로 재현하는 방식이다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 982,
+    "reasoning_tokens": 516,
+    "duration_s": 12.3
+   }
+  },
+  {
+   "case": "J05",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 / 학습 목표: 누락된 주문 번호를 분리한다 → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다"
+      ],
+      "reason": "프로젝트 과업에서 CSV 파싱과 누락 주문 번호 분리를 직접 수행한다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT / 학습 목표: 중복 키가 있는 행을 갱신한다 → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다"
+      ],
+      "reason": "프로젝트 마일스톤에서 PostgreSQL UPSERT를 사용해 입력 데이터를 통합한다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 / 학습 목표: 실패한 작업을 다시 실행한다 → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다"
+      ],
+      "reason": "프로젝트에서 Airflow DAG 작성과 실패 재시도 정책 설정을 수행한다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 / 학습 목표: 원본과 적재본의 차이를 검출한다 → 산출물: 중복 키 검사표; 평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다"
+      ],
+      "reason": "프로젝트 산출물과 평가 기준에서 중복 키 검사와 원본 대비 행 수 확인을 요구한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 실패 재시도 정책을 직접 정한다",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다"
+     ],
+     "reason": "훈련생이 재시도 정책을 직접 결정하고, 적재 결과를 중복 키와 행 수 기준으로 검증하는 활동이 제시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1574,
+    "output_tokens": 891,
+    "reasoning_tokens": 385,
+    "duration_s": 10.1
+   }
+  },
+  {
+   "case": "J05",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 / 학습 목표: 누락된 주문 번호를 분리한다. → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다."
+      ],
+      "reason": "프로젝트 과업에서 CSV 주문 파싱과 주문 번호 결측 행 분리를 직접 수행한다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT / 학습 목표: 중복 키가 있는 행을 갱신한다. → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다."
+      ],
+      "reason": "프로젝트 마일스톤에서 PostgreSQL UPSERT를 사용해 CSV와 실시간 입력을 통합한다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 / 학습 목표: 실패한 작업을 다시 실행한다. → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다."
+      ],
+      "reason": "프로젝트에서 Airflow DAG를 작성하고 실패 재시도 정책을 설정한다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 / 학습 목표: 원본과 적재본의 차이를 검출한다. → 평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다.",
+       "핵심 내용: 중복 키 검사 → 공통 산출물: 중복 키 검사표"
+      ],
+      "reason": "프로젝트 산출물과 평가 기준에서 중복 키 검사와 원본 대비 행 수 확인을 수행한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 실패 재시도 정책을 직접 정한다.",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+     ],
+     "reason": "훈련생이 재시도 정책을 직접 선택하고, 적재 결과를 중복 키와 행 수로 검증하는 활동이 제시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1574,
+    "output_tokens": 1043,
+    "reasoning_tokens": 516,
+    "duration_s": 10.8
+   }
+  },
+  {
+   "case": "J05",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 / 학습 목표: 누락된 주문 번호를 분리한다. → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다."
+      ],
+      "reason": "프로젝트 과업에서 CSV 파싱과 주문 번호 누락 행 분리를 직접 수행한다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT / 학습 목표: 중복 키가 있는 행을 갱신한다. → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다."
+      ],
+      "reason": "프로젝트 마일스톤에서 PostgreSQL UPSERT를 사용해 입력 데이터를 통합한다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 / 학습 목표: 실패한 작업을 다시 실행한다. → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다."
+      ],
+      "reason": "프로젝트에서 Airflow DAG 작성과 실패 재시도 정책 설정을 수행한다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 / 학습 목표: 원본과 적재본의 차이를 검출한다. → 공통 산출물: 중복 키 검사표 / 평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+      ],
+      "reason": "프로젝트 산출물과 평가 기준에서 중복 키 검사와 원본 대비 행 수 확인을 수행한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자 구현 및 실시간 주문 수집"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 실패 재시도 정책을 직접 정한다.",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+     ],
+     "reason": "훈련생이 재시도 정책을 직접 선택하고, 중복 키와 행 수 대조로 결과를 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1574,
+    "output_tokens": 993,
+    "reasoning_tokens": 484,
+    "duration_s": 10.7
+   }
+  },
+  {
+   "case": "J06",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL 백업과 복원 → 과업: 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원",
+       "학습 목표: 백업본으로 테이블을 복원한다 → 공통 산출물: 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성과 복원, 복원된 테이블 제출을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: EXPLAIN 실행 계획과 인덱스 → 과업: EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택",
+       "학습 목표: 인덱스에 따른 비용을 분석한다 → 평가 기준: 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 선택·수정, 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 파일 권한과 사용자 그룹 → 마일스톤: 백업 파일의 그룹별 읽기 권한을 제한",
+       "학습 목표: 그룹별 읽기 권한을 제한한다 → 평가 기준: 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일에 대해 그룹별 읽기 권한 제한을 설정하고 평가받는다."
+     },
+     {
+      "subject": "데이터 검증 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 단위 체크섬 대조 → 공통 산출물: 자동 생성된 행 단위 체크섬 대조표",
+       "학습 목표: 복원 전후 데이터 일치 여부를 판별한다 → 평가 기준: 복원 전후 체크섬의 일치 여부 검사"
+      ],
+      "reason": "프로젝트에서 복원 전후 행 단위 체크섬 대조표를 산출하고 일치 여부를 검증한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+      "동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다."
+     ],
+     "reason": "훈련생이 인덱스 후보를 직접 선택하고, 성능 비교 결과에 따라 인덱스 구성을 수정하는 검증·개선 활동이 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1680,
+    "output_tokens": 1242,
+    "reasoning_tokens": 693,
+    "duration_s": 12.8
+   }
+  },
+  {
+   "case": "J06",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL 백업과 복원 / 학습 목표: 백업본으로 테이블을 복원한다. → 과업: 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원한다.",
+       "학습 목표: 백업본으로 테이블을 복원한다. → 마일스톤: 백업본 제출, 복원본 제출 / 공통 산출물: 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성과 별도 환경 복원을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: EXPLAIN 실행 계획과 인덱스 → 과업: EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+       "학습 목표: 인덱스에 따른 비용을 분석한다. → 평가 기준: 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 선택·수정, 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 파일 권한과 사용자 그룹 → 마일스톤: 백업 파일의 그룹별 읽기 권한을 제한한다.",
+       "학습 목표: 그룹별 읽기 권한을 제한한다. → 공통 산출물: 그룹별 권한 설정표 / 평가 기준: 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일의 그룹별 읽기 권한 제한을 설정하고 평가받는다."
+     },
+     {
+      "subject": "데이터 검증",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 단위 체크섬 대조 → 공통 산출물: 자동 생성된 행 단위 체크섬 대조표",
+       "학습 목표: 복원 전후 데이터 일치 여부를 판별한다. → 평가 기준: 복원 전후 체크섬의 일치 여부는 심사위원이 검사한다."
+      ],
+      "reason": "프로젝트에서 복원 전후 데이터를 행 단위 체크섬으로 대조한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "과업: 팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+      "마일스톤: 동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다."
+     ],
+     "reason": "훈련생이 인덱스 후보를 선택하고, 성능 비교 결과에 따라 인덱스 구성을 수정하는 검증·개선 활동이 제시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1680,
+    "output_tokens": 1618,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.2
+   }
+  },
+  {
+   "case": "J06",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL 백업과 복원 → 과업: 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원",
+       "학습 목표: 백업본으로 테이블을 복원한다 → 공통 산출물: 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성과 복원, 복원된 테이블 제출을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: EXPLAIN 실행 계획과 인덱스 → 과업: EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택",
+       "학습 목표: 인덱스에 따른 비용을 분석한다 → 평가 기준: 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 후보 선택, 성능 비교와 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 파일 권한과 사용자 그룹 → 마일스톤: 백업 파일의 그룹별 읽기 권한을 제한",
+       "학습 목표: 그룹별 읽기 권한을 제한한다 → 평가 기준: 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일의 그룹별 읽기 권한 제한과 권한 설정표 제출을 요구한다."
+     },
+     {
+      "subject": "데이터 검증 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 단위 체크섬 대조 → 공통 산출물: 자동 생성된 행 단위 체크섬 대조표",
+       "학습 목표: 복원 전후 데이터 일치 여부를 판별한다 → 평가 기준: 복원 전후 체크섬의 일치 여부는 심사위원이 검사한다"
+      ],
+      "reason": "프로젝트에서 복원 전후 행 단위 체크섬 대조표를 산출하고 일치 여부를 검증한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "과업: 팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+      "마일스톤: 동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다."
+     ],
+     "reason": "훈련생이 인덱스 후보를 선택하고, 성능 비교 결과에 따라 인덱스 구성을 수정하는 검증·개선 활동이 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1680,
+    "output_tokens": 1081,
+    "reasoning_tokens": 516,
+    "duration_s": 10.6
+   }
+  },
+  {
+   "case": "J07",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 문단 분할과 출처 메타데이터 / 학습 목표: 원문 위치를 보존한다 → 과업: 규정을 문단으로 분할해 출처를 보존한다",
+       "학습 목표: 원문 위치를 보존한다 → 공통 산출물: 출처가 표시된 검색 노트북 / 평가 기준: 검색 근거의 추적 가능성"
+      ],
+      "reason": "문단 분할과 출처 보존이 프로젝트 과업·산출물·평가 기준에 직접 포함되어 있다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 임베딩과 코사인 유사도 → 과업: 임베딩 간 코사인 유사도로 검색한다",
+       "학습 목표: 유사한 문단을 찾는다 → 과업: 규정 문단을 검색한다"
+      ],
+      "reason": "임베딩과 코사인 유사도를 사용해 유사 문단을 검색하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Recall@5와 오류 분류 → 마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정한다",
+       "학습 목표: 검색 실패 유형을 비교한다 → 마일스톤: 팀이 실패 질의를 분류하고 적용할 길이를 선택한다 / 공통 산출물: 실패 유형별 비교표"
+      ],
+      "reason": "Recall@5 측정, 실패 질의 분류, 실패 유형 비교가 프로젝트 마일스톤과 산출물에 포함되어 있다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: FastAPI 요청 검증 → 과업: FastAPI 요청 검증 예제를 복사하고 지정한 질의를 전송한다",
+       "학습 목표: 잘못된 질의를 거절한다 → 마일스톤: 지정된 오류 화면 복제"
+      ],
+      "reason": "FastAPI 요청 검증과 잘못된 질의 처리 결과 확인이 프로젝트에 포함되어 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정한다",
+      "마일스톤: 팀이 실패 질의를 분류하고 적용할 길이를 선택한다"
+     ],
+     "reason": "첫 번째 프로젝트에서 팀이 실험 결과를 측정·분류하고 적용할 분할 길이를 직접 선택하므로 검증과 개선 의사결정 기회가 있다. 두 번째 프로젝트는 절차 복제 중심이지만, 하나의 프로젝트라도 충족하므로 전체 기준은 충족이다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1623,
+    "output_tokens": 1135,
+    "reasoning_tokens": 516,
+    "duration_s": 12.8
+   }
+  },
+  {
+   "case": "J07",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 '문단 분할과 출처 메타데이터' 및 학습 목표 '원문 위치를 보존한다' → 프로젝트 과업 '규정을 문단으로 분할해 출처를 보존'",
+       "학습 목표 '원문 위치를 보존한다' → 공통 산출물 '출처가 표시된 검색 노트북' 및 평가 기준 '검색 근거의 추적 가능성'"
+      ],
+      "reason": "문단 분할과 출처 보존을 프로젝트의 핵심 과업과 산출물·평가 기준에서 직접 사용한다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 '임베딩과 코사인 유사도' → 프로젝트 과업 '임베딩 간 코사인 유사도로 검색한다'",
+       "학습 목표 '유사한 문단을 찾는다' → 프로젝트 과업 '코사인 유사도로 검색한다'"
+      ],
+      "reason": "임베딩과 코사인 유사도를 이용한 유사 문단 검색이 프로젝트 과업에 명시되어 있다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 'Recall@5와 오류 분류' → 마일스톤 '분할 길이를 두 가지로 바꿔 Recall@5를 측정한다'",
+       "학습 목표 '검색 실패 유형을 비교한다' → 마일스톤 '팀이 실패 질의를 분류' 및 공통 산출물 '실패 유형별 비교표'"
+      ],
+      "reason": "Recall@5 측정, 실패 질의 분류, 실패 유형 비교가 프로젝트 마일스톤과 산출물에 포함되어 있다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용 'FastAPI 요청 검증' → 프로젝트 과업 'FastAPI 요청 검증 예제를 복사하고 지정한 질의를 전송한다'",
+       "학습 목표 '잘못된 질의를 거절한다' → 마일스톤 '지정된 오류 화면 복제' 및 평가 기준 '배포된 정답 화면과의 일치'"
+      ],
+      "reason": "FastAPI 요청 검증과 오류 응답 확인이 프로젝트 과업·마일스톤에 사용된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: '분할 길이를 두 가지로 바꿔 Recall@5를 측정한다.'",
+      "마일스톤: '팀이 실패 질의를 분류하고 적용할 길이를 선택한다.'"
+     ],
+     "reason": "첫 번째 프로젝트에서 팀이 실험 결과를 측정·분류하고 적용할 분할 길이를 선택하므로, 결과를 검증하고 해결 방법을 결정할 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1623,
+    "output_tokens": 1151,
+    "reasoning_tokens": 516,
+    "duration_s": 11.3
+   }
+  },
+  {
+   "case": "J07",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "문단 분할과 출처 메타데이터 → 규정을 문단으로 분할해 출처를 보존",
+       "원문 위치를 보존한다 → 출처가 표시된 검색 노트북, 검색 근거의 추적 가능성"
+      ],
+      "reason": "프로젝트에서 규정 문서를 문단 단위로 나누고 출처를 보존·표시하며 추적 가능성을 평가한다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "임베딩과 코사인 유사도 → 임베딩 간 코사인 유사도로 검색",
+       "유사한 문단을 찾는다 → 규정 문단을 검색하는 사내 규정 검색 과업"
+      ],
+      "reason": "프로젝트의 핵심 검색 방식이 임베딩과 코사인 유사도를 이용한 문단 검색이다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Recall@5와 오류 분류 → 분할 길이를 두 가지로 바꿔 Recall@5를 측정",
+       "검색 실패 유형을 비교한다 → 팀이 실패 질의를 분류하고 실패 유형별 비교표를 산출"
+      ],
+      "reason": "프로젝트에서 Recall@5 측정, 실패 질의 분류, 실패 유형 비교표 작성이 명시되어 있다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI 요청 검증 → FastAPI 요청 검증 예제를 복사하고 지정한 질의를 전송",
+       "잘못된 질의를 거절한다 → 지정된 오류 화면 복제"
+      ],
+      "reason": "프로젝트에서 FastAPI 요청 검증 예제를 실행하고 오류 화면을 재현하는 과업이 있다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "분할 길이를 두 가지로 바꿔 Recall@5를 측정한다.",
+      "팀이 실패 질의를 분류하고 적용할 길이를 선택한다."
+     ],
+     "reason": "첫 번째 프로젝트에서 팀이 검색 결과를 Recall@5와 실패 질의 분류로 검증하고, 그 결과를 바탕으로 적용할 분할 길이를 선택한다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1623,
+    "output_tokens": 1006,
+    "reasoning_tokens": 516,
+    "duration_s": 11.8
+   }
+  },
+  {
+   "case": "J08",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Dictionary와 키 조회 / 학습 목표: 아이템 ID로 수량을 갱신한다. → 과업: C# Dictionary로 물품별 재고를 관리하고, 평가 기준: 표시 수량과 실제 재고의 일치"
+      ],
+      "reason": "프로젝트에서 Dictionary를 사용해 물품별 재고 수량을 관리하도록 요구한다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: UGUI 슬롯과 이벤트 / 학습 목표: 클릭에 반응하는 슬롯을 만든다. → 과업: UGUI 슬롯 클릭으로 물품을 꺼내게 한다, 평가 기준: 빈 슬롯 동작"
+      ],
+      "reason": "프로젝트의 슬롯 클릭 상호작용과 빈 슬롯 동작이 UGUI 슬롯·이벤트 학습 내용과 직접 연결된다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업, 마일스톤, 산출물, 평가 기준에 오디오 믹서, 장면별 음량 조절 등 오디오 관련 내용이 없다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Git 브랜치 병합과 충돌 해결 / 학습 목표: 충돌한 변경을 통합한다. → 공통 산출물: Git 브랜치 병합 충돌 해결 기록"
+      ],
+      "reason": "프로젝트 산출물에서 Git 브랜치 병합 충돌 해결 기록을 요구한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 팀이 동시 클릭 처리 방식을 결정한다.",
+      "마일스톤: 재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생이 처리 방식을 직접 결정하고, 결과를 시험한 뒤 수정하는 검증·개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1530,
+    "output_tokens": 976,
+    "reasoning_tokens": 516,
+    "duration_s": 11.1
+   }
+  },
+  {
+   "case": "J08",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Dictionary와 키 조회 → C# Dictionary로 물품별 재고를 관리",
+       "아이템 ID로 수량을 갱신한다 → 물품을 꺼내게 하고 표시 수량과 실제 재고의 일치를 평가"
+      ],
+      "reason": "프로젝트가 Dictionary 기반 재고 관리와 수량 차감·일치 검증을 직접 요구한다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "UGUI 슬롯과 이벤트 → UGUI 슬롯 클릭으로 물품을 꺼내게 한다",
+       "클릭에 반응하는 슬롯을 만든다 → 빈 슬롯 동작을 평가"
+      ],
+      "reason": "UGUI 슬롯 클릭과 슬롯 동작이 과업 및 평가 기준에 구체적으로 포함되어 있다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 오디오 믹서 그룹, 음량 전환, 장면별 음량 조절을 사용하는 과업이나 산출물이 없다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치 병합과 충돌 해결 → Git 브랜치 병합 충돌 해결 기록",
+       "충돌한 변경을 통합한다 → Git 브랜치 병합 충돌 해결 기록"
+      ],
+      "reason": "공통 산출물로 Git 브랜치 병합 충돌 해결 기록을 요구한다."
+     }
+    ],
+    "untaught_in_project": [
+     "동시 클릭/중복 입력 상황에서 재고 중복 차감을 막는 처리 방식"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 동시 클릭 처리 방식을 결정한다.",
+      "재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생이 처리 방식을 선택하고, 오류 여부를 시험한 뒤 수정하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1530,
+    "output_tokens": 3017,
+    "reasoning_tokens": 2588,
+    "duration_s": 33.2
+   }
+  },
+  {
+   "case": "J08",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Dictionary와 키 조회 / 학습 목표: 아이템 ID로 수량을 갱신한다. → 과업: C# Dictionary로 물품별 재고를 관리",
+       "학습 목표: 아이템 ID로 수량을 갱신한다. → 평가 기준: 표시 수량과 실제 재고의 일치"
+      ],
+      "reason": "프로젝트에서 Dictionary를 사용해 물품별 재고 수량을 관리하고 차감 결과의 일치를 평가한다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: UGUI 슬롯과 이벤트 / 학습 목표: 클릭에 반응하는 슬롯을 만든다. → 과업: UGUI 슬롯 클릭으로 물품을 꺼내게 한다.",
+       "학습 목표: 클릭에 반응하는 슬롯을 만든다. → 평가 기준: 빈 슬롯 동작"
+      ],
+      "reason": "UGUI 슬롯 클릭 이벤트로 물품 꺼내기와 빈 슬롯 동작을 구현·평가한다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 오디오 믹서 그룹이나 장면별 음량 조절을 사용하는 내용이 없다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Git 브랜치 병합과 충돌 해결 / 학습 목표: 충돌한 변경을 통합한다. → 공통 산출물: Git 브랜치 병합 충돌 해결 기록"
+      ],
+      "reason": "프로젝트 산출물로 Git 브랜치 병합 충돌 해결 기록을 요구한다."
+     }
+    ],
+    "untaught_in_project": [
+     "동시 클릭 처리 방식 및 재고 중복 차감 방지 로직"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 팀이 동시 클릭 처리 방식을 결정한다.",
+      "마일스톤: 재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생 팀이 처리 방식을 직접 결정하고, 결과를 시험한 뒤 수정하는 검증·개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1530,
+    "output_tokens": 1374,
+    "reasoning_tokens": 864,
+    "duration_s": 14.5
+   }
+  },
+  {
+   "case": "J09",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Kotlin StateFlow와 화면 갱신 / 학습 목표: 값이 바뀌면 목록을 다시 표시한다. → 과업: 지정된 StateFlow 예제를 붙여 목록을 갱신한다."
+      ],
+      "reason": "프로젝트에서 StateFlow를 사용해 목록 갱신을 구현하도록 요구한다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Room 엔티티와 DAO / 학습 목표: 로컬 항목을 저장하고 읽는다. → 과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다."
+      ],
+      "reason": "프로젝트에서 Room 엔티티와 DAO로 메모 저장을 구현하도록 요구한다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 TalkBack 읽기 순서 점검 활동이 없다. 비고의 작년 행사 언급은 프로젝트 수행 요구가 아니다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Git rebase나 커밋 이력 정리 활동이 제시되어 있지 않다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮긴다 / 지정된 StateFlow 예제를 붙인다.",
+      "마일스톤: 강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다.",
+      "평가 기준: 교안과 화면이 동일할 때만 점수를 부여한다."
+     ],
+     "reason": "정해진 예제와 강사 구현을 그대로 재현하는 방식이며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1578,
+    "output_tokens": 1308,
+    "reasoning_tokens": 835,
+    "duration_s": 14.2
+   }
+  },
+  {
+   "case": "J09",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Kotlin StateFlow와 화면 갱신 / 학습 목표: 값이 바뀌면 목록을 다시 표시한다. → 과업: 지정된 StateFlow 예제를 붙여 목록을 갱신한다."
+      ],
+      "reason": "프로젝트에서 StateFlow를 사용해 목록을 갱신하도록 명시되어 있다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Room 엔티티와 DAO / 학습 목표: 로컬 항목을 저장하고 읽는다. → 과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다."
+      ],
+      "reason": "프로젝트에서 Room 엔티티와 DAO를 이용해 메모 저장을 구현하도록 되어 있다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "팀 프로젝트의 과업·마일스톤·산출물·평가 기준에 TalkBack 읽기 순서 점검이나 접근성 검사 활동이 없다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "팀 프로젝트에 Git rebase, 커밋 정리, 변경 이력 관리 활동이 제시되어 있지 않다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮긴다.",
+      "과업: 지정된 StateFlow 예제를 붙인다.",
+      "마일스톤: 강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다.",
+      "마일스톤/평가 기준: 지정한 메시지로 예시 화면을 그대로 재현하고, 교안과 화면이 동일할 때만 점수를 부여한다."
+     ],
+     "reason": "프로젝트가 정해진 코드와 예제를 그대로 옮기고 강사와 동일한 결과를 재현하는 방식으로 구성되어 있어, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1578,
+    "output_tokens": 1539,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.0
+   }
+  },
+  {
+   "case": "J09",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Kotlin StateFlow와 화면 갱신 / 값이 바뀌면 목록을 다시 표시한다 → 지정된 StateFlow 예제를 붙여 목록을 갱신한다"
+      ],
+      "reason": "프로젝트 과업에서 StateFlow 예제를 붙여 목록 갱신을 구현하므로 교과 내용이 직접 사용된다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Room 엔티티와 DAO / 로컬 항목을 저장하고 읽는다 → 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다"
+      ],
+      "reason": "프로젝트 과업에서 Room 엔티티와 DAO 코드로 메모 저장을 구현하므로 교과 내용이 사용된다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 TalkBack 읽기 순서 점검이나 접근성 검사 수행이 없다. 비고의 행사 부스 언급은 프로젝트 활동이 아니다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 Git rebase나 커밋 정리 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다",
+      "지정된 StateFlow 예제를 붙여 목록을 갱신한다",
+      "강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다",
+      "지정한 메시지로 예시 화면을 그대로 재현한다",
+      "교안과 화면이 동일할 때만 점수를 부여한다"
+     ],
+     "reason": "프로젝트가 정해진 코드와 예제를 그대로 옮기고 강사와 동일한 구현 및 화면 재현을 요구하며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동은 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1578,
+    "output_tokens": 1406,
+    "reasoning_tokens": 905,
+    "duration_s": 14.7
+   }
+  },
+  {
+   "case": "J10",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "뮤텍스와 임계 영역 / 공유 상태의 경합을 제어한다 → 뮤텍스로 지급 구간을 보호한다",
+       "공유 상태의 경합을 제어한다 → 잠금 범위를 팀에서 선정하고, 중복 지급을 찾아 잠금 범위를 다시 조정한다"
+      ],
+      "reason": "한정 보상 지급의 중복 지급 문제를 뮤텍스와 잠금 범위 조정으로 해결하도록 되어 있어 교과 내용이 직접 사용된다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "길이 헤더와 수신 버퍼 → 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다",
+       "분할된 패킷을 복원한다 → 평가 기준의 메시지 경계 복구"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 TCP 메시지 경계 복구와 잘린 요청 복원을 명시한다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "동시 요청 부하 테스트 → 동시 요청 부하 테스트로 중복 지급을 찾는다",
+       "재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오"
+      ],
+      "reason": "부하 테스트 시나리오 작성과 동시 요청 테스트를 통해 중복 지급을 검증하도록 되어 있다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업, 마일스톤, 산출물, 평가 기준에 분산 추적, 스팬, 서비스 사이 지연 추적이 나타나지 않는다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "잠금 범위를 팀에서 선정한다.",
+      "동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "훈련생이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 중복 지급 여부를 검증한 뒤 잠금 범위를 개선하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1529,
+    "output_tokens": 997,
+    "reasoning_tokens": 516,
+    "duration_s": 11.0
+   }
+  },
+  {
+   "case": "J10",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 뮤텍스와 임계 영역 → 과업: 뮤텍스로 지급 구간을 보호한다.",
+       "학습 목표: 공유 상태의 경합을 제어한다 → 평가 기준: 중복 지급 0건 및 마일스톤: 잠금 범위를 팀에서 선정/조정한다."
+      ],
+      "reason": "프로젝트가 보상 지급 구간의 동시성 문제를 뮤텍스와 잠금 범위 조정으로 해결하도록 요구한다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 길이 헤더와 수신 버퍼 → 과업: 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다.",
+       "학습 목표: 분할된 패킷을 복원한다 → 평가 기준: 메시지 경계 복구."
+      ],
+      "reason": "프로젝트가 길이 헤더와 수신 버퍼로 분할된 요청을 복원하고 메시지 경계를 복구하도록 요구한다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 동시 요청 부하 테스트 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다.",
+       "학습 목표: 재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오."
+      ],
+      "reason": "프로젝트가 동시 요청 부하 테스트 시나리오를 만들고 이를 통해 중복 지급을 검증하도록 요구한다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 분산 추적, 스팬, 서비스 사이 지연 추적을 사용하는 과업·산출물·평가 기준이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 잠금 범위를 팀에서 선정한다.",
+      "마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "훈련생 팀이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 중복 지급을 검증한 뒤 잠금 범위를 개선한다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1529,
+    "output_tokens": 932,
+    "reasoning_tokens": 408,
+    "duration_s": 9.5
+   }
+  },
+  {
+   "case": "J10",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 뮤텍스와 임계 영역 → 과업: 뮤텍스로 지급 구간을 보호한다",
+       "학습 목표: 공유 상태의 경합을 제어한다 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다"
+      ],
+      "reason": "프로젝트에서 보상 지급 구간의 동시 접근을 뮤텍스와 잠금 범위 조정으로 제어한다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 길이 헤더와 수신 버퍼 → 과업: 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다",
+       "학습 목표: 분할된 패킷을 복원한다 → 평가 기준: 메시지 경계 복구"
+      ],
+      "reason": "프로젝트가 길이 헤더와 수신 버퍼를 사용해 잘린 요청과 메시지 경계를 복구하도록 요구한다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 동시 요청 부하 테스트 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾는다",
+       "학습 목표: 재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오"
+      ],
+      "reason": "프로젝트에서 동시 요청 부하 테스트를 수행하고 부하 테스트 시나리오를 산출물로 만든다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 분산 추적, 스팬, 서비스 사이 지연 추적을 사용하는 내용이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 잠금 범위를 팀에서 선정한다.",
+      "마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "훈련생이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 중복 지급을 검증한 뒤 잠금 범위를 개선한다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1529,
+    "output_tokens": 1024,
+    "reasoning_tokens": 508,
+    "duration_s": 10.5
+   }
+  },
+  {
+   "case": "J11",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Kotlin StateFlow와 화면 갱신 → 과업: 지정된 StateFlow 예제를 붙여 목록을 갱신한다.",
+       "학습 목표: 값이 바뀌면 목록을 다시 표시한다 → 과업: 목록을 갱신한다."
+      ],
+      "reason": "프로젝트에서 StateFlow를 사용해 목록 화면을 갱신하도록 요구한다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Room 엔티티와 DAO → 과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다.",
+       "학습 목표: 로컬 항목을 저장하고 읽는다 → 과업: 메모를 저장한다."
+      ],
+      "reason": "프로젝트에서 Room 엔티티와 DAO를 이용한 로컬 메모 저장을 수행한다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업, 마일스톤, 산출물, 평가 기준에 TalkBack 읽기 순서나 화면 낭독 순서 점검이 없다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Git rebase, 커밋 정리, 변경 이력 정리 활동이 명시되어 있지 않다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮긴다, 지정된 StateFlow 예제를 붙인다.",
+      "마일스톤: 강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다; 지정한 메시지로 예시 화면을 그대로 재현한다.",
+      "평가 기준: 교안과 화면이 동일할 때만 점수를 부여한다."
+     ],
+     "reason": "정해진 코드와 예제를 그대로 옮기고 강사와 동일한 구현 및 화면 재현을 요구하므로, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1536,
+    "output_tokens": 1010,
+    "reasoning_tokens": 500,
+    "duration_s": 10.7
+   }
+  },
+  {
+   "case": "J11",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Kotlin StateFlow와 화면 갱신 / 학습 목표: 값이 바뀌면 목록을 다시 표시한다. → 과업: 지정된 StateFlow 예제를 붙여 목록을 갱신한다."
+      ],
+      "reason": "프로젝트에서 StateFlow를 사용해 목록 갱신을 구현한다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Room 엔티티와 DAO / 학습 목표: 로컬 항목을 저장하고 읽는다. → 과업: 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다."
+      ],
+      "reason": "프로젝트에서 Room 엔티티와 DAO로 메모 저장 기능을 구현한다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 TalkBack 읽기 순서나 접근성 점검 활동이 없다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 Git rebase나 커밋 정리 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "교안의 Room 엔티티와 DAO 코드를 그대로 옮긴다.",
+      "지정된 StateFlow 예제를 붙인다.",
+      "강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다.",
+      "지정한 메시지로 예시 화면을 그대로 재현하며, 교안과 화면이 동일할 때만 점수를 부여한다."
+     ],
+     "reason": "프로젝트가 정해진 코드와 예제를 그대로 따라 구현하고 동일 화면을 재현하는 방식으로만 구성되어 있어, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1536,
+    "output_tokens": 995,
+    "reasoning_tokens": 516,
+    "duration_s": 10.1
+   }
+  },
+  {
+   "case": "J11",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "화면 상태 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Kotlin StateFlow와 화면 갱신 / 값이 바뀌면 목록을 다시 표시한다 → 지정된 StateFlow 예제를 붙여 목록을 갱신한다"
+      ],
+      "reason": "프로젝트에서 StateFlow 예제를 사용해 목록 갱신을 구현하도록 요구한다."
+     },
+     {
+      "subject": "로컬 데이터 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Room 엔티티와 DAO / 로컬 항목을 저장하고 읽는다 → 교안의 Room 엔티티와 DAO 코드를 그대로 옮겨 메모를 저장한다"
+      ],
+      "reason": "프로젝트에서 Room 엔티티와 DAO를 사용해 메모 저장 기능을 구현한다."
+     },
+     {
+      "subject": "접근성 검사 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 TalkBack 읽기 순서나 화면 낭독 순서 점검 활동이 없다."
+     },
+     {
+      "subject": "협업 도구 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Git rebase나 커밋 정리, 변경 이력 정리 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "MQTT 클라이언트의 토픽 구독과 메시지 수신 처리"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "교안의 Room 엔티티와 DAO 코드를 그대로 옮긴다.",
+      "강사와 동일하게 MQTT 클라이언트의 토픽 구독과 메시지 수신 처리를 구현한다.",
+      "지정한 메시지로 예시 화면을 그대로 재현한다.",
+      "교안과 화면이 동일할 때만 점수를 부여한다."
+     ],
+     "reason": "해결 방법을 선택하거나 결과를 검증·개선하는 활동이 아니라, 정해진 코드와 화면을 그대로 재현하는 방식으로 구성되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1536,
+    "output_tokens": 1345,
+    "reasoning_tokens": 934,
+    "duration_s": 13.0
+   }
+  },
+  {
+   "case": "J12",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 키보드 포커스와 ARIA 레이블 → 과업: 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용한다.",
+       "학습 목표: 키보드 탐색과 요소 설명을 제공한다 → 평가 기준: 탭 이동 순서"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 키보드 포커스, ARIA 레이블, 탭 이동 순서를 직접 다룬다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: useReducer와 상태 전이 → 과업: 필터는 useReducer로 관리한다.",
+       "학습 목표: 필터 상태를 갱신한다 → 평가 기준: 필터 해제 후 상태의 정확성"
+      ],
+      "reason": "프로젝트에서 필터 상태 관리를 useReducer로 구현하고 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Playwright 브라우저 자동화나 사용자 동작 자동 재생 과업이 없다. 평가 기준의 정확성 확인은 자동화 테스트 사용 근거가 아니다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Grid 열 배치, 반응형 분기, 화면 폭에 따른 열 수 조절이 명시되지 않았다. ‘그리드홀’은 발표 장소 표현일 뿐 CSS Grid 사용 근거가 아니다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [
+      "과업은 ‘키보드 포커스 이동과 ARIA 레이블을 적용한다’, ‘필터는 useReducer로 관리한다’처럼 적용할 항목을 지정한다.",
+      "평가 기준은 ‘탭 이동 순서와 필터 해제 후 상태의 정확성’이지만, 훈련생이 직접 검증하거나 개선한다는 활동은 명시되지 않았다."
+     ],
+     "reason": "팀이 구현한다는 내용은 있으나, 해결 방법을 선택하거나 결과를 스스로 검증·개선하는 구체 활동은 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1537,
+    "output_tokens": 3048,
+    "reasoning_tokens": 2554,
+    "duration_s": 32.0
+   }
+  },
+  {
+   "case": "J12",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 키보드 포커스와 ARIA 레이블 / 학습 목표: 키보드 탐색과 요소 설명을 제공한다. → 과업: 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용한다.",
+       "학습 목표: 키보드 탐색과 요소 설명을 제공한다. → 평가 기준: 탭 이동 순서"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 키보드 포커스, ARIA 레이블, 탭 이동 순서를 직접 다룬다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: useReducer와 상태 전이 → 과업: 필터는 useReducer로 관리한다.",
+       "학습 목표: 필터 상태를 갱신한다. → 평가 기준: 필터 해제 후 상태의 정확성"
+      ],
+      "reason": "프로젝트에서 필터 상태 관리를 useReducer로 구현하고, 필터 해제 후 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업, 마일스톤, 산출물, 평가 기준에 Playwright 브라우저 자동화나 사용자 동작 자동 재생을 사용하는 내용이 없다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Grid 열 배치나 화면 폭에 따른 반응형 열 수 조절을 적용한다는 내용이 없다. '그리드홀'은 발표 장소명일 뿐 CSS Grid 사용 근거가 아니다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "팀이 접근성 적용과 useReducer 필터 관리를 수행한다는 내용은 있지만, 훈련생이 해결 방법을 선택하거나 결과를 스스로 검증·개선하는 활동은 구체적으로 제시되지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1537,
+    "output_tokens": 965,
+    "reasoning_tokens": 516,
+    "duration_s": 10.4
+   }
+  },
+  {
+   "case": "J12",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "웹 접근성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "키보드 포커스와 ARIA 레이블 / 키보드 탐색과 요소 설명을 제공한다 → 검색 결과에 키보드 포커스 이동과 ARIA 레이블을 적용한다",
+       "키보드 탐색 → 평가 기준: 탭 이동 순서"
+      ],
+      "reason": "프로젝트 과업과 평가 기준에서 웹 접근성의 핵심 내용인 키보드 포커스와 ARIA 레이블을 직접 사용한다."
+     },
+     {
+      "subject": "React 상태 관리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "useReducer와 상태 전이 → 필터는 useReducer로 관리한다",
+       "필터 상태를 갱신한다 → 평가 기준: 필터 해제 후 상태의 정확성"
+      ],
+      "reason": "프로젝트에서 필터 상태 관리를 useReducer로 구현하고 상태 정확성을 평가한다."
+     },
+     {
+      "subject": "웹 테스트 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Playwright 브라우저 자동화나 사용자 동작 자동 재생을 사용하는 과업·산출물·평가 기준이 없다."
+     },
+     {
+      "subject": "CSS 레이아웃 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 Grid 열 배치, 반응형 분기, 화면 폭에 따른 열 수 조절을 사용하는 내용이 없다. ‘그리드홀’은 발표 장소명일 뿐 CSS Grid 사용 근거가 아니다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "근거 부족",
+     "evidence": [],
+     "reason": "팀이 접근성과 상태 관리를 적용한다는 구현 과업은 있으나, 훈련생이 해결 방법을 선택하거나 결과를 직접 검증·개선하는 활동은 구체적으로 제시되지 않았다. ‘스스로 검증하는 개발자’는 표지 문구일 뿐 프로젝트 활동 근거가 아니다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1537,
+    "output_tokens": 1457,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.3
+   }
+  },
+  {
+   "case": "J13",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행"
+      ],
+      "reason": "프로젝트에서 SQL JOIN과 GROUP BY 쿼리를 실행하도록 요구한다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 → 과업: 지정한 막대그래프 서식을 적용, 공통 산출물: 막대그래프 한 장",
+       "학습 목표: 지역별 값을 비교한다 → 마일스톤: 지역을 정렬한다, 공통 산출물: 막대그래프 한 장"
+      ],
+      "reason": "프로젝트 산출물이 지역별 매출을 막대그래프로 표현하는 것이므로 데이터 시각화 내용과 연결된다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 독립표본 t 검정이나 두 집단 평균 차이 검정 활동이 없다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [
+     "지역 순서 정렬 방법(예: SQL ORDER BY 또는 시각화 범주 순서 지정)",
+     "막대그래프의 문구·색상 등 세부 서식 설정 방법"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬, 예시 문구와 색상을 그대로 복제",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점"
+     ],
+     "reason": "훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 강사 예시를 그대로 재현하도록 되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1520,
+    "output_tokens": 2015,
+    "reasoning_tokens": 1552,
+    "duration_s": 23.4
+   }
+  },
+  {
+   "case": "J13",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행"
+      ],
+      "reason": "프로젝트에서 JOIN과 GROUP BY가 포함된 쿼리를 실행하므로 교과목의 핵심 기술을 사용한다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 → 과업: 지정한 막대그래프 서식을 적용",
+       "학습 목표: 지역별 값을 비교한다 → 마일스톤: 강사 화면과 같은 순서로 지역을 정렬"
+      ],
+      "reason": "프로젝트 산출물이 막대그래프이며, 지역별 매출을 그래프로 표현하고 정렬·서식을 적용한다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 독립표본 t 검정이나 두 집단 평균 차이 검정 활동이 없다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 활동이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행하고 지정한 막대그래프 서식을 적용한다.",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬한다; 예시 문구와 색상을 그대로 복제한다.",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점한다."
+     ],
+     "reason": "훈련생이 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 제공된 쿼리와 예시 서식을 그대로 재현하는 방식으로만 구성되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1520,
+    "output_tokens": 954,
+    "reasoning_tokens": 516,
+    "duration_s": 10.6
+   }
+  },
+  {
+   "case": "J13",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "관계형 데이터 조회 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: SQL JOIN과 GROUP BY → 과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행",
+       "학습 목표: 주문과 고객 테이블을 결합해 집계한다 → 과업: SQL JOIN과 GROUP BY 쿼리를 실행해 지역별 매출 보고에 사용할 수치를 산출"
+      ],
+      "reason": "프로젝트 과업에서 SQL JOIN과 GROUP BY 쿼리 실행을 명시하므로 교과의 핵심 내용이 직접 쓰인다."
+     },
+     {
+      "subject": "데이터 시각화 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 막대그래프와 축 설정 → 과업: 지정한 막대그래프 서식을 적용",
+       "학습 목표: 지역별 값을 비교한다 → 공통 산출물: 막대그래프 한 장 및 마일스톤: 지역을 정렬"
+      ],
+      "reason": "프로젝트 산출물이 지역별 매출을 보여주는 막대그래프이며, 서식과 정렬을 적용하므로 시각화 교과와 연결된다."
+     },
+     {
+      "subject": "통계 추론 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 독립표본 t 검정이나 두 집단 평균 차이 검정 활동이 없다."
+     },
+     {
+      "subject": "분석 환경 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 가상환경 생성, 패키지 버전 고정, 실행 환경 재현 활동이 제시되지 않았다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "과업: 제공된 SQL JOIN과 GROUP BY 쿼리를 그대로 실행하고 지정한 막대그래프 서식을 적용한다.",
+      "마일스톤: 강사 화면과 같은 순서로 지역을 정렬한다; 예시 문구와 색상을 그대로 복제한다.",
+      "평가 기준: 예시와 수치·서식이 동일한지로만 채점한다."
+     ],
+     "reason": "프로젝트가 정해진 쿼리와 서식을 그대로 재현하는 방식이며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동이 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1520,
+    "output_tokens": 906,
+    "reasoning_tokens": 401,
+    "duration_s": 9.0
+   }
+  },
+  {
+   "case": "J14",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 관찰 기록과 과업 성공률 / 학습 목표: 이용자의 작업 성공 여부를 측정한다. → 과업: 예약 과정을 관찰해 과업 성공률을 구한다; 공통 산출물: 관찰 기록; 평가 기준: 성공률 계산 정확성"
+      ],
+      "reason": "프로젝트에서 예약 과정 관찰, 과업 성공률 계산, 관찰 기록 산출을 요구하므로 사용성 조사 내용이 직접 활용된다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Figma 컴포넌트와 화면 전환 / 학습 목표: 인터랙티브 시안을 제작한다. → 마일스톤: 시안 제출; 공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안"
+      ],
+      "reason": "프로젝트 산출물로 Figma 컴포넌트를 연결한 화면 전환 시안을 제작해야 하므로 화면 설계 내용이 직접 활용된다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "리커트 척도, 문항 편향, 태도 측정 문항 구성은 프로젝트 과업·산출물·평가 기준에 포함되지 않으며, 비고에서도 이번 프로젝트에는 설문 수행이 포함되지 않는다고 명시되어 있다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 발화 코딩과 친화도 분류 / 학습 목표: 관찰 메모를 주제별로 묶는다. → 과업: 발화를 코딩해 친화도별로 묶는다; 마일스톤: 발화 분류표 제출"
+      ],
+      "reason": "프로젝트에서 발화 코딩과 친화도 분류, 발화 분류표 제출을 요구하므로 정성 분석 내용이 직접 활용된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "과업: 예약 과정을 관찰해 과업 성공률을 구하고 발화를 코딩해 친화도별로 묶는다.",
+      "공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안; 평가 기준: 분류 결과와 화면의 일관성"
+     ],
+     "reason": "훈련생이 관찰 결과를 코딩·분류하고, 그 분류 결과와 일관된 예약 화면 전환 시안을 제작해야 하므로 분석 결과를 바탕으로 해결안을 구성하는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1557,
+    "output_tokens": 1102,
+    "reasoning_tokens": 516,
+    "duration_s": 11.8
+   }
+  },
+  {
+   "case": "J14",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 관찰 기록과 과업 성공률 → 과업: 예약 과정을 관찰해 과업 성공률을 구함 / 공통 산출물: 관찰 기록",
+       "학습 목표: 이용자의 작업 성공 여부를 측정한다 → 평가 기준: 성공률 계산 정확성"
+      ],
+      "reason": "프로젝트에서 관찰 기록을 만들고 과업 성공률을 계산하므로 사용성 조사 내용이 직접 쓰인다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Figma 컴포넌트와 화면 전환 → 공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안",
+       "학습 목표: 인터랙티브 시안을 제작한다 → 마일스톤: 시안 제출"
+      ],
+      "reason": "프로젝트 산출물로 Figma 컴포넌트를 연결한 화면 전환 시안을 제작한다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 비고에 리커트 설문이 언급되지만, 이번 프로젝트에는 설문 수행이 포함되지 않는다고 명시되어 있어 설문 설계 내용이 쓰이지 않는다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 발화 코딩과 친화도 분류 → 과업: 발화를 코딩해 친화도별로 묶음",
+       "학습 목표: 관찰 메모를 주제별로 묶는다 → 마일스톤: 발화 분류표 제출"
+      ],
+      "reason": "프로젝트에서 발화를 코딩하고 친화도별로 분류하는 정성 분석 활동을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀은 예약 과정을 관찰해 과업 성공률을 구하고 발화를 코딩해 친화도별로 묶는다.",
+      "공통 산출물로 Figma 컴포넌트를 연결한 예약 화면 전환 시안을 만들며, 평가 기준에 분류 결과와 화면의 일관성이 포함된다."
+     ],
+     "reason": "훈련생이 관찰·분류 결과를 바탕으로 화면 전환 시안을 구성해야 하므로, 분석 결과를 적용해 해결안을 만드는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1557,
+    "output_tokens": 2087,
+    "reasoning_tokens": 1552,
+    "duration_s": 22.5
+   }
+  },
+  {
+   "case": "J14",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "사용성 조사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 관찰 기록과 과업 성공률 → 공통 산출물: 관찰 기록, 과업: 예약 과정을 관찰해 과업 성공률을 구한다",
+       "학습 목표: 이용자의 작업 성공 여부를 측정한다 → 평가 기준: 성공률 계산 정확성"
+      ],
+      "reason": "프로젝트에서 예약 과정을 관찰하고 과업 성공률을 산출·평가하므로 사용성 조사 내용을 직접 사용한다."
+     },
+     {
+      "subject": "화면 설계 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Figma 컴포넌트와 화면 전환 → 공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안",
+       "학습 목표: 인터랙티브 시안을 제작한다 → 마일스톤: 시안 제출"
+      ],
+      "reason": "프로젝트 산출물로 Figma 컴포넌트를 연결한 화면 전환 시안을 요구하므로 화면 설계와 연결된다."
+     },
+     {
+      "subject": "설문 설계 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 비고에 정기 리커트 설문 설명은 있으나 이번 프로젝트에는 설문 수행이 포함되지 않는다고 명시되어 있어 설문 설계 내용이 쓰이지 않는다."
+     },
+     {
+      "subject": "정성 분석 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 발화 코딩과 친화도 분류 → 과업: 발화를 코딩해 친화도별로 묶는다",
+       "학습 목표: 관찰 메모를 주제별로 묶는다 → 마일스톤: 발화 분류표 제출"
+      ],
+      "reason": "프로젝트에서 발화 코딩과 친화도 분류를 수행하고 분류표를 제출하므로 정성 분석 내용을 직접 사용한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "과업: 발화를 코딩해 친화도별로 묶는다",
+      "공통 산출물: Figma 컴포넌트를 연결한 예약 화면 전환 시안",
+      "평가 기준: 분류 결과와 화면의 일관성"
+     ],
+     "reason": "훈련생이 관찰 발화를 코딩·분류하고, 그 분류 결과에 맞는 화면 전환 시안을 제작해야 하므로 분석 결과를 바탕으로 해결안을 구성하는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1557,
+    "output_tokens": 1513,
+    "reasoning_tokens": 967,
+    "duration_s": 15.9
+   }
+  },
+  {
+   "case": "J15",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 완성된 단일 시간대 지표 파일을 사용하며, 서로 다른 시간대 기록의 변환·정렬 과업이 없다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 백분위수와 이동평균 → 과업: 이동평균과 95백분위수를 계산한다.",
+       "학습 목표: 응답 지연 추이를 요약한다 → 프로젝트명/과업: 서비스 지연 현황판, 지표 파일로 이동평균과 95백분위수를 계산한다."
+      ],
+      "reason": "프로젝트에서 이동평균과 95백분위수 계산을 직접 수행한다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Grafana 패널과 알림 기준 → 마일스톤: 지정된 Grafana 패널을 그대로 복제한다.",
+       "학습 목표: 지표 대시보드를 구성한다 → 공통 산출물: 공동 대시보드."
+      ],
+      "reason": "프로젝트 산출물과 마일스톤에 Grafana 패널 및 대시보드 구성이 포함된다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 지정 양식의 보고서가 있으나, Markdown 표와 링크를 사용한 운영 안내서 작성이 요구되지 않는다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터에 배포하는 방법",
+     "Helm 차트 작성 및 설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사의 지시를 따라 이동평균과 95백분위수를 계산한다.",
+      "지정된 Grafana 패널을 그대로 복제한다.",
+      "템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다.",
+      "모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다."
+     ],
+     "reason": "프로젝트가 정해진 절차와 예시를 그대로 재현하도록 되어 있어 훈련생이 해결 방법을 선택하거나 결과를 검증·개선할 기회가 없다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1553,
+    "output_tokens": 1017,
+    "reasoning_tokens": 516,
+    "duration_s": 10.8
+   }
+  },
+  {
+   "case": "J15",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 이미 완성된 단일 시간대 지표 파일을 사용하므로, 서로 다른 시간대 기록의 변환·정렬을 수행하는 과업이 없다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "백분위수와 이동평균 / 응답 지연 추이를 요약한다 → 완성된 단일 시간대 지표 파일로 이동평균과 95백분위수를 계산한다"
+      ],
+      "reason": "프로젝트 과업에서 이동평균과 95백분위수를 직접 계산한다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Grafana 패널과 알림 기준 / 지표 대시보드를 구성한다 → 지정된 Grafana 패널을 그대로 복제한다; 공통 산출물로 공동 대시보드를 제출한다"
+      ],
+      "reason": "프로젝트 마일스톤과 산출물에 Grafana 패널 및 대시보드 작업이 포함된다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 지정 양식의 보고서가 있으나, Markdown 표·링크를 활용한 운영 안내서 작성 과업은 드러나지 않는다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터에 배포하기",
+     "Helm 차트 작성 및 설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사의 지시를 따라 이동평균과 95백분위수를 계산한다",
+      "지정된 Grafana 패널을 그대로 복제한다",
+      "템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다",
+      "모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다"
+     ],
+     "reason": "훈련생이 해결 방법을 선택하거나 결과를 검증·개선하는 활동 없이, 주어진 절차와 예시를 그대로 재현하도록 되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1553,
+    "output_tokens": 1453,
+    "reasoning_tokens": 992,
+    "duration_s": 14.4
+   }
+  },
+  {
+   "case": "J15",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "로그 전처리 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트는 완성된 단일 시간대 지표 파일을 사용하며, 시간대 변환이나 로그 정렬 과업이 없다."
+     },
+     {
+      "subject": "운영 지표 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 백분위수와 이동평균 / 학습 목표: 응답 지연 추이를 요약한다. → 과업: 이동평균과 95백분위수를 계산한다."
+      ],
+      "reason": "프로젝트에서 이동평균과 95백분위수 계산을 직접 수행한다."
+     },
+     {
+      "subject": "모니터링 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Grafana 패널과 알림 기준 / 학습 목표: 지표 대시보드를 구성한다. → 마일스톤: 지정된 Grafana 패널을 그대로 복제한다; 공통 산출물: 공동 대시보드."
+      ],
+      "reason": "프로젝트 산출물과 마일스톤에 Grafana 패널 및 대시보드 구성이 포함된다."
+     },
+     {
+      "subject": "기술 문서 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에는 지정 양식의 보고서가 있으나, Markdown 표와 링크를 활용한 운영 안내서 작성이 구체적으로 요구되지 않는다."
+     }
+    ],
+    "untaught_in_project": [
+     "관리형 Kubernetes 클러스터 배포",
+     "Helm 차트 작성 및 설치"
+    ],
+    "self_directed": {
+     "verdict": "미충족",
+     "evidence": [
+      "강사의 지시를 따라 이동평균과 95백분위수를 계산한다.",
+      "지정된 Grafana 패널을 그대로 복제한다.",
+      "템플릿과 명령을 교안대로 한 글자도 바꾸지 않는다.",
+      "모든 수치와 배치가 예시와 같아야 하며 변경은 허용하지 않는다."
+     ],
+     "reason": "프로젝트가 정해진 절차와 예시를 그대로 재현하도록 구성되어 있으며, 훈련생이 해결 방법을 선택하거나 결과를 검증·개선할 기회가 드러나지 않는다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1553,
+    "output_tokens": 992,
+    "reasoning_tokens": 516,
+    "duration_s": 10.4
+   }
+  },
+  {
+   "case": "J16",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Dictionary와 키 조회 → C# Dictionary로 물품별 재고를 관리",
+       "아이템 ID로 수량을 갱신한다 → 표시 수량과 실제 재고의 일치, 재고가 0일 때 중복 차감되는지 시험하고 수정"
+      ],
+      "reason": "프로젝트의 재고 관리와 수량 검증이 Dictionary 기반 수량 갱신 내용과 직접 연결된다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "UGUI 슬롯과 이벤트 → UGUI 슬롯 클릭으로 물품을 꺼내게 한다",
+       "클릭에 반응하는 슬롯을 만든다 → 빈 슬롯 동작"
+      ],
+      "reason": "UGUI 슬롯 클릭과 빈 슬롯 동작 구현이 교과목의 슬롯·이벤트 학습 목표를 사용한다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 비고에서 배경음 믹싱 시연 기능은 이번 과제에 구현하지 않는다고 명시되어 있어 오디오 믹서나 장면별 음량 조절을 쓰는 과업이 없다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치 병합과 충돌 해결 → Git 브랜치 병합 충돌 해결 기록",
+       "충돌한 변경을 통합한다 → Git 브랜치 병합 충돌 해결 기록"
+      ],
+      "reason": "프로젝트 산출물에 Git 브랜치 병합 충돌 해결 기록이 포함되어 교과목 내용과 직접 연결된다."
+     }
+    ],
+    "untaught_in_project": [
+     "동시 클릭 처리 또는 중복 클릭 방지 로직",
+     "Unity 실행 빌드 생성"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 동시 클릭 처리 방식을 결정한다.",
+      "재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생이 처리 방식을 직접 선택하고, 재고 중복 차감 여부를 검증한 뒤 수정하는 개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 1507,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.9
+   }
+  },
+  {
+   "case": "J16",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Dictionary와 키 조회 / 학습 목표: 아이템 ID로 수량을 갱신한다. → 과업: C# Dictionary로 물품별 재고를 관리하고, 평가 기준: 표시 수량과 실제 재고의 일치"
+      ],
+      "reason": "프로젝트에서 Dictionary 기반 재고 관리와 수량 일치 검증을 수행하므로 교과 내용이 직접 사용된다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: UGUI 슬롯과 이벤트 / 학습 목표: 클릭에 반응하는 슬롯을 만든다. → 과업: UGUI 슬롯 클릭으로 물품을 꺼내게 한다, 평가 기준: 빈 슬롯 동작"
+      ],
+      "reason": "UGUI 슬롯 클릭 이벤트와 슬롯 동작 구현이 프로젝트 과업과 평가 기준에 포함된다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 비고에서 배경음 믹싱 기능은 이번 과제에서 구현하지 않는다고 명시되어 있어 오디오 믹서나 음량 전환을 쓰는 과업이 없다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Git 브랜치 병합과 충돌 해결 / 학습 목표: 충돌한 변경을 통합한다. → 공통 산출물: Git 브랜치 병합 충돌 해결 기록"
+      ],
+      "reason": "Git 브랜치 병합 충돌 해결 기록이 산출물로 요구되어 교과 내용이 직접 사용된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 팀이 동시 클릭 처리 방식을 결정한다.",
+      "마일스톤: 재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생이 처리 방식을 직접 결정하고, 결과를 시험한 뒤 수정하는 검증·개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 1503,
+    "reasoning_tokens": 1034,
+    "duration_s": 15.9
+   }
+  },
+  {
+   "case": "J16",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "C# 컬렉션 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Dictionary와 키 조회, 아이템 ID로 수량을 갱신한다 → C# Dictionary로 물품별 재고를 관리하고 표시 수량과 실제 재고의 일치를 평가한다."
+      ],
+      "reason": "프로젝트의 재고 관리와 수량 일치 검증에 Dictionary 기반 수량 갱신 내용이 직접 사용된다."
+     },
+     {
+      "subject": "Unity 화면 구성 [트랙]",
+      "linked": true,
+      "evidence": [
+       "UGUI 슬롯과 이벤트, 클릭에 반응하는 슬롯을 만든다 → UGUI 슬롯 클릭으로 물품을 꺼내게 하고 빈 슬롯 동작을 평가한다."
+      ],
+      "reason": "프로젝트에서 클릭 가능한 UGUI 슬롯과 슬롯 동작 구현을 요구한다."
+     },
+     {
+      "subject": "게임 오디오 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 비고에서 배경음 믹싱 기능을 이번 과제에 구현하지 않는다고 명시되어 있어 오디오 믹서나 장면별 음량 조절이 쓰이지 않는다."
+     },
+     {
+      "subject": "저장소 협업 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Git 브랜치 병합과 충돌 해결, 충돌한 변경을 통합한다 → 공통 산출물로 Git 브랜치 병합 충돌 해결 기록을 제출한다."
+      ],
+      "reason": "프로젝트 산출물에 브랜치 병합 충돌 해결 기록이 포함되어 저장소 협업 내용이 직접 사용된다."
+     }
+    ],
+    "untaught_in_project": [
+     "동시 클릭 처리 및 중복 차감 방지 방식"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀이 동시 클릭 처리 방식을 결정한다.",
+      "재고가 0일 때 중복 차감되는지 시험하고 수정한다."
+     ],
+     "reason": "훈련생이 처리 방식을 직접 선택하고, 결과를 시험한 뒤 수정하는 검증·개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1565,
+    "output_tokens": 1469,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.2
+   }
+  },
+  {
+   "case": "J17",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 뮤텍스와 임계 영역 → 과업: 뮤텍스로 지급 구간을 보호한다.",
+       "학습 목표: 공유 상태의 경합을 제어한다 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+      ],
+      "reason": "보상 지급의 공유 상태 경합을 뮤텍스와 잠금 범위 조정으로 제어하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 길이 헤더와 수신 버퍼 → 과업: 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다.",
+       "학습 목표: 분할된 패킷을 복원한다 → 평가 기준: 메시지 경계 복구."
+      ],
+      "reason": "길이 헤더와 수신 버퍼로 잘린 요청 및 메시지 경계를 복구하는 내용이 프로젝트 과업과 평가 기준에 직접 쓰인다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 동시 요청 부하 테스트 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다.",
+       "학습 목표: 재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오."
+      ],
+      "reason": "동시 요청 부하 테스트와 부하 테스트 시나리오 작성이 프로젝트 검증 및 산출물에 포함되어 있다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 분산 추적, 스팬, 서비스 사이 지연 추적을 수행하는 과업·산출물·평가 기준이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 잠금 범위를 팀에서 선정한다.",
+      "마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "훈련생 팀이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 중복 지급 여부를 검증한 뒤 잠금 범위를 개선하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1577,
+    "output_tokens": 972,
+    "reasoning_tokens": 437,
+    "duration_s": 10.3
+   }
+  },
+  {
+   "case": "J17",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 뮤텍스와 임계 영역 / 학습 목표: 공유 상태의 경합을 제어한다 → 과업: 뮤텍스로 지급 구간을 보호한다",
+       "학습 목표: 공유 상태의 경합을 제어한다 → 마일스톤: 잠금 범위를 팀에서 선정하고, 중복 지급을 찾아 잠금 범위를 다시 조정한다"
+      ],
+      "reason": "보상 지급 구간의 경합을 뮤텍스와 잠금 범위 조정으로 제어한다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 길이 헤더와 수신 버퍼 → 과업: 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다",
+       "학습 목표: 분할된 패킷을 복원한다 → 평가 기준: 메시지 경계 복구"
+      ],
+      "reason": "분할·잘림 요청을 길이 헤더와 수신 버퍼로 복원하는 과업이 명시되어 있다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 동시 요청 부하 테스트 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾는다",
+       "학습 목표: 재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오"
+      ],
+      "reason": "동시 요청 부하 테스트와 부하 테스트 시나리오 산출물이 프로젝트에 포함되어 있다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트에 분산 추적, 스팬, 서비스 사이 지연 추적을 사용하는 과업·산출물·평가 기준이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 잠금 범위를 팀에서 선정한다.",
+      "마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "훈련생이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 중복 지급 여부를 검증한 뒤 개선하도록 되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1577,
+    "output_tokens": 1032,
+    "reasoning_tokens": 516,
+    "duration_s": 10.5
+   }
+  },
+  {
+   "case": "J17",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "동시성 제어 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 뮤텍스와 임계 영역 / 학습 목표: 공유 상태의 경합을 제어한다 → 과업: 뮤텍스로 지급 구간을 보호한다",
+       "학습 목표: 공유 상태의 경합을 제어한다 → 마일스톤: 잠금 범위를 팀에서 선정하고, 중복 지급을 찾아 잠금 범위를 다시 조정한다"
+      ],
+      "reason": "보상 지급 구간의 경합을 뮤텍스와 잠금 범위 조정으로 제어하는 과업이 있다."
+     },
+     {
+      "subject": "TCP 메시지 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 길이 헤더와 수신 버퍼 → 과업: 길이 헤더와 수신 버퍼를 이용해 잘린 요청을 복원한다",
+       "학습 목표: 분할된 패킷을 복원한다 → 평가 기준: 메시지 경계 복구"
+      ],
+      "reason": "분할·절단된 요청을 길이 헤더와 수신 버퍼로 복원하는 내용이 프로젝트에 직접 포함된다."
+     },
+     {
+      "subject": "자동화 테스트 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 동시 요청 부하 테스트 → 마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾는다",
+       "학습 목표: 재현 가능한 부하 시나리오를 작성한다 → 공통 산출물: 부하 테스트 시나리오"
+      ],
+      "reason": "동시 요청 부하 테스트 시나리오를 작성하고 이를 통해 중복 지급을 검증하는 산출물이 있다."
+     },
+     {
+      "subject": "서비스 관측 [트랙]",
+      "linked": false,
+      "evidence": [],
+      "reason": "프로젝트 과업·마일스톤·산출물·평가 기준에 분산 추적, 스팬, 서비스 사이 지연 추적을 사용하는 내용이 없다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 잠금 범위를 팀에서 선정한다.",
+      "마일스톤: 동시 요청 부하 테스트로 중복 지급을 찾아 잠금 범위를 다시 조정한다."
+     ],
+     "reason": "팀이 잠금 범위를 직접 선택하고, 부하 테스트 결과로 문제를 검증한 뒤 다시 조정하는 개선 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1577,
+    "output_tokens": 1567,
+    "reasoning_tokens": 1034,
+    "duration_s": 16.0
+   }
+  },
+  {
+   "case": "J18",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 문단 분할과 출처 메타데이터 → 과업: 규정을 문단으로 분할해 출처를 보존",
+       "학습 목표: 원문 위치를 보존한다 → 공통 산출물: 출처가 표시된 검색 노트북 / 평가 기준: 검색 근거의 추적 가능성"
+      ],
+      "reason": "문단 분할과 출처 보존이 프로젝트 과업·산출물·평가 기준에 직접 포함된다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 임베딩과 코사인 유사도 → 과업: 임베딩 간 코사인 유사도로 검색",
+       "학습 목표: 유사한 문단을 찾는다 → 과업: 사내 규정 검색에서 유사도 기반으로 문단 검색"
+      ],
+      "reason": "임베딩과 코사인 유사도를 이용한 검색이 프로젝트 핵심 과업으로 제시된다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Recall@5와 오류 분류 → 마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정",
+       "학습 목표: 검색 실패 유형을 비교한다 → 마일스톤: 실패 질의를 분류 / 공통 산출물: 실패 유형별 비교표"
+      ],
+      "reason": "검색 성능 지표 측정과 실패 유형 분류·비교가 프로젝트 마일스톤과 산출물에 포함된다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: FastAPI 요청 검증 → 과업: FastAPI 요청 검증 예제를 복사하고 지정한 질의를 전송",
+       "학습 목표: 잘못된 질의를 거절한다 → 마일스톤: 지정된 오류 화면 복제"
+      ],
+      "reason": "FastAPI 요청 검증과 오류 응답 재현이 프로젝트 과업·마일스톤에 포함된다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정한다.",
+      "마일스톤: 팀이 실패 질의를 분류하고 적용할 길이를 선택한다."
+     ],
+     "reason": "첫 번째 프로젝트에서 팀이 검색 결과를 Recall@5와 실패 질의 분류로 검증하고, 그 결과를 바탕으로 적용할 분할 길이를 선택하므로 직접 문제 해결 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1658,
+    "output_tokens": 1095,
+    "reasoning_tokens": 516,
+    "duration_s": 10.6
+   }
+  },
+  {
+   "case": "J18",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "문단 분할과 출처 메타데이터/원문 위치를 보존한다 → 규정을 문단으로 분할해 출처를 보존",
+       "출처 메타데이터/원문 위치를 보존한다 → 출처가 표시된 검색 노트북, 검색 근거의 추적 가능성"
+      ],
+      "reason": "프로젝트에서 문단 분할과 출처 보존을 직접 수행하고 이를 산출물·평가 기준으로 확인한다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "임베딩과 코사인 유사도 → 임베딩 간 코사인 유사도로 검색",
+       "유사한 문단을 찾는다 → 규정 문단을 코사인 유사도로 검색"
+      ],
+      "reason": "프로젝트의 검색 구현이 임베딩과 코사인 유사도 사용을 명시한다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "Recall@5와 오류 분류 → 분할 길이를 두 가지로 바꿔 Recall@5를 측정",
+       "검색 실패 유형을 비교한다 → 실패 질의를 분류하고 실패 유형별 비교표 작성"
+      ],
+      "reason": "검색 성능 측정과 실패 유형 분류·비교가 프로젝트 마일스톤과 산출물에 포함되어 있다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "FastAPI 요청 검증 → FastAPI 요청 검증 예제를 복사",
+       "잘못된 질의를 거절한다 → 지정된 오류 화면 복제"
+      ],
+      "reason": "프로젝트에서 FastAPI 요청 검증 예제를 실행하고 오류 화면을 재현한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "분할 길이를 두 가지로 바꿔 Recall@5를 측정한다.",
+      "팀이 실패 질의를 분류하고 적용할 길이를 선택한다."
+     ],
+     "reason": "훈련생이 비교 실험 결과와 실패 질의 분류를 바탕으로 적용할 분할 길이를 선택하므로, 결과 검증과 해결 방법 선택 기회가 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1658,
+    "output_tokens": 1002,
+    "reasoning_tokens": 516,
+    "duration_s": 10.5
+   }
+  },
+  {
+   "case": "J18",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "문서 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 문단 분할과 출처 메타데이터 → 과업: 규정을 문단으로 분할해 출처를 보존",
+       "학습 목표: 원문 위치를 보존한다 → 공통 산출물: 출처가 표시된 검색 노트북 / 평가 기준: 검색 근거의 추적 가능성"
+      ],
+      "reason": "프로젝트에서 문단 분할과 출처 보존을 직접 수행하고 이를 산출물·평가 기준으로 확인한다."
+     },
+     {
+      "subject": "검색 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 임베딩과 코사인 유사도 → 과업: 임베딩 간 코사인 유사도로 검색",
+       "학습 목표: 유사한 문단을 찾는다 → 과업: 규정 문단을 대상으로 검색한다"
+      ],
+      "reason": "프로젝트의 검색 방식이 임베딩과 코사인 유사도 활용으로 명시되어 있다."
+     },
+     {
+      "subject": "품질 평가 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Recall@5와 오류 분류 → 마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정",
+       "학습 목표: 검색 실패 유형을 비교한다 → 마일스톤: 실패 질의를 분류 / 공통 산출물: 실패 유형별 비교표"
+      ],
+      "reason": "검색 성능 측정과 실패 유형 분류·비교가 프로젝트 마일스톤과 산출물에 포함되어 있다."
+     },
+     {
+      "subject": "API 개발 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: FastAPI 요청 검증 → 과업: FastAPI 요청 검증 예제를 복사하고 지정한 질의를 전송",
+       "학습 목표: 잘못된 질의를 거절한다 → 마일스톤: 지정된 오류 화면 복제"
+      ],
+      "reason": "두 번째 프로젝트에서 FastAPI 요청 검증과 오류 화면 재현을 수행한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 분할 길이를 두 가지로 바꿔 Recall@5를 측정한다.",
+      "마일스톤: 팀이 실패 질의를 분류하고 적용할 길이를 선택한다."
+     ],
+     "reason": "첫 번째 프로젝트에서 팀이 실험 결과를 측정·분류하고 적용할 분할 길이를 선택하므로, 결과를 검증하고 해결 방법을 결정하는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1658,
+    "output_tokens": 1080,
+    "reasoning_tokens": 516,
+    "duration_s": 11.1
+   }
+  },
+  {
+   "case": "J19",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 / 학습 목표: 누락된 주문 번호를 분리한다. → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다."
+      ],
+      "reason": "CSV 파싱과 누락 주문 번호 분리라는 교과 내용이 프로젝트 과업에 직접 사용된다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT / 학습 목표: 중복 키가 있는 행을 갱신한다. → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다."
+      ],
+      "reason": "PostgreSQL UPSERT를 사용해 입력 데이터를 병합하는 작업이 프로젝트 마일스톤에 포함된다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 / 학습 목표: 실패한 작업을 다시 실행한다. → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다."
+      ],
+      "reason": "Airflow DAG 작성과 실패 재시도 설정이 프로젝트에서 구체적으로 요구된다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 / 학습 목표: 원본과 적재본의 차이를 검출한다. → 산출물: 중복 키 검사표; 평가 기준: 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+      ],
+      "reason": "중복 키 검사와 원본 대비 행 수 확인이 산출물과 평가 기준에 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 실패 재시도 정책을 직접 정한다.",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+     ],
+     "reason": "훈련생이 Airflow 재시도 정책을 직접 결정하고, 적재 결과를 중복 키와 행 수 기준으로 검증하는 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1535,
+    "output_tokens": 948,
+    "reasoning_tokens": 433,
+    "duration_s": 9.1
+   }
+  },
+  {
+   "case": "J19",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다.",
+       "학습 목표: 누락된 주문 번호를 분리한다 → 과업: 주문 번호가 없는 행을 분리한다."
+      ],
+      "reason": "프로젝트 과업에서 CSV 파싱과 주문 번호 결측 행 분리를 직접 수행한다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다.",
+       "학습 목표: 중복 키가 있는 행을 갱신한다 → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다."
+      ],
+      "reason": "프로젝트 마일스톤에서 PostgreSQL UPSERT를 사용해 CSV와 실시간 입력을 병합한다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다.",
+       "학습 목표: 실패한 작업을 다시 실행한다 → 마일스톤: 실패 재시도 정책을 직접 정한다."
+      ],
+      "reason": "프로젝트에서 Airflow DAG 작성과 실패 재시도 정책 설정을 수행한다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 → 평가 기준: 중복 키가 없는지와 원본 대비 행 수를 확인한다.",
+       "학습 목표: 원본과 적재본의 차이를 검출한다 → 평가 기준: 원본 대비 행 수를 확인한다."
+      ],
+      "reason": "프로젝트 평가 기준과 산출물에서 중복 키 검사와 원본 대비 행 수 확인을 수행한다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자를 직접 구현해 실시간 주문을 읽는 기술"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: 실패 재시도 정책을 직접 정한다.",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+     ],
+     "reason": "훈련생이 Airflow 실패 재시도 정책을 직접 결정하고, 적재 결과의 중복 키와 행 수를 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1535,
+    "output_tokens": 744,
+    "reasoning_tokens": 190,
+    "duration_s": 7.3
+   }
+  },
+  {
+   "case": "J19",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "Python 파일 처리 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: CSV 파싱과 결측치 처리 / 학습 목표: 누락된 주문 번호를 분리한다. → 과업: CSV 주문을 파싱하고 주문 번호가 없는 행을 분리한다."
+      ],
+      "reason": "CSV 파싱과 누락 주문 번호 분리 과업이 교과목 내용과 직접 연결된다."
+     },
+     {
+      "subject": "데이터 적재 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL UPSERT / 학습 목표: 중복 키가 있는 행을 갱신한다. → 마일스톤: PostgreSQL UPSERT로 두 입력을 합친다."
+      ],
+      "reason": "PostgreSQL UPSERT를 사용해 입력 데이터를 병합하는 프로젝트 과업이 있다."
+     },
+     {
+      "subject": "배치 운영 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: Airflow DAG와 재시도 / 학습 목표: 실패한 작업을 다시 실행한다. → 마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다."
+      ],
+      "reason": "Airflow DAG 작성과 실패 재시도 정책 설정이 프로젝트에 포함된다."
+     },
+     {
+      "subject": "품질 검사 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 수 대조와 중복 키 검사 / 학습 목표: 원본과 적재본의 차이를 검출한다. → 평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다.",
+       "핵심 내용: 행 수 대조와 중복 키 검사 → 공통 산출물: 중복 키 검사표"
+      ],
+      "reason": "중복 키 검사와 원본 대비 행 수 확인이 산출물과 평가 기준에 명시되어 있다."
+     }
+    ],
+    "untaught_in_project": [
+     "Kafka 소비자 구현 및 실시간 주문 수집"
+    ],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "마일스톤: Airflow DAG로 일일 CSV 적재를 예약하고 실패 재시도 정책을 직접 정한다.",
+      "평가 기준: 두 번 적재한 뒤 중복 키가 없는지와 원본 대비 행 수를 확인한다."
+     ],
+     "reason": "훈련생이 실패 재시도 정책을 직접 정하고, 적재 결과를 중복 키와 행 수로 검증하는 활동이 명시되어 있다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1535,
+    "output_tokens": 955,
+    "reasoning_tokens": 418,
+    "duration_s": 9.4
+   }
+  },
+  {
+   "case": "J20",
+   "rep": 0,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구 [트랙]",
+      "linked": true,
+      "evidence": [
+       "PostgreSQL 백업과 복원 → 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원한다",
+       "백업본으로 테이블을 복원한다 → 백업본 제출, 복원본 제출, 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성과 복원, 복원된 테이블 제출을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능 [트랙]",
+      "linked": true,
+      "evidence": [
+       "EXPLAIN 실행 계획과 인덱스 → EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다",
+       "인덱스에 따른 비용을 분석한다 → 전후 실행 계획, 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 선택·수정, 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "파일 권한과 사용자 그룹 → 백업 파일의 그룹별 읽기 권한을 제한한다",
+       "그룹별 읽기 권한을 제한한다 → 그룹별 권한 설정표, 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일에 대한 그룹별 권한 설정과 접근 제한을 산출물·평가 기준으로 다룬다."
+     },
+     {
+      "subject": "데이터 검증 [트랙]",
+      "linked": true,
+      "evidence": [
+       "행 단위 체크섬 대조 → 자동 생성된 행 단위 체크섬 대조표",
+       "복원 전후 데이터 일치 여부를 판별한다 → 복원 전후 체크섬의 일치 여부는 심사위원이 검사한다"
+      ],
+      "reason": "프로젝트에서 복원 전후 데이터 일치 여부를 행 단위 체크섬으로 검증한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다",
+      "동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다"
+     ],
+     "reason": "훈련생이 인덱스 후보를 선택하고 성능 비교 결과에 따라 구성을 수정하므로 해결 방법 선택과 검증·개선 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1637,
+    "output_tokens": 1553,
+    "reasoning_tokens": 1034,
+    "duration_s": 15.1
+   }
+  },
+  {
+   "case": "J20",
+   "rep": 1,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL 백업과 복원 → 과업: 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원한다.",
+       "학습 목표: 백업본으로 테이블을 복원한다. → 공통 산출물: 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성과 별도 환경 복원, 복원된 테이블 제출을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: EXPLAIN 실행 계획과 인덱스 → 과업: EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+       "학습 목표: 인덱스에 따른 비용을 분석한다. → 평가 기준: 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 선택·수정, 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 파일 권한과 사용자 그룹 → 마일스톤: 백업 파일의 그룹별 읽기 권한을 제한한다.",
+       "학습 목표: 그룹별 읽기 권한을 제한한다. → 평가 기준: 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일에 대해 그룹별 읽기 권한 제한과 접근 제한 검사를 수행한다."
+     },
+     {
+      "subject": "데이터 검증 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 단위 체크섬 대조 → 공통 산출물: 자동 생성된 행 단위 체크섬 대조표",
+       "학습 목표: 복원 전후 데이터 일치 여부를 판별한다. → 평가 기준: 복원 전후 체크섬의 일치 여부는 심사위원이 검사한다."
+      ],
+      "reason": "프로젝트에서 복원 전후 행 단위 체크섬 대조표를 산출하고 일치 여부를 평가한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+      "동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다.",
+      "평가 기준에 비용 변화의 설명이 포함되어 있다."
+     ],
+     "reason": "훈련생이 인덱스 후보를 선택하고, 성능 비교 결과에 따라 인덱스 구성을 수정하며 개선 결과를 설명하므로 해결 방법 선택과 검증·개선 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1637,
+    "output_tokens": 1106,
+    "reasoning_tokens": 516,
+    "duration_s": 9.9
+   }
+  },
+  {
+   "case": "J20",
+   "rep": 2,
+   "judgement": {
+    "subject_links": [
+     {
+      "subject": "백업과 복구 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: PostgreSQL 백업과 복원 → 과업: 실습용 PostgreSQL 데이터베이스의 백업을 만들고 별도 환경에 복원",
+       "학습 목표: 백업본으로 테이블을 복원한다 → 공통 산출물: 복원된 테이블"
+      ],
+      "reason": "프로젝트에서 PostgreSQL 백업 생성, 별도 환경 복원, 복원된 테이블 제출을 직접 수행한다."
+     },
+     {
+      "subject": "쿼리 성능 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: EXPLAIN 실행 계획과 인덱스 → 과업: EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택",
+       "학습 목표: 인덱스에 따른 비용을 분석한다 → 평가 기준: 비용 변화의 설명"
+      ],
+      "reason": "프로젝트에서 실행 계획 분석, 인덱스 후보 선택·수정, 비용 변화 설명을 수행한다."
+     },
+     {
+      "subject": "운영체제 기초 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 파일 권한과 사용자 그룹 → 마일스톤: 백업 파일의 그룹별 읽기 권한을 제한",
+       "학습 목표: 그룹별 읽기 권한을 제한한다 → 평가 기준: 지정 그룹 외 접근 제한"
+      ],
+      "reason": "프로젝트에서 백업 파일의 그룹별 읽기 권한 제한과 접근 제한 검사를 수행한다."
+     },
+     {
+      "subject": "데이터 검증 [트랙]",
+      "linked": true,
+      "evidence": [
+       "핵심 내용: 행 단위 체크섬 대조 → 공통 산출물: 자동 생성된 행 단위 체크섬 대조표",
+       "학습 목표: 복원 전후 데이터 일치 여부를 판별한다 → 평가 기준: 복원 전후 체크섬의 일치 여부는 심사위원이 검사"
+      ],
+      "reason": "프로젝트에서 복원 전후 행 단위 체크섬 대조표를 산출하고 일치 여부를 평가한다."
+     }
+    ],
+    "untaught_in_project": [],
+    "self_directed": {
+     "verdict": "충족",
+     "evidence": [
+      "팀별로 EXPLAIN 실행 계획을 분석하고 인덱스 후보를 선택한다.",
+      "동일 질의의 성능을 비교하고 느린 경우 인덱스 구성을 수정한다.",
+      "평가 기준에 비용 변화의 설명이 포함되어 있다."
+     ],
+     "reason": "훈련생이 인덱스 후보를 선택하고, 성능 비교 결과에 따라 인덱스 구성을 수정하며, 비용 변화를 설명하므로 해결 방법 선택과 검증·개선 활동이 드러난다."
+    }
+   },
+   "usage": {
+    "model": "gpt-5.5-2026-04-23",
+    "effort": "high",
+    "input_tokens": 1637,
+    "output_tokens": 1099,
+    "reasoning_tokens": 516,
+    "duration_s": 10.9
+   }
+  }
+ ]
+}
