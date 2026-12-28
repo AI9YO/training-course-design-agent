@@ -2,11 +2,13 @@
 
 POST /api/eval/judge: 이미 만든 버전 두 개(원본·변형)를 메타몰픽 judge에 여러 번 넣어 반복 안정성을 본다.
 결과는 작업(job)으로 돌고, GET /api/jobs/{jid}의 result에 judge 결과·코드 검사·안정성 요약이 들어 있다.
+POST /api/eval/model_selection: 생성 모델 비교 — 내용 judge(GPT)·과정 지표·메타몰픽 통과율을 모델별 수치로 (GET /api/jobs/{jid}).
 평가 프롬프트와 결과는 생성 에이전트 도구·자료에 들어가지 않는다 (평가 지표를 생성기에 노출하지 않는다).
 """
 
 from __future__ import annotations
 
+import os
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -25,7 +27,7 @@ def _enabled() -> None:
         raise HTTPException(404, "평가 API는 데모 서버에서만 켜져 있어요 (UCA_EVAL_API=1)")
 
 
-class JudgeBody(BaseModel):
+class MetaPair(BaseModel):
     project_id: str
     source_version: int
     followup_version: int
@@ -33,25 +35,15 @@ class JudgeBody(BaseModel):
     scenario: str | None = None                 # scenarios.json id (기대 관계·입력 변화·코드 검사를 여기서)
     relations: list[str] = Field(default_factory=list)            # scenario 없이 쓸 때 relations.json id
     changed: dict[str, list] = Field(default_factory=dict)       # 바꾼 입력 {필드: [원본, 변형]} — 주면 scenario의 입력 변화 대신 씀
+
+
+class JudgeBody(MetaPair):
     reps: int = Field(default=5, ge=1, le=10)
     tier: Literal["default", "complex"] = "complex"              # complex = Opus
 
 
-@router.get("/scenarios")
-def scenarios() -> list[dict]:
-    _enabled()
-    sc, _rel, _s, _r = mm.load()
-    out = []
-    for s in sc["scenarios"]:
-        changed, _fixed = mm.field_diff(mm.build_input(sc["base"], s["source"]), mm.build_input(sc["base"], s["followup"]))
-        out.append({"id": s["id"], "name": s["name"], "group": s["group"], "relations": s["relations"],
-                    "changed": changed, "code_checks": s["code_checks"]})
-    return out
-
-
-@router.post("/judge", status_code=202, dependencies=WORK)
-def start_judge(body: JudgeBody) -> dict:
-    _enabled()
+def _metamorphic_setup(body: MetaPair) -> dict:
+    """원본·변형 쌍 → judge 입력과 채점 재료. 잘못된 입력은 HTTPException."""
     sc, rel, system, request = mm.load()
     s = next((x for x in sc["scenarios"] if x["id"] == body.scenario), None) if body.scenario else None
     if body.scenario and s is None:
@@ -77,20 +69,55 @@ def start_judge(body: JudgeBody) -> dict:
     checks = [c for c in (s["code_checks"] if s else []) if not (c == "total_hours_exact" and src_in is None)]
     src_cur, fu_cur = src_v.curriculum.model_dump(mode="json"), fu_v.curriculum.model_dump(mode="json")
     label = f"{s['id']} {s['name']}" if s else "직접 지정"
-    user = mm.request_text(request, label, mm.relations_text(rel, relations), changed, fixed, src_cur, fu_cur)
-    project = deps.store.project(body.project_id)
+    return {"label": label, "relations": relations, "changed": changed, "checks": checks, "system": system,
+            "user": mm.request_text(request, label, mm.relations_text(rel, relations), changed, fixed, src_cur, fu_cur),
+            "src_in": src_in, "fu_in": fu_in, "src_cur": src_cur, "fu_cur": fu_cur,
+            "source": f"{body.project_id} v{body.source_version}", "followup": f"{fpid} v{body.followup_version}",
+            "followup_target": (fpid, body.followup_version), "mode": (deps.store.project(body.project_id) or {}).get("mode", "live")}
+
+
+def _metamorphic_runs(m: dict, reps: int, tier: str, progress, prefix: str = "", usage: list | None = None) -> list[dict]:
+    """메타몰픽 judge 반복. tier="gpt"면 OpenAI judge(키는 OPENAI_API_KEY 환경 변수), 아니면 Claude."""
+    from app.eval import openai_judge as oj
+    from app.llm import CallContext
+
+    provider = deps.workflow.provider_for(m["mode"]) if tier != "gpt" else None
+    pid = m["source"].rsplit(" v", 1)[0]
+    runs = []
+    for j in range(reps):
+        progress(f"{prefix}judge {j + 1}/{reps}")
+        if tier == "gpt":
+            jm, u = oj.judge(m["system"], m["user"], mm.Judgement)
+            if usage is not None:
+                usage.append(u)
+        else:
+            jm = mm.judge(provider, m["system"], m["user"], tier, CallContext(project=pid, step="eval:judge"))
+        runs.append({**mm.score_run(jm, m["checks"], m["src_in"], m["fu_in"], m["src_cur"], m["fu_cur"]),
+                     "judgement": jm.model_dump(mode="json")})
+    return runs
+
+
+@router.get("/scenarios")
+def scenarios() -> list[dict]:
+    _enabled()
+    sc, _rel, _s, _r = mm.load()
+    out = []
+    for s in sc["scenarios"]:
+        changed, _fixed = mm.field_diff(mm.build_input(sc["base"], s["source"]), mm.build_input(sc["base"], s["followup"]))
+        out.append({"id": s["id"], "name": s["name"], "group": s["group"], "relations": s["relations"],
+                    "changed": changed, "code_checks": s["code_checks"]})
+    return out
+
+
+@router.post("/judge", status_code=202, dependencies=WORK)
+def start_judge(body: JudgeBody) -> dict:
+    _enabled()
+    m = _metamorphic_setup(body)
 
     def fn(progress, _jid):
-        from app.llm import CallContext
-
-        provider = deps.workflow.provider_for(project["mode"])
-        runs = []
-        for j in range(body.reps):
-            progress(f"judge {j + 1}/{body.reps}")
-            jm = mm.judge(provider, system, user, body.tier, CallContext(project=body.project_id, step="eval:judge"))
-            runs.append({**mm.score_run(jm, checks, src_in, fu_in, src_cur, fu_cur), "judgement": jm.model_dump(mode="json")})
-        return {"scenario": label, "relations": relations, "changed": changed,
-                "source": f"{body.project_id} v{body.source_version}", "followup": f"{fpid} v{body.followup_version}",
+        runs = _metamorphic_runs(m, body.reps, body.tier, progress)
+        return {"scenario": m["label"], "relations": m["relations"], "changed": m["changed"],
+                "source": m["source"], "followup": m["followup"],
                 "pass_rule": f"judge 두 항목 모두 {mm.PASS_SCORE}점 이상 + 코드 검사 모두 통과",
                 "note_criteria": "SD ≤ 0.5, 최대-최소 ≤ 1, 통과 판정 일치율 ≥ 90%",
                 "stability": mm.stability(runs), "runs": runs}
@@ -240,3 +267,82 @@ def process_metrics(body: ProcessBody) -> dict:
     if missing:
         raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
     return {"by_model": pr.summarize(rows), "results": rows}
+
+
+# ── 모델 선정: 내용 judge + 과정 지표 + 메타몰픽 통과율을 한 번에 ─────────
+
+class ModelSelectionBody(BaseModel):
+    targets: list[Target] = Field(min_length=1, max_length=30)          # 내용 judge·과정 지표를 볼 생성들
+    metamorphic: list[MetaPair] = Field(default_factory=list, max_length=20)   # 메타몰픽 통과율을 볼 원본·변형 쌍
+    judge_reps: int = Field(default=1, ge=1, le=3)                       # 내용 judge 반복 (2 이상이면 직접 문제 해결은 다수결)
+    metamorphic_reps: int = Field(default=1, ge=1, le=5)                 # 메타몰픽 judge 반복 (쌍 통과 = 과반 통과)
+
+
+def _process_row(pid: str, no: int, v) -> dict:
+    from app.eval import process as pr
+
+    job = deps.store.job_for_version(pid, no)
+    calls = [c for c in deps.ledger.calls(pid) if job and c["run_id"] == job["id"]]
+    return {"project_id": pid, "version": no, "job_id": job["id"] if job else None, **pr.version_metrics(v, calls)}
+
+
+@router.post("/model_selection", status_code=202, dependencies=WORK)
+def start_model_selection(body: ModelSelectionBody) -> dict:
+    """생성 모델 비교용 평가 한 번에. 결과는 작업으로 돌고 GET /api/jobs/{jid}의 result에 모델별 수치가 들어 있다.
+    content: GPT judge (교과-프로젝트 연결률, 안 배운 기술, 직접 문제 해결 충족·미충족·근거 부족)
+    process: 생성 기록에서 코드로 (완료율, 도구 오류, 루프 없는 회복, 비용) — LLM 없음
+    metamorphic: 원본·변형 쌍의 GPT judge 통과율 (설계 의도 반영 포함)"""
+    from app.eval import model_selection as ms
+    from app.eval import openai_judge as oj
+    from app.eval import process as pr
+
+    _enabled()
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise HTTPException(503, "서버에 OPENAI_API_KEY 환경 변수가 없어요 (저장소 밖 파일에서 불러와 서버를 다시 켜 주세요)")
+    versions = [(t, deps.store.version(t.project_id, t.version)) for t in body.targets]
+    if missing := [f"{t.project_id} v{t.version}" for t, v in versions if v is None]:
+        raise HTTPException(404, f"버전을 찾지 못했어요: {', '.join(missing)}")
+    pairs = [_metamorphic_setup(p) for p in body.metamorphic]
+    _crit, system, request = ms.load()
+    prepared = []
+    for t, v in versions:
+        cur = v.curriculum.model_dump(mode="json")
+        conds = ((deps.store.project(t.project_id) or {}).get("data") or {}).get("conditions") or {}
+        prepared.append({"target": t, "cur": cur, "process": _process_row(t.project_id, t.version, v),
+                         "user": ms.request_text(request, cur, conds.get("target_job", ""))})
+    owners = [t.project_id for t, _v in versions] + [p.project_id for p in body.metamorphic]
+    owner = next((pid for pid in owners if deps.store.active_job(pid) is None), owners[0])
+
+    def fn(progress, _jid):
+        content, usage = [], []
+        for n, p in enumerate(prepared, 1):
+            t, runs = p["target"], []
+            for j in range(body.judge_reps):
+                progress(f"내용 judge 생성 {n}/{len(prepared)} · {j + 1}/{body.judge_reps}")
+                jm, u = oj.judge(system, p["user"], ms.ModelSelectionJudgement)
+                usage.append(u)
+                runs.append({**ms.link_summary(p["cur"], jm), "self_directed": jm.self_directed.verdict,
+                             "self_directed_evidence": jm.self_directed.evidence,
+                             "self_directed_reason": jm.self_directed.reason})
+            content.append({"version": f"{t.project_id} v{t.version}", "model": p["process"]["model"],
+                            **ms.generation_result(runs), "runs": runs})
+        meta = []
+        for n, m in enumerate(pairs, 1):
+            runs = _metamorphic_runs(m, body.metamorphic_reps, "gpt", progress, f"메타몰픽 쌍 {n}/{len(pairs)} · ", usage)
+            fpid, fno = m["followup_target"]
+            fv = deps.store.version(fpid, fno)
+            meta.append({"scenario": m["label"], "source": m["source"], "followup": m["followup"],
+                         "model": _process_row(fpid, fno, fv)["model"] if fv else None,
+                         "stability": mm.stability(runs), "runs": runs})
+        process = [p["process"] for p in prepared]
+        return {"judge": {"content": oj.model_name(), "metamorphic": oj.model_name()},
+                "by_model": {"content": ms.summarize(content), "process": pr.summarize(process),
+                             "metamorphic": mm.summarize(meta) if meta else {}},
+                "content": content, "process": process, "metamorphic": meta,
+                "judge_usage": {"calls": len(usage), "input_tokens": sum(u["input_tokens"] for u in usage),
+                                "output_tokens": sum(u["output_tokens"] for u in usage)}}
+
+    try:
+        return deps.workflow.start_job(owner, "eval_model_selection", fn)
+    except FlowError as e:
+        raise HTTPException(409, str(e)) from e

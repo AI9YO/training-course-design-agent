@@ -118,3 +118,48 @@ def link_summary(cur: dict, jm: ModelSelectionJudgement) -> dict:
             "link_rate": linked / len(judged) if judged else None,
             "unlinked": [r["subject"] for r in judged if not r["linked"]],
             "untaught_in_project": jm.untaught_in_project, "rows": rows}
+
+
+# ── 생성 하나·모델별 요약 (POST /api/eval/model_selection) ──────
+
+VERDICTS = ("충족", "미충족", "근거 부족")
+
+
+def _mean(xs: list) -> float | None:
+    xs = [x for x in xs if x is not None]
+    return round(sum(xs) / len(xs), 4) if xs else None
+
+
+def generation_result(runs: list[dict]) -> dict:
+    """judge를 여러 번 돌린 생성 하나 → 연결률 평균, 미연결 교과목(과반), 안 배운 기술, 직접 문제 해결(다수결)."""
+    n = len(runs)
+    votes = {v: sum(1 for r in runs if r["self_directed"] == v) for v in VERDICTS}
+    top = max(VERDICTS, key=lambda v: votes[v])
+    unlinked: dict[str, int] = {}
+    for r in runs:
+        for s in r["unlinked"]:
+            unlinked[s] = unlinked.get(s, 0) + 1
+    return {"link_rate": _mean([r["link_rate"] for r in runs]),
+            "unlinked": sorted(s for s, k in unlinked.items() if k * 2 > n),
+            "untaught_in_project": runs[-1]["untaught_in_project"] if runs else [],
+            "untaught_count": _mean([len(r["untaught_in_project"]) for r in runs]),
+            "self_directed": top if votes[top] else None, "self_directed_votes": votes,
+            "agreement": votes[top] / n if n else None}
+
+
+def summarize(rows: list[dict]) -> dict:
+    """여러 생성 → 모델별 내용 지표. self_directed는 충족·미충족·근거 부족 건수와 충족률."""
+    by: dict[str, list[dict]] = {}
+    for r in rows:
+        by.setdefault(r.get("model") or "(비용 기록 없음)", []).append(r)
+    out = {}
+    for model, rs in by.items():
+        n = len(rs)
+        counts = {v: sum(1 for r in rs if r["self_directed"] == v) for v in VERDICTS}
+        out[model] = {"generations": n,
+                      "link_rate_mean": _mean([r["link_rate"] for r in rs]),
+                      "all_linked_rate": round(sum(1 for r in rs if not r["unlinked"]) / n, 4),
+                      "untaught_count_mean": _mean([r["untaught_count"] for r in rs]),
+                      "self_directed": counts,
+                      "self_directed_rate": round(counts["충족"] / n, 4)}
+    return out

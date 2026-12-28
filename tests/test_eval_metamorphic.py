@@ -284,3 +284,50 @@ def test_regulation_api(client, monkeypatch):
     by = {x["rule_id"]: x for x in res["results"][0]["rules"]}
     assert by["H-17"]["verdict"] == "근거 부족" and by["H-21"]["verdict"] is None and by["H-13"]["group"] == "docs"
     assert "H-02" in res["not_applicable"]                                              # 기업 맞춤형 규정
+
+
+def test_model_selection_api_content_process_metamorphic(client, monkeypatch):
+    from app import config, deps
+    from app.core.models import Curriculum, Version
+    from app.eval import model_selection as ms
+    from app.eval import openai_judge as oj
+
+    monkeypatch.setattr(config, "EVAL_API", True)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    pid = client.post("/api/projects", json={"title": "모델 선정", "preset_id": "knewdeal"}).json()["id"]
+    cur = _cur()
+    for no in (1, 2):
+        deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur)))
+    body = {"targets": [{"project_id": pid, "version": 1}, {"project_id": pid, "version": 2}],
+            "metamorphic": [{"project_id": pid, "source_version": 1, "followup_version": 2, "relations": ["same_input"]}],
+            "judge_reps": 3}
+    assert client.post("/api/eval/model_selection", json=body).status_code == 503      # 키 없으면 바로 알려 준다
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+    subjects = [s["name"] for s in ms._subjects(cur) if s.get("track") != "capstone"]
+    verdicts = iter(["충족", "충족", "근거 부족", "미충족", "미충족", "미충족"])
+
+    def fake_oj(system, user, schema):
+        links = [ms.SubjectLink(subject=s, linked=i > 0, evidence=[], reason="") for i, s in enumerate(subjects)]
+        return ms.ModelSelectionJudgement(subject_links=links, untaught_in_project=["Kafka"],
+                                          self_directed=ms.SelfDirected(verdict=next(verdicts), reason="")), \
+            {"input_tokens": 10, "output_tokens": 5}
+
+    def fake_oj_all(system, user, schema):
+        return (_judgement(cur), {"input_tokens": 1, "output_tokens": 1}) if schema is mm.Judgement else fake_oj(system, user, schema)
+
+    monkeypatch.setattr(oj, "judge", fake_oj_all)                       # 내용·메타몰픽 judge 모두 GPT
+    r = client.post("/api/eval/model_selection", json=body)
+    assert r.status_code == 202, r.text
+    for _ in range(100):
+        j = client.get(f"/api/jobs/{r.json()['id']}").json()
+        if j["status"] in ("done", "failed"):
+            break
+        time.sleep(0.05)
+    assert j["status"] == "done", j
+    res = j["result"]
+    c = res["by_model"]["content"]["(비용 기록 없음)"]
+    assert c["generations"] == 2 and c["self_directed"] == {"충족": 1, "미충족": 1, "근거 부족": 0}
+    assert c["self_directed_rate"] == 0.5 and c["all_linked_rate"] == 0.0 and c["untaught_count_mean"] == 1
+    assert res["content"][0]["unlinked"] == [subjects[0]] and res["content"][0]["agreement"] == 2 / 3
+    assert res["by_model"]["process"]["(비용 기록 없음)"]["generations"] == 2
+    assert res["by_model"]["metamorphic"]["(비용 기록 없음)"]["pairs"] == 1 and res["judge_usage"]["calls"] == 7

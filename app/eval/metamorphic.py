@@ -283,3 +283,24 @@ def _judge_api(provider, system: str, user: str, tier: str, ctx, schema: type[Ba
         raise LLMError(f"judge 응답이 끝나지 않았어요 (stop_reason={r.stop_reason})")
     provider._record(ctx, usage, None)
     return r.parsed_output
+
+
+def summarize(rows: list[dict]) -> dict:
+    """여러 원본·변형 쌍 → 모델별 메타몰픽 통과율. 쌍 통과 = judge 반복의 과반이 통과."""
+    by: dict[str, list[dict]] = {}
+    for r in rows:
+        by.setdefault(r.get("model") or "(비용 기록 없음)", []).append(r)
+    out = {}
+    for model, rs in by.items():
+        st = [r["stability"] for r in rs]
+
+        def mean(k: str, st: list[dict] = st) -> float | None:
+            xs = [s[k] for s in st if s.get(k) is not None]
+            return round(statistics.mean(xs), 4) if xs else None
+
+        out[model] = {"pairs": len(rs),
+                      "pass_rate": round(sum(1 for s in st if (s["pass_rate"] or 0) > 0.5) / len(rs), 4),
+                      "run_pass_rate": mean("pass_rate"),
+                      "comp_mean": mean("comp_mean"), "goals_mean": mean("goals_mean"),
+                      "src_intent_mean": mean("src_intent_mean"), "fu_intent_mean": mean("fu_intent_mean")}
+    return out
