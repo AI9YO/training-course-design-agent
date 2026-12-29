@@ -237,8 +237,9 @@ def pair_agreement(cases: dict, rows: list[dict], by_case: dict) -> dict | None:
 
 # ── 실행 ─────────────────────────────────────────────────────
 
-def opus_judge():
-    """Claude Opus judge (서버의 judge=opus와 같은 모델·추론 강도 high). 로컬은 Claude Code 로그인, 키가 있으면 API.
+def claude_judge(tier: str = "complex"):
+    """Claude judge — complex=Opus(서버의 judge=opus와 같음), default=Sonnet, quick=Haiku. 추론 강도 high.
+    로컬은 Claude Code 로그인, 키가 있으면 API.
     비용 기록은 앱 DB를 더럽히지 않게 임시 파일에."""
     import tempfile
 
@@ -249,11 +250,11 @@ def opus_judge():
     provider = ClaudeCLIProvider(ledger=Ledger(str(Path(tempfile.gettempdir()) / "uca_judge_eval.db")), effort="high")
 
     def call(system: str, user: str, schema):
-        jm = mm.judge(provider, system, user, "complex", CallContext(project="judge-reliability", step="eval:model_selection"),
+        jm = mm.judge(provider, system, user, tier, CallContext(project="judge-reliability", step="eval:model_selection"),
                       schema=schema)
-        return jm, {"model": MODELS["complex"]}
+        return jm, {"model": MODELS[tier]}
 
-    return call, MODELS["complex"]
+    return call, MODELS[tier]
 
 
 def run(cases: dict[str, dict], reps: int, workers: int, call=None) -> list[dict]:
@@ -286,7 +287,8 @@ def main() -> None:
     ap.add_argument("--cases", default=str(SYN / "cases.json"), help="평가 데이터 (기본: 합성 데이터)")
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--score", default="", help="저장된 결과 파일을 다시 채점만")
-    ap.add_argument("--judge", choices=["gpt", "opus"], default="gpt", help="gpt = OpenAI(OPENAI_API_KEY), opus = Claude Opus")
+    ap.add_argument("--judge", choices=["gpt", "opus", "sonnet", "haiku"], default="gpt",
+                    help="gpt = OpenAI(OPENAI_API_KEY), opus·sonnet·haiku = Claude")
     a = ap.parse_args()
     cases_path = Path(a.cases)
     all_cases = {c["id"]: c for c in json.loads(cases_path.read_text(encoding="utf-8"))["cases"]}
@@ -296,7 +298,8 @@ def main() -> None:
         print(json.dumps({k: v for k, v in res.items() if k != "cases"}, ensure_ascii=False, indent=1))
         return
     cases = {k: v for k, v in all_cases.items() if not a.only or k in a.only.split(",")}
-    call, name = opus_judge() if a.judge == "opus" else (oj.judge, oj.model_name())
+    tiers = {"opus": "complex", "sonnet": "default", "haiku": "quick"}
+    call, name = claude_judge(tiers[a.judge]) if a.judge in tiers else (oj.judge, oj.model_name())
     runs = run(cases, a.reps, a.workers, call)
     res = score(cases, runs)
     out = cases_path.parent / "results" / f"{datetime.now():%Y%m%d_%H%M}_{name}.json"
