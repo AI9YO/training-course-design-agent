@@ -119,3 +119,7 @@ Opus 5.5, 추론 강도 high (서버 `judge=opus`와 같은 설정). 실행: `--
   우려가 있다. → Haiku·Sonnet 생성 비교의 judge는 후보가 아닌 Opus로 두고, 직접 문제 해결은 충족 여부만 해석한다.
 
 결과 원본: `heldout2/results/20261229_1025_claude-sonnet-5-5.json`, `heldout2/results/20261229_1029_claude-haiku-5-5.json`
+
+**결정 (2026-12-29, 사용자):** 모델 비교 judge는 Sonnet. 근거 부족은 정말 근거가 없는 경우이므로 미충족으로 밀면 안 되고,
+그 구분을 가장 잘한 judge가 Sonnet(57/60)이다. Sonnet이 생성 후보이기도 하므로 자기 선호 편향은 같은 생성을 Opus로도
+채점해 Haiku·Sonnet 차이가 같은 방향인지로 확인한다. (`POST /api/eval/model_selection`의 기본 `judge` = `sonnet`)

@@ -381,14 +381,14 @@ def test_model_selection_short_form_reads_intent_from_trace(client, monkeypatch)
     assert len(res["metamorphic"]) == 1 and "'제조 데이터 분석' → '물류 경로 최적화'" in users[-1]
 
 
-def test_model_selection_default_judge_is_opus(client, monkeypatch):
+def test_model_selection_default_judge_is_sonnet(client, monkeypatch):
     from app import config, deps
     from app.core.models import Curriculum, Version
     from app.eval import model_selection as ms
 
     monkeypatch.setattr(config, "EVAL_API", True)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)                   # opus는 OpenAI 키가 필요 없다
-    pid = client.post("/api/projects", json={"title": "opus judge", "preset_id": "knewdeal"}).json()["id"]
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)                   # Claude judge는 OpenAI 키가 필요 없다
+    pid = client.post("/api/projects", json={"title": "sonnet judge", "preset_id": "knewdeal"}).json()["id"]
     cur = _cur()
     for no in (1, 2):
         deps.store.save_version(Version(project_id=pid, no=no, curriculum=Curriculum.model_validate(cur)))
@@ -410,6 +410,6 @@ def test_model_selection_default_judge_is_opus(client, monkeypatch):
             break
         time.sleep(0.05)
     assert j["status"] == "done", j
-    assert tiers == [("complex", "ModelSelectionJudgement")] * 2 + [("complex", "Judgement")]
-    assert j["result"]["judge"]["content"].startswith("claude-opus")
+    assert tiers == [("default", "ModelSelectionJudgement")] * 2 + [("default", "Judgement")]
+    assert j["result"]["judge"]["content"].startswith("claude-sonnet")
     assert j["result"]["by_model"]["content"]["(비용 기록 없음)"]["self_directed"]["근거 부족"] == 2

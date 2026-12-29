@@ -288,7 +288,8 @@ class ModelSelectionBody(BaseModel):
     metamorphic: list[MetaPair] = Field(default_factory=list, max_length=20)   # 메타몰픽 통과율을 볼 원본·변형 쌍
     judge_reps: int = Field(default=1, ge=1, le=3)                       # 내용 judge 반복 (2 이상이면 직접 문제 해결은 다수결)
     metamorphic_reps: int = Field(default=1, ge=1, le=5)                 # 메타몰픽 judge 반복 (쌍 통과 = 과반 통과)
-    judge: Literal["opus", "gpt"] = "opus"      # 내용·메타몰픽 judge. gpt는 신뢰도 검증을 한 judge (OPENAI_API_KEY 필요)
+    # 내용·메타몰픽 judge. 기본 sonnet: 처음 보는 데이터 2탄에서 근거 부족을 가장 잘 구분 (57/60, RESULTS.md)
+    judge: Literal["sonnet", "opus", "gpt"] = "sonnet"   # gpt는 OPENAI_API_KEY 필요
 
 
 def intent_of(v) -> str | None:
@@ -342,7 +343,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
     content: judge (교과-프로젝트 연결률, 안 배운 기술, 직접 문제 해결 충족·미충족·근거 부족)
     process: 생성 기록에서 코드로 (완료율, 도구 오류, 루프 없는 회복, 비용) — LLM 없음
     metamorphic: 원본·변형 쌍의 judge 통과율 (설계 의도 반영 포함)
-    judge: opus(기본, Claude Opus) | gpt(gpt-5.5, 신뢰도 검증을 한 judge)"""
+    judge: sonnet(기본) | opus | gpt(gpt-5.5)"""
     from app.eval import model_selection as ms
     from app.eval import openai_judge as oj
     from app.eval import process as pr
@@ -365,6 +366,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
         prepared.append({"target": t, "cur": cur, "process": _process_row(t.project_id, t.version, v),
                          "user": ms.request_text(request, cur, conds.get("target_job", "")),
                          "mode": (deps.store.project(t.project_id) or {}).get("mode", "live")})
+    tier = {"sonnet": "default", "opus": "complex", "gpt": "gpt"}[body.judge]
     owners = [t.project_id for t, _v in versions] + [p.project_id for p in meta_pairs]
     owner = next((pid for pid in owners if deps.store.active_job(pid) is None), owners[0])
 
@@ -374,7 +376,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
         if body.judge == "gpt":
             return oj.judge(system, p["user"], ms.ModelSelectionJudgement)
         provider = deps.workflow.provider_for(p["mode"])
-        jm = mm.judge(provider, system, p["user"], "complex",
+        jm = mm.judge(provider, system, p["user"], tier,
                       CallContext(project=p["target"].project_id, step="eval:model_selection"), schema=ms.ModelSelectionJudgement)
         return jm, None
 
@@ -393,7 +395,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
                             **ms.generation_result(runs), "runs": runs})
         meta = []
         for n, m in enumerate(pairs, 1):
-            runs = _metamorphic_runs(m, body.metamorphic_reps, "gpt" if body.judge == "gpt" else "complex", progress,
+            runs = _metamorphic_runs(m, body.metamorphic_reps, tier, progress,
                                      f"메타몰픽 쌍 {n}/{len(pairs)} · ", usage)
             fpid, fno = m["followup_target"]
             fv = deps.store.version(fpid, fno)
@@ -403,7 +405,7 @@ def start_model_selection(body: ModelSelectionBody) -> dict:
         process = [p["process"] for p in prepared]
         from app.llm.base import MODELS
 
-        name = oj.model_name() if body.judge == "gpt" else MODELS["complex"]
+        name = oj.model_name() if body.judge == "gpt" else MODELS[tier]
         return {"judge": {"content": name, "metamorphic": name},
                 "by_model": {"content": ms.summarize(content), "process": pr.summarize(process),
                              "metamorphic": mm.summarize(meta) if meta else {}},
