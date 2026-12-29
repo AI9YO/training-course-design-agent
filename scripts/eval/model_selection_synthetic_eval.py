@@ -237,7 +237,27 @@ def pair_agreement(cases: dict, rows: list[dict], by_case: dict) -> dict | None:
 
 # ── 실행 ─────────────────────────────────────────────────────
 
-def run(cases: dict[str, dict], reps: int, workers: int) -> list[dict]:
+def opus_judge():
+    """Claude Opus judge (서버의 judge=opus와 같은 모델·추론 강도 high). 로컬은 Claude Code 로그인, 키가 있으면 API.
+    비용 기록은 앱 DB를 더럽히지 않게 임시 파일에."""
+    import tempfile
+
+    from app.eval import metamorphic as mm
+    from app.llm import CallContext, ClaudeCLIProvider, Ledger
+    from app.llm.base import MODELS
+
+    provider = ClaudeCLIProvider(ledger=Ledger(str(Path(tempfile.gettempdir()) / "uca_judge_eval.db")), effort="high")
+
+    def call(system: str, user: str, schema):
+        jm = mm.judge(provider, system, user, "complex", CallContext(project="judge-reliability", step="eval:model_selection"),
+                      schema=schema)
+        return jm, {"model": MODELS["complex"]}
+
+    return call, MODELS["complex"]
+
+
+def run(cases: dict[str, dict], reps: int, workers: int, call=None) -> list[dict]:
+    call = call or oj.judge
     _, system, request = ms.load()
     jobs = [(cid, k) for cid in cases for k in range(reps)]
     out = []
@@ -245,7 +265,7 @@ def run(cases: dict[str, dict], reps: int, workers: int) -> list[dict]:
     def one(cid: str, k: int) -> dict:
         c = cases[cid]
         try:
-            jm, usage = oj.judge(system, ms.request_text(request, c["curriculum"], c["target_job"]), ms.ModelSelectionJudgement)
+            jm, usage = call(system, ms.request_text(request, c["curriculum"], c["target_job"]), ms.ModelSelectionJudgement)
             return {"case": cid, "rep": k, "judgement": jm.model_dump(mode="json"), "usage": usage}
         except Exception as e:  # noqa: BLE001 — 한 건 실패는 기록하고 나머지를 계속한다
             return {"case": cid, "rep": k, "error": f"{type(e).__name__}: {e}"}
@@ -266,6 +286,7 @@ def main() -> None:
     ap.add_argument("--cases", default=str(SYN / "cases.json"), help="평가 데이터 (기본: 합성 데이터)")
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--score", default="", help="저장된 결과 파일을 다시 채점만")
+    ap.add_argument("--judge", choices=["gpt", "opus"], default="gpt", help="gpt = OpenAI(OPENAI_API_KEY), opus = Claude Opus")
     a = ap.parse_args()
     cases_path = Path(a.cases)
     all_cases = {c["id"]: c for c in json.loads(cases_path.read_text(encoding="utf-8"))["cases"]}
@@ -275,11 +296,12 @@ def main() -> None:
         print(json.dumps({k: v for k, v in res.items() if k != "cases"}, ensure_ascii=False, indent=1))
         return
     cases = {k: v for k, v in all_cases.items() if not a.only or k in a.only.split(",")}
-    runs = run(cases, a.reps, a.workers)
+    call, name = opus_judge() if a.judge == "opus" else (oj.judge, oj.model_name())
+    runs = run(cases, a.reps, a.workers, call)
     res = score(cases, runs)
-    out = cases_path.parent / "results" / f"{datetime.now():%Y%m%d_%H%M}_{oj.model_name()}.json"
+    out = cases_path.parent / "results" / f"{datetime.now():%Y%m%d_%H%M}_{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"judge": oj.model_name(), "reps": a.reps, "score": res, "runs": runs}, ensure_ascii=False, indent=1)
+    out.write_text(json.dumps({"judge": name, "reps": a.reps, "score": res, "runs": runs}, ensure_ascii=False, indent=1)
                    + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in res.items() if k != "cases"}, ensure_ascii=False, indent=1))
     print("→", out)
