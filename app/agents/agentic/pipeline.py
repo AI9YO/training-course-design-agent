@@ -19,7 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from app import config
-from app.agents.agentic.generator import GeneratorToolbox
+from app.agents.agentic.generator import GeneratorToolbox, generator_prompt
 from app.agents.agentic.learner import LearnerToolbox
 from app.agents.agentic.practitioner import PractitionerToolbox
 from app.agents.agentic.runtime import Policy, Recorder, open_session
@@ -167,7 +167,7 @@ class Pipeline:
         rec = self._recorder("생성 에이전트", self.tracer, "① 생성 에이전트")
         policy = self.policies.generator(gen) if self.policies.generator else None
         notes, rejections = [], []
-        async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=_prompt("generator_agent"),
+        async with open_session(self.provider, gen, rec, self.ctx("agent:generator"), system=generator_prompt(bool(gen.ncs)),
                                 tier="generator", max_turns=GEN_MAX_TURNS, policy=policy) as s:
             self.progress("① 생성 에이전트 작업 중")
             await s.send(self._kickoff(gen))

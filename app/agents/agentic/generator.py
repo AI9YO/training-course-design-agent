@@ -37,6 +37,17 @@ QUIZ_CHOICES = 4
 TREND_DECISIONS = ["반영", "일부 반영", "반영 안 함"]
 OUTSIDE_REASON_MIN = 10         # 반려 뒤 '반드시 고칠 교과'가 아닌 교과를 고칠 때 이유 최소 글자 수
 MAX_FINISH_OVERRIDE = 3          # finish가 이만큼 거부되면 unresolved에 이유를 적고 끝낼 수 있다
+NCS_TOOLS = ("get_ncs_units", "get_ncs_unit")
+_NCS_SPAN = re.compile(r"<ncs>(.*?)</ncs>", re.DOTALL)
+
+
+def generator_prompt(has_ncs: bool) -> str:
+    """생성 에이전트 프롬프트. NCS 기준표가 없으면(분야에 없음·UCA_NCS=0) <ncs>…</ncs> 안내를 통째로 뺀다."""
+    from app.agents.design import _prompt
+
+    return _NCS_SPAN.sub(r"\1" if has_ncs else "", _prompt("generator_agent"))
+
+
 CONTENT_FIELDS = {"name", "objectives", "topics", "concepts_taught"}
 EDITABLE = {"name", "track", "objectives", "topics", "assessment", "deliverable", "prerequisites", "concepts_taught",
             "instructor_type", "rationale"}
@@ -162,7 +173,7 @@ class GeneratorToolbox(Toolbox):
 
     # ── 도구 목록 ──
     def tools(self) -> list[Tool]:
-        return [
+        tools = [
             Tool("get_brief", "과정 조건, 설계 의도(최우선), 공고 요약, 수정 모드 여부를 본다. 작업을 시작할 때 먼저 쓴다.", fn=self.get_brief),
             Tool("get_rules", "확정된 규정과 코드가 계산한 목표치(총시간, 주당 시간, 편성 주수, 프로젝트 최소 시간)를 본다. 시간 배분 전에 쓴다.",
                  fn=self.get_rules),
@@ -280,6 +291,8 @@ class GeneratorToolbox(Toolbox):
                  {"summary": {"type": "string", "description": "과정 개요 2~3문장, 숫자 없이"},
                   "unresolved": {"type": "string"}}, ["summary"], self.finish),
         ]
+        # NCS 기준표가 없으면(분야에 없음·UCA_NCS=0) 도구도 보여 주지 않는다 — 없는 도구를 부르며 헤매지 않게
+        return tools if self.ncs else [t for t in tools if t.name not in NCS_TOOLS]
 
     # ── 자료 ──
     def get_brief(self) -> dict:

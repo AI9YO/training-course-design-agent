@@ -30,6 +30,8 @@ MAX_CONCURRENCY = int(os.environ.get("UCA_MAX_CONCURRENCY", "4"))
 AGENT_RUNTIME = os.environ.get("UCA_AGENT_RUNTIME", "api")
 if AGENT_RUNTIME not in ("api", "cli"):
     raise SystemExit(f"UCA_AGENT_RUNTIME은 api 또는 cli여야 해요: {AGENT_RUNTIME!r}")
+# NCS 기준표를 생성 에이전트에게 줄지 (기본 켬). 0이면 NCS 도구 2개와 프롬프트의 NCS 안내가 빠진다 — NCS 효과 비교용
+NCS = os.environ.get("UCA_NCS", "1") != "0"
 # api 방식 에이전트의 동시 실행 상한 (claude -p 프로세스 상한 MAX_CONCURRENCY와 따로)
 API_CONCURRENCY = int(os.environ.get("UCA_API_CONCURRENCY", "8"))
 # api 방식 일시 오류(429·529·5xx·네트워크) 재시도 횟수 — SDK의 max_retries

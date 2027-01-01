@@ -55,10 +55,9 @@ GEN_COST, JUDGE_COST = 1.0, 0.1          # 예상 비용(USD): 생성 1회, judg
 
 async def generate(provider, base_inp, d: dict, db: str, dry: bool) -> dict:
     from app.agents.agentic import policies as pol
-    from app.agents.agentic.generator import GeneratorToolbox
+    from app.agents.agentic.generator import GeneratorToolbox, generator_prompt
     from app.agents.agentic.pipeline import GEN_MAX_TURNS, Pipeline
     from app.agents.agentic.runtime import open_session
-    from app.agents.design import _prompt
     from app.core.models import Conditions
     from app.llm import CallContext
     from app.market.trend import market_trend
@@ -72,7 +71,7 @@ async def generate(provider, base_inp, d: dict, db: str, dry: bool) -> dict:
                            domain=inp.domain, articles=inp.articles, announcement=inp.announcement, parent=None,
                            feedback=[], locks=[], must_fix={}, market=inp.market, roster=())
     rec = pipe._recorder("생성 에이전트", pipe.tracer, "① 생성 에이전트")
-    async with open_session(provider, gen, rec, pipe.ctx("agent:generator"), system=_prompt("generator_agent"),
+    async with open_session(provider, gen, rec, pipe.ctx("agent:generator"), system=generator_prompt(bool(gen.ncs)),
                             tier="generator", max_turns=GEN_MAX_TURNS, policy=pol.generator_policy(gen) if dry else None) as s:
         await s.send(pipe._kickoff(gen))
     return {"finished": gen.finished, "stop_reason": s.stop_reason, "code_fail_count": gen.report().get("fail_count"),

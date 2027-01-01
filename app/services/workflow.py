@@ -628,7 +628,8 @@ class Workflow:
                               "feedback": list(feedback), "locks": locks},
                              {"project": pid, "job": jid, "origin": origin, "pipeline": pipeline,
                               "code_version": config.CODE_VERSION, "models": dict(MODELS),
-                              "non_major_ratio": c.non_major_ratio, "students": len(inp.roster)},
+                              "non_major_ratio": c.non_major_ratio, "students": len(inp.roster),
+                              "ncs_units": len(inp.ncs)},   # 0이면 NCS 없이 돈 생성 (UCA_NCS=0 또는 분야에 없음)
                              tags=[pipeline, origin])
         self.traces[jid] = tracer
         try:

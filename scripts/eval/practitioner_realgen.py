@@ -49,16 +49,15 @@ VARIANTS = {  # id: (설명, 과정 조건 변경)
 
 async def generate_once(pipe, inp) -> dict:
     """Pipeline.generate의 ① 생성 에이전트 첫 세션만 (검증·반려 없음)."""
-    from app.agents.agentic.generator import GeneratorToolbox
+    from app.agents.agentic.generator import GeneratorToolbox, generator_prompt
     from app.agents.agentic.pipeline import GEN_MAX_TURNS
     from app.agents.agentic.runtime import open_session
-    from app.agents.design import _prompt
 
     gen = GeneratorToolbox(inp.conditions, inp.rules, notice_summary=inp.notice_summary, criteria=inp.criteria,
                            domain=inp.domain, articles=inp.articles, announcement=inp.announcement, parent=None,
                            feedback=[], locks=[], must_fix={}, market=inp.market, roster=())
     rec = pipe._recorder("생성 에이전트", pipe.tracer, "① 생성 에이전트")
-    async with open_session(pipe.provider, gen, rec, pipe.ctx("agent:generator"), system=_prompt("generator_agent"),
+    async with open_session(pipe.provider, gen, rec, pipe.ctx("agent:generator"), system=generator_prompt(bool(gen.ncs)),
                             tier="generator", max_turns=GEN_MAX_TURNS, policy=None) as s:
         await s.send(pipe._kickoff(gen))
         rec.close({"finished": gen.finished, "stop_reason": s.stop_reason})

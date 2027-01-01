@@ -33,3 +33,25 @@ def test_generator_ncs_tools():
 def test_generator_without_ncs():
     gen = GeneratorToolbox(demo_conditions(), [])
     assert gen.get_ncs_units()["available"] is False and gen.get_ncs_unit(["x"])["available"] is False
+    assert not {"get_ncs_units", "get_ncs_unit"} & {t.name for t in gen.tools()}   # 기준표가 없으면 도구도 숨긴다
+
+
+def test_generator_prompt_ncs_span():
+    import subprocess
+
+    from app.agents.agentic.generator import generator_prompt
+
+    on, off = generator_prompt(True), generator_prompt(False)
+    assert "<ncs>" not in on and "</ncs>" not in on and "get_ncs_unit" in on
+    assert "ncs" not in off.lower()
+    # NCS를 끄면 NCS를 넣기 전(6548120) 프롬프트와 글자까지 같아야 비교가 공정하다
+    before = subprocess.run(["git", "show", "6548120:prompts/generator_agent.md"], check=False, capture_output=True, text=True)
+    if before.returncode == 0:
+        assert off == before.stdout
+
+
+def test_ncs_switch_off(monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "NCS", False)
+    assert ncs_units("ai_engineer") == []

@@ -24,8 +24,10 @@ def _all_units() -> tuple[dict, ...]:
 
 def ncs_units(domain_id: str | None) -> list[dict]:
     """그 분야에 해당하는 능력단위 전체. 생성 에이전트에 넘기는 칸만 남긴다 (notes·source는 사람이 원문 대조용)."""
+    from app import config
+
     sub = DOMAIN_NCS.get(domain_id or "")
-    if not sub:
+    if not sub or not config.NCS:                  # UCA_NCS=0이면 NCS 없이 (비교용)
         return []
     keep = ("code", "name", "classification", "goal", "key_terms", "elements")
     return [{k: u[k] for k in keep} for u in _all_units() if u["classification"].get("소분류") == sub]
