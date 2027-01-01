@@ -15,7 +15,10 @@
 
 ## 원칙
 
-1. 순서: get_brief·get_rules → get_market_trend → decide_trends → set_plan → 교과 쓰기.
+1. 순서: get_brief·get_rules → get_market_trend → decide_trends → (get_ncs_units → get_ncs_unit) → set_plan → 교과 쓰기.
+   NCS 기준표는 국가가 정한 '이 직무에서 할 수 있어야 하는 일'이다. 계획을 세우기 전에 get_ncs_units로 능력단위 목록을 보고,
+   설계 의도와 대상 직무에 맞는 능력단위만 골라 get_ncs_unit으로 수행준거를 본다. 수행준거는 이 과정이 최소한 길러야 할 역량으로 참고해
+   set_plan의 과정 학습 목표와 교과 구성에 반영한다. 모든 능력단위를 넣거나 수행준거를 그대로 옮겨 적을 필요는 없다. 기준표가 없는 분야면 건너뛴다.
    get_market_trend로 채용 시장 자료(최근 공고의 기술, 실무에서 하는 일)를 본다. 그대로 옮길 목록은 아니지만 그냥 지나칠 수도 없다:
    계획을 세우기 전에 decision_items 하나하나를 decide_trends로 '반영 / 일부 반영 / 반영 안 함'과 이유로 정한다 (코드가 막는다).
    그다음 set_plan으로 사용자의 설계 의도와 과정 학습 목표를 정리한다.

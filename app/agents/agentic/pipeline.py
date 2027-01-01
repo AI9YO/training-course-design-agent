@@ -73,6 +73,7 @@ class AgentInputs:
     imported: bool = False              # 가져온 편성표 검증 (생성 에이전트 전용 칸이 원래 없음)
     validator: bool = True              # 검증 에이전트 사용 (config.VALIDATOR_AGENT)
     market: dict | None = None          # 채용 시장 요약 (app/market/trend.py) — 생성 에이전트 참고용
+    ncs: list[dict] = field(default_factory=list)   # NCS 능력단위 기준표 (app/core/ncs.py) — 생성 에이전트가 계획 전에 보는 레퍼런스
 
     @property
     def student_priority(self) -> bool:
@@ -160,7 +161,7 @@ class Pipeline:
         i = self.inp
         gen = GeneratorToolbox(i.conditions, i.rules, notice_summary=i.notice_summary, criteria=i.criteria,
                                domain=i.domain, articles=i.articles, announcement=i.announcement, parent=i.parent,
-                               feedback=i.feedback, locks=i.locks, must_fix=i.must_fix, market=i.market,
+                               feedback=i.feedback, locks=i.locks, must_fix=i.must_fix, market=i.market, ncs=i.ncs,
                                # 현업 모드는 원래 파이프라인대로: 가장 약한 커버 대상(design_for) 브리프를 주지 않는다
                                roster=() if i.practitioner else i.roster)
         rec = self._recorder("생성 에이전트", self.tracer, "① 생성 에이전트")

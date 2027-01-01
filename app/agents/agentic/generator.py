@@ -1,4 +1,4 @@
-"""생성 에이전트의 도구 27개와 작업 공간.
+"""생성 에이전트의 도구 29개와 작업 공간.
 
 이식: Content_Agent generator_agent (tools.py · workspace.py). 저장 형식은 이 서비스의 Curriculum.
 AI는 편성표를 한 번에 글로 쓰지 않고 도구로 교과를 하나씩 쓰고 고친다. 숫자(시간·주차)는 allocate_hours가 계산한다.
@@ -88,12 +88,13 @@ class GeneratorToolbox(Toolbox):
                  criteria: list[dict] | None = None, domain: dict | None = None, articles: list[dict] = (),
                  announcement: str = "", parent: Curriculum | None = None, feedback: list[str] = (),
                  locks: list[str] = (), roster: list[PersonaSpec] = (), must_fix: dict[str, str] | None = None,
-                 market: dict | None = None):
+                 market: dict | None = None, ncs: list[dict] = ()):
         super().__init__()
         self.c, self.rules = c, rules
         self.roster = [p for p in roster if p.status == "active"]
         self.notice_summary, self.criteria, self.domain = notice_summary or {}, criteria or [], domain or {}
         self.market = market                           # 채용 시장 요약 (app/market/trend.py) — 참고 자료
+        self.ncs = list(ncs)                           # NCS 능력단위 기준표 (app/core/ncs.py) — 계획 전에 보는 레퍼런스
         self.articles = list(articles)                 # 조문 검색 풀 (내장 + 올린 규정)
         self.passages = [{"text": p.strip()} for p in re.split(r"\n\s*\n", announcement or "") if p.strip()]
         self.revise = parent is not None
@@ -173,6 +174,15 @@ class GeneratorToolbox(Toolbox):
                  fn=self.get_reference),
             Tool("get_market_trend", "채용 시장 참고 자료를 본다: 최근 공고의 지원 자격·우대사항 기술, 실무에서 하는 일. "
                  "교과 구성과 프로젝트를 잡을 때 참고한다(무조건 넣을 목록이 아니다).", fn=self.get_market_trend),
+            Tool("get_ncs_units", "NCS(국가직무능력표준) 능력단위 목록을 본다: 이 직무 분야의 능력단위마다 이름과 한 줄 목표. "
+                 "국가가 정한 '이 직무에서 할 수 있어야 하는 일' 기준표다. set_plan 전에 보고, 이 과정의 설계 의도와 대상 직무에 맞는 "
+                 "능력단위를 골라 get_ncs_unit으로 자세히 본다. 모든 능력단위를 넣을 필요는 없다.",
+                 {"subdivision": {"type": "string", "description": "선택: 세분류 이름으로 좁힌다 (예: 인공지능모델링). 비우면 전체"}},
+                 [], self.get_ncs_units),
+            Tool("get_ncs_unit", "고른 NCS 능력단위의 능력단위요소와 수행준거(그 일을 해냈다고 볼 기준 문장)를 본다. "
+                 "수행준거는 과정이 최소한 길러야 할 역량으로 참고해 set_plan의 과정 학습 목표와 교과 구성에 반영한다. 그대로 옮겨 적을 목록은 아니다.",
+                 {"codes": {"type": "array", "items": {"type": "string"}, "description": "get_ncs_units의 code (여러 개 가능)"}},
+                 ["codes"], self.get_ncs_unit),
             Tool("decide_trends", "채용 시장 자료의 decision_items마다 '반영 / 일부 반영 / 반영 안 함'과 이유를 정한다(나눠서 여러 번 불러도 된다). "
                  "반영·일부 반영은 넣은 교과 id와 교과에 쓴 말(written_as)을 적는다. 교과를 쓰기 전에 모든 항목을 정한다.",
                  {"decisions": {"type": "array", "items": {"type": "object", "properties": {
@@ -346,6 +356,34 @@ class GeneratorToolbox(Toolbox):
 
     def get_market_trend(self) -> dict:
         return self.market or {"available": False, "message": "채용 시장 데이터가 없어요. 직무 지식으로 판단하세요"}
+
+    # ── NCS 기준표 (2026-12-31): 평가가 아니라 계획 전에 보는 레퍼런스. 목록 → 고른 것만 자세히 (토큰을 아끼려고) ──
+    def get_ncs_units(self, subdivision: str = "") -> dict:
+        if not self.ncs:
+            return {"available": False, "message": "이 과정 분야는 NCS 기준표가 없어요. 직무 지식으로 판단하세요"}
+        units = [u for u in self.ncs if not subdivision or u["classification"].get("세분류") == subdivision]
+        if not units:
+            subs = sorted({u["classification"].get("세분류", "") for u in self.ncs})
+            return {"available": True, "units": [], "message": f"'{subdivision}' 세분류가 없어요. 있는 세분류: {subs}"}
+        return {"available": True,
+                "note": "NCS 능력단위 = 직무 안의 일 하나. 설계 의도·대상 직무에 맞는 것만 골라 get_ncs_unit으로 수행준거를 보세요.",
+                "units": [{"code": u["code"], "subdivision": u["classification"].get("세분류", ""), "name": u["name"],
+                           "goal": u["goal"]} for u in units]}
+
+    def get_ncs_unit(self, codes: list[str]) -> dict:
+        if not self.ncs:
+            return {"available": False, "message": "이 과정 분야는 NCS 기준표가 없어요"}
+        by_code = {u["code"]: u for u in self.ncs}
+        found = [by_code[c] for c in codes if c in by_code]
+        missing = [c for c in codes if c not in by_code]
+        out: dict = {"available": True, "units": [
+            {"code": u["code"], "name": u["name"], "goal": u["goal"], "key_terms": u["key_terms"],
+             "elements": [{"code": e["code"], "name": e["name"], "performance_criteria": e["criteria"]} for e in u["elements"]]}
+            for u in found]}
+        if missing:
+            out["missing"] = missing
+            out["message"] = "없는 code가 있어요. get_ncs_units의 code를 그대로 쓰세요"
+        return out
 
     def get_persona_feedback(self) -> dict:
         if not self.revise:

@@ -70,6 +70,7 @@ from app.core.models import (
     Rule,
     Version,
 )
+from app.core.ncs import ncs_units
 from app.core.prefill import verify
 from app.core.preflight import coverage_checks, preflight, project_ratio_floor
 from app.core.rules.catalog import load_preset
@@ -92,9 +93,9 @@ from app.docio.regulations import search as search_regulations
 from app.docio.split import find_parts
 from app.docio.split import split as split_text
 from app.eval import agent_metrics
-from app.market.trend import market_trend
 from app.llm.base import MODELS, CallContext, LLMError, Provider
 from app.llm.ledger import BudgetExceeded
+from app.market.trend import market_trend
 from app.store.db import Store
 
 DOMAINS = Path(__file__).resolve().parents[2] / "data" / "domains"
@@ -608,7 +609,7 @@ class Workflow:
             practitioner=self.pipeline_of(project) == "agent_practitioner",
             validator=config.VALIDATOR_AGENT,
             student_reject=bool(project["data"].get("student_reject", config.STUDENT_REJECT)),
-            market=market_trend(self.store.path, project["domain_id"]))
+            market=market_trend(self.store.path, project["domain_id"]), ncs=ncs_units(project["domain_id"]))
 
     def _build_agent(self, project: dict, jid: str, progress, origin: str, parent: Version | None,
                      feedback: list[str], locks: list[str] | None = None, must_fix: dict[str, str] | None = None,
