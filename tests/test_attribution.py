@@ -53,3 +53,9 @@ def test_attribution_api(client, monkeypatch):
     assert v1["ncs_codes"] == [CODE] and v2["ncs_codes"] == [] and "rows" not in v1
     assert v2["ncs_control"]["codes"] == [CODE]                  # 끈 버전도 켠 버전이 본 묶음으로 잰다
     assert client.post("/api/eval/attribution", json={"project_id": pid, "versions": [9]}).status_code == 404
+
+
+def test_ncs_common_words_and_stemming():
+    common = at.ncs_common_words()
+    assert {"모델", "데이터", "분석"} <= common and "정제" not in common     # NCS 어디에나 나오는 말은 출처를 못 가린다
+    assert at.tokens("정제할 수 있다 분석된 결과") == ["정제", "분석"]       # 정제할·분석된 → 정제·분석 (결과는 흔한 말)

@@ -21,6 +21,9 @@ from pathlib import Path
 SOURCES = ("trend", "ncs", "intent")
 NONE = "none"
 THRESHOLD = 0.25            # 문장의 내용어 중 이 비율 이상이 한 자료의 고유 단어면 그 자료에서 온 것으로 본다
+# NCS 능력단위 41개 중 이 비율 이상에 나오는 말(모델·데이터·분석·계획·성능 …)은 NCS 공통어라 출처를 가리지 못해 뺀다.
+# 2027-01-02 시험: 빼기 전에는 NCS를 안 본 편성표도 학습 목표의 62%가 NCS와 겹쳤다 → 빼니 34% (본 편성표는 59%)
+NCS_COMMON_SHARE = 0.3
 NCS_DIR = Path(__file__).resolve().parents[2] / "data" / "ncs"
 
 # 채용 시장 항목은 영어, 편성표는 한국어로 쓰는 경우가 많아 흔한 것만 맞춰 준다
@@ -36,6 +39,7 @@ STOP = {"수", "있다", "한다", "하고", "하여", "해", "및", "등", "통
         "수행", "적용", "사용", "과정", "교과", "교과목", "학습", "익힌다", "다룬다", "만든다", "기른다", "직접", "기본", "핵심", "실무", "결과", "방법",
         "내용", "전체", "각", "그", "이", "새", "개념", "원리", "심화", "응용", "입문", "소개", "ai", "인공지능", "the", "and", "of", "to",
         "for", "with"}
+_ENDING = re.compile(r"(할|한|된|하는|되는|하며|해|함|적인|적으로|적|하게|되어|시킨|시킬|됨|했)$")   # 작성할·분석된 → 작성·분석
 _PARTICLE = re.compile(r"(으로|에서|에게|까지|부터|하고|이며|이고|하여|하는|했다|한다|하기|으로써|을|를|이|가|은|는|의|에|와|과|로|도|만|및)$")
 
 
@@ -44,7 +48,11 @@ def tokens(text: str) -> list[str]:
     out = []
     for w in re.findall(r"[0-9A-Za-z가-힣+#.]+", (text or "").lower()):
         w = w.strip(".")
-        w = _PARTICLE.sub("", w) if re.search(r"[가-힣]", w) else w
+        if re.search(r"[가-힣]", w):
+            w = _PARTICLE.sub("", w)
+            for _ in range(2):
+                cut = _ENDING.sub("", w) if len(w) > 2 else w
+                w = cut if len(cut) >= 2 else w
         if len(w) >= 2 and w not in STOP:
             out.append(w)
     return out
@@ -53,6 +61,21 @@ def tokens(text: str) -> list[str]:
 @lru_cache(maxsize=1)
 def _ncs_by_code() -> dict[str, dict]:
     return {u["code"]: u for p in sorted(NCS_DIR.glob("*.json")) for u in [json.loads(p.read_text(encoding="utf-8"))]}
+
+
+def _unit_texts(u: dict) -> list[str]:
+    return [u["name"], u.get("goal", ""), *(e["name"] for e in u["elements"]), *(c for e in u["elements"] for c in e["criteria"])]
+
+
+@lru_cache(maxsize=1)
+def ncs_common_words() -> frozenset[str]:
+    """NCS 능력단위 여러 곳(NCS_COMMON_SHARE 이상)에 나오는 말: 어느 능력단위에서 왔는지도, NCS에서 왔는지도 가리지 못한다."""
+    units = list(_ncs_by_code().values())
+    df: dict[str, int] = {}
+    for u in units:
+        for w in {t for x in _unit_texts(u) for t in tokens(x)}:
+            df[w] = df.get(w, 0) + 1
+    return frozenset(w for w, n in df.items() if n >= NCS_COMMON_SHARE * len(units))
 
 
 def viewed_ncs_codes(trace: list[dict]) -> list[str]:
@@ -76,17 +99,17 @@ def source_texts(plan: dict | None, ncs_codes: list[str], intent: str) -> dict[s
         trend += [item, str(d.get("written_as") or ""), *ALIASES.get(item.lower(), [])]
     ncs: list[str] = []
     for c in ncs_codes:
-        u = _ncs_by_code()[c]
-        ncs += [u["name"], u.get("goal", "")]
-        for e in u["elements"]:
-            ncs += [e["name"], *e["criteria"]]
+        ncs += _unit_texts(_ncs_by_code()[c])
     return {"trend": trend, "ncs": ncs, "intent": [intent or ""]}
 
 
 def vocab(texts: dict[str, list[str]]) -> dict[str, set[str]]:
     """자료마다 그 자료에만 있는 단어. 두 자료 이상에 나오는 단어는 어디서 왔는지 가릴 수 없어 뺀다."""
     raw = {s: {t for x in xs for t in tokens(x)} for s, xs in texts.items()}
-    return {s: {t for t in ws if sum(t in raw[o] for o in raw) == 1} for s, ws in raw.items()}
+    out = {s: {t for t in ws if sum(t in raw[o] for o in raw) == 1} for s, ws in raw.items()}
+    if "ncs" in out:
+        out["ncs"] -= ncs_common_words()       # 고유성은 빼기 전 기준으로 본다 (트렌드의 '데이터'가 NCS에도 있으면 둘 다 못 씀)
+    return out
 
 
 def _hit(tok: str, words: set[str]) -> bool:
