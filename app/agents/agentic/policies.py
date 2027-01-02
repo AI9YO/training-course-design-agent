@@ -44,6 +44,9 @@ def generator_policy(gen: GeneratorToolbox):
         else:
             act("search_announcement", why="공고의 심사 기준 확인", query="심사 프로젝트")
             act("get_reference", why="분야 설명 참고")
+            if gen.ncs:                                   # 계획 전에 NCS 기준 (순서는 코드가 막는다)
+                units = act("get_ncs_units", why="이 직무의 NCS 능력단위 확인").get("units") or []
+                act("get_ncs_unit", why="수행준거 확인", codes=[u["code"] for u in units[:3]])
             act("set_plan", why="교과를 쓰기 전에 설계 의도를 과정 구조로 풀기",
                 intent_summary="비전공자 출발선을 맞추는 기초를 앞에 두고, 엔진·심화 뒤 생성형 AI를 묶은 팀 프로젝트로 포트폴리오를 만든다.",
                 learning_goals=["C#과 Unity로 플레이 가능한 게임을 구현한다", "생성형 AI 도구를 개발 과정에 활용한다",

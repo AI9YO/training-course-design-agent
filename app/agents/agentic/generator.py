@@ -105,7 +105,8 @@ class GeneratorToolbox(Toolbox):
         self.roster = [p for p in roster if p.status == "active"]
         self.notice_summary, self.criteria, self.domain = notice_summary or {}, criteria or [], domain or {}
         self.market = market                           # 채용 시장 요약 (app/market/trend.py) — 참고 자료
-        self.ncs = list(ncs)                           # NCS 능력단위 기준표 (app/core/ncs.py) — 계획 전에 보는 레퍼런스
+        self.ncs = list(ncs)
+        self.ncs_seen: list[str] = []                  # get_ncs_unit으로 본 능력단위 code                           # NCS 능력단위 기준표 (app/core/ncs.py) — 계획 전에 보는 레퍼런스
         self.articles = list(articles)                 # 조문 검색 풀 (내장 + 올린 규정)
         self.passages = [{"text": p.strip()} for p in re.split(r"\n\s*\n", announcement or "") if p.strip()]
         self.revise = parent is not None
@@ -186,7 +187,7 @@ class GeneratorToolbox(Toolbox):
             Tool("get_market_trend", "채용 시장 참고 자료를 본다: 최근 공고의 지원 자격·우대사항 기술, 실무에서 하는 일. "
                  "교과 구성과 프로젝트를 잡을 때 참고한다(무조건 넣을 목록이 아니다).", fn=self.get_market_trend),
             Tool("get_ncs_units", "NCS(국가직무능력표준) 능력단위 목록을 본다: 이 직무 분야의 능력단위마다 이름과 한 줄 목표. "
-                 "국가가 정한 '이 직무에서 할 수 있어야 하는 일' 기준표다. set_plan 전에 보고, 이 과정의 설계 의도와 대상 직무에 맞는 "
+                 "국가가 정한 '이 직무에서 할 수 있어야 하는 일' 기준표다. 채용 시장 항목을 decide_trends로 다 정한 뒤, set_plan 전에 보고, 이 과정의 설계 의도와 대상 직무에 맞는 "
                  "능력단위를 골라 get_ncs_unit으로 자세히 본다. 모든 능력단위를 넣을 필요는 없다.",
                  {"subdivision": {"type": "string", "description": "선택: 세분류 이름으로 좁힌다 (예: 인공지능모델링). 비우면 전체"}},
                  [], self.get_ncs_units),
@@ -367,6 +368,17 @@ class GeneratorToolbox(Toolbox):
         # 둘 다 교과 뼈대로 그대로 옮겨져 결과가 매번 같은 흐름(Python→데이터→ML→DL→LLM→서비스)으로 모였다.
         return {"field": d.get("name", ""), "description": d.get("description", ""), "tracks": list(d.get("tracks") or {})}
 
+    # 순서 (2027-01-02): 채용 시장 자료 → decide_trends → NCS → set_plan. 뒤섞이지 않게 한 경로로 (생성 모드에서만)
+    def _ncs_locked(self) -> dict | None:
+        if not self.revise and (left := self._undecided()):
+            return {"available": False, "message": f"NCS는 채용 시장 항목을 decide_trends로 모두 정한 뒤에 봐요. 남은 항목: {left}"}
+        return None
+
+    def _ncs_unseen(self) -> str | None:
+        if not self.revise and self.ncs and not self.ncs_seen:
+            return "계획과 교과를 쓰기 전에 NCS 기준을 보세요: get_ncs_units로 목록을 보고 get_ncs_unit으로 수행준거를 보세요"
+        return None
+
     def get_market_trend(self) -> dict:
         return self.market or {"available": False, "message": "채용 시장 데이터가 없어요. 직무 지식으로 판단하세요"}
 
@@ -374,6 +386,8 @@ class GeneratorToolbox(Toolbox):
     def get_ncs_units(self, subdivision: str = "") -> dict:
         if not self.ncs:
             return {"available": False, "message": "이 과정 분야는 NCS 기준표가 없어요. 직무 지식으로 판단하세요"}
+        if locked := self._ncs_locked():
+            return locked
         units = [u for u in self.ncs if not subdivision or u["classification"].get("세분류") == subdivision]
         if not units:
             subs = sorted({u["classification"].get("세분류", "") for u in self.ncs})
@@ -386,8 +400,11 @@ class GeneratorToolbox(Toolbox):
     def get_ncs_unit(self, codes: list[str]) -> dict:
         if not self.ncs:
             return {"available": False, "message": "이 과정 분야는 NCS 기준표가 없어요"}
+        if locked := self._ncs_locked():
+            return locked
         by_code = {u["code"]: u for u in self.ncs}
         found = [by_code[c] for c in codes if c in by_code]
+        self.ncs_seen += [u["code"] for u in found if u["code"] not in self.ncs_seen]
         missing = [c for c in codes if c not in by_code]
         out: dict = {"available": True, "units": [
             {"code": u["code"], "name": u["name"], "goal": u["goal"], "key_terms": u["key_terms"],
@@ -433,6 +450,8 @@ class GeneratorToolbox(Toolbox):
         # 순서 (2026-12-13): 채용 시장 항목마다 반영 여부를 먼저 정한 뒤에 과정 뼈대(계획)를 세운다
         if not self.revise and (left := self._undecided()):
             return {"ok": False, "error": f"계획을 세우기 전에 채용 시장 항목의 반영 여부부터 decide_trends로 정하세요. 남은 항목: {left}"}
+        if err := self._ncs_unseen():
+            return {"ok": False, "error": err}
         kept = self.cur.plan.trend_decisions if self.cur.plan else []
         self.cur.plan = CoursePlan(intent_summary=intent_summary, learning_goals=[str(g) for g in learning_goals],
                                    trend_decisions=kept)
@@ -500,6 +519,8 @@ class GeneratorToolbox(Toolbox):
             return {"ok": False, "error": f"track은 {TRACKS} 중 하나"}
         if not self.revise and (left := self._undecided()):
             return {"ok": False, "error": f"교과를 쓰기 전에 채용 시장 항목의 반영 여부부터 decide_trends로 정하세요. 남은 항목: {left}"}
+        if err := self._ncs_unseen():
+            return {"ok": False, "error": err}
         s = Subject(id=self._new_id(), name=name, track=track, objectives=list(objectives), topics=list(topics),
                     assessment=assessment, prerequisites=list(prerequisites), concepts_taught=list(concepts_taught),
                     instructor_type=instructor_type if instructor_type in INSTRUCTORS else "기타", rationale=rationale,

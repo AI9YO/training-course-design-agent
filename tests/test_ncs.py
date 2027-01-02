@@ -55,3 +55,21 @@ def test_ncs_switch_off(monkeypatch):
 
     monkeypatch.setattr(config, "NCS", False)
     assert ncs_units("ai_engineer") == []
+
+
+def test_trends_then_ncs_then_plan():
+    """생성 모드 순서: 채용 시장 항목을 다 정한 뒤 NCS → 그다음 계획·교과."""
+    gen = GeneratorToolbox(demo_conditions(), [], market={"available": True, "decision_items": ["Python"]},
+                           ncs=ncs_units("ai_engineer"))
+    assert gen.get_ncs_units()["available"] is False                          # 트렌드 결정 전에는 NCS를 못 봄
+    assert gen.get_ncs_unit(["x"])["available"] is False
+    gen.get_market_trend()
+    assert gen.decide_trends([{"item": "Python", "decision": "반영", "reason": "모든 교과의 기본 도구다"}])["ok"]
+    assert "NCS" in gen.set_plan("요약", ["목표"])["error"]                  # NCS를 안 보고는 계획 못 세움
+    code = gen.get_ncs_units()["units"][0]["code"]
+    gen.get_ncs_unit([code])
+    assert gen.set_plan("요약", ["목표"])["ok"]
+
+    no_ncs = GeneratorToolbox(demo_conditions(), [], market={"available": True, "decision_items": ["Python"]})
+    no_ncs.decide_trends([{"item": "Python", "decision": "반영", "reason": "모든 교과의 기본 도구다"}])
+    assert no_ncs.set_plan("요약", ["목표"])["ok"]                           # NCS 없는 분야·UCA_NCS=0은 제한 없음
