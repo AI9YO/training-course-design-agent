@@ -269,6 +269,40 @@ def process_metrics(body: ProcessBody) -> dict:
     return {"by_model": pr.summarize(rows), "results": rows}
 
 
+class AttributionBody(BaseModel):
+    project_id: str
+    versions: list[int] = Field(min_length=1, max_length=30)
+    rows: bool = False                          # true면 문장마다 어느 자료와 겹쳤는지도 준다 (길다)
+
+
+@router.post("/attribution", dependencies=WORK)
+def attribution(body: AttributionBody) -> dict:
+    """출처 추적 — 편성표 문장이 채용 시장·NCS·설계 의도 중 어디서 왔는지 단어 겹침으로 대략 센다 (LLM 호출 없음, 즉시 응답)."""
+    from app.eval import attribution as at
+
+    _enabled()
+    project = deps.store.project(body.project_id)
+    if project is None:
+        raise HTTPException(404, f"과정을 찾지 못했어요: {body.project_id}")
+    fallback = ((project.get("data") or {}).get("conditions") or {}).get("design_intent") or ""
+    versions = []
+    for no in body.versions:
+        v = deps.store.version(body.project_id, no)
+        if v is None:
+            raise HTTPException(404, f"버전을 찾지 못했어요: {body.project_id} v{no}")
+        versions.append((no, v))
+    # 통제 묶음: 요청한 버전들이 본 능력단위를 모두 합친 것 — NCS를 안 본 버전도 같은 잣대로 잰다
+    control = list(dict.fromkeys(c for _no, v in versions for c in at.viewed_ncs_codes(v.agent_trace)))
+    results = []
+    for no, v in versions:
+        intent = intent_of(v) or fallback          # 생성 기록의 설계 의도 (잘렸으면 지금 과정 조건의 것)
+        r = at.version_attribution(v.curriculum.model_dump(mode="json"), v.agent_trace, intent, control)
+        if not body.rows:
+            r.pop("rows")
+        results.append({"version": no, **r})
+    return {"threshold": at.THRESHOLD, "results": results}
+
+
 # ── 모델 선정: 내용 judge + 과정 지표 + 메타몰픽 통과율을 한 번에 ─────────
 
 class Intents(BaseModel):
