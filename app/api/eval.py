@@ -300,7 +300,7 @@ def attribution(body: AttributionBody) -> dict:
         if not body.rows:
             r.pop("rows")
         results.append({"version": no, **r})
-    return {"threshold": at.THRESHOLD, "results": results}
+    return {"guide": at.GUIDE, "threshold": at.THRESHOLD, "results": results}
 
 
 # ── 모델 선정: 내용 judge + 과정 지표 + 메타몰픽 통과율을 한 번에 ─────────

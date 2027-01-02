@@ -51,6 +51,7 @@ def test_attribution_api(client, monkeypatch):
     assert r.status_code == 200, r.text
     v1, v2 = r.json()["results"]
     assert v1["ncs_codes"] == [CODE] and v2["ncs_codes"] == [] and "rows" not in v1
+    assert "primary" in r.json()["guide"] and "ncs_control" in r.json()["guide"]      # 읽는 법이 같이 온다
     assert v2["ncs_control"]["codes"] == [CODE]                  # 끈 버전도 켠 버전이 본 묶음으로 잰다
     assert client.post("/api/eval/attribution", json={"project_id": pid, "versions": [9]}).status_code == 404
 
